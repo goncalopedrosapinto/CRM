@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-10-b">
+<meta name="app-version" content="2026-12-10-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1054,6 +1054,22 @@ html,body{overflow-x:hidden;max-width:100vw}
 .eot-k-sub{font-size:11px;color:var(--text3);margin-top:2px}
 .eot-prev-reab{color:var(--green)}
 .eot-prev-saem{font-size:12px;color:var(--text3);margin-top:6px}
+.dms-prev{margin:0 16px 14px;padding:14px;border:2px solid var(--orange)}
+.dms-sum{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:6px 0 10px}
+.dms-tbl input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0;border:1.5px solid var(--text3);border-radius:4px;background:var(--surface);cursor:pointer;box-shadow:none;display:block}
+.dms-tbl input[type=checkbox]:checked{background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--blue)}
+.dms-tbl input[type=checkbox]:disabled{opacity:.4;cursor:not-allowed}
+.dms-tbl input[type=checkbox]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dms-tbl{min-width:1240px;font-size:12.5px}
+.dms-tbl td{padding:6px 8px;vertical-align:top}
+.dms-tbl tr.off td{color:var(--text3)}
+.dms-mono,.stock-tbl .stock-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.dms-mono{white-space:nowrap}
+.dms-ok{color:var(--green)}
+.dms-av{color:var(--amber);font-size:12px}
+.dms-dif,.dms-mut{color:var(--text3);font-size:11.5px}
+.dms-aus{font-size:12px;color:var(--text3);margin-top:10px}
+.stock-tbl.stock-tbl-dms{min-width:2420px}
 .eot-card-acao{border-left:4px solid var(--red)}
 .eot-v-num{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px}
 .eot-v-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
@@ -2743,7 +2759,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-10-b';
+const APP_VERSION='2026-12-10-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4811,6 +4827,177 @@ async function addStockMota(modelo){
 async function deleteStockMota(id){const m=(S.stock||[]).find(x=>String(x.id)===String(id));if(!m)return;
   apagarComAnular('Mota apagada do stock'+(m.modelo?': '+m.modelo:''),()=>{S.stock=(S.stock||[]).filter(x=>x!==m);render();},
     async()=>{await supabaseApi('DELETE',`/stock_usadas?id=eq.${id}`);await loadStock();render();},async()=>{await loadStock();render();});
+}
+// ---- Usadas › Stock: importar o Excel «VU - Stock VU» do DMS ----
+// O chefe descarrega o mapa do DMS e carrega-o aqui: a Bimby preenche VIN, matrícula, modelo, cor, potência, data de receção,
+// data da matrícula, valor de compra e tipo de compra. Os dias em stock não se guardam: contam-se a partir da data de receção.
+// Uma mota que já existe (mesma matrícula ou VIN, com ou sem traços) não se duplica nem se reescreve: só se preenche o que está vazio.
+const DMS_NOVOS=['vin','cor','potencia','data_matricula','tipo_compra'];   // colunas do SQL 2026-12-10_stock_usadas_dms
+const DMS_ROT={vin:'VIN',cor:'cor',potencia:'potência',data_matricula:'data da matrícula',tipo_compra:'tipo de compra',ano:'ano',data_rececao:'data de receção',valor_entrada:'entrada'};
+function dmsMat(v){return String(v==null?'':v).toUpperCase().replace(/[^A-Z0-9]/g,'');}   // AB12CD = AB-12-CD = ab 12 cd
+function dmsTxt(v){const t=eotTxt(v);return t?t.replace(/\s+/g,' '):null;}
+// «R 1300 GS Adventure» → «R 1300 GSA», como já se escreve no stock; espaços a mais saem («R 18  Classic»)
+function dmsModelo(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/\bGS Adventure\b/i,'GSA');}
+function dmsParse(rows){
+  let hi=-1;
+  for(let i=0;i<Math.min(rows.length,30);i++){const n=(rows[i]||[]).map(eotNorm);if(n.includes('matricula')&&n.includes('modelo')&&(n.includes('vin')||n.includes('valor compra'))){hi=i;break;}}
+  if(hi<0)throw new Error('Não encontrei o cabeçalho (colunas «VIN», «Matrícula» e «Modelo»). É o mapa «VU - Stock VU» do DMS?');
+  const H=(rows[hi]||[]).map(eotNorm);
+  // o mapa repete Gama/Modelo/Cor/Potência (codificação principal e secundária): vale a principal; a secundária só se a principal vier vazia
+  const col=(n,k)=>{let c=0;for(let i=0;i<H.length;i++){if(H[i]===n){if(c===(k||0))return i;c++;}}return -1;};
+  const C={vin:col('vin'),mat:col('matricula'),mod:col('modelo'),mod2:col('modelo',1),cor:col('cor'),cor2:col('cor',1),pot:col('potencia real'),pot2:col('potencia real',1),dias:col('dias em stock'),
+    rec:col('dt. rececao'),dmat:col('dt. matricula'),vc:col('valor compra'),tc:col('tipo de compra'),reg:col('tipo registo'),marca:col('marca'),carr:col('carrocaria')};
+  const g=(r,k)=>C[k]>=0?r[C[k]]:null;
+  const linhas=[];
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i]||[];
+    const matr=dmsTxt(g(r,'mat')),vin=dmsTxt(g(r,'vin')),modDms=dmsTxt(g(r,'mod'))||dmsTxt(g(r,'mod2'));
+    if(!matr&&!vin&&!modDms)continue;   // linha vazia ou total do mapa
+    const reg=eotNorm(g(r,'reg')),vc=eotNum(g(r,'vc'));
+    // o «Valor Compra» do DMS vem sem IVA nas compras com registo «Geral» e a entrada da Bimby leva IVA; em REBU não há IVA
+    let entrada=null;if(vc!=null&&vc>0)entrada=Math.round(vc*(reg==='geral'?1.23:1)*100)/100;
+    const rec=eotData(g(r,'rec')),dmat=eotData(g(r,'dmat'));
+    const pot=eotNum(g(r,'pot'))||eotNum(g(r,'pot2'))||null;
+    const marca=dmsTxt(g(r,'marca')),carr=dmsTxt(g(r,'carr'));
+    const naoMota=(!!carr&&!/^(motociclo|motocicleta|moto|n\/a)$/.test(eotNorm(carr)))||/^bmw ?i$/.test(eotNorm(marca));
+    linhas.push({fila:i+1,matricula:matr?matr.toUpperCase():null,vin:vin?vin.toUpperCase().replace(/\s+/g,''):null,modelo:modDms?dmsModelo(modDms):'',modelo_dms:modDms,
+      cor:dmsTxt(g(r,'cor'))||dmsTxt(g(r,'cor2')),potencia:pot>0?pot:null,data_rececao:rec,data_matricula:dmat,ano:dmat?+dmat.slice(0,4):null,
+      valor_entrada:entrada,valor_compra_dms:vc>0?vc:null,iva:entrada!=null&&reg==='geral',tipo_compra:dmsTxt(g(r,'tc')),dias_dms:eotNum(g(r,'dias')),marca,carroceria:carr,naoMota});
+  }
+  linhas.faltam=[['vin','VIN'],['cor','Cor'],['pot','Potência Real'],['rec','Dt. Receção'],['dmat','Dt. Matricula'],['vc','Valor Compra'],['tc','Tipo de Compra']].filter(([k])=>C[k]<0).map(x=>x[1]);
+  return linhas;
+}
+// compara as linhas do mapa com o stock da Bimby: nova, já existe (com o que se pode completar) ou fora (vendida, demo, repetida)
+function dmsComparar(base,stock){
+  stock=stock||[];
+  const temSQL=!stock.length||('vin' in stock[0]);
+  const porMat=new Map(),porVin=new Map();
+  stock.forEach(m=>{const k=dmsMat(m.matricula),v=dmsMat(m.vin);
+    if(k){if(!porMat.has(k))porMat.set(k,[]);porMat.get(k).push(m);}
+    if(v){if(!porVin.has(v))porVin.set(v,[]);porVin.get(v).push(m);}});
+  const usada=m=>(m.categoria||'usada')==='usada';
+  const escolher=L=>L&&L.length?(L.find(m=>usada(m)&&m.estado!=='Vendida')||L.find(usada)||L[0]):null;
+  const vazio=v=>v==null||v==='';
+  const eur=n=>Number(n).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const vistos=new Set();
+  const linhas=base.map(b=>{
+    const l=Object.assign({},b,{avisos:[],dif:[],patch:{},existente:null,acao:'nova',marcada:false,pode:false});
+    const km=dmsMat(l.matricula),kv=dmsMat(l.vin);
+    if((km&&vistos.has(km))||(kv&&vistos.has(kv))){l.acao='repetida';return l;}
+    if(km)vistos.add(km);if(kv)vistos.add(kv);
+    const ex=escolher(km?porMat.get(km):null)||escolher(kv?porVin.get(kv):null);
+    if(!ex){
+      if(!l.modelo)l.avisos.push('sem modelo no ficheiro');
+      if(!l.data_rececao)l.avisos.push('sem data de receção');
+      if(!l.data_matricula)l.avisos.push('sem data de matrícula (o ano fica por preencher)');
+      if(l.valor_entrada==null)l.avisos.push('sem valor de compra');
+      l.pode=!!l.modelo;
+    }else{
+      l.existente=ex;
+      if(!usada(ex))l.acao='demo';
+      else if(ex.estado==='Vendida')l.acao='vendida';
+      else{
+        const cand={ano:l.ano,data_rececao:l.data_rececao,valor_entrada:l.valor_entrada};
+        if(temSQL)DMS_NOVOS.forEach(k=>{cand[k]=l[k];});
+        Object.keys(cand).forEach(k=>{if(!vazio(cand[k])&&vazio(ex[k]))l.patch[k]=cand[k];});
+        l.acao=Object.keys(l.patch).length?'completar':'igual';
+        l.pode=l.acao==='completar';
+        // o que já está na Bimby fica como está; só se mostra quando o DMS diz outra coisa
+        if(ex.data_rececao&&l.data_rececao&&String(ex.data_rececao).slice(0,10)!==l.data_rececao)l.dif.push('receção no DMS: '+eotDataPT(l.data_rececao));
+        if(ex.valor_entrada!=null&&l.valor_entrada!=null&&Math.abs(Number(ex.valor_entrada)-l.valor_entrada)>=1)l.dif.push('entrada no DMS: '+eur(l.valor_entrada));
+      }
+    }
+    if(l.naoMota)l.avisos.push('não parece uma mota ('+[l.marca,l.carroceria].filter(Boolean).join(' · ')+')');
+    l.marcada=l.pode&&!l.naoMota;
+    return l;
+  });
+  // por vender na Bimby e que o mapa não traz (consignadas e demos não vêm no mapa do DMS): só informação
+  const noFich=new Set();base.forEach(b=>{const k=dmsMat(b.matricula),v=dmsMat(b.vin);if(k)noFich.add(k);if(v)noFich.add(v);});
+  const ausentes=stock.filter(m=>usada(m)&&m.estado!=='Vendida'&&!m.consignada&&(dmsMat(m.matricula)||dmsMat(m.vin))&&!noFich.has(dmsMat(m.matricula))&&!noFich.has(dmsMat(m.vin)));
+  return {base,linhas,temSQL,ausentes};
+}
+function dmsCorpoNova(l,temSQL){
+  const o={modelo:l.modelo,matricula:l.matricula||null,categoria:'usada',estado:'Disponível',maxterauto:false,consignada:false,ano:l.ano,data_rececao:l.data_rececao,valor_entrada:l.valor_entrada};
+  if(temSQL)DMS_NOVOS.forEach(k=>{o[k]=l[k]==null?null:l[k];});
+  return o;
+}
+async function dmsFicheiro(f){
+  if(!f||!isAdmin())return;
+  setState({dmsBusy:true,dmsErr:'',dmsMsg:'',dmsPrev:null});
+  try{
+    const X=await eotCarregarXLSX();const buf=await f.arrayBuffer();
+    const wb=X.read(new Uint8Array(buf),{type:'array',cellDates:true});
+    const ws=wb.Sheets[wb.SheetNames[0]];const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const base=dmsParse(rows);
+    if(!base.length)throw new Error('Não encontrei motas no ficheiro.');
+    // lê o stock agora (não o que está no ecrã); se falhar não se mostra nada, porque uma lista vazia faria tudo parecer novo
+    const atual=await supabaseApi('GET','/stock_usadas?select=*&order=created_at.desc');
+    S.stock=atual||[];
+    setState({dmsBusy:false,dmsPrev:Object.assign({nome:f.name,faltam:base.faltam},dmsComparar(base,S.stock))});
+  }catch(e){setState({dmsBusy:false,dmsErr:erroTexto(e)});}
+}
+function dmsMarcar(fila,on){const P=S.dmsPrev;const l=P&&P.linhas.find(x=>String(x.fila)===String(fila));if(l&&l.pode){l.marcada=!!on;render();}}
+async function dmsConfirmar(){
+  const P=S.dmsPrev;if(!P||S.dmsBusy||!isAdmin())return;
+  const sel=new Set(P.linhas.filter(l=>l.marcada).map(l=>l.fila));
+  setState({dmsBusy:true,dmsErr:'',dmsMsg:''});
+  let novasOk=0,complOk=0;
+  try{
+    // volta a ler o stock mesmo antes de gravar: se entretanto a mota entrou (outro separador, duplo clique) não se duplica
+    const atual=await supabaseApi('GET','/stock_usadas?select=*&order=created_at.desc');
+    const R=dmsComparar(P.base,atual||[]);
+    const alvo=R.linhas.filter(l=>sel.has(l.fila)&&l.pode);
+    const novas=alvo.filter(l=>l.acao==='nova'),compl=alvo.filter(l=>l.acao==='completar');
+    if(novas.length){await supabaseApi('POST','/stock_usadas',novas.map(l=>dmsCorpoNova(l,R.temSQL)));novasOk=novas.length;}
+    for(const l of compl){await supabaseApi('PATCH',`/stock_usadas?id=eq.${l.existente.id}`,Object.assign({},l.patch,{updated_at:new Date().toISOString()}));complOk++;}
+    await loadStock();
+    const partes=[];if(novasOk)partes.push(novasOk+(novasOk===1?' mota nova':' motas novas'));if(complOk)partes.push(complOk+(complOk===1?' mota completada':' motas completadas'));
+    const jaTinha=sel.size-alvo.length;
+    setState({dmsBusy:false,dmsPrev:null,dmsMsg:(partes.length?'Importado: '+partes.join(' e ')+'.':'Nada para gravar: as motas escolhidas já estavam na Bimby.')+(partes.length&&jaTinha>0?` ${jaTinha} já estava${jaTinha===1?'':'m'} na Bimby e ficou como estava.`:'')});
+  }catch(e){
+    await loadStock();
+    setState({dmsBusy:false,dmsErr:(novasOk||complOk?`Gravei ${novasOk} novas e completei ${complOk} antes do erro (se carregares o ficheiro outra vez, o que já está gravado não se duplica). `:'Não gravei nada. ')+erroTexto(e)});
+  }
+}
+function dmsPainelHTML(){
+  const aviso=(S.dmsErr?`<div class="error" style="margin:0 16px 10px">${esc(S.dmsErr)}</div>`:'')+(S.dmsMsg?`<div class="lead-ok" style="margin:0 16px 10px">✓ ${esc(S.dmsMsg)}</div>`:'');
+  const P=S.dmsPrev;if(!P)return aviso;
+  const eur=n=>n==null?'—':Number(n).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  const N=P.linhas;
+  const dentro=l=>l.pode&&!l.naoMota;   // o que entra por omissão: o que não parece mota fica de fora até ser marcado à mão
+  const nNova=N.filter(l=>l.acao==='nova'&&dentro(l)).length,nCompl=N.filter(l=>l.acao==='completar'&&dentro(l)).length,nIgual=N.filter(l=>l.acao==='igual').length,nFora=N.length-nNova-nCompl-nIgual;
+  const mNova=N.filter(l=>l.marcada&&l.acao==='nova').length,mCompl=N.filter(l=>l.marcada&&l.acao==='completar').length;
+  const linha=l=>{
+    const est=l.acao==='nova'?'<b class="dms-ok">Nova</b>':l.acao==='completar'?`<b class="dms-ok">Já existe</b> · completa ${esc(Object.keys(l.patch).map(k=>DMS_ROT[k]||k).join(', '))}`
+      :l.acao==='igual'?'Já existe · nada a completar':l.acao==='vendida'?'Na Bimby está <b>Vendida</b> · fica como está':l.acao==='demo'?'Está nas demos · fica como está':'Repetida no ficheiro · só conta a primeira';
+    const dias=diasEmStock(l.data_rececao);
+    const extra=l.avisos.map(a=>`<div class="dms-av">⚠ ${esc(a)}</div>`).join('')+l.dif.map(a=>`<div class="dms-dif">≠ ${esc(a)}</div>`).join('');
+    return`<tr class="${l.marcada?'':'off'}">
+      <td><input type="checkbox" data-dms-sel="${l.fila}" ${l.marcada?'checked':''} ${l.pode?'':'disabled'} aria-label="Importar ${esc(l.matricula||l.vin||'linha '+l.fila)}"></td>
+      <td><b>${esc(l.matricula||'—')}</b></td>
+      <td style="white-space:nowrap"${l.modelo_dms&&l.modelo_dms!==l.modelo?` title="No DMS: ${esc(l.modelo_dms)}"`:''}>${esc(l.modelo||'—')}</td>
+      <td class="dms-mono">${esc(l.vin||'—')}</td>
+      <td>${esc(l.cor||'—')}</td>
+      <td style="text-align:right">${l.potencia!=null?esc(String(l.potencia)):'—'}</td>
+      <td style="white-space:nowrap">${l.data_rececao?esc(eotDataPT(l.data_rececao)):'—'}${dias!=null?`<div class="dms-mut"${l.dias_dms!=null?` title="No DMS: ${esc(String(l.dias_dms))} dias"`:''}>${dias} dias</div>`:''}</td>
+      <td style="white-space:nowrap">${l.data_matricula?esc(eotDataPT(l.data_matricula)):'—'}</td>
+      <td style="text-align:right;white-space:nowrap">${eur(l.valor_entrada)}${l.iva?`<div class="dms-mut">${eur(l.valor_compra_dms)} + IVA</div>`:''}</td>
+      <td style="white-space:nowrap">${esc(l.tipo_compra||'—')}</td>
+      <td>${est}${extra}</td>
+    </tr>`;};
+  return aviso+`<div class="gpp-card dms-prev">
+    <div class="vd-form-t">📄 ${esc(P.nome)} — confirmar</div>
+    <div class="dms-sum"><span><b>${N.length}</b> linhas</span><span class="dms-ok"><b>${nNova}</b> novas</span><span><b>${nCompl}</b> a completar</span><span><b>${nIgual}</b> já completas</span>${nFora?`<span><b>${nFora}</b> de fora</span>`:''}</div>
+    ${P.temSQL?'':'<div class="mg-aviso" style="margin:0 0 10px">⚠️ A base ainda não tem as colunas novas (VIN, cor, potência, data da matrícula e tipo de compra): falta correr o SQL <b>2026-12-10_stock_usadas_dms.sql</b>. Até lá grava-se só o que a Bimby já tinha (modelo, matrícula, ano, data de receção e entrada).</div>'}
+    ${P.faltam&&P.faltam.length?`<div class="mg-aviso" style="margin:0 0 10px">O ficheiro não traz a coluna ${esc(P.faltam.join(', '))}: esses campos ficam por preencher.</div>`:''}
+    <div style="overflow-x:auto"><table class="gpp-ltable dms-tbl">
+      <thead><tr><th></th><th>Matrícula</th><th>Modelo</th><th>VIN</th><th>Cor</th><th style="text-align:right">Pot. (cv)</th><th>Recebida</th><th>Matriculada</th><th style="text-align:right">Entrada</th><th>Tipo de compra</th><th>O que acontece</th></tr></thead>
+      <tbody>${N.map(linha).join('')}</tbody>
+    </table></div>
+    ${P.ausentes&&P.ausentes.length?`<div class="dms-aus">Por vender na Bimby e que o ficheiro não traz (já saíram do stock do DMS?): ${esc(P.ausentes.map(m=>(m.matricula||m.vin)+' '+(m.modelo||'').trim()).join(' · '))}. Só informação: as consignadas e as demos não contam.</div>`:''}
+    <div class="dms-aus">Os dias em stock contam-se a partir da data de receção. A entrada leva IVA (23 %) nas compras com registo «Geral» e fica igual nas REBU. O que já está na Bimby não é alterado: só se preenche o que está vazio.</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-orange btn-sm" data-action="dms-confirmar" ${S.dmsBusy||(mNova+mCompl)===0?'disabled':''}>${S.dmsBusy?'A gravar…':(mNova+mCompl)===0?'Nada para importar':'Importar: '+[mNova?mNova+(mNova===1?' nova':' novas'):'',mCompl?mCompl+' a completar':''].filter(Boolean).join(' e ')}</button><button class="btn btn-dark btn-sm" data-action="dms-cancelar">Cancelar</button></div>
+  </div>`;
 }
 async function loadEscala(){
   const mesRef=escalaMesRef();const[y,m]=mesRef.split('-').map(Number);
@@ -8908,7 +9095,7 @@ function travar(nome){const fn=window[nome];if(typeof fn!=='function'||fn._trava
   const w=async function(...a){let k;try{k=nome+'|'+JSON.stringify(a);}catch(_){k=nome;}if(_emCurso.has(k))return;_emCurso.add(k);document.body.classList.add('a-gravar');
     try{return await fn.apply(this,a);}finally{_emCurso.delete(k);if(!_emCurso.size)document.body.classList.remove('a-gravar');}};
   w._travado=true;window[nome]=w;}
-['mrConfirmar','mrRecusar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir'].forEach(n=>{try{travar(n);}catch(e){}});
+['mrConfirmar','mrRecusar','dmsConfirmar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir'].forEach(n=>{try{travar(n);}catch(e){}});
 // ---- Teclado: tudo o que é clicável recebe foco e abre com Enter/Espaço; campos ganham nome para leitores de ecrã ----
 function tecladoAplicar(){
   const raiz=document.getElementById('app');if(!raiz)return;
@@ -10749,8 +10936,8 @@ function tabelaParaLinhas(arr,cols){
   arr.forEach(o=>linhas.push(cols.map(c=>{const v=o[c.c];return c.f?c.f(v,o):(typeof v==='boolean'?bool(v):v)})));
   return linhas;
 }
-function stockExportCols(){
-  return [
+function stockExportCols(extra){
+  const base=[
     {c:'modelo',l:'Modelo'},
     {c:'matricula',l:'Matrícula'},
     {c:'ano',l:'Ano'},
@@ -10767,12 +10954,14 @@ function stockExportCols(){
     {c:'maxterauto',l:'Maxterauto',f:v=>v?'Sim':'Não'},
     {c:'tem_seguro',l:'Seguro',f:v=>v?'Sim':'Não'},
   ];
+  // do mapa do DMS: só no CSV (o PDF fica numa folha A4)
+  return extra?base.concat([{c:'data_matricula',l:'Matriculada',f:v=>v?String(v).slice(0,10):''},{c:'cor',l:'Cor'},{c:'potencia',l:'Potência (cv)',num:true},{c:'vin',l:'VIN'},{c:'tipo_compra',l:'Tipo de compra'}]):base;
 }
 function stockExportArr(){return (S.stock||[]).filter(m=>(m.categoria||'usada')==='usada').slice().sort((a,b)=>{const x=a.data_rececao||'9999-12-31';const y=b.data_rececao||'9999-12-31';return x<y?-1:x>y?1:0;});}
 function exportStockCSV(){
   const arr=stockExportArr();
   if(!arr.length){avisoErro('Sem usadas em stock para exportar.');return;}
-  const linhas=tabelaParaLinhas(arr,stockExportCols());
+  const linhas=tabelaParaLinhas(arr,stockExportCols(true));
   csvDescarregar('stock_usadas_'+new Date().toISOString().slice(0,10)+'.csv',linhas);
 }
 function exportStockPDF(){
@@ -10985,6 +11174,7 @@ function EXPORT_FOLHAS(){
       {c:'estado',l:'Estado'},{c:'negociado_por',l:'Negociado por',f:nome},
       {c:'consignada',l:'Consignada',f:sn},{c:'maxterauto',l:'Maxterauto',f:sn},
       {c:'tem_seguro',l:'Tem seguro',f:sn},{c:'seguro_anulado',l:'Seguro anulado',f:sn},
+      {c:'vin',l:'VIN'},{c:'cor',l:'Cor'},{c:'potencia',l:'Potência (cv)'},{c:'data_matricula',l:'Data matrícula',f:d},{c:'tipo_compra',l:'Tipo de compra'},
       {c:'created_at',l:'Criado',f:dt},{c:'updated_at',l:'Atualizado',f:dt},{c:'updated_by',l:'Atualizado por',f:nome},
     ]},
     {nome:'Stock Norma',path:'/stock_norma?select=*&order=ordem.asc',cols:[
@@ -12186,10 +12376,15 @@ function renderDashboard(){
               ${(m.estado==='Vendida'&&m.tem_seguro&&!m.seguro_anulado)?`<button class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}" title="Marcar seguro como anulado">⚠ anular</button>`:''}
               ${(m.estado==='Vendida'&&m.seguro_anulado)?`<div class="stock-seg-ok">✓ anulado</div>`:''}
             </td>
+            ${ehDemo?'':`<td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="data_matricula" type="date" value="${m.data_matricula?String(m.data_matricula).slice(0,10):''}" aria-label="Data da matrícula" style="max-width:140px"></td>
+            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="cor" value="${esc(m.cor||'')}" placeholder="—" aria-label="Cor" style="min-width:150px"></td>
+            <td><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="potencia" type="number" value="${m.potencia!=null?m.potencia:''}" placeholder="—" aria-label="Potência (cv)" style="max-width:70px"></td>
+            <td><input class="stock-inp stock-mono" data-stock-id="${m.id}" data-stock-f="vin" value="${esc(m.vin||'')}" placeholder="—" aria-label="VIN" style="min-width:180px"></td>
+            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="tipo_compra" value="${esc(m.tipo_compra||'')}" placeholder="—" aria-label="Tipo de compra" style="min-width:150px"></td>`}
             <td><button class="stock-del" data-action="stock-del" data-id="${m.id}" title="Apagar">🗑</button></td>
           </tr>`;
     const cabecalho=`<thead><tr>
-          <th>Modelo</th><th>Matrícula</th><th>Ano</th><th>Km</th><th>Recebida</th><th style="text-align:right">Dias</th>${ehDemo?'':'<th>Entrada</th><th>Valor mín</th><th>Anunciado</th><th>Campanha</th>'}<th>Estado</th><th>Negociado por</th><th>Consignada</th><th>Maxterauto</th><th>Seguro</th><th></th>
+          <th>Modelo</th><th>Matrícula</th><th>Ano</th><th>Km</th><th>Recebida</th><th style="text-align:right">Dias</th>${ehDemo?'':'<th>Entrada</th><th>Valor mín</th><th>Anunciado</th><th>Campanha</th>'}<th>Estado</th><th>Negociado por</th><th>Consignada</th><th>Maxterauto</th><th>Seguro</th>${ehDemo?'':'<th>Matriculada</th><th>Cor</th><th style="text-align:right">Pot. (cv)</th><th>VIN</th><th>Tipo de compra</th>'}<th></th>
         </tr></thead>`;
     return`
     <div class="stock-head">
@@ -12199,12 +12394,14 @@ function renderDashboard(){
         <div class="stock-stat"><span class="stock-stat-n" style="color:var(--text3)">${vnd}</span><span class="stock-stat-l">Vendidas</span></div>
       </div>
       <div class="stock-head-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        ${ehDemo?'':`<label class="btn btn-orange btn-sm" style="cursor:pointer;margin:0" title="Carrega o Excel «VU - Stock VU» do DMS: a Bimby preenche as motas novas e completa as que já tem">${S.dmsBusy&&!S.dmsPrev?'A ler…':'📥 Importar do DMS'}<input type="file" id="dms-file" accept=".xls,.xlsx" style="display:none" aria-label="Importar o Excel do DMS"></label>`}
         <button class="btn btn-dark btn-sm" data-action="stock-export-csv" title="Descarregar CSV (abre no Excel)">⬇ Excel</button>
         <button class="btn btn-dark btn-sm" data-action="stock-export-pdf" title="Descarregar PDF">⬇ PDF</button>
         ${!S.stockAdding?`<button class="btn btn-orange" data-action="stock-add">+ Adicionar ${nome}</button>`:''}
       </div>
     </div>
     ${form}
+    ${ehDemo?'':dmsPainelHTML()}
     ${vendMax.length&&!S.stockAdding?`<div class="stock-warn mx-tirar">🔴 <b>${vendMax.length}</b> vendida${vendMax.length>1?'s':''} ainda no Maxterauto — tira do anúncio: ${esc(vendMax.map(m=>m.matricula||m.modelo).join(', '))}</div>`:''}
     ${semMax>0&&!S.stockAdding?`<div class="stock-warn">⚠️ <b>${semMax}</b> mota${semMax>1?'s':''} por inserir no Maxterauto</div>`:''}
     ${segPorAnular.length?`<div class="stock-warn stock-warn-seg">
@@ -12213,7 +12410,7 @@ function renderDashboard(){
     </div>`:''}
     ${ativas.length===0&&!S.stockAdding?`<div class="gpp-empty">Sem ${nome}s em stock ativo.</div>`:`
     <div class="gpp-card" style="margin:0 16px;overflow-x:auto">
-      <table class="gpp-ltable stock-tbl">
+      <table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
         ${cabecalho}
         <tbody>${ativas.map(linhaStock).join('')}</tbody>
       </table>
@@ -12224,7 +12421,7 @@ function renderDashboard(){
       <span class="stock-vend-arrow">${S.stockVendOpen?'▾':'▸'}</span>
     </div>
     ${S.stockVendOpen?`<div class="gpp-card stock-vendidas-card" style="margin:0 16px;overflow-x:auto">
-      <table class="gpp-ltable stock-tbl">
+      <table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
         ${cabecalho}
         <tbody>${vendidas.map(linhaStock).join('')}</tbody>
       </table>
@@ -12914,6 +13111,8 @@ function bindEvents(){
     if(el.dataset&&el.dataset.encG){const F=Object.assign({q:'',ex:{}},S.encF||{});F.ex=Object.assign({},F.ex||{});const g=el.dataset.encG,v=el.value;const L=(F.ex[g]||[]).filter(x=>x!==v);if(!el.checked)L.push(v);F.ex[g]=L;setState({encF:F});return;}
     if(el.dataset&&el.dataset.encCol){const c=el.dataset.encCol;const L=encColsOcultas().filter(x=>x!==c);if(!el.checked)L.push(c);if(L.length>=ENC_COLS.length)return render();S.encCols=L;try{localStorage.setItem('bm_enc_cols',JSON.stringify(L));}catch(e){}render();return;}
     if(el.id==='seq-file'){const f=el.files&&el.files[0];el.value='';seqFicheiro(f);return;}
+    if(el.id==='dms-file'){const f=el.files&&el.files[0];el.value='';dmsFicheiro(f);return;}
+    if(el.dataset&&el.dataset.dmsSel!=null){dmsMarcar(el.dataset.dmsSel,el.checked);return;}
     if(el.dataset&&el.dataset.seqF){const F=Object.assign({},S.seqF||{});F[el.dataset.seqF]=el.value;setState({seqF:F,seqLim:80,seqVender:null});return;}
     if(el.dataset&&el.dataset.seqV){S.seqVenda=Object.assign({},S.seqVenda||{},{[el.dataset.seqV]:el.value});seqCalcAtualizar();return;}
     if(el.id==='eot-file'){const f=el.files&&el.files[0];el.value='';eotFicheiro(f);return;}
@@ -12947,7 +13146,10 @@ function bindEvents(){
       if(f==='maxterauto')v=el.checked;
       else if(f==='valor_min'||f==='valor_anunciado'||f==='valor_campanha'||f==='valor_entrada')v=el.value?parseFloat(el.value):null;
       else if(f==='kms'||f==='ano')v=el.value?parseInt(el.value):null;
-      else if(f==='data_rececao')v=el.value||null;
+      else if(f==='data_rececao'||f==='data_matricula')v=el.value||null;
+      else if(f==='potencia')v=el.value?parseFloat(el.value):null;
+      else if(f==='vin')v=el.value.replace(/\s+/g,'').toUpperCase()||null;
+      else if(f==='cor'||f==='tipo_compra')v=el.value.trim()||null;
       else if(f==='negociado_por')v=el.value||null;
       else v=el.value;
       saveStockField(el.dataset.stockId,f,v);return;
@@ -13196,6 +13398,8 @@ function bindEvents(){
         if(el.dataset.v==='1')F.ex[g]=[];else F.ex[g]=[...new Set((S.enc||[]).map(x=>encValor(x,g)))];setState({encF:F});break;}
       case'enc-cols-todas':S.encCols=[];try{localStorage.setItem('bm_enc_cols','[]');}catch(e){}render();break;
       case'seq-cancelar':setState({seqPrev:null,seqErrImp:''});break;
+      case'dms-confirmar':dmsConfirmar();break;
+      case'dms-cancelar':setState({dmsPrev:null,dmsErr:'',dmsMsg:''});break;
       case'seq-mais':setState({seqLim:(S.seqLim||60)+60});break;
       case'as-tab':setState({asTab:el.dataset.t});break;
       case'sec-toggle':setState({secAberto:String(S.secAberto)===String(el.dataset.id)?null:el.dataset.id});break;

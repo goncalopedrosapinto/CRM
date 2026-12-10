@@ -32,3 +32,4 @@
 2026-11-09_eventos_externos_2_so_os_seus.sql
 2026-11-10_comissao_fixa.sql
 2026-11-23_eot_historico_financeiro.sql
+2026-12-10_stock_usadas_dms.sql

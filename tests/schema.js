@@ -33,6 +33,6 @@ status_log:'id:n,registo_id:n,status_antigo:t,status_novo:t,changed_at:ts,change
 stock_equip:'id:n,lote:t,ponto_venda:t,polo:t,ref:t,descricao:t,marca:t,familia:t,subfamilia:t,categoria:t,qualidade:t,antig_saida:t,ult_saida:d,qtd:n,custo_unit:n,custo_total:n,procura:n,desc_max:n,importado_em:ts',
 stock_norma:'id:n,ordem:n,modelo:t,coluna:t,estado:t,matricula:t,kms:n,preco:n,obs:t,updated_at:ts,data_matricula:d,encomenda:t,tem_seguro:b,vendida:b,chassi:t,pvp:n,maxterauto:b',
 stock_norma_publico:'id:n,ordem:n,modelo:t,estado:t,matricula:t,data_matricula:d,kms:n,tem_seguro:b',
-stock_usadas:'id:n,modelo:t,valor_min:n,valor_anunciado:n,maxterauto:b,estado:t,negociado_por:u,created_at:ts,updated_at:ts,updated_by:u,categoria:t,kms:n,matricula:t,valor_campanha:n,tem_seguro:b,seguro_anulado:b,valor_entrada:n,ano:n,data_rececao:d,consignada:b,dep_manual:n,dep_prep:n,venda_ficticia:n,prep_oficina:n,prep_garantia:n,prep_legalizacao:n,prep_comissao:n',
+stock_usadas:'id:n,modelo:t,valor_min:n,valor_anunciado:n,maxterauto:b,estado:t,negociado_por:u,created_at:ts,updated_at:ts,updated_by:u,categoria:t,kms:n,matricula:t,valor_campanha:n,tem_seguro:b,seguro_anulado:b,valor_entrada:n,ano:n,data_rececao:d,consignada:b,dep_manual:n,dep_prep:n,venda_ficticia:n,prep_oficina:n,prep_garantia:n,prep_legalizacao:n,prep_comissao:n,vin:t,cor:t,potencia:n,data_matricula:d,tipo_compra:t',
 stock_usadas_publico:'id:n,modelo:t,maxterauto:b,estado:t,negociado_por:u,created_at:ts,categoria:t,kms:n,matricula:t,valor_anunciado:n,valor_campanha:n,tem_seguro:b,valor_min:n,ano:n',
 };

@@ -81,6 +81,7 @@ jobs:
       - run: npm run reuniao
       - run: npm run stus
       - run: npm run equip
+      - run: npm run stockdms
       - run: npm run acessibilidade
       - run: npm run xss
       - run: npm run integridade
