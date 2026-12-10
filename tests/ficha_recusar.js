@@ -43,7 +43,10 @@ const PERFIS={c1:{id:'c1',nome:'Chefe GPP',role:'admin',linha:'motorrad'},v1:{id
   if(t==='profiles')return json(quem==='c1'?[PERFIS.c1,PERFIS.v1]:[PERFIS.v1,PERFIS.c1]);
   if(t==='baviera_control')return json(recs);
   return json([]);};
- const abrir=async quem=>{const ctx=await b.newContext({viewport:{width:1300,height:900}});
+ // Dia fixo (27/11/2026): a faixa «A tratar» do chefe só aparece se houver mais alguma coisa a tratar além das fichas
+ // por aprovar, e os lembretes do chefe só existem a partir do dia 14 (LEMB_DIA). Sem relógio fixo o teste só passava
+ // entre os dias 14 e 31 de cada mês: a 10/12/2026 falhava, com o código anterior e com o novo.
+ const abrir=async quem=>{const ctx=await b.newContext({viewport:{width:1300,height:900}});await ctx.clock.setFixedTime(new Date('2026-11-27T12:00:00'));
   await ctx.addInitScript(t=>localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3})),jwt(quem));
   await ctx.route('**/*',rota(quem));const p=await ctx.newPage();p._dialogos=[];await ligarAvisos(p,p._dialogos,{erros:false});
   p.on('pageerror',e=>erros.push(quem+': '+e.message));await p.goto(`http://localhost:${PORTA}/`);await p.waitForTimeout(1800);return {ctx,p};};
