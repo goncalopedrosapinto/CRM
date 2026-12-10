@@ -1,6 +1,7 @@
 // Ficha de margem: esforço = (desconto ao cliente % + custos do concessionário %) acima da MG. FIXA, tudo sobre Model and Options s/IVA.
 // Só a MG. FIXA não é esforço (regra do chefe, 16/11/2026): os apoios da BMW também são esforço e cobrem a sua parte (esfApoiosPct);
 // o resto sai da MG. VARIÁVEL (esfConcPct). Vai à chefia todo o esforço acima da MG. VARIÁVEL, com ou sem apoios.
+// Exceção (decisão do chefe, 10/12/2026): o APOIO (€) já vem descontado no PVP da plataforma e não conta como esforço, como o PAC.
 // A parte da variável tem de bater certo com a margem: esfConc = MG. VARIÁVEL − margem/base (quando positivo).
 const {chromium}=require('playwright');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
@@ -55,44 +56,56 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     ok:engano.sem===engano.com&&engano.pct===engano.pctSem&&Math.abs(engano.dif-10)<0.01&&Math.abs(engano.venda-9300)<0.01});
   // Caso real (F 900 R, 10/12/2026): PAC 1 189 € e APOIO 1 000 €, e a plataforma desconta os dois ao PVP: mostra PVP 13 278,43 € e
   // desconto 632,87 € (7,14 %) com 12 500 €. A ficha media contra 14 278,43 € (só sem o PAC) e dava 1 445,88 € (16,31 %).
-  // O esforço, a margem e a comissão não mudam: o APOIO continua a contar como esforço (regra do chefe, 16/11/2026).
+  // O APOIO (€) deixa de contar como esforço, como o PAC (decisão do chefe, 10/12/2026): o esforço (2,02 %) mede-se contra o PVP da
+  // plataforma e fica dentro da variável, sem aprovação. A margem e a comissão não mudam. O esforço é o mesmo de uma ficha sem APOIO
+  // com o mesmo desconto ao cliente. Protocolo, apoio demo e apoio adicional continuam a contar (casos de 16/11/2026, mais abaixo).
   const ap=await p.evaluate(()=>{const fm={natureza:'MN',iva:23,modo:'civa',fv:2,isv:'245.14',sgpu:'0.78',pvb:'9664.04',opc:'1542',bsi:'1351.01',acess_marca:'1844.37',ecovalor:'1.9',iuc_s:'138.15',
       transporte:'925',pac:'1189',apoio:'1000',mg_fixa_pct:'8',mg_var_pct:'3.5',compart_conc:'255.55',preco_venda:'12500'};
     S.fm=Object.assign({},fm,{pvp_plat:'13278.43'});const a=fmCalc();
     S.fm=Object.assign({},fm,{pvp_plat:'13278.88'});const g=fmCalc();                       // o engano de 0,45 € ao escrever o PVP da plataforma
+    S.fm=Object.assign({},fm,{apoio:'',preco_venda:'13500'});const ss=fmCalc();             // sem APOIO e com o mesmo desconto ao cliente (632,87 €)
     S.fm=Object.assign({},fm,{pvp_plat:'13278.43'});S.screen='ficha';S.fmNeg=null;render();
-    const tx=e=>e?e.textContent.replace(/[   ]/g,' ').replace(/\s+/g,' ').trim():'';
+    const tx=e=>e?e.textContent.replace(/[\u00a0\u202f\u2009]/g,' ').replace(/\s+/g,' ').trim():'';
     const linha=lb=>tx([...document.querySelectorAll('.fm-tbl tr')].find(t=>t.querySelector('.fm-l')&&t.querySelector('.fm-l').textContent.startsWith(lb)));
     const kp=document.querySelectorAll('.fm-kpis .kpi-c');
-    const ecra={pvp:tx(kp[0]),prop:tx(kp[1]),ver:tx(document.querySelector('.fm-ver')),desc:linha('Desconto ao cliente'),platL:linha('PVP na plataforma'),apoioL:tx([...document.querySelectorAll('.fm-tbl tr')].find(t=>t.querySelector('.fm-l')&&t.querySelector('.fm-l').firstChild&&t.querySelector('.fm-l').firstChild.textContent==='APOIO')),
-      linhas:[...document.querySelectorAll('.fm-esf-li')].map(tx)};
+    const ecra={pvp:tx(kp[0]),prop:tx(kp[1]),kpis:tx(document.querySelector('.fm-kpis')),ver:tx(document.querySelector('.fm-ver')),desc:linha('Desconto ao cliente'),platL:linha('PVP na plataforma'),
+      apoioL:tx([...document.querySelectorAll('.fm-tbl tr')].find(t=>t.querySelector('.fm-l')&&t.querySelector('.fm-l').firstChild&&t.querySelector('.fm-l').firstChild.textContent==='APOIO')),
+      esfN:tx(document.querySelector('.fm-esf-n')),esfSub:tx(document.querySelector('.fm-esf-sub')),linhas:[...document.querySelectorAll('.fm-esf-li')].map(tx)};
     S.fm=Object.assign({},fm,{pvp_plat:'13278.88'});render();ecra.ver2=tx(document.querySelector('.fm-ver'));
     S.fm=Object.assign({},fm,{pvp_plat:'13278.43'});
     let cap='';const o=window.open;window.open=()=>({document:{open(){},write(h){cap+=h},close(){}},focus(){},print(){}});fmPDF();window.open=o;
-    const pdf=cap.replace(/⁠/g,'').replace(/[   ]/g,' ');
+    const pdf=cap.replace(/⁠/g,'').replace(/[\u00a0\u202f\u2009]/g,' ');
     // o mesmo caso escrito s/IVA (vista «net») tem de dar o mesmo PVP e o mesmo desconto
     const antes={plat:a.pvpPlat,desc:a.descCli};fmSetModo('siva');const sv=fmCalc();fmSetModo('civa');
     // protocolo, apoio demo e apoio adicional continuam fora do PVP da plataforma
     S.fm=Object.assign({},fm,{apoio:'',protocolo_pct:'2',apoio_demo_pct:'1',apoio_adic_pct:'1',pvp_plat:''});const sa=fmCalc();
     return {tab:+a.pvpTab.toFixed(2),plat:+a.pvpPlat.toFixed(2),dif:+a.difPlat.toFixed(2),difG:+g.difPlat.toFixed(2),desc:+a.descCli.toFixed(2),pct:+(a.descCliPct*100).toFixed(2),descG:+g.descCli.toFixed(2),
-      pctSemPac:+(a.descSemPacPct*100).toFixed(2),esf:+(a.esforcoPct*100).toFixed(2),esfAntes:+((((a.pvpTab-1189-12500)/1.23)/a.base+a.internosPct-0.08)*100).toFixed(2),esfG:+(g.esforcoPct*100).toFixed(2),
-      marg:+a.margem.toFixed(2),aprov:a.aprovEsforco,sem:a.platSem.join('+'),siva:{plat:+sv.pvpPlat.toFixed(2),desc:+sv.descCli.toFixed(2),mesmo:Math.abs(sv.pvpPlat-antes.plat)<1e-6&&Math.abs(sv.descCli-antes.desc)<1e-6},
+      esf:+(a.esforcoPct*100).toFixed(2),esfG:+(g.esforcoPct*100).toFixed(2),esfSem:+(ss.esforcoPct*100).toFixed(2),descSem:+ss.descCli.toFixed(2),
+      apoiosEsf:+(a.apoiosEsfPct*100).toFixed(2),esfApoios:+(a.esfApoiosPct*100).toFixed(2),esfConc:+(a.esfConcPct*100).toFixed(2),
+      marg:+a.margem.toFixed(2),margSem:+ss.margem.toFixed(2),com:+a.com.toFixed(2),aprovEsf:a.aprovEsforco,aprov:a.aprovacao,sem:a.platSem.join('+'),
+      siva:{plat:+sv.pvpPlat.toFixed(2),desc:+sv.descCli.toFixed(2),mesmo:Math.abs(sv.pvpPlat-antes.plat)<1e-6&&Math.abs(sv.descCli-antes.desc)<1e-6},
       semApoio:{plat:+sa.pvpPlat.toFixed(2),tab:+sa.pvpTab.toFixed(2),sem:sa.platSem.join('+')},
-      ecra,pdf:{pvp:/já sem o PAC e o APOIO; 15 467 € antes/.test(pdf),desc:/Desconto ao cliente[\s\S]{0,200}?7,14 %/.test(pdf),apoio:/APOIO no PVP/.test(pdf),antes:/antes do PAC e do APOIO/.test(pdf)}};});
-  const apOk=ap.tab===15467.43&&ap.plat===13278.43&&Math.abs(ap.dif)<=0.05&&ap.desc===632.87&&ap.pct===7.14&&ap.pctSemPac===16.31&&ap.sem==='PAC+APOIO'&&
-    ap.esf===11.19&&ap.esf===ap.esfAntes&&ap.esfG===ap.esf&&ap.marg===131.11&&ap.aprov&&
+      ecra,pdf:{pvp:/já sem o PAC e o APOIO; 15 467 € antes/.test(pdf),desc:/Desconto ao cliente[\s\S]{0,200}?7,14 %/.test(pdf),apoio:/APOIO no PVP/.test(pdf),antes:/antes do PAC e do APOIO/.test(pdf),
+        esf:/<div class="ek">Esforço<\/div><div class="ev">2,0 %/.test(pdf),aprov:/<div class="aprov/.test(pdf)}};});
+  const apOk=ap.tab===15467.43&&ap.plat===13278.43&&Math.abs(ap.dif)<=0.05&&ap.desc===632.87&&ap.pct===7.14&&ap.sem==='PAC+APOIO'&&
+    ap.esf===2.02&&ap.esf===ap.esfSem&&ap.descSem===ap.desc&&ap.esfG===ap.esf&&                   // o APOIO não conta: o esforço é o de uma ficha sem APOIO com o mesmo desconto
+    ap.apoiosEsf===0&&ap.esfApoios===0&&ap.esfConc===2.02&&                                       // e também não cobre esforço
+    ap.marg===131.11&&ap.margSem===ap.marg&&ap.com===35&&!ap.aprovEsf&&!ap.aprov&&               // margem e comissão não mudam; deixa de pedir aprovação
     ap.difG===0.45&&ap.descG===ap.desc&&                                                  // o PVP escrito só confirma: o desconto e o esforço não mudam
     ap.siva.plat===13278.43&&ap.siva.desc===632.87&&ap.siva.mesmo&&
     ap.semApoio.plat===ap.semApoio.tab-1189&&ap.semApoio.sem==='PAC'&&                    // protocolo, apoio demo e adicional não baixam o PVP da plataforma
     /13 278 €/.test(ap.ecra.pvp)&&/já sem o PAC e o APOIO; 15 467 € antes/.test(ap.ecra.pvp)&&/desconto 7,1 %/.test(ap.ecra.prop)&&
+    !/precisa aprovação/.test(ap.ecra.kpis)&&/^2,0 ?%$/.test(ap.ecra.esfN)&&/dentro da margem variável de 3,5 %/.test(ap.ecra.esfSub)&&
     /bate com a plataforma/.test(ap.ecra.ver)&&/diferença \+0,45 €/.test(ap.ecra.ver2)&&/a ficha calcula 13 278,43 €/.test(ap.ecra.ver2)&&
     /7,14 %/.test(ap.ecra.desc)&&/632,87 €/.test(ap.ecra.desc)&&/já sem o PAC e o APOIO/.test(ap.ecra.desc)&&!/1 445,88/.test(ap.ecra.desc)&&
-    /13 278,43 €/.test(ap.ecra.platL)&&/não é desconto ao cliente/.test(ap.ecra.apoioL)&&
-    ap.ecra.linhas.some(l=>/^Desconto ao cliente.*7,1 %$/.test(l))&&ap.ecra.linhas.some(l=>/^APOIO no PVP da plataforma.*\+ 9,2 %$/.test(l))&&ap.ecra.linhas.some(l=>/acima do PVP da plataforma/.test(l))&&
-    ap.pdf.pvp&&ap.pdf.desc&&ap.pdf.apoio&&ap.pdf.antes;
+    /13 278,43 €/.test(ap.ecra.platL)&&/não é desconto ao cliente/.test(ap.ecra.apoioL)&&/não conta para o esforço/.test(ap.ecra.apoioL)&&
+    ap.ecra.linhas.some(l=>/^Desconto ao cliente.*7,1 %$/.test(l))&&ap.ecra.linhas.some(l=>/^Esforço.*2,0 %$/.test(l))&&
+    !ap.ecra.linhas.some(l=>/^APOIO no PVP/.test(l))&&!ap.ecra.linhas.some(l=>/acima do PVP da plataforma/.test(l))&&
+    ap.ecra.linhas.some(l=>/^Apoios.*Sem apoios nesta ficha.*O PAC e o APOIO não entram: o PVP da plataforma já vem sem eles/.test(l))&&
+    ap.pdf.pvp&&ap.pdf.desc&&!ap.pdf.apoio&&ap.pdf.antes&&ap.pdf.esf&&!ap.pdf.aprov;
   if(!apOk)console.log('APOIO: '+JSON.stringify(ap));
-  casos.push({n:'F 900 R com PAC + APOIO: desconto igual à plataforma (PVP '+ap.plat+', '+ap.pct+' % = '+ap.desc+' €; dif. '+ap.dif+'); esforço, margem e comissão não mudam (esforço '+ap.esf+' %, margem '+ap.marg+' €)',
-    esf:ap.esf,esperado:ap.esfAntes,ok:apOk});
+  casos.push({n:'F 900 R com PAC + APOIO: desconto igual à plataforma (PVP '+ap.plat+', '+ap.pct+' % = '+ap.desc+' €; dif. '+ap.dif+'); o APOIO não conta como esforço (esforço '+ap.esf+' %, sem aprovação); margem '+ap.marg+' € e comissão '+ap.com+' € iguais',
+    esf:ap.esf,esperado:ap.esfSem,ok:apOk});
   // Comparticipação em % do preço de custo (os dois com IVA), mostrada ao lado do campo e no PDF
   const cpc=await p.evaluate(()=>{S.fm={natureza:'MN',iva:23,modo:'civa',fv:2,isv:'0',sgpu:'0',pvb:'12300',mg_fixa_pct:'6',mg_var_pct:'3.5',compart_conc:'255.55',preco_venda:'11800'};
     const c=fmCalc();S.screen='ficha';render();const el=document.querySelector('.fm-cpc');

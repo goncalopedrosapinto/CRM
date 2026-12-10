@@ -29,6 +29,6 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
   console.log(JSON.stringify(Object.assign({paginas},tem)));
   const T=tem.tipo;const tipoOk=!T.hifen&&!T.quatro&&T.unidade&&T.kp1&&T.fonte&&T.minimo>=9.33&&JSON.stringify(T.vermelhos)==='["aprov"]'&&Math.abs(T.fundo)<=1&&T.altura>=1040&&T.iva===3&&T.zeros>0&&/^R 1300 GS Adventure/.test(T.cab);
   if(!tipoOk)console.log('tipografia: '+JSON.stringify(T));
-  const ok=tipoOk&&paginas===1&&tem.resumo===5&&tem.esforco&&tem.taxa.startsWith('Desconto ao cliente|APOIO no PVP|Custos do concessionário|Margem fixa|Esforço|Apoios|Margem variável')&&tem.barra>=2&&tem.marca===1&&tem.colunas===2&&tem.blocos==='Como na plataforma|Impostos|Custos do concessionário|Descontos e apoios|Venda'&&tem.dentro&&tem.assinatura===3&&tem.subvencao;
+  const ok=tipoOk&&paginas===1&&tem.resumo===5&&tem.esforco&&tem.taxa.startsWith('Desconto ao cliente|Custos do concessionário|Margem fixa|Esforço|Apoios|Margem variável')&&tem.barra>=2&&tem.marca===1&&tem.colunas===2&&tem.blocos==='Como na plataforma|Impostos|Custos do concessionário|Descontos e apoios|Venda'&&tem.dentro&&tem.assinatura===3&&tem.subvencao;
   console.log(ok?'PDF da ficha numa folha':'FALHOU');await b.close();process.exit(ok?0:1);
 })();
