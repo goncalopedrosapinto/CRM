@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-11-27-c">
+<meta name="app-version" content="2026-12-10-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2743,7 +2743,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-11-27-c';
+const APP_VERSION='2026-12-10-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3244,8 +3244,10 @@ function fmCalc(){
   // plataforma como linha negativa ("PAC Q4 −1.080"), por isso o PVP da plataforma já vem SEM o PAC (as 8 fichas com PAC
   // em produção, a 03/11/2026, confirmam-no ao cêntimo). O apoio demo não entra (confirmado); protocolo e restantes apoios
   // ficam fora, como estavam. O desconto ao cliente mede-se contra este PVP: é o que a plataforma mostra.
+  // O APOIO (€) também baixa o PVP da plataforma (caso de 10/12/2026: a plataforma mostra 13 278,43 € = PVP 15 467,43 − PAC 1 189 −
+  // APOIO 1 000; a ficha media contra 14 278,43 € e dava 1 445,88 € de desconto quando a plataforma dá 632,87 €).
   // O valor escrito em "Confirmar com a plataforma" só serve para confirmar (mostra a diferença) e nunca entra nas contas.
-  // O esforço mede-se a partir do PVP já com todos os apoios (pvpDesc).
+  // O esforço não muda: mede-se a partir do PVP sem o PAC (pvpRef) e o APOIO continua a contar como esforço (regra do chefe, 16/11/2026).
   const pacC=fmIn('pac')*k;
   // Troca do BMSI (decisão do chefe, 22/11/2026): quando o cliente troca a oferta do BMSI por desconto, equipamento ou
   // acessórios, a proposta já não tem a linha negativa do PAC, mas a BMW paga o mesmo PAC. O PAC continua a ser apoio da
@@ -3253,11 +3255,17 @@ function fmCalc(){
   // O esforço fica com a regra de sempre (decisão do chefe, 22/11/2026): a parte trocada é desconto ao cliente e conta;
   // o PAC entra nos apoios que a pagam.
   const pacTroca=!!(S.fm&&S.fm.pac_troca)&&pacC>0.004;
-  const pvpPlat=pvpTab-(pacTroca?0:pacC);
+  const pvpSemPac=pvpTab-(pacTroca?0:pacC);       // PVP sem o PAC: daqui mede-se o esforço (como sempre)
+  const apoioC=fmIn('apoio')*k;                    // APOIO (€) com IVA: a plataforma também o desconta ao PVP
+  const pvpPlat=pvpSemPac-apoioC;                  // o PVP que a plataforma mostra
+  const platSem=[(!pacTroca&&pacC>0.004)?'PAC':null,Math.abs(apoioC)>0.004?'APOIO':null].filter(Boolean);   // o que a plataforma já desconta ao PVP
   const difPlat=plat?(plat-pvpPlat):null;
-  const pvpRef=pvpPlat;
-  const descCli=venda?(pvpRef-venda)/k:null;
+  const pvpRef=pvpSemPac;
+  const descCli=venda?(pvpPlat-venda)/k:null;      // o desconto que a plataforma mostra (só o desconto ao cliente)
   const descCliPct=(descCli!=null&&base)?descCli/base:null;
+  const descSemPac=venda?(pvpRef-venda)/k:null;    // desconto ao cliente + APOIO: é o que conta para o esforço
+  const descSemPacPct=(descSemPac!=null&&base)?descSemPac/base:null;
+  const apoioPlatPct=base?(apoioC/k)/base:0;
   // Esforço = tudo o que (desconto ao cliente + custos do concessionário) passa acima da MG. FIXA do modelo.
   // Só a MG. FIXA não é esforço: os apoios da BMW também o são (regra do chefe, 16/11/2026) e cobrem a sua parte;
   // o que sobra sai da MG. VARIÁVEL. Vai à chefia todo o esforço acima da MG. VARIÁVEL, com ou sem apoios
@@ -3272,7 +3280,7 @@ function fmCalc(){
   // apoios da BMW que entram no desconto ao cliente (o PAC fica de fora: o PVP da plataforma já vem sem ele)
   const apoiosEsfPct=base?Math.max(0,(descPreco-(pacTroca?0:fmIn('pac')))/base):0;
   const pacTrocaPct=pacTroca&&base?fmIn('pac')/base:0;
-  const esforcoPct=(descCliPct!=null&&margFixaPct!=null)?Math.max(0,descCliPct+internosPct-margFixaPct):null;
+  const esforcoPct=(descSemPacPct!=null&&margFixaPct!=null)?Math.max(0,descSemPacPct+internosPct-margFixaPct):null;
   const esfApoiosPct=esforcoPct==null?null:Math.min(esforcoPct,apoiosEsfPct);   // parte do esforço coberta pelos apoios
   const esfConcPct=esforcoPct==null?null:Math.max(0,esforcoPct-apoiosEsfPct);    // parte que sai da MG. VARIÁVEL
   // aprovação da chefia: margem (s/IVA) abaixo de 0,50% do valor proposto
@@ -3281,7 +3289,7 @@ function fmCalc(){
   const aprovMargem=!!venda&&margemPct<FM_MARGEM_MIN;
   const aprovEsforco=!!venda&&esforcoPct!=null&&margVarPct!=null&&esforcoPct>margVarPct+1e-9;
   const aprovacao=aprovMargem||aprovEsforco;
-  return {aprovMargem,aprovEsforco,compartCustoPct,subvCustoPct,sivaPct,descEsfPct,internosPct,margFixaPct,esforcoPct,apoiosEsfPct,esfApoiosPct,esfConcPct,margVarPct,margPct,folga,aprovacao,modo:fmModo(),iva,k,isv,sgpu,base,baseD:base-descPreco,dl,desc,descMarg,descPreco,pvpRef,descCli,descCliPct,descPct:base?desc/base:0,diversos,ptot,ptotD,taxasTab:taxas(ptot),taxasDesc:taxas(ptotD),
+  return {aprovMargem,aprovEsforco,compartCustoPct,subvCustoPct,sivaPct,descEsfPct,internosPct,margFixaPct,esforcoPct,apoiosEsfPct,esfApoiosPct,esfConcPct,margVarPct,margPct,folga,aprovacao,modo:fmModo(),iva,k,isv,sgpu,base,baseD:base-descPreco,dl,desc,descMarg,descPreco,pvpRef,pvpSemPac,platSem,apoioC,apoioPlatPct,descCli,descCliPct,descSemPac,descSemPacPct,descPct:base?desc/base:0,diversos,ptot,ptotD,taxasTab:taxas(ptot),taxasDesc:taxas(ptotD),
     pvp:pvpTab,pvpTab,pvpDesc,internos,intL:FM_INT.map(([key,l])=>({k:key,l,valor:fmIn(key)})),custo,custoSC,compart,descCusto,venda,vendaS,margem,margemPct,com,regraCom,regraCurta,
     pvpPlat,pacC,pacTroca,pacTrocaPct,descValor:venda-pvpRef,descPercent:pvpRef?(venda-pvpRef)/pvpRef:0,plat,difPlat};
 }
@@ -3599,11 +3607,12 @@ function fmEsforcoPassos(c){
   const b=c.base,nome=x=>FM_ESF_NOME[x.k]||x.l;
   const apoios=(c.dl||[]).filter(x=>!x.marg&&(x.k!=='pac'||c.pacTroca)&&Math.abs(x.valor)>0.004).map(x=>({l:x.k==='pac'?'PAC (BMSI trocado)':nome(x),pct:x.valor/b}));
   const custos=(c.intL||[]).filter(x=>Math.abs(x.valor)>0.004).map(x=>({l:nome(x),pct:x.valor/b}));
-  const semEsfPct=c.margFixaPct-c.internosPct;                      // desconto (sobre o PVP da plataforma) até onde não há esforço
+  const apoioPlat=c.apoioPlatPct>1e-9?c.apoioPlatPct:0;             // APOIO que a plataforma já desconta ao PVP (não está no desconto ao cliente, mas é esforço)
+  const semEsfPct=c.margFixaPct-c.internosPct;                      // desconto (sobre o PVP sem o PAC) até onde não há esforço
   const limPct=c.margVarPct!=null?semEsfPct+c.margVarPct:null;      // … até onde não vai à chefia pelo esforço
   const cobPct=c.margVarPct!=null&&c.apoiosEsfPct>1e-9?limPct+c.apoiosEsfPct:null;   // … até onde apoios + variável ainda cobrem
   const preco=x=>Math.ceil(c.pvpRef-x*b*c.k-1e-6);
-  const dado=c.venda?(c.descCliPct+c.internosPct):null;             // desconto ao cliente + custos do concessionário
+  const dado=c.venda?(c.descSemPacPct+c.internosPct):null;          // desconto ao cliente (+ APOIO da plataforma) + custos do concessionário
   const fixaUsada=dado==null?null:Math.min(Math.max(dado,0),c.margFixaPct);
   const varUsada=c.esfConcPct==null?null:(c.margVarPct!=null?Math.min(c.esfConcPct,c.margVarPct):c.esfConcPct);
   const acima=c.esfConcPct==null||c.margVarPct==null?0:Math.max(0,c.esfConcPct-c.margVarPct);   // nem apoios nem variável cobrem
@@ -3613,7 +3622,7 @@ function fmEsforcoPassos(c){
     seg=[['fx','Margem fixa',fixaUsada,c.margFixaPct],['ap','Apoios',c.esfApoiosPct,c.apoiosEsfPct],['vr','Margem variável',varUsada,c.margVarPct],['ac','Fora dos apoios e da variável',acima,null]];
     tot=Math.max(c.margFixaPct+c.apoiosEsfPct+(c.margVarPct||0),fixaUsada+c.esforcoPct,1e-9);
     marca=c.margVarPct!=null?(c.margFixaPct+c.margVarPct)/tot:null;}
-  return {apoios,custos,semEsfPct,limPct,cobPct,precoSemEsf:preco(semEsfPct),precoLimite:limPct!=null?preco(limPct):null,precoCoberto:cobPct!=null?preco(cobPct):null,dado,fixaUsada,varUsada,acima,seg,tot,marca};}
+  return {apoios,custos,apoioPlat,semEsfPct,limPct,cobPct,precoSemEsf:preco(semEsfPct),precoLimite:limPct!=null?preco(limPct):null,precoCoberto:cobPct!=null?preco(cobPct):null,dado,fixaUsada,varUsada,acima,seg,tot,marca};}
 function fmEsfAberto(){try{return localStorage.getItem('bm_fm_esf')==='1';}catch(e){return false;}}
 function fmEsfToggle(btn){const sec=btn&&btn.closest('.fm-esf');if(!sec)return;const ab=!sec.classList.contains('ab');
   sec.classList.toggle('ab',ab);btn.setAttribute('aria-expanded',ab?'true':'false');const corpo=sec.querySelector('.fm-esf-b');if(corpo)corpo.hidden=!ab;
@@ -3634,6 +3643,7 @@ function fmEsforcoHTML(c,pc,fE0){
   // explicação (retrátil): como se chega ao esforço, quem o paga e os preços-limite
   const contas=tem?`<div class="fm-esf-gt">Como se chega ao esforço</div><div class="fm-esf-g" role="list">`
       +li('Desconto ao cliente','O que o cliente paga a menos do que o PVP da plataforma. É o número do SA3.',pc(c.descCliPct))
+      +(P.apoioPlat>0?li('APOIO no PVP da plataforma','A plataforma já o desconta ao PVP, por isso não está no desconto ao cliente. É esforço, mas pago pela BMW.','+ '+pc(P.apoioPlat)):'')
       +li('Custos do concessionário',(P.custos.length?det(P.custos)+'. ':'')+'Preparação, comparticipação, subvenção e ofertas: sobem o custo da mota, por isso contam como desconto.',(c.internosPct>=0?'+ ':'− ')+pc(Math.abs(c.internosPct)))
       +li('Margem fixa','A margem do modelo. Enquanto o desconto não a passa, não há esforço.','− '+pc(c.margFixaPct))
       +li('Esforço','Tudo o que passa a margem fixa.'+(c.margVarPct!=null?` Acima de ${pc(c.margVarPct)} vai à chefia.`:''),fmtPcLim(c.esforcoPct,c.margVarPct),'tot'+(c.aprovEsforco?' neg':''))+'</div>'
@@ -3641,10 +3651,12 @@ function fmEsforcoHTML(c,pc,fE0){
       +li('Apoios',(P.apoios.length?det(P.apoios)+'. ':'Sem apoios nesta ficha. ')+'São esforço, mas pagos pela BMW.'+(c.pacC>0.004&&!c.pacTroca?' O PAC não entra: o PVP da plataforma já vem sem ele.':''),pc(c.esfApoiosPct)+(c.esfApoiosPct<c.apoiosEsfPct-1e-9?`<small>de ${pc(c.apoiosEsfPct)}</small>`:''))
       +li('Margem variável','O que os apoios não cobrem sai daqui.',pc(P.varUsada)+(c.margVarPct!=null?`<small>de ${pc(c.margVarPct)}</small>`:''))
       +(P.acima>1e-9?li('Fora dos apoios e da variável','Já não há margem que o cubra: sai do resultado do concessionário.',fmtPcLim(P.acima),'neg'):'')+'</div>':'';
+  // o desconto dos preços-limite lê-se como na plataforma: sem o APOIO que ela já desconta ao PVP (o preço em € é o mesmo)
+  const dTxt=x=>{if(!(P.apoioPlat>0))return 'Desconto de '+pc(x);const v=x-P.apoioPlat;return v>=-1e-9?'Desconto de '+pc(Math.max(0,v)):pc(-v)+' acima do PVP da plataforma';};
   const precos=`<div class="fm-esf-gt">Preços-limite</div><div class="fm-esf-g" role="list">`
-      +li('Sem esforço',`Desconto de ${pc(P.semEsfPct)}: fica dentro da margem fixa.`,fE0(P.precoSemEsf))
-      +(P.precoLimite!=null?li('Sem ir à chefia pelo esforço',`Desconto de ${pc(P.limPct)}: margem fixa + margem variável.`,fE0(P.precoLimite)):'')
-      +(P.precoCoberto!=null?li('Coberto por apoios e margem variável',`Desconto de ${pc(P.cobPct)}: abaixo deste preço já nada o cobre.`,fE0(P.precoCoberto)):'')+'</div>';
+      +li('Sem esforço',`${dTxt(P.semEsfPct)}: fica dentro da margem fixa.`,fE0(P.precoSemEsf))
+      +(P.precoLimite!=null?li('Sem ir à chefia pelo esforço',`${dTxt(P.limPct)}: margem fixa + margem variável.`,fE0(P.precoLimite)):'')
+      +(P.precoCoberto!=null?li('Coberto por apoios e margem variável',`${dTxt(P.cobPct)}: abaixo deste preço já nada o cobre.`,fE0(P.precoCoberto)):'')+'</div>';
   return`<section class="fm-esf${ab?' ab':''}" aria-labelledby="fm-esf-h">
     <button type="button" class="fm-esf-top" data-action="fm-esf-toggle" aria-expanded="${ab}" aria-controls="fm-esf-b">
       <span class="fm-esf-tit"><span class="fm-esf-h" id="fm-esf-h">Taxa de esforço</span><span class="fm-esf-sub">${estado}</span></span>
@@ -3665,6 +3677,7 @@ function fmPDF(){
   // barra do esforço com tons e padrões que se distinguem em cinzento.
   const c=fmCalc(),fm=S.fm||{},k=c.k,P=fmEsforcoPassos(c);
   const fE=n=>fmtEur(n,2),fE0=n=>fmtEur(n,0),p1=v=>fmtPc(v,1),p2=v=>fmtPc(v,2);
+  const semO=c.platSem.length?'o '+c.platSem.join(' e o '):'',semDo=c.platSem.length?'do '+c.platSem.join(' e do '):'';   // «o PAC e o APOIO», «do PAC e do APOIO»
   const iv=t=>t?'<span class="iva">'+(t==='c'?'c/IVA':'s/IVA')+'</span>':'';
   // t: só as exceções ao IVA do bloco; raw: valor para pôr as linhas a zero em cinzento (continuam todas lá)
   const lin=(l,p,v,cls,t,raw)=>{const cl=((cls||'')+(raw!=null&&Math.abs(raw)<0.005?' z':'')).trim();
@@ -3675,7 +3688,7 @@ function fmPDF(){
   let plat=lin('Modelo (já inclui ISV)','',fE(fmN('pvb')),'','',fmN('pvb'))+lin('Equipamento opcional','',fE(fmN('opc')),'','',fmN('opc'))+lin('Model and Options','',fE((c.base+c.isv)*k),'t');
   FM_PLAT2.forEach(([kk,l])=>plat+=linV(l,fmN(kk)));
   FM_DIV.forEach(([kk,l])=>plat+=linV('Diversos: '+l,fmN(kk)));
-  plat+=lin(c.pacC>0.004&&!c.pacTroca?'PVP com impostos, antes do PAC':'PVP com impostos (o da plataforma)','',fE(c.pvpTab),'t');
+  plat+=lin(c.platSem.length?'PVP com impostos, antes '+semDo:'PVP com impostos (o da plataforma)','',fE(c.pvpTab),'t');
   if(c.plat)plat+=lin('PVP confirmado na plataforma',Math.abs(c.difPlat)<=0.05?'✓ bate':'dif. '+fE(c.difPlat),fE(c.plat));
   const imp=lin('ISV','',fE(c.isv),'','',c.isv)+lin('SGPU','',fE(c.sgpu),'','',c.sgpu)+lin('IVA',p1(c.iva),'');
   let cus='';FM_INT.forEach(([kk,l])=>cus+=FM_SIVA.includes(kk)?lin(l,c.sivaPct[kk]!=null?p2(c.sivaPct[kk])+' do custo':'',fE(fmN(kk)),'','s',fmN(kk)):linV(l,fmN(kk)));
@@ -3692,7 +3705,7 @@ function fmPDF(){
   const tem=!!c.venda&&c.esforcoPct!=null;
   const esfSub=c.margFixaPct==null?'falta MG. FIXA':(c.margVarPct==null?'falta MG. VARIÁVEL':(c.aprovEsforco?'passa os '+p1(c.margVarPct)+': vai à chefia':'chefia acima de '+p1(c.margVarPct)));
   const resumo='<div class="kp">'
-    +cel('','PVP',c.pvpPlat?fmtU(fE0(c.pvpPlat)):'—',c.pacTroca?'BMSI trocado: o PAC não sai do PVP':(c.pacC>0.004?'já sem o PAC; '+esc(fE0(c.pvpTab))+' antes':'o da plataforma'))
+    +cel('','PVP',c.pvpPlat?fmtU(fE0(c.pvpPlat)):'—',c.platSem.length?'já sem '+semO+'; '+esc(fE0(c.pvpTab))+' antes'+(c.pacTroca?'; BMSI trocado: o PAC não sai do PVP':''):(c.pacTroca?'BMSI trocado: o PAC não sai do PVP':'o da plataforma'))
     +cel('hero','Valor proposto',c.venda?fmtU(fE0(c.venda)):'—',c.descCliPct!=null&&c.venda?(c.descCliPct>=0?'desconto ':'acima do PVP ')+p1(Math.abs(c.descCliPct)):'')
     +cel(c.venda&&c.margem<0?'neg':'','Margem',c.venda?fmtU(fE0(c.margem)):'—',c.venda?fmtPcLim(c.margemPct,0.005)+(c.aprovMargem?'; abaixo de '+p1(0.005):''):'')
     +cel('','Comissão',c.com==null?'—':fmtU(fE0(c.com)),esc(c.regraCurta||''))
@@ -3705,7 +3718,7 @@ function fmPDF(){
   const esfBloco=(tem&&P)?'<div class="esf"><div class="esf-h"><span class="esf-t">Taxa de esforço</span><span class="esf-d">tudo o que passa a margem fixa'+(c.margVarPct!=null?'; acima de '+p1(c.margVarPct)+' vai à chefia':'')+'</span></div>'
     +'<div class="barw"><div class="bar">'+P.seg.filter(x=>x[2]>1e-9).map(x=>'<span class="sg '+x[0]+'" style="width:'+(x[2]/P.tot*100).toFixed(2)+'%"></span>').join('')+'</div>'
     +(mk!=null?'<span class="mk" style="left:'+mk.toFixed(2)+'%"><span class="mkl">chefia</span></span>':'')+'</div>'
-    +'<div class="eq">'+e('Desconto ao cliente',p1(c.descCliPct))+op('+')+e('Custos do concessionário',p1(c.internosPct))+op('−')+e('Margem fixa',p1(c.margFixaPct),'','fx')+op('=')
+    +'<div class="eq">'+e('Desconto ao cliente',p1(c.descCliPct))+op('+')+(P.apoioPlat>0?e('APOIO no PVP',p1(P.apoioPlat))+op('+'):'')+e('Custos do concessionário',p1(c.internosPct))+op('−')+e('Margem fixa',p1(c.margFixaPct),'','fx')+op('=')
     +e('Esforço',fmtPcLim(c.esforcoPct,c.margVarPct),'tot'+(c.aprovEsforco?' neg':''))
     +'<div class="sep"></div>'+(c.apoiosEsfPct>1e-9?e('Apoios',p1(c.esfApoiosPct),'','ap'):'')+e('Margem variável',p1(P.varUsada)+(c.margVarPct!=null?' de '+p1(c.margVarPct):''),'','vr')+(P.acima>1e-9?e('Sem cobertura',fmtPcLim(P.acima),'neg','ac'):'')+'</div></div>':'';
   const aprov=(()=>{const fa=(S.fmFichas||[]).find(f=>S.fmFicha!=null&&String(f.id)===String(S.fmFicha));
@@ -4054,6 +4067,7 @@ function renderFichaMargem(){
   if(S.fm&&S.fm.modo!=='civa'){S.fm=fmParaCiva(S.fm);try{localStorage.setItem('bc_fm',JSON.stringify(S.fm));}catch(e){}}
   const c=fmCalc(),fm=S.fm||{},k=c.k;
   const fE=n=>fmtEur(n,2),fE0=n=>fmtEur(n,0),pc=n=>fmtPc(n,2),p1=n=>fmtPc(n,1);
+  const semO=c.platSem.length?'o '+c.platSem.join(' e o '):'',semDo=c.platSem.length?'do '+c.platSem.join(' e do '):'';   // «o PAC e o APOIO», «do PAC e do APOIO»
   const val=key=>{const v=fm[key];if(v==null||v==='')return'';return (typeof v==='number'&&!Number.isInteger(v))?String(Math.round(v*100)/100):esc(v);};
   const dp=key=>S.fmDoPdf&&S.fmDoPdf.keys&&S.fmDoPdf.keys.includes(key)?` fm-pdf" title="Lido da proposta ${esc(S.fmDoPdf.n||'')}`:'';
   const inE=(key,ph)=>`<div class="stock-eurwrap"><input class="stock-inp stock-num${dp(key)}" data-fm="${key}" type="number" step="0.01" value="${val(key)}" placeholder="${ph||'0'}"><span class="stock-eur2">€</span></div>`;
@@ -4063,7 +4077,7 @@ function renderFichaMargem(){
   const tr=(cls,a,b,cc)=>`<tr class="${cls||''}"><td class="fm-l">${a}</td><td class="fm-c">${b||''}</td><td class="fm-v">${cc||''}</td></tr>`;
   const lIn=(key,l,nota,t)=>tr('',esc(l)+tag(t||'c')+onde(nota),'',inE(key));
   const sep=(t,s)=>`<tr class="fm-sep"><td colspan="3">${t}${s?` <span>${s}</span>`:''}</td></tr>`;
-  const verif=!c.plat?'':(Math.abs(c.difPlat)<=0.05?'<span class="fm-ok-b">✓ bate com a plataforma</span>':`<span class="fm-ko-b" title="O desconto continua a ser calculado com o PVP da ficha. Confirma o número que escreveste ou os campos da ficha.">✗ diferença ${c.difPlat>0?'+':''}${fE(c.difPlat)}: confirma o número</span>`);
+  const verif=!c.plat?'':(Math.abs(c.difPlat)<=0.05?'<span class="fm-ok-b">✓ bate com a plataforma</span>':`<span class="fm-ko-b" title="O desconto continua a ser calculado com o PVP da ficha. Confirma o número que escreveste ou os campos da ficha.">✗ diferença ${c.difPlat>0?'+':''}${fE(c.difPlat)}: confirma o número</span><div class="fm-onde">a ficha calcula ${fE(c.pvpPlat)}${c.platSem.length?' (já sem '+semO+')':''}</div>`);
   const custoTxt=c.descCusto==null?'':(()=>{const v=c.descCusto*100,ab=v>0;return`<div class="fm-onde"><span class="fm-dc ${ab?'ab':'ac'}">${ab?'−':'+'}${Math.abs(v).toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})}% ${ab?'abaixo':'acima'} do custo</span></div>`;})();
   const fichasBarra=(()=>{if(!S.fmNeg||S.fmNeg==='novo')return'';const L=S.fmFichas||[];if(!L.length||L.some(f=>f.id==null))return'';   // sem fichas gravadas ou antes da migração: sem barra
     const neg=(S.records||[]).find(x=>String(x.id)===String(S.fmNeg))||{};const fechado=neg.status==='Carteira'||neg.status==='Retail';
@@ -4093,7 +4107,7 @@ function renderFichaMargem(){
     ${fmPropHTML()}
     ${fichasBarra}
     <div class="kpi-strip fm-kpis" aria-label="Resumo da ficha">
-      <div class="kpi-c"><span class="kpi-k">PVP</span><span class="kpi-v">${c.pvpPlat?fmtU(fE0(c.pvpPlat)):'—'}</span>${c.pacC>0.004&&!c.pacTroca?`<span class="kpi-s">já sem o PAC; ${fE0(c.pvpTab)} antes</span>`:''}</div>
+      <div class="kpi-c"><span class="kpi-k">PVP</span><span class="kpi-v">${c.pvpPlat?fmtU(fE0(c.pvpPlat)):'—'}</span>${c.platSem.length?`<span class="kpi-s">já sem ${semO}; ${fE0(c.pvpTab)} antes</span>`:''}</div>
       <div class="kpi-c"><span class="kpi-k">Valor proposto</span><span class="kpi-v">${c.venda?fmtU(fE0(c.venda)):'—'}</span>${c.descCliPct!=null&&c.venda?`<span class="kpi-s">${c.descCliPct>=0?'desconto':'acima do PVP'} ${p1(Math.abs(c.descCliPct))}</span>`:''}</div>
       <div class="kpi-c"><span class="kpi-k">Margem</span><span class="kpi-v ${c.venda&&c.margem<0?'neg':''}">${c.venda?fmtU(fE0(c.margem)):'—'}</span>${c.venda?`<span class="kpi-s">${fmtPcLim(c.margemPct,0.005)}${c.aprovacao?' · <b class="neg">precisa aprovação</b>':''}</span>`:''}</div>
       <div class="kpi-c"><span class="kpi-k">Comissão</span><span class="kpi-v pos">${c.com==null?'—':fmtU(fE0(c.com))}</span>${c.regraCurta?`<span class="kpi-s">${esc(c.regraCurta)}</span>`:''}</div>
@@ -4120,19 +4134,19 @@ function renderFichaMargem(){
         ${FM_PLAT2.map(([key,l])=>lIn(key,l,'')).join('')}
         ${tr('fm-grp','Diversos'+tag('c'),'',`<span class="fm-mut">${fE(c.diversos*k)}</span>`)}
         ${FM_DIV.map(([key,l])=>tr('fm-sub','<span class="fm-ind">'+esc(l)+'</span>'+tag('c'),'',inE(key))).join('')}
-        ${tr('fm-t','PVP (c/ impostos)'+tag('c')+onde(c.pacC>0.004&&!c.pacTroca?'modelo + opcionais + impostos + diversos, antes do PAC':'= o PVP que a plataforma mostra (sem apoios nem margens)'),'',`<b>${fE(c.pvpTab)}</b>`)}
-        ${c.pacC>0.004&&!c.pacTroca?tr('fm-t fm-plat','PVP na plataforma'+tag('c')+onde('a plataforma põe o PAC nos Diversos e mostra este PVP · daqui conta o desconto ao cliente'),'',`<b>${fE(c.pvpPlat)}</b>`):''}
+        ${tr('fm-t','PVP (c/ impostos)'+tag('c')+onde(c.platSem.length?'modelo + opcionais + impostos + diversos, antes '+semDo:'= o PVP que a plataforma mostra (sem apoios nem margens)'),'',`<b>${fE(c.pvpTab)}</b>`)}
+        ${c.platSem.length?tr('fm-t fm-plat','PVP na plataforma'+tag('c')+onde('a plataforma já desconta '+semO+' ao PVP e mostra este valor · daqui conta o desconto ao cliente'),'',`<b>${fE(c.pvpPlat)}</b>`):''}
         ${sep('Descontos e apoios',`(% sobre Model and Options sem IVA = ${fE(c.base)})`)}
-        ${c.dl.map(x=>tr(x.marg?'fm-marg':'',esc(x.l)+tag('c')+(x.marg?onde('margem do concessionário · não mexe no PVP'):'')+(x.k==='pac'?pacSugHTML(c)+(fmN('pac')>0||(S.fm||{}).pac_troca?`<label class="fm-pac-tr"><input type="checkbox" data-fm-chk="pac_troca"${(S.fm||{}).pac_troca?' checked':''}><span>O cliente trocou o BMSI por outra oferta (desconto, equipamento ou acessórios): o PAC fica como apoio da BMW e não sai do PVP</span></label>`:''):''),x.pct?inP(x.k+'_pct'):'',x.pct?`<span class="fm-neg">${fE(-x.valor*k)}</span>`:inE(x.k))).join('')}
+        ${c.dl.map(x=>tr(x.marg?'fm-marg':'',esc(x.l)+tag('c')+(x.marg?onde('margem do concessionário · não mexe no PVP'):'')+(x.k==='apoio'?onde('a plataforma já o desconta ao PVP: não é desconto ao cliente · conta para o esforço'):'')+(x.k==='pac'?pacSugHTML(c)+(fmN('pac')>0||(S.fm||{}).pac_troca?`<label class="fm-pac-tr"><input type="checkbox" data-fm-chk="pac_troca"${(S.fm||{}).pac_troca?' checked':''}><span>O cliente trocou o BMSI por outra oferta (desconto, equipamento ou acessórios): o PAC fica como apoio da BMW e não sai do PVP</span></label>`:''):''),x.pct?inP(x.k+'_pct'):'',x.pct?`<span class="fm-neg">${fE(-x.valor*k)}</span>`:inE(x.k))).join('')}
         ${tr('fm-t','DESC. TOTAL'+tag('c'),`<span class="fm-hint">${pc(c.descPct)}</span>`,`<b class="fm-neg">−${fE(c.desc*k)}</b>`)}
         ${tr('fm-dest','PVP com apoios'+tag('c')+onde('PVP menos os apoios da marca (PAC, protocolo, apoios…) · daqui conta o esforço'),'',`<b>${fE(c.pvpDesc)}</b>`)}
-        ${tr('fm-ver','<span class="fm-ver-l">Confirmar com a plataforma</span>'+tag('c')+(verif?`<div style="margin-top:3px">${verif}</div>`:onde('escreve o PVP que a plataforma mostra'+(c.pacC>0.004&&!c.pacTroca?' (já sem o PAC)':''))),'',inE('pvp_plat','PVP da BMW'))}
+        ${tr('fm-ver','<span class="fm-ver-l">Confirmar com a plataforma</span>'+tag('c')+(verif?`<div style="margin-top:3px">${verif}</div>`:onde('escreve o PVP que a plataforma mostra'+(c.platSem.length?' (já sem '+semO+')':''))),'',inE('pvp_plat','PVP da BMW'))}
         ${sep('Custos internos','— não aparecem na plataforma')}
         ${FM_INT.map(([key,l])=>FM_SIVA.includes(key)?tr('',esc(l)+tag('s')+onde('escreve-se sem IVA'),c.sivaPct[key]!=null?`<span class="fm-cpc" title="${esc(l)} com IVA a dividir pelo preço de custo">${(c.sivaPct[key]*100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})} %<small>do preço de custo</small></span>`:'',inE(key)):lIn(key,l,'')).join('')}
         ${tr('fm-t','PREÇO CUSTO'+tag('c'),'',`<b>${fE(c.custo)}</b>`)}
         ${sep('Venda','')}
         ${tr('fm-dest','Valor proposto de venda'+tag('c')+custoTxt,'',inE('preco_venda','preço acordado'))}
-        ${c.descCli!=null?tr('fm-dest','Desconto ao cliente'+tag('s')+onde(c.pacC>0.004&&!c.pacTroca?'o que a plataforma BMW mostra: sobre o PVP já sem o PAC':'o valor que a plataforma BMW mostra'),`<b>${(c.descCliPct*100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})} %</b>`,`<b>${c.descCli>0?'−':''}${fE(Math.abs(c.descCli))}</b>`):''}
+        ${c.descCli!=null?tr('fm-dest','Desconto ao cliente'+tag('s')+onde(c.platSem.length?'o que a plataforma BMW mostra: sobre o PVP já sem '+semO:'o valor que a plataforma BMW mostra'),`<b>${(c.descCliPct*100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})} %</b>`,`<b>${c.descCli>0?'−':''}${fE(Math.abs(c.descCli))}</b>`):''}
         ${tr('','Valor proposto'+tag('s'),'',fE(c.vendaS))}
         ${tr('fm-dest','Margem'+tag('s'),`<b>${pc(c.margemPct)}</b>`,`<b class="${c.margem<0?'fm-neg':''}">${fE(c.margem)}</b>`)}
         ${tr('fm-dest','Comissão'+onde(c.regraCom),'',`<b>${c.com==null?'—':fE(c.com)}</b>`)}
