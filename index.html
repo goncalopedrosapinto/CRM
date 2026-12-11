@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-10-c">
+<meta name="app-version" content="2026-12-11-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -647,7 +647,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .tbl-th:hover{color:var(--orange)}
 .tbl-th[data-dir="asc"]::after{content:' ▲';color:var(--orange);font-size:11px}
 .tbl-th[data-dir="desc"]::after{content:' ▼';color:var(--orange);font-size:11px}
-.tbl-tools{display:flex;gap:8px;align-items:center;margin:0 16px 6px}
+.tbl-tools{display:flex;gap:8px;align-items:center;margin:0 16px 6px}.tbl-tools.sem-q{justify-content:flex-end}
 .tbl-q{flex:1;max-width:320px;padding:6px 10px;border:1px solid var(--border2);border-radius:8px;font-size:12px;background:var(--surface);color:var(--text);font-family:inherit}
 .vtag{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;padding:0 4px;border-radius:5px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.3px;vertical-align:middle}
 .sa-tbl{min-width:640px}
@@ -2418,6 +2418,11 @@ body.a-gravar [data-action]{cursor:progress}
 .fin-visto:hover{border-color:var(--green)}.fin-visto.on{background:var(--green-bg);border-color:var(--green)}
 .fin-visto-linha{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .nt-wrap{display:flex;flex-direction:column;gap:12px}.nt-pad{padding:14px 16px}.nt-pad0{padding:0 16px}
+.eot-busca-c{position:relative}.eot-busca-c .sec-q{display:block;width:100%;min-width:0;order:0}
+.eot-busca-c .sec-q.tem{padding-right:76px!important}
+.eot-busca-c .btn{position:absolute;right:4px;top:4px;bottom:4px;min-height:0;padding:0 10px}
+.eot-busca.ve{padding:0 16px 10px}.eot-busca.fin{margin:0 0 10px}
+.seq-noutros.ve-noutros{margin:0 16px 12px}
 .nt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .nt-tit{font-size:16px;font-weight:800;color:var(--text)}.nt-tit2{font-size:14px;font-weight:800;color:var(--text);margin-top:6px}
 .nt-sub{font-size:12.5px;color:var(--text2);margin-top:3px;max-width:680px}
@@ -2759,7 +2764,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-10-c';
+const APP_VERSION='2026-12-11-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4461,7 +4466,7 @@ function renderFinanceiro(){
   const todos=S.eot||[];
   const cart=x=>x.no_mapa!==false&&eotCarteira(x);   // fim a mais de 12 meses: fora da lista até lá
   const noMapa=todos.filter(x=>x.no_mapa!==false&&!eotCarteira(x));const nCart=todos.filter(cart).length;
-  let L=F.prazo==='cart'?todos.filter(cart):(F.mapa==='1'?noMapa:todos.filter(x=>!cart(x)));
+  let L=F.prazo==='tudo'?todos.slice():(F.prazo==='cart'?todos.filter(cart):(F.mapa==='1'?noMapa:todos.filter(x=>!cart(x))));   // «tudo» só o põe «Ver tudo» da pesquisa: inclui a carteira e os que saíram do mapa
   const dd=x=>eotDias(x);
   if(F.prazo==='90')L=L.filter(x=>{const d=dd(x);return d!=null&&d>=0&&d<=90;});
   else if(F.prazo==='180')L=L.filter(x=>{const d=dd(x);return d!=null&&d>90&&d<=180;});
@@ -4469,11 +4474,15 @@ function renderFinanceiro(){
   else if(F.prazo==='fim')L=L.filter(x=>{const d=dd(x);return d!=null&&d<0;});
   if(F.fase)L=L.filter(x=>(x.fase||'Por contactar')===F.fase);
   if(F.resp==='_sem')L=L.filter(x=>!x.responsavel_id);else if(F.resp)L=L.filter(x=>String(x.responsavel_id)===F.resp);
+  // pesquisa: cliente, matrícula, modelo e n.º de contrato; as contagens dos separadores já a refletem
+  const q=(S.eotQ||'').trim();const achados=q?todos.filter(x=>eotProcura(x,q)):[];
+  if(q){const ach=new Set(achados);L=L.filter(x=>ach.has(x));}
   // separadores: o que precisa dos financeiros / o que já tem indicação / tudo
   const T=finTabAtual();const VA=finVistoAtivo();const EST=new Map(L.map(x=>[x,finIndEstado(x)]));
   const nPrec=L.filter(x=>FIN_PRECISA.includes(EST.get(x).k)).length,nTrat=L.filter(x=>EST.get(x).k==='tratado').length,nTodos=L.length;
   if(T==='precisa')L=L.filter(x=>FIN_PRECISA.includes(EST.get(x).k));else if(T==='tratados')L=L.filter(x=>EST.get(x).k==='tratado');
   L.sort((a,b)=>String(a.data_fim||'9999').localeCompare(String(b.data_fim||'9999')));
+  const nFora=q?achados.length-L.length:0;
   const n90=noMapa.filter(x=>{const d=dd(x);return d!=null&&d>=0&&d<=90;}).length;
   const n180=noMapa.filter(x=>{const d=dd(x);return d!=null&&d>90&&d<=180;}).length;
   const resT=L.reduce((a,x)=>a+(Number(x.residual)||0),0);
@@ -4511,20 +4520,22 @@ function renderFinanceiro(){
         <div class="kpi-c"><span class="kpi-k">Residual (lista abaixo)</span><span class="kpi-v">${fE(resT)}</span><span class="kpi-s">${L.length} contrato${L.length!==1?'s':''}</span></div>
       </div>
       ${VA?'':'<div class="mg-aviso" style="margin:0 0 10px">O visto de tratado ainda não está ativo: o chefe de vendas tem de correr o SQL «2026-10-24_eot_visto_financeiro» no Supabase. Até lá, conta como tratado o que já tem indicação vossa.</div>'}
+      ${eotBuscaHTML('fin')}
       <div class="vchips fin-tabs" role="tablist" aria-label="Indicações dos financeiros">
         <button class="vchip ${T==='precisa'?'on':''}" role="tab" aria-selected="${T==='precisa'}" data-action="fin-tab" data-t="precisa">Precisa de vocês <span>${nPrec}</span></button>
         <button class="vchip ${T==='tratados'?'on':''}" role="tab" aria-selected="${T==='tratados'}" data-action="fin-tab" data-t="tratados">Já tratados <span>${nTrat}</span></button>
         <button class="vchip ${T==='todos'?'on':''}" role="tab" aria-selected="${T==='todos'}" data-action="fin-tab" data-t="todos">Todos <span>${nTodos}</span></button>
       </div>
       <div class="seq-bar" style="margin-bottom:10px">
-        ${sel('prazo',[['','Próximos 12 meses'],['90','≤ 90 dias'],['180','91–180 dias'],['mais','181–365 dias'],['fim','Já terminaram'],...(nCart||F.prazo==='cart'?[['cart',`Em carteira: fim a mais de 12 meses (${nCart})`]]:[])])}
+        ${sel('prazo',[['','Próximos 12 meses'],['90','≤ 90 dias'],['180','91–180 dias'],['mais','181–365 dias'],['fim','Já terminaram'],...(nCart||F.prazo==='cart'?[['cart',`Em carteira: fim a mais de 12 meses (${nCart})`]]:[]),...(F.prazo==='tudo'?[['tudo','Todos, com a carteira']]:[])])}
         ${sel('fase',[['','Todas as fases'],...EOT_FASES.map(f=>[f,f])])}
         ${sel('resp',[['','Todos os responsáveis'],['_sem','Por atribuir'],...resps.map(id=>[id,vendName(id)||'?'])])}
         ${sel('mapa',[['1','Só no mapa atual'],['','Incluir os que saíram do mapa']])}
       </div>
-      ${L.length?`<div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable fin-tbl">
+      ${nFora?`<div class="seq-noutros"><span>🔎 Esta pesquisa também encontra <b>${nFora}</b> contrato${nFora!==1?'s':''} fora desta vista (separador, prazo, fase, responsável ou mapa).</span> <button class="btn btn-outline btn-sm" data-action="eot-q-tudo">Ver tudo</button></div>`:''}
+      ${L.length?`<div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable fin-tbl" data-sem-q="1">
         <thead><tr>${VA?'<th class="fin-visto-th">Tratado</th>':''}<th>Cliente</th><th>Mota</th><th>Fim</th><th style="text-align:right">Residual</th><th>Fase</th><th>Indicações</th><th>Responsável</th><th></th></tr></thead>
-        <tbody>${linhas}</tbody></table></div>`:(T==='precisa'&&nTodos?vazioHTML('check','Nada à vossa espera',VA?'Todas as EOTs desta lista têm o vosso visto ou estão fechadas. Vê em “Já tratados”.':'Todas as EOTs desta lista já têm indicação vossa ou estão fechadas. Vê em “Já tratados”.'):vazioHTML('inboxEmpty',todos.length?'Nada com estes filtros':'Ainda não há EOTs carregadas',todos.length?'Muda os filtros acima.':'O mapa é carregado pelo chefe de vendas.'))}
+        <tbody>${linhas}</tbody></table></div>`:(q?vazioHTML('inboxEmpty','Nada encontrado',`Nenhum contrato com «${esc(q)}» nesta vista. Confirma o nome, a matrícula, o modelo ou o n.º de contrato.`):T==='precisa'&&nTodos?vazioHTML('check','Nada à vossa espera',VA?'Todas as EOTs desta lista têm o vosso visto ou estão fechadas. Vê em “Já tratados”.':'Todas as EOTs desta lista já têm indicação vossa ou estão fechadas. Vê em “Já tratados”.'):vazioHTML('inboxEmpty',todos.length?'Nada com estes filtros':'Ainda não há EOTs carregadas',todos.length?'Muda os filtros acima.':'O mapa é carregado pelo chefe de vendas.'))}
       <div class="sec-nota">Contratos BMW Motorrad de Aveiro (inclui BMW Bank com concessionário responsável Aveiro), ordenados pela data de fim. Atualizado quando o chefe de vendas carrega o mapa. Com «Acrescentar contratos (Excel)» juntam-se os que faltam (por exemplo, o histórico desde 2023): os que já existem não são tocados e entram sem responsável. Os que terminam daqui a mais de 12 meses e ainda não têm responsável ficam em carteira e aparecem na lista quando faltar um ano; nessa altura são repartidos pelos vendedores.</div>
     </div></div></div></div>`;
 }
@@ -7017,6 +7028,8 @@ function notifModalHTML(c){const x=notifLista().find(y=>y.contrato===String(c));
   return`<div class="nt-modal">🔔 <span>Por responder: indicação de <b>${esc(x.ultimo.autor_nome||'—')}</b> ${esc(notifHa(x.ultimo.criado_em))}. Ao submeteres a resposta, sai das notificações.</span><button class="btn btn-outline btn-sm" data-action="nt-lido" data-c="${esc(x.contrato)}">Marcar como lida</button></div>`;}
 function notifView(){
   const L=notifLista();const desk=typeof Notification!=='undefined'?Notification.permission:'na';
+  // pesquisa (vendedor e financeiro; o chefe não a tem aqui): cliente, matrícula, modelo e n.º de contrato da EOT de cada indicação
+  const q=isAdmin()?'':(S.eotQ||'').trim();const LF=q?L.filter(x=>eotProcura(Object.assign({contrato:x.contrato},x.eot||{}),q)):L;
   const row=x=>{const u=x.ultimo,e=x.eot||{};const nImg=Array.isArray(u.imagens)?u.imagens.length:0;const txt=String(u.texto||'').trim();
     return`<div class="nt-row">
       <span class="conta-av nt-av">${esc(iniciais(u.autor_nome||'?'))}</span>
@@ -7028,10 +7041,12 @@ function notifView(){
   return`<div class="nt-wrap">
     <div class="nt-head"><div><div class="nt-tit">🔔 Notificações das EOTs${L.length?` <span class="sec-tab-n">${L.length}</span>`:''}</div>
       <div class="nt-sub">Indicações de outras pessoas que esperam por ti. Responder na EOT tira a notificação a toda a gente do teu lado; «Lido» tira só para ti.</div></div>
-      <div class="nt-hbtn">${L.length>1?'<button class="btn btn-outline btn-sm" data-action="nt-todas">Marcar todas como lidas</button>':''}
+      <div class="nt-hbtn">${L.length>1&&!q?'<button class="btn btn-outline btn-sm" data-action="nt-todas">Marcar todas como lidas</button>':''}
       ${desk==='default'?'<button class="btn btn-outline btn-sm" data-action="nt-desktop">🔔 Avisar-me no computador</button>':(desk==='granted'?'<span class="nt-ok">✓ Avisos no computador ligados</span>':'')}</div></div>
     ${S.notifLidas===null?'<div class="mg-aviso">Para usar «Lido» falta correr o SQL "2026-10-23_eot_notificacoes" no Supabase. As notificações já funcionam.</div>':''}
-    ${L.length?`<div class="nt-list">${L.map(row).join('')}</div>`:vazioHTML('check','Sem notificações por tratar','Quando alguém submeter uma indicação numa EOT que te diz respeito, aparece aqui.')}
+    ${isAdmin()?'':eotBuscaHTML()}
+    ${q&&LF.length?`<div class="seq-res" style="margin:0"><span><b>${LF.length}</b> de ${L.length} indicaç${L.length!==1?'ões':'ão'} para «${esc(q)}»</span></div>`:''}
+    ${LF.length?`<div class="nt-list">${LF.map(row).join('')}</div>`:(q&&L.length?vazioHTML('inboxEmpty','Nada encontrado','Nenhuma indicação por tratar com «'+esc(q)+'». Confirma o nome, a matrícula, o modelo ou o n.º de contrato.'):vazioHTML('check','Sem notificações por tratar','Quando alguém submeter uma indicação numa EOT que te diz respeito, aparece aqui.'))}
     ${isAdmin()?`<div class="nt-eq"><div class="nt-tit2">Equipa · à espera de resposta${eq.length?` <span class="sec-tab-n mut">${eq.length}</span>`:''}</div>
       <div class="nt-sub">Conversas em que a última indicação ainda não teve resposta nem foi marcada como lida por quem a devia tratar. A vermelho: há mais de 24 h.</div>
       ${eq.length?`<div class="nt-eqt">${eq.map(x=>{const u=x.ultimo,e=x.eot||{};const horas=(Date.now()-new Date(u.criado_em).getTime())/36e5;
@@ -8862,7 +8877,10 @@ function renderMinhasEot(){
   const filt=S.vEotF||'abertos';
   const longe=x=>{const d=eotDias(x);return x.no_mapa!==false&&!EOT_FECHO.includes(x.fase)&&d!=null&&d>EOT_JANELA;};   // fim a mais de 12 meses
   const nLonge=meus.filter(longe).length;
-  const lista=meus.filter(x=>filt==='todos'?true:(filt==='acao'?eotPrecisaAcao(x):(filt==='longe'?longe(x):(x.no_mapa!==false&&!EOT_FECHO.includes(x.fase)&&!longe(x)))));
+  const q=(S.eotQ||'').trim();
+  const naVista=x=>filt==='todos'?true:(filt==='acao'?eotPrecisaAcao(x):(filt==='longe'?longe(x):(x.no_mapa!==false&&!EOT_FECHO.includes(x.fase)&&!longe(x))));
+  const lista=meus.filter(x=>naVista(x)&&(!q||eotProcura(x,q)));
+  const nFora=q?meus.filter(x=>!naVista(x)&&eotProcura(x,q)).length:0;   // a pesquisa também encontra contratos noutras listas (Em aberto, Precisam de ação…)
   const nAcao=meus.filter(eotPrecisaAcao).length;
   const card=x=>`<div class="ve-card eot-card eot-click ${eotPrecisaAcao(x)?'eot-card-acao':''}" data-action="eot-abrir" data-c="${esc(x.contrato)}" tabindex="0" role="button">
       <div class="ve-top">
@@ -8882,9 +8900,11 @@ function renderMinhasEot(){
   <div class="content"><div style="padding:12px 0">
     ${S.eotErr?EOT_SQL_AVISO:''}
     <div class="nt-pad0">${notifBannerHTML()}</div>
+    ${eotBuscaHTML('ve')}
     <div class="ve-meses">${chip('abertos','Em aberto')}${chip('acao','⚠️ Precisam de ação'+(nAcao?' ('+nAcao+')':''))}${nLonge||filt==='longe'?chip('longe','Fim depois de 12 meses ('+nLonge+')'):''}${chip('todos','Todos')}</div>
-    <div class="ve-resumo"><b>${meus.length}</b> contrato${meus.length!==1?'s':''} atribuído${meus.length!==1?'s':''} a ti${nAcao?` · <b style="color:var(--red)">${nAcao}</b> precisam de ação`:''}</div>
-    ${lista.length?`<div class="ve-list">${lista.map(card).join('')}</div>`:'<div class="gpp-empty">Nada nesta lista.</div>'}
+    <div class="ve-resumo">${q?`<b>${lista.length}</b> resultado${lista.length!==1?'s':''} para «${esc(q)}»`:`<b>${meus.length}</b> contrato${meus.length!==1?'s':''} atribuído${meus.length!==1?'s':''} a ti${nAcao?` · <b style="color:var(--red)">${nAcao}</b> precisam de ação`:''}`}</div>
+    ${nFora?`<div class="seq-noutros ve-noutros"><span>🔎 Esta pesquisa também encontra <b>${nFora}</b> contrato${nFora!==1?'s':''} fora desta lista.</span> <button class="btn btn-outline btn-sm" data-action="v-eot-f" data-f="todos">Ver em Todos</button></div>`:''}
+    ${lista.length?`<div class="ve-list">${lista.map(card).join('')}</div>`:`<div class="gpp-empty">${q?`Nada encontrado para «${esc(q)}».`:'Nada nesta lista.'}</div>`}
     <div class="gpp-pend-desc" style="margin:0 16px 10px">Contratos BMW Bank que estão a terminar e que o chefe te atribuiu. O <b>residual</b> é o que o cliente tem de pagar ou refinanciar no fim — é a tua porta de entrada para propor retoma ou uma mota nova. Contactar com <b>6 meses</b> de antecedência; "precisa de ação" acende quando falta contactar a ≤ 180 dias ou quando a data da próxima ação chega.</div>
   </div></div></div></div>`;
 }
@@ -9026,6 +9046,17 @@ function appEscrever(app,html,mesmoEcra){
 function qNorm(v){return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
 function qTem(txt,q){const t=qNorm(txt),x=qNorm(q).trim();if(!x)return true;if(t.includes(x))return true;
   const c=x.replace(/[^a-z0-9]/g,'');return c.length>=3&&t.replace(/[^a-z0-9]/g,'').includes(c);}
+// ---- Pesquisa nas EOTs (vendedor: Contratos e Indicações; financeiro: lista e Avisos): cliente, matrícula, modelo e n.º de contrato ----
+// Várias palavras = todas têm de aparecer, por qualquer ordem, em qualquer destes campos («silva pacheco», «carmindo pacheco»).
+// Cada palavra usa o qTem: sem acentos nem maiúsculas, «ci86cj» encontra «CI-86-CJ» e «r1300» encontra «R 1300 GS». O texto é o mesmo nos separadores.
+function eotProcura(x,q){const termos=String(q==null?'':q).trim().split(/\s+/).filter(Boolean);if(!termos.length)return true;
+  const campos=[x&&x.cliente,x&&x.matricula,x&&x.modelo,x&&x.contrato];
+  return termos.every(t=>campos.some(c=>qTem(c,t)));}
+// o texto da pesquisa; quando acaba (Limpar, apagar tudo ou sair das EOTs), a vista que o «Ver tudo» alargou volta ao que era
+function eotQSet(v){S.eotQ=v;
+  if(!String(v).trim()&&S.eotQAnt){if(S.finF&&S.finF.prazo==='tudo'){S.finTab=S.eotQAnt.finTab;S.finF=S.eotQAnt.finF;}S.eotQAnt=null;}}
+function eotBuscaHTML(cls){const q=S.eotQ||'';
+  return`<div class="eot-busca${cls?' '+cls:''}"><div class="eot-busca-c"><input class="sec-q${q?' tem':''}" id="eot-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Procurar cliente, matrícula, modelo ou n.º de contrato…" aria-label="Procurar nas EOTs por cliente, matrícula, modelo ou número de contrato" value="${esc(q)}">${q?'<button type="button" class="btn btn-ghost btn-sm" data-action="eot-q-limpar" aria-label="Limpar a pesquisa">Limpar</button>':''}</div></div>`;}
 function focoCapturar(){
   const a=document.activeElement;if(!a||!a.closest||!a.closest('#app')||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return null;
   if(a.type==='checkbox'||a.type==='radio'||a.type==='file')return null;
@@ -10256,13 +10287,14 @@ function tblAplicar(){
     if(tbody.rows.length>=4){
       const host=tb.closest('.gpp-card')||tb.parentElement;
       if(host&&host.parentNode&&!(host.previousElementSibling&&host.previousElementSibling.classList&&host.previousElementSibling.classList.contains('tbl-tools'))){
-        const bar=document.createElement('div');bar.className='tbl-tools';
-        bar.innerHTML='<input class="tbl-q" placeholder="Pesquisar nesta tabela" aria-label="Pesquisar nesta tabela" data-tbl-q="'+k+'" value="'+esc((S.tblQ||{})[k]||'')+'"><button class="btn btn-dark btn-sm" data-action="tbl-csv" data-tk="'+k+'">⬇ CSV</button>';
+        const semQ=tb.dataset.semQ==='1';   // a lista já tem a sua barra de pesquisa (EOTs dos financeiros): fica só o CSV
+        const bar=document.createElement('div');bar.className='tbl-tools'+(semQ?' sem-q':'');
+        bar.innerHTML=(semQ?'':'<input class="tbl-q" placeholder="Pesquisar nesta tabela" aria-label="Pesquisar nesta tabela" data-tbl-q="'+k+'" value="'+esc((S.tblQ||{})[k]||'')+'">')+'<button class="btn btn-dark btn-sm" data-action="tbl-csv" data-tk="'+k+'">⬇ CSV</button>';
         host.parentNode.insertBefore(bar,host);
       }
     }
     const st=(S.tblSort||{})[k];if(st)tblOrdenar(tb,st.col,st.dir);
-    const q=(S.tblQ||{})[k];if(q)tblFiltrar(tb,q);
+    const q=(S.tblQ||{})[k];if(q&&tb.dataset.semQ!=='1')tblFiltrar(tb,q);
   });
 }
 // Tabelas -> cartões no telemóvel: cada célula recebe o nome da coluna (data-label)
@@ -12992,6 +13024,7 @@ function render0(){
   if(S.screen==='financeiro'&&S.me&&!isFinanceiro())S.screen=ecraInicial();
   if(S.screen==='notificacoes'&&S.me&&!isFinanceiro())S.screen=ecraInicial();
   if(S.screen==='vnotif'&&S.me&&!isVendedor())S.screen=ecraInicial();
+  if((S.eotQ||S.eotQAnt)&&!['veot','vnotif','financeiro','notificacoes'].includes(S.screen))eotQSet('');   // a pesquisa das EOTs não passa para outros ecrãs
   const fn=screens[S.screen];
   const mb=app.querySelector('.eotm-body'),mst=mb?mb.scrollTop:0;
   appEscrever(app,(typeof fn==='function'?(V_SHELL[S.screen]&&S.me&&!isAdmin()?vEnvolver(fn(),V_SHELL[S.screen]):fn()):fn)+(S.eotAberto&&S.me?eotModalHTML():'')+(S.negImgVer&&S.me&&!S.eotAberto?negImgLbHTML():'')+(S.me?novaVersaoHTML():''),ps===S.screen);
@@ -13037,6 +13070,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.seqf==='ref'){S.seqFora=Object.assign({},S.seqFora||{},{ref:el.value});return;}
     if(el.dataset&&el.dataset.seqV){S.seqVenda=Object.assign({},S.seqVenda||{},{[el.dataset.seqV]:el.value});if(el.dataset.seqV==='preco')seqPctSincronizar();if(el.dataset.seqV==='campanha'){const x=(S.stockEq||[]).find(y=>String(y.id)===String(S.seqVender));const r=document.getElementById('seq-pct-res');if(x&&r)r.innerHTML=seqPctRes(x,seqPctDe(x,S.seqVenda),S.seqVenda);}seqCalcAtualizar();return;}
     if(el.id==='sec-q'){S.secQ=el.value;const p=el.selectionStart;render();const n=document.getElementById('sec-q');if(n){n.focus();n.setSelectionRange(p,p);}return;}
+    if(el.id==='eot-q'){eotQSet(el.value);const p=el.selectionStart;render();const n=document.getElementById('eot-q');if(n){n.focus();n.setSelectionRange(p,p);}return;}
     if(el.id==='retail-mat-search'){
       S.retailMat=el.value;
       render();
@@ -13356,7 +13390,12 @@ function bindEvents(){
       case'reu-copiar':{const t=document.getElementById('reu-resumo');const txt=t?t.value:'';
         (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject(new Error('sem clipboard'))).then(()=>toast('Resumo copiado')).catch(()=>{if(t){t.focus();t.select();}toast('Seleciona o texto e copia com Ctrl+C.');});break;}
       case'fin-visto':finVistoAlternar(el.dataset.c);break;
-      case'fin-tab':{const t=el.dataset.t;try{localStorage.setItem('bm_fin_tab',t);}catch(e){}setState({finTab:t});break;}
+      case'fin-tab':{const t=el.dataset.t;try{localStorage.setItem('bm_fin_tab',t);}catch(e){}if(S.eotQAnt)S.eotQAnt.finTab=t;setState({finTab:t});break;}   // (com o «Ver tudo» ativo, o separador escolhido é o que fica ao acabar a pesquisa)
+      // «Limpar»: o campo com foco não é redesenhado (para não perder o teclado), por isso o texto apaga-se aqui; com rato, o foco volta ao campo depois do redesenho
+      case'eot-q-limpar':{const n=document.getElementById('eot-q');if(n)n.value='';eotQSet('');render();
+        setTimeout(()=>{const m=document.getElementById('eot-q');if(m&&window.matchMedia&&matchMedia('(pointer:fine)').matches)m.focus({preventScroll:true});},0);break;}
+      // «Ver tudo» (financeiro): separador Todos e todos os contratos (também a carteira e os que saíram do mapa), sem fase nem responsável, para aparecer tudo o que a pesquisa encontra; ao acabar a pesquisa volta a vista de antes
+      case'eot-q-tudo':if(!S.eotQAnt)S.eotQAnt={finTab:finTabAtual(),finF:Object.assign({},S.finF||{})};setState({finTab:'todos',finF:{prazo:'tudo',fase:'',resp:'',mapa:''}});break;
       case'nt-abrir':notifAbrir(el.dataset.c);break;
       case'nt-lido':notifMarcarLido([String(el.dataset.c)]);break;
       case'nt-todas':{const L=notifLista();if(L.length)confirmar(`Marcar as ${L.length} notificações como lidas?`).then(ok=>{if(ok)notifMarcarLido(L.map(x=>x.contrato));});break;}
