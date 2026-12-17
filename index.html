@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-17-a">
+<meta name="app-version" content="2026-12-17-b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2765,7 +2765,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-17-a';
+const APP_VERSION='2026-12-17-b';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -9538,7 +9538,7 @@ async function acordoCarregar(id){S.acordos=S.acordos||{};const k=String(id);if(
   try{const d=await supabaseApi('GET','/acordos_venda?negocio_id=eq.'+encodeURIComponent(id)+'&select=dados,updated_at');S.acordos[k]={dados:(d&&d[0]&&d[0].dados)||{},guardado:!!(d&&d[0])};}
   catch(e){const sem=/PGRST205|42P01|schema cache/i.test(String(e&&e.message));S.acordos[k]={dados:{},semTabela:sem,erro:sem?ACORDO_SEM_SQL:'Não consegui ler o acordo guardado: '+erroTexto(e)};}
   _acCarregando.delete(k);render();}
-function acordoEstado(t){S.acordoEstado=t;const e=document.getElementById('ac-est');if(e)e.textContent=t;}
+function acordoEstado(t){S.acordoEstado=t;['ac-est','fa-est'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=t;});}
 let _acT=null;
 function acordoAgendar(id){clearTimeout(_acT);const st=(S.acordos||{})[String(id)];if(st&&st.semTabela)return;acordoEstado('por gravar…');_acT=setTimeout(()=>acordoGravar(id),700);}
 async function acordoGravar(id){const st=(S.acordos||{})[String(id)];if(!st||st.semTabela)return false;const dados=Object.assign({},st.dados||{});
@@ -9628,6 +9628,7 @@ async function acordoDescarregar(id){
 // ===== Documentos emitidos: cada acordo / folha descarregado fica guardado tal como saiu (PDF no Storage + registo) =====
 const DOC_BUCKET='negocio-documentos';
 const DOC_SEM_SQL='Falta correr o SQL "2026-11-04_documentos_emitidos" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
+const DOC_SEM_SQL_FICHA='Falta correr o SQL "2026-12-17_ficha_avaliacao" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
 function docChave(id,tipo){return String(id)+'|'+tipo;}
 async function docsCarregar(id,tipo,forcar){S.docsEmit=S.docsEmit||{};const k=docChave(id,tipo);if(!forcar&&(S.docsEmit[k]!==undefined))return;S.docsEmit[k]=S.docsEmit[k]||null;
   try{const L=(await supabaseApi('GET','/documentos_emitidos?negocio_id=eq.'+encodeURIComponent(id)+'&tipo=eq.'+tipo+'&select=id,caminho,nome,criado_em,criado_por&order=criado_em.desc'))||[];S.docsEmit[k]={L};}
@@ -9644,7 +9645,7 @@ async function docGuardar(id,tipo,nome,bytes,dados){
   try{await storagePedido('POST',DOC_BUCKET,caminho,new Blob([bytes],{type:'application/pdf'}));
     await supabaseApi('POST','/documentos_emitidos',{negocio_id:Number(id),tipo,caminho,nome,dados});
     await docsCarregar(id,tipo,true);return {ok:true};}
-  catch(e){const m=String(e&&e.message||e);return {ok:false,erro:/2026-11-04_documentos_emitidos|PGRST205|42P01|schema cache/i.test(m)?DOC_SEM_SQL:'O PDF saiu, mas não ficou guardado no negócio: '+erroTexto(e)};}}
+  catch(e){const m=String(e&&e.message||e);return {ok:false,erro:/documentos_emitidos_tipo_check/i.test(m)?DOC_SEM_SQL_FICHA:(/2026-11-04_documentos_emitidos|PGRST205|42P01|schema cache/i.test(m)?DOC_SEM_SQL:'O PDF saiu, mas não ficou guardado no negócio: '+erroTexto(e))};}}
 async function docAbrir(docId,k){const st=(S.docsEmit||{})[k];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x){pdfJanelaFechar();return;}
   try{const r=await storagePedido('GET',DOC_BUCKET,x.caminho);docDescarregarBytes(await r.arrayBuffer(),x.nome);}
   catch(e){pdfJanelaFechar();toast('Não consegui abrir o documento: '+((e&&e.message)||e),'erro');}}
@@ -9726,6 +9727,84 @@ async function folhaDescarregar(id){
     docDescarregarBytes(bytes,folhaNomeFicheiro(r));
     const g=await docGuardar(r.id,'folha_negocio',folhaNomeFicheiro(r),bytes,{campos:folhaCampos(r),caixas:folhaCaixas(r)});
     S.acordoGerando=false;render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+folhaNomeFicheiro(r)):toast(g.erro,'erro'),450);}
+  catch(e){S.acordoGerando=false;render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
+// ===== Ficha de Avaliação Usados (só negócios com retoma): o PDF «BMW Motorrad Premium Selection» preenchido com a mota retomada =====
+// Mesma linha de acordos_venda (um por negócio), com as chaves fa_*. Modelo: docs/ficha-avaliacao.pdf (gerado por docs/fontes/ficha_avaliacao.py).
+// Só se grava o que se escreve no painel: a data, o avaliador, o valor e o resto por omissão seguem sempre o negócio.
+// O PDF descarregado fica guardado tal como saiu (documentos_emitidos, tipo ficha_avaliacao). O valor dado pelo comércio nunca entra.
+const FICHAAV_PDF='docs/ficha-avaliacao.pdf',FICHAAV_LOCAL='Aveiro';
+const FICHAAV_TIPOS=['Trail','Touring','Naked','Sport','Custom','Enduro','Scooter'];
+const FICHAAV_GRUPOS=[
+  ['Avaliação',[['fa_data','Data da avaliação','date'],['fa_avaliador','Avaliador'],['fa_avaliacao','Avaliação (€)','eur'],['fa_preco','Preço de compra (€)','eur'],['fa_previsao','Previsão de entrega']]],
+  ['Mota retomada',[['fa_marca','Marca'],['fa_versao','Versão'],['fa_tipo','Tipo de veículo','lista'],['fa_cilindrada','Cilindrada (cc)'],['fa_potencia','Potência (CV)'],
+    ['fa_combustivel','Combustível','sel',['','Gasolina','Elétrico','Outro']],['fa_origem','Origem','sel',['','Nacional','Importada']],
+    ['fa_reserva','Reserva de propriedade','sel',['','Sim','Não']],['fa_livro','Livro de revisões','sel',['','Sim','Não']]]],
+  ['Cliente',[['fa_crm','Nº CRM']]],
+  ['Equipamento',[['fa_outros','Outros','',true],['fa_opcionais','Opcionais','',true]]],
+  ['Observações',[['fa_observacoes','Observações','area']]]
+];
+function fichaAvElegivel(r){return !!r&&r.retoma==='Sim'&&(isAdmin()||(!!S.me&&r.vendedor_id===S.me.id));}
+function fichaAvHoje(){const h=new Date();return h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0');}
+function fichaAvData(v){return v?String(v).slice(0,10).split('-').reverse().join('/'):'';}
+// 14.500 escrito à portuguesa é catorze mil e quinhentos (o numPT leria 14,5)
+function fichaAvNum(v){const t=String(v==null?'':v).replace(/[€\s\u00a0]/g,'');if(!t)return null;
+  if(!t.includes(',')&&/^\d{1,3}(\.\d{3})+$/.test(t))return Number(t.replace(/\./g,''));return numPT(t);}
+function fichaAvEur(v){const n=fichaAvNum(v);return n==null?String(v==null?'':v).trim():acordoEur(n);}
+function fichaAvKm(v){const n=acordoNum(v);return n==null?'':acordoMil(Math.round(n));}
+// o avaliador é quem dá o valor da retoma: o chefe
+function fichaAvAvaliador(){if(isAdmin())return String((S.me&&S.me.nome)||'');const a=(S.perfisTodos||[]).find(p=>p.role==='admin');return a&&a.nome?String(a.nome):'';}
+function fichaAvDataMat(r){return r.retoma_data_matricula?fichaAvData(r.retoma_data_matricula):(r.retoma_ano!=null&&r.retoma_ano!==''?String(r.retoma_ano):'');}
+function fichaAvDefaults(r){const e=(typeof entOf==='function'&&entOf(r.id))||{};const v=fichaAvNum(r.retoma_valor);const eur=v==null?'':acordoEur(v);
+  return {fa_data:fichaAvHoje(),fa_avaliador:fichaAvAvaliador(),fa_avaliacao:eur,fa_preco:eur,fa_previsao:e.data_entrega?fichaAvData(e.data_entrega):'',
+    fa_marca:acordoMarca(r.retoma_modelo,''),fa_combustivel:'Gasolina',fa_origem:'Nacional'};}
+function fichaAvDados(r){const st=(S.acordos||{})[String(r.id)];return Object.assign({},fichaAvDefaults(r),(st&&st.dados)||{});}
+function fichaAvMat(r){return String(r.retoma_mat||'').trim().toUpperCase();}
+function fichaAvNomeFicheiro(r){const m=fichaAvMat(r).replace(/[\\/:*?"<>|]+/g,'-');const c=String(r.id_cliente||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);
+  return'Ficha de Avaliação'+(m?' '+m:(c?' '+c:''))+'.pdf';}
+function fichaAvFaltas(r){const f=[['id_cliente','Cliente'],['retoma_modelo','Modelo da retoma'],['retoma_mat','Matrícula da retoma'],['retoma_kms','Km da retoma']]
+    .filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
+  if(fichaAvNum(r.retoma_valor)==null)f.push('Valor dado ao cliente pela retoma');return f;}
+function fichaAvHTML(r){
+  if(String(S.fichaAvAberta)!==String(r.id))return'';
+  const st=(S.acordos||{})[String(r.id)];
+  if(st===undefined){acordoCarregar(r.id);return`<div class="gpp-card vd-form ac-box" id="fa-box"><div class="ac-load">A carregar a ficha…</div></div>`;}
+  const d=fichaAvDados(r);const faltas=fichaAvFaltas(r);
+  const inp=([k,lb,t,o])=>{const v=d[k]==null?'':d[k];const id='ac-'+k;
+    if(t==='area')return`<div class="vd-f" style="grid-column:1/-1"><label for="${id}">${lb}</label><textarea class="norma-inp" id="${id}" data-ac="${k}" rows="3" maxlength="600">${esc(v)}</textarea></div>`;
+    if(t==='sel')return`<div class="vd-f"><label for="${id}">${lb}</label><select class="norma-inp" id="${id}" data-ac="${k}">${o.map(x=>`<option value="${esc(x)}" ${String(v)===x?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></div>`;
+    return`<div class="vd-f"${o===true?' style="grid-column:1/-1"':''}><label for="${id}">${lb}</label><input class="norma-inp" id="${id}" data-ac="${k}"${t==='date'?' type="date"':(t==='eur'?' inputmode="decimal"':(t==='lista'?' list="fa-tipos" autocomplete="off"':''))}${t==='date'?'':' maxlength="200"'} value="${esc(v)}"></div>`;};
+  const deNeg=[['Cliente',r.id_cliente,1],['Morada',negMorada(r)],['Telemóvel',r.contacto],['Vendedor',nomePerfil(r.vendedor_id)],['Modelo da retoma',r.retoma_modelo,1],['Matrícula da retoma',fichaAvMat(r),1],
+    ['Ano / data de matrícula',fichaAvDataMat(r)],['Km',fichaAvKm(r.retoma_kms)?fichaAvKm(r.retoma_kms)+' km':'',1],['Cor',r.retoma_cor],['Valor dado ao cliente',negEur(r.retoma_valor),1]];
+  return`<div class="gpp-card vd-form ac-box" id="fa-box">
+    <div class="ac-top"><div><div class="vd-form-t">Ficha de Avaliação Usados</div><div class="vd-form-sub">BMW Motorrad Premium Selection · só para negócios com retoma. O que já está no negócio entra sozinho no PDF (para mudar, edita o negócio). Aqui escreves só o que é da ficha; fica guardado neste negócio. A avaliação e o preço de compra seguem o valor dado ao cliente até escreveres outro.</div></div><span class="ac-est" id="fa-est" aria-live="polite">${esc(S.acordoEstado||'')}</span></div>
+    ${st.erro?`<div class="mg-aviso" style="margin:0 0 10px">${esc(st.erro)}</div>`:''}
+    <div class="ac-neg">${deNeg.map(([l,v,obr])=>{const t=String(v==null?'':v).trim();return`<div><span>${l}</span><b class="${t||!obr?'':'ac-falta'}">${t?esc(t):(obr?'falta':'—')}</b></div>`;}).join('')}</div>
+    ${faltas.length?`<div class="ac-faltas"><span>Falta no negócio: <b>${esc(faltas.join(', '))}</b>.</span><button class="btn btn-outline btn-sm" data-action="open-edit">Editar negócio</button></div>`:''}
+    ${FICHAAV_GRUPOS.map(([g,campos])=>`<div class="ac-sec">${g}</div><div class="vd-grid">${campos.map(inp).join('')}</div>`).join('')}
+    <datalist id="fa-tipos">${FICHAAV_TIPOS.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist>
+    ${docsHTML(r,'ficha_avaliacao')}
+    <div class="ac-acts"><button class="btn btn-orange" data-action="fichaav-pdf" data-id="${esc(r.id)}"${S.acordoGerando?' disabled':''}>${S.acordoGerando?'A preparar o PDF…':'Gerar PDF'}</button><span class="ac-nome">${esc(fichaAvNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="fichaav-fechar">Fechar</button></div>
+  </div>`;
+}
+function fichaAvCampos(r){const d=fichaAvDados(r);const marca=String(d.fa_marca||'').trim();let modelo=String(r.retoma_modelo||'').trim();
+  if(marca&&modelo.toLowerCase().startsWith(marca.toLowerCase()+' '))modelo=modelo.slice(marca.length).trim();   // a marca já tem o seu campo
+  return {nome:r.id_cliente||'',n_crm:d.fa_crm||'',morada:negMorada(r),telemovel:r.contacto||'',
+    matricula:fichaAvMat(r),marca,modelo,versao:d.fa_versao||'',tipo_veiculo:d.fa_tipo||'',cilindrada:d.fa_cilindrada||'',potencia_cv:d.fa_potencia||'',
+    kms:fichaAvKm(r.retoma_kms),combustivel:d.fa_combustivel||'',data_matricula:fichaAvDataMat(r),cor:r.retoma_cor||'',origem:d.fa_origem||'',
+    eq_outros:d.fa_outros||'',eq_opcionais:d.fa_opcionais||'',observacoes:d.fa_observacoes||'',
+    valor_avaliacao:fichaAvEur(d.fa_avaliacao),preco_compra:fichaAvEur(d.fa_preco),avaliador:d.fa_avaliador||'',vendedor:nomePerfil(r.vendedor_id),
+    local_data:FICHAAV_LOCAL+(d.fa_data?', '+fichaAvData(d.fa_data):''),previsao_entrega:d.fa_previsao||''};}
+function fichaAvCaixas(r){const d=fichaAvDados(r);return {reserva_sim:d.fa_reserva==='Sim',reserva_nao:d.fa_reserva==='Não',livro_sim:d.fa_livro==='Sim',livro_nao:d.fa_livro==='Não'};}
+async function fichaAvDescarregar(id){
+  const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!fichaAvElegivel(r)){pdfJanelaFechar();return;}
+  // grava o que está por gravar (só o que se escreveu no painel; o resto segue sempre o negócio)
+  const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela&&Object.keys(st.dados||{}).some(k=>k.startsWith('fa_'))){clearTimeout(_acT);await acordoGravar(r.id);}
+  S.acordoGerando=true;render();
+  try{const campos=fichaAvCampos(r),caixas=fichaAvCaixas(r);
+    const bytes=await docBytes(FICHAAV_PDF,campos,caixas,['kms','valor_avaliacao','preco_compra'],'Ficha de Avaliação Usados'+(campos.matricula?' '+campos.matricula:''),['valor_avaliacao','preco_compra']);
+    docDescarregarBytes(bytes,fichaAvNomeFicheiro(r));
+    const g=await docGuardar(r.id,'ficha_avaliacao',fichaAvNomeFicheiro(r),bytes,{campos,caixas});
+    S.acordoGerando=false;render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+fichaAvNomeFicheiro(r)):toast(g.erro,'erro'),450);}
   catch(e){S.acordoGerando=false;render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
 // ===== Usadas › Desempenho: o que mudou desde que o chefe ficou responsável (só o chefe vê) =====
 // Vendas de usadas a clientes, stock herdado vs entradas novas, dias até vender, margem libertada real (a que o chefe
@@ -10391,6 +10470,7 @@ function renderDetail(){
     <button class="btn fm-btn-neg ${(S.fichasIdx||{})[String(r.id)]?'tem':''}" data-action="fm-negocio" data-id="${r.id}">🧮 Ficha de margem ${(S.fichasIdx||{})[String(r.id)]?`<span>· ${((S.fichasN||{})[String(r.id)]||1)>1?((S.fichasN||{})[String(r.id)])+' fichas'+((S.fichasVend||{})[String(r.id)]?' · vendida escolhida':''):'guardada'}</span>`:'<span>· criar</span>'}</button>
     ${acordoElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="acordo-abrir" data-id="${r.id}" aria-expanded="${String(S.acordoAberto)===String(r.id)}">📄 Acordo de venda <span>· PDF preenchido com este negócio</span></button>${acordoHTML(r)}`:''}
     ${folhaElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="folha-abrir" data-id="${r.id}" aria-expanded="${String(S.folhaAberta)===String(r.id)}">📋 Folha de Negócio <span>· PDF preenchido com este negócio</span></button>${folhaHTML(r)}`:''}
+    ${fichaAvElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="fichaav-abrir" data-id="${r.id}" aria-expanded="${String(S.fichaAvAberta)===String(r.id)}">🏍️ Ficha de Avaliação <span>· retoma · PDF preenchido com este negócio</span></button>${fichaAvHTML(r)}`:''}
     <div class="copy-actions">
       <button class="btn btn-copy" data-action="copy-matricula">📋 Pedido de matrícula</button>
       <button class="btn btn-copy" data-action="copy-venda">📋 Comunicação de venda</button>
@@ -11199,8 +11279,11 @@ function EXPORT_FOLHAS(){
     {nome:'Folhas de negócio',path:'/acordos_venda?select=*,baviera_control!inner(type)&baviera_control.type=in.(MN,MD)&order=negocio_id.asc',cols:[
       {c:'negocio_id',l:'Negócio ID'},{c:'dados',l:'Data',f:v=>((v||{})['fn_data']??'')},{c:'dados',l:'Nº proposta',f:v=>((v||{})['fn_proposta']??'')},{c:'dados',l:'Empresa',f:v=>((v||{})['fn_empresa']??'')},{c:'dados',l:'Consentimento RGPD',f:v=>((v||{})['fn_rgpd']??'')},{c:'dados',l:'Tipo de venda',f:v=>((v||{})['fn_tipo_venda']??'')},{c:'dados',l:'Origem',f:v=>((v||{})['fn_origem']??'')},{c:'dados',l:'Faturação',f:v=>((v||{})['fn_faturacao']??'')},{c:'dados',l:'Subvenção taxa',f:v=>((v||{})['fn_subvencao']??'')},{c:'dados',l:'Data emissão carta',f:v=>((v||{})['fn_data_carta']??'')},{c:'dados',l:'Matrícula viatura anterior',f:v=>((v||{})['fn_mat_anterior']??'')},{c:'dados',l:'Observações',f:v=>((v||{})['fn_observacoes']??'')},{c:'dados',l:'Financiamento',f:v=>FOLHA_FIN.filter(([k])=>(v||{})['fn_fin_'+k]).map(x=>x[1]).join(', ')},{c:'updated_at',l:'Atualizado',f:dt},{c:'updated_by',l:'Por',f:nome},
     ]},
+    {nome:'Fichas de avaliação',path:'/acordos_venda?select=*,baviera_control!inner(retoma)&baviera_control.retoma=eq.Sim&order=negocio_id.asc',onde:o=>Object.keys(o.dados||{}).some(k=>k.startsWith('fa_')),cols:[
+      {c:'negocio_id',l:'Negócio ID'},{c:'dados',l:'Data da avaliação',f:v=>((v||{})['fa_data']??'')},{c:'dados',l:'Avaliador',f:v=>((v||{})['fa_avaliador']??'')},{c:'dados',l:'Avaliação BMW Motorrad Premium Selection (€)',f:v=>((v||{})['fa_avaliacao']??'')},{c:'dados',l:'Preço de compra (€)',f:v=>((v||{})['fa_preco']??'')},{c:'dados',l:'Previsão de entrega',f:v=>((v||{})['fa_previsao']??'')},{c:'dados',l:'Marca',f:v=>((v||{})['fa_marca']??'')},{c:'dados',l:'Versão',f:v=>((v||{})['fa_versao']??'')},{c:'dados',l:'Tipo de veículo',f:v=>((v||{})['fa_tipo']??'')},{c:'dados',l:'Cilindrada (cc)',f:v=>((v||{})['fa_cilindrada']??'')},{c:'dados',l:'Potência (CV)',f:v=>((v||{})['fa_potencia']??'')},{c:'dados',l:'Combustível',f:v=>((v||{})['fa_combustivel']??'')},{c:'dados',l:'Origem',f:v=>((v||{})['fa_origem']??'')},{c:'dados',l:'Reserva de propriedade',f:v=>((v||{})['fa_reserva']??'')},{c:'dados',l:'Livro de Revisões de acordo com a marca',f:v=>((v||{})['fa_livro']??'')},{c:'dados',l:'Nº CRM',f:v=>((v||{})['fa_crm']??'')},{c:'dados',l:'Equipamento: outros',f:v=>((v||{})['fa_outros']??'')},{c:'dados',l:'Equipamento: opcionais',f:v=>((v||{})['fa_opcionais']??'')},{c:'dados',l:'Observações',f:v=>((v||{})['fa_observacoes']??'')},{c:'updated_at',l:'Atualizado',f:dt},{c:'updated_by',l:'Por',f:nome},
+    ]},
     {nome:'Documentos emitidos',path:'/documentos_emitidos?select=id,negocio_id,tipo,nome,caminho,criado_em,criado_por&order=criado_em.asc',cols:[
-      {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>v==='acordo_venda'?'Acordo de venda':(v==='folha_negocio'?'Folha de Negócio':v)},{c:'nome',l:'Ficheiro'},{c:'criado_em',l:'Emitido em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'caminho',l:'Caminho (Storage)'},
+      {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>v==='acordo_venda'?'Acordo de venda':(v==='folha_negocio'?'Folha de Negócio':(v==='ficha_avaliacao'?'Ficha de Avaliação':v))},{c:'nome',l:'Ficheiro'},{c:'criado_em',l:'Emitido em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'caminho',l:'Caminho (Storage)'},
     ]},
     {nome:'Retomas (valores dados)',path:'/retomas_valores?select=*&order=criado_em.asc,id.asc',cols:[
       {c:'id',l:'ID'},{c:'criado_em',l:'Data',f:dt},{c:'vendedor_id',l:'Vendedor',f:nome},{c:'cliente',l:'Cliente (registos antigos)'},{c:'matricula',l:'Matrícula'},{c:'modelo',l:'Modelo'},{c:'ano',l:'Ano'},{c:'kms',l:'Km'},{c:'extras',l:'Extras'},
@@ -11349,7 +11432,7 @@ async function exportarExcelTudo(){
       resumo.push([dfn.nome,'erro',erro]);
       continue;
     }
-    const arr=dados||[];
+    const arr=(dados||[]).filter(dfn.onde||(()=>true));
     const linhas=[dfn.cols.map(c=>c.l)];
     arr.forEach(o=>{
       linhas.push(dfn.cols.map(c=>{
@@ -13534,6 +13617,10 @@ function bindEvents(){
       case'folha-abrir':{const id=el.dataset.id;const fecha=String(S.folhaAberta)===String(id);S.folhaAberta=fecha?null:id;S.acordoEstado='';render();
         if(!fecha)setTimeout(()=>{const b=document.getElementById('fn-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
       case'folha-fechar':S.folhaAberta=null;render();break;
+      case'fichaav-abrir':{const id=el.dataset.id;const fecha=String(S.fichaAvAberta)===String(id);S.fichaAvAberta=fecha?null:id;S.acordoEstado='';render();
+        if(!fecha)setTimeout(()=>{const b=document.getElementById('fa-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
+      case'fichaav-fechar':S.fichaAvAberta=null;render();break;
+      case'fichaav-pdf':if(!S.acordoGerando)pdfJanelaAbrir();fichaAvDescarregar(el.dataset.id);break;
       case'dz-pdf':dzPDF();break;
       case'folha-pdf':if(!S.acordoGerando)pdfJanelaAbrir();folhaDescarregar(el.dataset.id);break;
       case'doc-abrir':pdfJanelaAbrir();docAbrir(el.dataset.doc,el.dataset.k);break;

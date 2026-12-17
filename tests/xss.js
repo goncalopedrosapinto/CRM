@@ -27,7 +27,7 @@ function linhas(tab,uid){
     }
     if(tab==='profiles'){r.id=TEAM[k][0];r.role=TEAM[k][1];r.linha='motorrad';}
     if(tab==='eot_contratos'){r.contrato=MODO==='A'?String(900+k):tag('eot_contratos.contrato')+k;if(k%2)r.origem='manual';} // metade criados à mão
-    if(tab==='acordos_venda')r.dados=Object.fromEntries(['data_acordo','viatura_marca','viatura_cor','viatura_kms','viatura_data_matricula','empresa_nome','empresa_nif','empresa_morada','empresa_cp','empresa_telefone','empresa_email','retoma_marca','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','sinal_numerario','sinal_cheque','sinal_transferencia','sinal_mb','forma_pagamento','observacoes','fn_proposta','fn_empresa','fn_rgpd','fn_tipo_venda','fn_origem','fn_faturacao','fn_subvencao','fn_mat_anterior','fn_observacoes'].map(c=>[c,tag('acordos_venda.dados.'+c)]));
+    if(tab==='acordos_venda')r.dados=Object.fromEntries(['data_acordo','viatura_marca','viatura_cor','viatura_kms','viatura_data_matricula','empresa_nome','empresa_nif','empresa_morada','empresa_cp','empresa_telefone','empresa_email','retoma_marca','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','sinal_numerario','sinal_cheque','sinal_transferencia','sinal_mb','forma_pagamento','observacoes','fn_proposta','fn_empresa','fn_rgpd','fn_tipo_venda','fn_origem','fn_faturacao','fn_subvencao','fn_mat_anterior','fn_observacoes','fa_data','fa_avaliador','fa_avaliacao','fa_preco','fa_previsao','fa_marca','fa_versao','fa_tipo','fa_cilindrada','fa_potencia','fa_combustivel','fa_origem','fa_reserva','fa_livro','fa_crm','fa_outros','fa_opcionais','fa_observacoes'].map(c=>[c,tag('acordos_venda.dados.'+c)]));
     if(tab==='fichas_margem'){const est=k%3;if(est!==0){r.aprovada_em=null;r.aprovada_por=null;}if(est!==1){r.recusada_em=null;r.recusada_por=null;r.recusa_motivo=null;}} // aprovada / não aprovada / à espera
     out.push(r);}
   return out;
@@ -110,6 +110,14 @@ const PERIGO=/logout|sair|delete|apagar|remover|eliminar|reset|limpar|fechar-ses
       await p.waitForTimeout(300);await scan(p,'detail/folha');
       console.error(role,'folha: painel',await p.evaluate(()=>{const e=document.getElementById('fn-box');return e?((e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto, '+[...e.querySelectorAll('input,textarea,select')].filter(i=>/<x\d+>/.test(i.value)).length+' campos com marcador, campos PDF '+((window.__folhaCampos||'').match(/<x\d+>/g)||[]).length):'não abriu';}).catch(()=>'?'));
       await p.evaluate(()=>{S.folhaAberta=null;Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}
+    // Ficha de Avaliação da retoma (chefe e vendedor): painel aberto num negócio com retoma, com os dados do negócio e da ficha marcados
+    if(role==='admin'||role==='vendedor'){await p.evaluate(async()=>{const ini={screen:S.screen,gppSec:S.gppSec,selected:S.selected};
+        const r0=(S.records||[]).find(x=>fichaAvElegivel(x))||Object.assign({},(S.records||[])[0]||{id:1},{type:'MN',vendedor_id:S.me.id});const r=Object.assign({},r0,{retoma:'Sim'});
+        S.acordos=null;S.acordoAberto=null;S.folhaAberta=null;S.fichaAvAberta=r.id;await acordoCarregar(r.id);setState({screen:'detail',selected:r,openGroups:{INFO:true}});window.__ini=ini;
+        window.__faCampos=Object.values(fichaAvCampos(r)).join('|');}).catch(e=>erros.push(role+' ficha de avaliação: '+String(e.message).slice(0,120)));
+      await p.waitForTimeout(300);await scan(p,'detail/ficha de avaliação');
+      console.error(role,'ficha de avaliação: painel',await p.evaluate(()=>{const e=document.getElementById('fa-box');return e?((e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto, '+[...e.querySelectorAll('input,textarea,select')].filter(i=>/<x\d+>/.test(i.value)).length+' campos com marcador, campos PDF '+((window.__faCampos||'').match(/<x\d+>/g)||[]).length):'não abriu';}).catch(()=>'?'));
+      await p.evaluate(()=>{S.fichaAvAberta=null;Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}
     // varrimento: cada ação visível uma vez a partir do ecrã inicial, depois passeio aleatório
     const inicio=await p.evaluate(()=>JSON.stringify({screen:S.screen,gppSec:S.gppSec}));
     const acoes=async()=>p.evaluate((perigo)=>{const re=new RegExp(perigo,'i');return [...document.querySelectorAll('[data-action]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!re.test(e.dataset.action);}).map((e,i)=>{e.setAttribute('data-xi',i);return {i,a:e.dataset.action,sig:e.dataset.action+'|'+(e.dataset.sec||e.dataset.s||e.dataset.tab||e.dataset.status||'')};});},PERIGO.source);
