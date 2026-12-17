@@ -45,6 +45,7 @@ jobs:
       - run: npm run ecras
       - run: npm run esforco
       - run: npm run pdf
+      - run: npm run retomafim
       - run: npm run navegacao
       - run: npm run fichas
       - run: npm run recusar

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-11-a">
+<meta name="app-version" content="2026-12-17-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -760,6 +760,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .fm-pvp2 .fm-onde{color:#3B5BA9}
 .fm-ver td{background:#F8FAFC}
 .fm-ver-l{font-size:12px;font-weight:700;color:var(--text2)}
+.fm-tbl tr.fm-ret-fim td{font-size:12px;color:var(--text2);text-align:right;border-bottom:0}.fm-ret-fim b{color:var(--text);font-weight:800}
 .fm-aprov.ok{background:var(--green-bg);border-color:var(--green);color:var(--green)}
 .fm-fichas{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .fm-fichas-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fm-fichas-t{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;margin-right:2px}
@@ -2764,7 +2765,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-11-a';
+const APP_VERSION='2026-12-17-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3681,6 +3682,30 @@ function fmEsforcoHTML(c,pc,fE0){
     <div class="fm-esf-b" id="fm-esf-b"${ab?'':' hidden'}>${contas}${precos}<p class="fm-esf-pe">Percentagens sobre Modelo + Opcionais sem IVA. Só a margem fixa não é esforço.</p></div>
   </section>`;}
 function fmAprovTxt(c){return[c.aprovMargem?`margem de ${fmtPcLim(c.margemPct,0.005)}, abaixo do mínimo de ${fmtPc(0.005,1)}`:'',c.aprovEsforco?`esforço de ${fmtPcLim(c.esforcoPct,c.margVarPct)}, acima da margem variável de ${fmtPc(c.margVarPct,1)}`:''].filter(Boolean).join(' e ');}
+// ---- Retoma no fim da ficha (pedido do chefe, 17/12/2026): só informativa, não entra na margem nem na comissão ----
+// Valor proposto de venda (c/IVA) − retoma = o que o cliente paga a mais: «Sua moto mais 5 000 €» (30 000 € − 25 000 €).
+// Cada ficha tem o seu valor (a retoma de uma mota em stock vale mais do que a de uma encomenda); se estiver vazio, vale o
+// «valor dado ao cliente pela retoma» do negócio (quando o negócio tem retoma). Ficha solta: só o que está escrito na ficha.
+function fmRetoma(c){
+  const fm=S.fm||{},id=S.fmNeg;
+  const r=!id?null:(id==='novo'?(S.form||null):((S.records||[]).find(x=>String(x.id)===String(id))||null));
+  const negSim=!!r&&r.retoma==='Sim';
+  const nNeg=negSim?numPT(String(r.retoma_valor==null?'':r.retoma_valor)):null;
+  const negValor=nNeg!=null&&nNeg>0.004?nNeg:null;                 // o do negócio
+  const proprio=fm.retoma_valor!=null&&String(fm.retoma_valor).trim()!=='';   // escrito nesta ficha
+  const valor=proprio?(fmN('retoma_valor')>0.004?fmN('retoma_valor'):null):negValor;
+  const venda=c&&c.venda>0.004?c.venda:null;
+  const dif=valor!=null&&venda!=null?venda-valor:null;
+  const e=n=>fmtEur(n,Math.abs(n-Math.round(n))<0.005?0:2);        // sem cêntimos quando é redondo
+  const final=dif==null?'':(dif>0.004?'Sua moto mais '+e(dif):(dif<-0.004?'Sua moto e recebe '+e(-dif):'Sua moto, sem diferença a pagar'));
+  const doNegocio=!proprio&&valor!=null;
+  const dica=doNegocio?'do negócio · escreve aqui para usar outro valor'
+    :(proprio&&valor!=null&&negValor!=null&&Math.abs(negValor-valor)>0.004?'no negócio: '+e(negValor)
+    :(!proprio&&negSim&&negValor==null?'o negócio tem retoma, ainda sem valor':''));
+  return {valor,venda,dif,final,doNegocio,negValor,dica,e,
+    ph:doNegocio?String(Math.round(valor*100)/100):'valor da retoma',
+    linha:valor==null?'':(venda!=null?'Valor proposto de venda '+e(venda)+' − retoma '+e(valor)+' = <b>'+final+'</b>':'Retoma <b>'+e(valor)+'</b>')};
+}
 // O PDF cabe numa folha A4 e as assinaturas ficam sempre no fundo da folha (zonas fixas: as fichas arquivadas ficam iguais).
 // Corre dentro da janela do PDF (e daqui, antes de imprimir, já com a letra carregada).
 function fmPdfAjustar(d){var b=d&&d.body;if(!b||!b.style)return;var util=279*96/25.4-4;
@@ -3690,7 +3715,7 @@ const FM_PDF_FONTE='fonts/inter-latin-opsz.woff2';   // Inter (SIL OFL 1.1), alo
 function fmPDF(){
   // Pensado para uma laser a preto e branco: hierarquia por tamanho e peso, um só fundo vermelho (o aviso, com contorno),
   // barra do esforço com tons e padrões que se distinguem em cinzento.
-  const c=fmCalc(),fm=S.fm||{},k=c.k,P=fmEsforcoPassos(c);
+  const c=fmCalc(),fm=S.fm||{},k=c.k,P=fmEsforcoPassos(c),RT=fmRetoma(c);
   const fE=n=>fmtEur(n,2),fE0=n=>fmtEur(n,0),p1=v=>fmtPc(v,1),p2=v=>fmtPc(v,2);
   const semO=c.platSem.length?'o '+c.platSem.join(' e o '):'',semDo=c.platSem.length?'do '+c.platSem.join(' e do '):'';   // «o PAC e o APOIO», «do PAC e do APOIO»
   const iv=t=>t?'<span class="iva">'+(t==='c'?'c/IVA':'s/IVA')+'</span>':'';
@@ -3766,6 +3791,7 @@ function fmPDF(){
    +'table.r{width:100%;border-collapse:collapse;font-size:10.5px}table.r td{padding:3.2px 0;border-bottom:1px solid #e5e5ea;vertical-align:baseline}td.num{text-align:right;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}td.pct{color:#6e6e73;font-size:9.5px}'
    +'tr.z td.num{color:#aeaeb2}tr.t td{font-weight:700;border-bottom-color:#aeaeb2}tr.big td{font-size:13px;font-weight:700;padding:5px 0}tr.big td:first-child{white-space:nowrap}tr.big td.pct{font-size:9.5px;font-weight:500}tr.neg td.num{color:#c4001a}'
    +'.sub{font-size:9.5px;font-weight:400;color:#6e6e73;white-space:normal;margin-top:1px}.iva{font-size:9.5px;font-weight:400;color:#8e8e93;margin-left:4px}.nota{font-size:9.5px;color:#6e6e73}'
+   +'.ret{margin-top:3px}.ret b{color:#1d1d1f;font-weight:700}'
    +'.ass{margin-top:auto;padding-top:14px;page-break-inside:avoid}.ass-t{font-size:12px;font-weight:700;letter-spacing:-.01em}.ass-g{display:flex;gap:24px}.ass-g>div{flex:1;font-size:9.5px;color:#6e6e73}.ln{border-bottom:1px solid #1d1d1f;height:40px;margin-bottom:4px}';
   const vend=S.me&&S.me.nome?esc(S.me.nome):'';
   let html='<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Ficha de margem'+(fm.modelo?' — '+esc(fm.modelo):'')+'</title><style>'+css+'</style></head><body>'
@@ -3776,6 +3802,7 @@ function fmPDF(){
    +'<div class="cols"><div class="col">'+blk('Como na plataforma','com IVA',plat)+blk('Impostos','sem IVA',imp)+blk('Custos do concessionário','com IVA, não estão na plataforma',cus)+'</div>'
    +'<div class="col">'+blk('Descontos e apoios','com IVA; % sobre '+fE(c.base),des)+blk('Venda','sem IVA',ven)+'</div></div>'
    +'<div class="nota">As % dos descontos e apoios são sobre o Model and Options sem IVA. A margem e a comissão são calculadas sem IVA. Linhas a cinzento estão a zero.</div>'
+   +(RT.linha?'<div class="nota ret">'+RT.linha+'</div>':'')
    +'<div class="ass"><div class="ass-t">'+(c.aprovacao?'Aprovação da chefia (obrigatória)':'Aprovação da chefia')+'</div>'
    +'<div class="ass-g"><div><div class="ln"></div>Chefe de Vendas</div><div><div class="ln"></div>Data</div><div><div class="ln"></div>Vendedor</div></div></div>'
    +'<script>(function(){var f='+fmPdfAjustar.toString()+';f(document);try{document.fonts.ready.then(function(){f(document);});}catch(e){}})();<\/script>'
@@ -4080,7 +4107,7 @@ async function fmLimpar(){
   S.fm={natureza:'MN',iva:23,modo:'civa',fv:2};try{localStorage.removeItem('bc_fm');}catch(e){}render();}
 function renderFichaMargem(){
   if(S.fm&&S.fm.modo!=='civa'){S.fm=fmParaCiva(S.fm);try{localStorage.setItem('bc_fm',JSON.stringify(S.fm));}catch(e){}}
-  const c=fmCalc(),fm=S.fm||{},k=c.k;
+  const c=fmCalc(),fm=S.fm||{},k=c.k,RT=fmRetoma(c);
   const fE=n=>fmtEur(n,2),fE0=n=>fmtEur(n,0),pc=n=>fmtPc(n,2),p1=n=>fmtPc(n,1);
   const semO=c.platSem.length?'o '+c.platSem.join(' e o '):'',semDo=c.platSem.length?'do '+c.platSem.join(' e do '):'';   // «o PAC e o APOIO», «do PAC e do APOIO»
   const val=key=>{const v=fm[key];if(v==null||v==='')return'';return (typeof v==='number'&&!Number.isInteger(v))?String(Math.round(v*100)/100):esc(v);};
@@ -4165,6 +4192,9 @@ function renderFichaMargem(){
         ${tr('','Valor proposto'+tag('s'),'',fE(c.vendaS))}
         ${tr('fm-dest','Margem'+tag('s'),`<b>${pc(c.margemPct)}</b>`,`<b class="${c.margem<0?'fm-neg':''}">${fE(c.margem)}</b>`)}
         ${tr('fm-dest','Comissão'+onde(c.regraCom),'',`<b>${c.com==null?'—':fE(c.com)}</b>`)}
+        ${sep('Retoma','— só para ler: não entra na margem nem na comissão')}
+        ${tr('fm-ret','Valor da retoma'+onde(RT.dica),'',inE('retoma_valor',RT.ph))}
+        ${RT.linha?`<tr class="fm-ret-fim"><td colspan="3">${RT.linha}</td></tr>`:''}
       </tbody></table>
     </div>
     <div class="gpp-pend-desc" style="margin:0 16px 16px">Escreve os valores <b>com IVA</b>, tal como aparecem na plataforma BMW. Só o ISV, o SGPU (painel direito), a Comparticipação e a Subvenção Concessionário são sem IVA. A margem e a comissão são calculadas sem IVA. A ficha fica guardada neste dispositivo; usa <b>⬇ PDF</b> para anexar ao negócio.</div>
