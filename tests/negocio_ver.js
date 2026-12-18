@@ -63,6 +63,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const erros=[],dialogos=[];const T={};
  const abrir=async(quem,o)=>{o=o||{};const ctx=await b.newContext(Object.assign({viewport:o.vp||{width:1440,height:900},colorScheme:o.tema==='escuro'?'dark':'light',acceptDownloads:true},o.movel?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{},o.reduzir?{reducedMotion:'reduce'}:{}));
   await ctx.addInitScript(([t,tm])=>{try{localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);}catch(e){}},[jwt(quem),o.tema||'claro']);
+  await ctx.addInitScript(()=>{const o=URL.createObjectURL.bind(URL);URL.createObjectURL=bl=>{if(bl&&bl.type==='application/pdf')window.__ultimoPdf=bl;return o(bl);};});   // guarda o último PDF entregue à janela (o Chromium da CI não tem leitor de PDF e descarrega-o em vez de o mostrar)
   await ctx.route('**/*',rota(quem));const p=await ctx.newPage();p.on('pageerror',e=>erros.push(quem+': '+e.message));p.on('dialog',d=>{dialogos.push(d.message());d.dismiss().catch(()=>{});});
   await p.goto(`http://localhost:${PORTA}/`);
   await p.waitForFunction(()=>typeof S!=='undefined'&&S.me&&S.screen&&S.screen!=='loading',null,{timeout:30000}).catch(()=>{});await p.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});await p.waitForTimeout(1200);return {ctx,p};};
@@ -149,7 +150,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  T.retoma2=T.c2.retoma;
  await p.evaluate(()=>setState({screen:'detail',selected:S.records.find(r=>r.id===1)}));await p.waitForTimeout(600);
  // Editar a partir do ver abre o formulário por tópicos com o mesmo negócio, e Voltar regressa ao ver
- await p.click('#app .hdr [data-action="open-edit"]');await p.waitForTimeout(500);
+ await p.click('#app .hdr [data-action="open-edit"]');await p.waitForFunction(()=>S.screen==='edit',null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);
  T.editar={ecra:await p.evaluate(()=>S.screen),ne:await p.evaluate(()=>!!document.querySelector('#app .ne:not(.ne-ver)')),nome:await p.inputValue('[data-field="id_cliente"]')};
  await p.evaluate(()=>setState({screen:'detail',selected:S.records.find(r=>r.id===1)}));await p.waitForTimeout(500);
  // apagar: pede confirmação dentro do ecrã (o chefe), «Não» desiste e nada é enviado
@@ -176,18 +177,21 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  await p.waitForFunction(()=>!S._docnAtivo&&!Object.values(S.docnEst||{}).some(e=>e&&(e.fase==='comprimir'||e.fase==='guardar')),null,{timeout:60000});await p.waitForTimeout(500);
  T.carregou={ecra:await p.evaluate(()=>S.screen),linha:await linhaDoc(p,'comprovativo_morada'),objetos:[...est.obj.keys()],docs:est.docs.map(x=>x.tipo+':'+x.negocio_id+':'+x.criado_por),resumo:(await docsDoTopico(p)).res,tudoOff:(await docsDoTopico(p)).tudoOff};
  // abrir e descarregar a partir do ecrã de ver
- const [pop]=await Promise.all([p.context().waitForEvent('page',{timeout:15000}),p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-abrir"]')]);await p.waitForTimeout(400);T.abriu={url:pop.url().slice(0,5)};await pop.close().catch(()=>{});
+ await p.evaluate(()=>{window.__ultimoPdf=null;});
+ const [pop]=await Promise.all([p.context().waitForEvent('page',{timeout:15000}),p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-abrir"]')]);
+ for(let i=0;i<150;i++){if(await p.evaluate(()=>!!window.__ultimoPdf))break;await p.waitForTimeout(100);}   // a janela abre em branco e só depois recebe o PDF; não se mede o endereço dela porque o Chromium da CI não tem leitor de PDF e descarrega-o em vez de o mostrar
+ T.abriu=await p.evaluate(async()=>({modo:S.pdfModo,pdf:window.__ultimoPdf?new TextDecoder().decode(new Uint8Array(await window.__ultimoPdf.arrayBuffer()).slice(0,5)):''}));await pop.close().catch(()=>{});
  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-baixar"]')]);T.baixou={nome:dl.suggestedFilename(),pdf:fs.readFileSync(await dl.path()).slice(0,5).toString()};
  const [dz]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#ne-t-docs [data-action="docn-tudo"]')]);T.zip={nome:dz.suggestedFilename(),zip:fs.readFileSync(await dz.path()).slice(0,2).toString(),rpc:est.rpc.length};
  // apagar (com confirmação) a partir do ecrã de ver
- await p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await p.click('#cf-ok');await p.waitForTimeout(800);
+ await p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await p.click('#cf-ok');for(let i=0;i<100&&est.docs.length>0;i++)await p.waitForTimeout(100);await p.waitForTimeout(500);
  T.apagou={linha:await linhaDoc(p,'comprovativo_morada'),objetos:[...est.obj.keys()].length,docs:est.docs.length,ecra:await p.evaluate(()=>S.screen)};
  // a ficha de margem abre a partir do tópico Documentos do ecrã de ver (e a Folha de Negócio abre o seu painel)
  await abrirEcra(p,'detail',2);
  await p.click('#ne-t-docs [data-action="folha-abrir"]');await p.waitForTimeout(500);T.folha={aberta:await p.evaluate(()=>String(S.folhaAberta)),expandido:await p.getAttribute('#ne-t-docs [data-action="folha-abrir"]','aria-expanded'),painel:await p.evaluate(()=>!!document.querySelector('#ne-t-docs .ac-box'))};
  await p.click('#ne-t-docs [data-action="folha-abrir"]');await p.waitForTimeout(300);
- await p.click('#ne-t-docs [data-action="fm-negocio"]');await p.waitForTimeout(900);T.ficha={ecra:await p.evaluate(()=>S.screen),neg:await p.evaluate(()=>S.fmNeg)};
- await p.evaluate(()=>fmVoltar());await p.waitForTimeout(600);T.fichaVolta=await p.evaluate(()=>({ecra:S.screen,ver:!!document.querySelector('#app .ne.ne-ver'),nome:(document.querySelector('.ne-tit-n')||{}).textContent}));
+ await p.click('#ne-t-docs [data-action="fm-negocio"]');await p.waitForFunction(()=>S.screen==='ficha',null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);T.ficha={ecra:await p.evaluate(()=>S.screen),neg:await p.evaluate(()=>S.fmNeg)};
+ await p.evaluate(()=>fmVoltar());await p.waitForFunction(()=>S.screen==='detail'&&!!document.querySelector('#app .ne.ne-ver'),null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);T.fichaVolta=await p.evaluate(()=>({ecra:S.screen,ver:!!document.querySelector('#app .ne.ne-ver'),nome:(document.querySelector('.ne-tit-n')||{}).textContent}));
  await C.ctx.close();
  // ====================================================================================================
  // 4. vendedor do negócio (carrega) e vendedor que não é o do negócio (não vê os documentos, fica com a ficha de margem)
@@ -259,7 +263,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
   'ecrã de ver: o documento emitido (folha de negócio) aparece com o seu PDF; os ainda por gerar não repetem os botões de gerar':T.d2.emit.join()==='folha_negocio'&&T.d1.emit.length===0,
   'carregar um PDF a partir do ecrã de ver: fica no ecrã de ver, o ficheiro vai para o Storage, a linha fica «carregada» com abrir, descarregar e apagar, e o resumo e o «Descarregar tudo» acompanham':T.carregou.ecra==='detail'&&T.carregou.objetos.length===1&&T.carregou.docs.join()==='comprovativo_morada:1:c1'&&!!T.carregou.linha&&T.carregou.linha.tem&&
      ['docn-abrir','docn-baixar','docn-apagar'].every(a=>T.carregou.linha.botoes.includes(a))&&/1 de 5/.test(T.carregou.resumo)&&T.carregou.tudoOff===false,
-  'abrir e descarregar a partir do ecrã de ver: o PDF abre noutro separador, o ficheiro tem o nome certo e é PDF, e a pasta toda vem num zip (o chefe não começa os 6 meses)':T.abriu.url==='blob:'&&T.baixou.nome==='comprovativo-morada - '+NOME1+'.pdf'&&T.baixou.pdf==='%PDF-'&&T.zip.nome===NOME1+'.zip'&&T.zip.zip==='PK'&&T.zip.rpc===0,
+  'abrir e descarregar a partir do ecrã de ver: o PDF abre noutro separador, o ficheiro tem o nome certo e é PDF, e a pasta toda vem num zip (o chefe não começa os 6 meses)':T.abriu.modo==='aberto'&&T.abriu.pdf==='%PDF-'&&T.baixou.nome==='comprovativo-morada - '+NOME1+'.pdf'&&T.baixou.pdf==='%PDF-'&&T.zip.nome===NOME1+'.zip'&&T.zip.zip==='PK'&&T.zip.rpc===0,
   'apagar a partir do ecrã de ver: pede confirmação, remove o ficheiro e a linha, e o ecrã continua o de ver':T.apagou.ecra==='detail'&&!!T.apagou.linha&&!T.apagou.linha.tem&&T.apagou.objetos===0&&T.apagou.docs===0,
   'a Folha de Negócio abre o seu painel no tópico e a ficha de margem abre a ficha e volta ao ecrã de ver':T.folha.aberta==='2'&&T.folha.expandido==='true'&&T.folha.painel&&T.ficha.ecra==='ficha'&&T.ficha.neg==='2'&&T.fichaVolta.ecra==='detail'&&T.fichaVolta.ver&&T.fichaVolta.nome==='Maria Retoma Teste',
   'vendedor do negócio: os mesmos tópicos, os documentos à vista, carrega um PDF sem sair do ecrã de ver (e a nota do chefe continua só de leitura)':T.v1.ver&&T.v1.topicos.includes('docs')&&T.v1.h2.includes('Documentos')&&T.v1.docs.carregar===6&&T.v1.completo.sem.length===0&&T.v1.campos===0&&T.v1Carregou.ecra==='detail'&&!!T.v1Carregou.linha&&T.v1Carregou.linha.tem&&T.v1Carregou.docs.join()==='pep:v1'&&/Nota privada do chefe/.test(T.v1.obsChefe),
