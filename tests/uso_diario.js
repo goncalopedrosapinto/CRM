@@ -1,5 +1,5 @@
 // Uso diário (nov/2026): pesquisa por telemóvel e matrícula sem hífenes, WhatsApp ao lado do telefone, Home do chefe com
-// uma só faixa «A tratar (N)» e os números primeiro, barra inferior e menu «Menos usadas», formulário com bloco Essencial,
+// uma só faixa «A tratar (N)» e os números primeiro, barra inferior e menu «Menos usadas», formulário do negócio por tópicos,
 // Ctrl+P na pesquisa, letra mínima de 11px, avisos na página (sem janelas do browser) com «Anular», um só nome e
 // vermelho só para o que está atrasado. Dados fictícios.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
@@ -64,16 +64,19 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  const det=async id=>{await p.evaluate(id=>setState({screen:'detail',selected:S.records.find(r=>r.id===id),openGroups:{INFO:true,'Identificação':true}}),id);await p.waitForTimeout(250);
    return p.evaluate(()=>({wa:[...document.querySelectorAll('a.wa-btn')].map(a=>a.getAttribute('href')+'|'+a.target+'|'+a.rel),tel:[...document.querySelectorAll('a.eot-tel')].map(a=>a.getAttribute('href')),faixa:!!document.querySelector('.neg-contacto')}));};
  T.wa1=await det(1);T.wa2=await det(2);T.wa3=await det(3);
- // formulário: Essencial + grupos fechados
+ // formulário por tópicos: cada assunto no seu cartão, tudo à vista (sem grupos fechados)
  await p.evaluate(()=>{const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:'edit',error:'',openGroups:{INFO:true}});});await p.waitForTimeout(300);
- const form=()=>p.evaluate(()=>{const ess=document.querySelector('.neg-ess');const ks=[...document.querySelectorAll('[data-field]')].map(e=>e.dataset.field);
-   return {ess:ess?[...ess.querySelectorAll('[data-field]')].map(e=>e.dataset.field):null,dup:ks.filter((k,i)=>ks.indexOf(k)!==i),grupos:[...document.querySelectorAll('.section:not(.neg-ess) .section-title')].map(x=>x.textContent.trim()),
-     abertos:document.querySelectorAll('.section:not(.neg-ess) .section-body').length,tel:(document.querySelector('[data-field="contacto"]')||{}).value};});
+ const form=()=>p.evaluate(()=>{const ks=[...document.querySelectorAll('[data-field]')].map(e=>e.dataset.field);
+   const top=[...document.querySelectorAll('#app .ne-top')].map(s=>({t:s.dataset.t,campos:[...s.querySelectorAll('[data-field]')].map(e=>e.dataset.field),chips:[...s.querySelectorAll('.ne-chip')].map(e=>e.dataset.k)}));
+   return {top,topicos:top.map(x=>x.t),nav:[...document.querySelectorAll('#app .ne-ix')].map(x=>x.dataset.t),dup:ks.filter((k,i)=>ks.indexOf(k)!==i),
+     antigo:document.querySelectorAll('#app .neg-ess,#app .section-title,#app [data-action="toggle-section"]').length,tel:(document.querySelector('[data-field="contacto"]')||{}).value};});
  T.f1=await form();
- await p.selectOption('.neg-ess [data-field="retoma"]','Sim');await p.waitForTimeout(250);T.f2=await form();
+ await p.selectOption('#app .ne [data-field="retoma"]','Sim');await p.waitForTimeout(250);T.f2=await form();
  await p.fill('[data-field="retoma_modelo"]','Honda NC750X');await p.fill('[data-field="sinal"]','500');
- await p.click('[data-action="toggle-section"][data-group="Identificação"]');await p.waitForTimeout(200);T.f3=await form();
+ await p.click('[data-action="ne-set"][data-k="status"][data-v="Morno"]');await p.waitForTimeout(200);T.f3=await form();
  T.f3.modeloRetoma=await p.evaluate(()=>document.querySelector('[data-field="retoma_modelo"]').value);
+ T.f3.sinal=await p.evaluate(()=>document.querySelector('[data-field="sinal"]').value);
+ T.f3.fase=await p.evaluate(()=>[...document.querySelectorAll('.ne-chip[data-k="status"][aria-pressed="true"]')].map(e=>e.dataset.v).join());
  await p.screenshot({path:path.join(__dirname,'uso_diario_form.png')});
  // negócio novo (rápido): os mesmos dados essenciais
  await p.evaluate(()=>{S.fmRascunho=null;S.formCompleto=false;setState({encNovoVend:null,selected:null,form:emptyForm(),screen:'edit',error:'',openGroups:{INFO:true}});});await p.waitForTimeout(250);
@@ -125,8 +128,10 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
   'pesquisa por telemóvel (com espaços, +351 ou só parte) e matrícula sem hífenes':T.b1.join()==='Ana Telefone'&&T.b2.join()==='Ana Telefone'&&T.b3.join()==='Carla Matricula'&&T.b4.join()==='Carla Matricula'&&T.b5.join()==='Carla Matricula'&&T.b6.join()==='Bruno Fixo'&&T.b7.length===0,
   'resultados mostram o telemóvel':T.colTel.includes('Telemóvel')&&T.colTelVal==='912 345 678',
   'WhatsApp ao lado do telemóvel (abre a conversa, sem texto); fixo não tem':T.wa1.faixa&&T.wa1.wa.every(x=>x==='https://wa.me/351912345678|_blank|noopener noreferrer')&&T.wa1.wa.length>=1&&T.wa1.tel[0]==='tel:912345678'&&T.wa2.wa.length===0&&T.wa3.wa[0].startsWith('https://wa.me/351913000111|'),
-  'formulário: bloco Essencial com os dados combinados; grupos fechados; nenhum campo repetido':!!T.f1.ess&&ESS.every(k=>T.f1.ess.includes(k))&&T.f1.dup.length===0&&T.f1.abertos===0&&!T.f1.grupos.includes('INFO')&&T.f1.grupos.includes('Identificação')&&T.f1.tel==='912 345 678',
-  'formulário: Retoma = Sim abre os dados da retoma no Essencial; abrir um grupo não perde o que se escreveu':['retoma_modelo','retoma_mat','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio'].every(k=>T.f2.ess.includes(k))&&T.f3.abertos===1&&T.f3.dup.length===0&&T.f3.modeloRetoma==='Honda NC750X',
+  'formulário por tópicos: os dados combinados (fase e tipo em botões, o resto em campos) à vista nos seus cartões, sem grupos fechados nem campos repetidos':T.f1.topicos.join()==='status,cliente,mota,negocio,retoma,entrega,extras,obs,docs'&&T.f1.nav.join()===T.f1.topicos.join()&&
+    ESS.every(k=>(k==='status'||k==='type')?T.f1.top.some(x=>x.chips.includes(k)):T.f1.top.some(x=>x.campos.includes(k)))&&T.f1.dup.length===0&&T.f1.antigo===0&&T.f1.tel==='912 345 678',
+  'formulário: Retoma = Sim abre os dados da retoma no seu cartão; mudar de fase não perde o que se escreveu':['retoma_modelo','retoma_mat','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio'].every(k=>T.f2.top.find(x=>x.t==='retoma').campos.includes(k))&&
+    T.f3.dup.length===0&&T.f3.modeloRetoma==='Honda NC750X'&&/^500([.,]0+)?$/.test(T.f3.sinal)&&T.f3.fase==='Morno',
   'negócio novo: NIF, e-mail, PVP, financiamento, retoma e sinal logo no registo':['id_cliente','contacto','model','origin','pvp','fin','nif','email','retoma','sinal','sinal_forma'].every(k=>T.novo.includes(k))&&T.novoRetoma.length===8,
   'letra mínima de 11px (chefe, telemóvel e vendedor)':T.letraChefe.min>=11&&T.letraTel.min>=11&&T.letraVend.min>=11,
   'erros num aviso na página (fica até fechar), sem janelas do browser':T.aviso.role==='alert'&&/erro/.test(T.aviso.cls)&&T.aviso.txt==='Erro de teste<br>segunda linha'&&T.aviso.x&&T.avisoFechado&&dialogos.length===0,
