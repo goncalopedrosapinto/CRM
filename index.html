@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-18-d">
+<meta name="app-version" content="2026-12-18-e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2223,27 +2223,15 @@ a{color:var(--blue)}
 .eot-cmini{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--text2)}
 .eot-cmini .eot-chev{margin-left:auto}
 .eotm-bd{position:fixed;inset:0;z-index:300;background:rgba(11,18,32,.45)}
-.eotm{position:fixed;z-index:310;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r3);box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden}
-.eotm-h{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border)}
-.eotm-ht{flex:1;min-width:0}.eotm-tit{font-size:19px;font-weight:700;color:var(--blue)}.eotm-sub{font-size:13px;color:var(--text2);margin-top:3px}
+.eotm{position:fixed;z-index:310;left:50%;top:50%;transform:translate(-50%,-50%);width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r3);box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden}
+.eotm-h{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.eotm-ht{flex:1;min-width:0}.eotm-tit{font-size:18px;font-weight:700;line-height:1.25;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eotm-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
 .eotm-x{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;color:var(--text)}
 .eotm-x:hover{background:var(--surface2)}
-.eotm-body{flex:1;overflow-y:auto;padding:14px 20px 18px;-webkit-overflow-scrolling:touch}
-.eotm-kpis{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text2);padding:10px 12px;background:var(--surface2);border-radius:var(--r)}
-.eotm-kpis b{color:var(--text)}
-.eotm-sec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin:16px 0 8px}
-.eotm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
-.eotm-f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--text3);min-width:0}
-.eotm-f .norma-inp{width:100%;font-weight:500;color:var(--text)}
-.eotm-f textarea.norma-inp{resize:vertical;min-height:44px}
-.eotm-w2{grid-column:span 2}
-.eotm-ro{font-size:14px;font-weight:500;color:var(--text);padding:6px 0;overflow-wrap:anywhere}
-.eotm-det{margin-top:14px;border:1px solid var(--border);border-radius:var(--r2);padding:10px 12px}
-.eotm-det summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--text);min-height:28px;display:flex;align-items:center}
-.eotm-det[open] summary{margin-bottom:10px}
-.eotm-com{display:flex;gap:8px;align-items:flex-end}
-.eotm-com textarea{flex:1;resize:vertical;min-height:44px}
-.eotm-com-b{display:flex;gap:6px;align-items:center}.eot-anexo{display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0}
+.eotm-body{flex:1;overflow-y:auto;padding:16px 20px 20px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.eotm-com{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.eotm-com textarea{resize:vertical;min-height:76px}
+.eotm-com-b{display:flex;gap:8px;align-items:center;justify-content:flex-end}.eot-anexo{display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0}
 .eot-pend{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
 .eot-prev-det{margin-top:8px;font-size:12.5px}.eot-prev-det summary{cursor:pointer;font-weight:700;color:var(--text2)}
 .eot-prev-det ul{margin:6px 0 0;padding-left:18px;max-height:260px;overflow:auto;line-height:1.5}.eot-prev-ct{color:var(--text3);font-size:11px}
@@ -2270,11 +2258,8 @@ a{color:var(--blue)}
 .eotm-foot{display:flex;gap:10px;align-items:center;padding:12px 20px calc(12px + var(--safe-b));border-top:1px solid var(--border);background:var(--surface)}
 @media(max-width:700px){
   .eotm{left:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh;border-radius:var(--r3) var(--r3) 0 0}
-  .eotm-g{grid-template-columns:1fr 1fr}
-  .eotm-w2{grid-column:1/-1}
-  .eotm-h{padding:14px 16px}.eotm-body{padding:12px 16px 16px}.eotm-foot{padding:10px 16px calc(10px + var(--safe-b))}
-  .eotm-com{flex-direction:column;align-items:stretch}
-  .eotm-f .norma-inp{font-size:16px}
+  .eotm-h{padding:12px 16px}.eotm-foot{padding:10px 16px calc(10px + var(--safe-b))}
+  .eotm-tit{white-space:normal}
 }
 
 .vcard-recont{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border2);font-size:12.5px;color:var(--text3)}
@@ -2520,15 +2505,10 @@ body.a-gravar [data-action]{cursor:progress}
 .fin-visto{width:28px;height:28px;border-radius:8px;border:2px solid var(--text3);background:var(--surface);color:var(--green);font-size:16px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle}
 .fin-visto:hover{border-color:var(--green)}.fin-visto.on{background:var(--green-bg);border-color:var(--green)}
 .fin-visto-linha{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.nt-wrap{display:flex;flex-direction:column;gap:12px}.nt-pad{padding:14px 16px}.nt-pad0{padding:0 16px}
+.nt-wrap{display:flex;flex-direction:column;gap:12px}
 .eot-busca-c{position:relative}.eot-busca-c .sec-q{display:block;width:100%;min-width:0;order:0}
 .eot-busca-c .sec-q.tem{padding-right:76px!important}
 .eot-busca-c .btn{position:absolute;right:4px;top:4px;bottom:4px;min-height:0;padding:0 10px}
-.eot-busca.ve{padding:0 16px 10px}.eot-busca.fin{margin:0 0 10px}
-.seq-noutros.ve-noutros{margin:0 16px 12px}
-.nt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.nt-tit{font-size:16px;font-weight:800;color:var(--text)}.nt-tit2{font-size:14px;font-weight:800;color:var(--text);margin-top:6px}
-.nt-sub{font-size:12.5px;color:var(--text2);margin-top:3px;max-width:680px}
 .nt-hbtn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nt-ok{font-size:12px;font-weight:700;color:var(--green)}
 .nt-list{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface);overflow:hidden}
 .nt-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--border)}.nt-row:first-child{border-top:0}
@@ -2542,7 +2522,6 @@ body.a-gravar [data-action]{cursor:progress}
 .nt-banner>span:first-of-type{flex:1}.nt-banner-v{font-weight:700;color:var(--red)}
 .nt-modal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--red);font-size:13px}.nt-modal>span{flex:1;min-width:200px}
 .nt-dot{font-size:12px}
-.nt-eq{border-top:1px dashed var(--border2);padding-top:10px}
 .nt-eqt{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface);overflow:hidden;margin-top:8px}
 .nt-eqr{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--border);font-size:13px;cursor:pointer}.nt-eqr:first-child{border-top:0}
 .nt-eqr.tarde .nt-eqq{color:var(--red);font-weight:700}.nt-eqq{color:var(--text3);font-size:12px}.nt-eqc{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt-eqw{font-size:12px;color:var(--text2);white-space:nowrap}
@@ -2606,7 +2585,8 @@ body.a-gravar [data-action]{cursor:progress}
 .eot-acr-prov input[type=checkbox]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .eot-acr-mot{flex-basis:100%;padding-left:26px;color:var(--text2);font-size:12px}
 .sec-top .fin-acr{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.sec-top:has(.fin-acr){flex-wrap:wrap}
-.eotm-man{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--surface2);color:var(--text2);font-size:12.5px}
+.eotm-man{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;padding:9px 12px;border-radius:var(--r);background:var(--surface2);color:var(--text2);font-size:12.5px;line-height:1.45}
+.eotm-man .ic{flex-shrink:0;margin-top:1px;color:var(--text3)}
 .eotm-apagar{margin-left:auto}
 .eotn .eotn-err .norma-inp{border-color:var(--red)}.eotn-msg{color:var(--red);font-size:11.5px;font-weight:600}
 .eotn .eotn-dup{margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2712,6 +2692,142 @@ body.a-gravar [data-action]{cursor:progress}
 .reu-nav{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
 .reu-nav .btn{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:700px){.reu{padding:4px 10px 90px}.reu-cform{grid-template-columns:1fr}.reu-corpo{grid-template-columns:1fr}.reu-rn{max-width:none}.reu-usada{flex-wrap:wrap}.reu-usada .reu-rn{flex:1}.reu-c{flex-wrap:wrap}.reu-c-t{flex:1 1 180px}.reu-c-data{width:auto;flex:1 1 140px}.reu-usada .reu-rs{order:3;flex-basis:100%;white-space:normal}.reu-nav .btn span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* ===== EOTs por tópicos: ficha, avisos e listas com o desenho do editar negócio ===== */
+.eo{display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-areas:"idx main";gap:16px 24px}
+.eo-main{grid-area:main;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eo-idx{grid-area:idx;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:2px}
+.eo-ix{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;border:0;border-left:3px solid transparent;border-radius:var(--r);background:none;color:var(--text2);font-size:13px;font-weight:600;text-align:left}
+.eo-ix .ic{flex-shrink:0;color:var(--text3)}
+.eo-ix.on{background:var(--orange-bg);border-left-color:var(--orange);color:var(--orange)}
+.eo-ix.on .ic{color:var(--orange)}
+@media (pointer:coarse){.eo-ix{position:relative}.eo-ix::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}}
+@media(hover:hover){.eo-ix:hover{background:var(--surface2);color:var(--text)}.eo-ix.on:hover{background:var(--orange-bg);color:var(--orange)}}
+.eo-top{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--elev1);scroll-margin-top:14px}
+.eo-top-h{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border)}
+.eo-top-h .ic{flex-shrink:0;color:var(--text3)}
+.eo-top-t{margin:0;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text)}
+.eo-top-t:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.eo-top-d{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.eo-top-b{padding:14px 16px 16px}.eo-top-b.eo-b0{padding:0}
+.eo-tag{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:var(--rp);padding:2px 9px;white-space:nowrap}
+.eo-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 14px}
+.eo-f{grid-column:span 4;display:block;min-width:0}
+.eo-w3{grid-column:span 3}.eo-w4{grid-column:span 4}.eo-w6{grid-column:span 6}.eo-w8{grid-column:span 8}.eo-w12{grid-column:1/-1}
+.eo-ro{min-height:22px;padding-top:2px;font-size:14px;font-weight:500;color:var(--text);overflow-wrap:anywhere}
+.eo-vazio{color:var(--text3)}
+.eo-sub{margin:20px 0 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.eo-sub:first-child{margin-top:0}
+.eo-acao{margin-top:14px}
+.eo-chips{display:flex;flex-wrap:wrap;gap:8px}
+.eo-chip{min-height:40px;padding:0 14px;font-size:13.5px}
+@media (pointer:coarse){.eo-chip{min-height:44px}}
+.qf-chip.on.eo-ok{background:var(--green);border-color:var(--green);color:#fff}
+.qf-chip.on.eo-fim{background:var(--slate);border-color:var(--slate);color:#fff}
+:root[data-theme="dark"] .qf-chip.on.eo-ok,:root[data-theme="dark"] .qf-chip.on.eo-fim{color:#0B1220}
+.eo-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.eo-st{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface2)}
+.eo-st span{font-size:12px;font-weight:600;color:var(--text2)}
+.eo-st b{font-size:17px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.eo-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:14px}
+.eo-meta-c{grid-column:1/-1}
+.eo-meta-i .field-label{margin-bottom:3px}
+.eo-meta-v{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:26px;font-size:14px;color:var(--text)}
+.eo-meta-v .eot-tel{display:inline-flex;align-items:center;min-height:32px;font-size:14px}
+.eo-avisos{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.eo-avisos .nt-modal,.eo-avisos .fin-visto-linha{margin:0}
+.eoh{display:flex;flex-direction:column;gap:0;margin-top:16px;border-top:1px solid var(--border)}
+.eoh-it{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.eoh-it:last-child{border-bottom:0;padding-bottom:0}
+.eoh-av,.eoh-dot{flex:0 0 30px}
+.eoh-dot{display:flex;justify-content:center;padding-top:6px}
+.eoh-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--border2)}
+.eoh-c{flex:1;min-width:0}
+.eoh-q{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13.5px;color:var(--text)}
+.eoh-r{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text3)}
+.eoh-d{font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
+.eoh-t{margin-top:3px;font-size:14px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.eoh-it:not(.comentario) .eoh-t{margin-top:0;font-size:13px;color:var(--text2)}
+.eoh-it:not(.comentario) .eoh-d{margin-top:2px}
+/* --- páginas das EOTs (vendedor, financeiro, chefe, avisos): cabeçalho, barra de filtros, cartões e notas --- */
+.eo-page{max-width:1000px;margin:0 auto;padding:16px 20px 32px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.eo-page.eo-wide{max-width:1480px}
+.eo-page>*{margin:0}
+.eo-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.eo-head-t{min-width:0}
+.eo-h{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.eo-h .fin-ctx{font:inherit;color:inherit}
+.eo-h-s{margin:3px 0 0;max-width:680px;font-size:13px;line-height:1.45;color:var(--text2)}
+.eo-h-s .eot-ult{font-size:inherit;color:inherit}
+.eo-head-a,.eo-head-a .fin-acr,.eo-head-a .nt-hbtn{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.eo-bar{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--elev1)}
+.eo-bar.eot-filtros{flex-direction:row;flex-wrap:wrap;align-items:center}
+.eo-bar .eot-busca{margin:0;padding:0}
+.eo-bar .vchips,.eo-bar .ve-meses{padding:0;flex-wrap:wrap;overflow:visible}   /* os filtros todos à vista: se não cabem, passam à linha de baixo (antes a última ficava cortada e fora do ecrã) */
+.eo-bar .seq-bar{margin:0}
+.eo-bar .ve-mes,.eo-bar .vchip{min-height:36px;padding:0 14px;border-radius:var(--rp);font-size:13px;font-weight:600}
+.eo-bar .ve-mes.on{background:var(--text);border-color:var(--text);color:var(--surface)}
+.eo-bar .seq-sel,.eo-bar .gpp-mes-sel{max-width:100%;min-height:40px;padding:0 34px 0 12px;border:1px solid var(--border2);border-radius:var(--r);background-color:var(--surface);color:var(--text);font-size:14px;font-weight:600;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29E' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.eo-card-s{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.eo-top .gpp-empty{margin:16px}
+.eo-top .bm-vazio{margin:0}
+.eo-lista .ve-resumo{margin:0;padding:10px 16px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--surface2);font-size:13px;color:var(--text2)}
+.eo-lista .ve-list{margin:0;gap:0}
+.eo-lista .ve-card{padding:12px 16px 12px 13px;border:0;border-top:1px solid var(--border);border-left:3px solid transparent;border-radius:0;background:var(--surface);box-shadow:none}
+.eo-lista .ve-list>.ve-card:first-child{border-top:0}
+.eo-lista .ve-card.eot-card-acao{border-left-color:var(--red)}
+.eo-lista .ve-card.eot-card.eot-click:hover{border-color:var(--border);box-shadow:none}
+.eo-lista .ve-card.eot-card-acao.eot-click:hover{border-left-color:var(--red)}
+@media(hover:hover){.eo-lista .ve-card:hover{background:var(--surface2)}}
+.eo-lista .ve-card:active{background:var(--surface2)}
+.eo-top .nt-list{border:0;border-radius:0;background:transparent}
+.eo-dist .eotd{margin:0}
+.eo-dist .eotd .gpp-card{margin:0;border:0;border-radius:0;box-shadow:none}
+.eo-dist .eotd-av{margin:12px 16px 0}
+.eo-dist .eotd-nota{margin:10px 16px 14px}
+.eo-dist .eotd-res{font-size:12.5px;color:var(--text2)}
+.eo-page .lc-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.eo-page .mg-card{padding:12px 14px;border-radius:var(--r2);box-shadow:var(--elev1)}
+.eo-page .mg-k{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2)}
+.eo-page .mg-v{margin-top:2px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.eo-page .tbl-tools{margin:-6px 0 -4px}
+.eo-page .eotn,.eo-page .eot-prev{padding:16px;border:1px solid var(--orange);border-radius:var(--r2);box-shadow:var(--elev1)}
+.eo-page .vd-form-t{margin-bottom:2px;font-size:14px;font-weight:700;color:var(--text)}
+.eo-nota{border:1px dashed var(--border2);border-radius:var(--r2);font-size:12.5px;color:var(--text2)}
+.eo-nota>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;list-style:none;cursor:pointer;font-weight:600;color:var(--text2)}
+.eo-nota>summary::-webkit-details-marker{display:none}
+.eo-nota>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(-45deg);transition:transform .15s}
+.eo-nota[open]>summary::before{transform:rotate(45deg)}
+.eo-nota-b{max-width:820px;padding:0 14px 14px;line-height:1.55}
+.fin-visto{width:26px;height:26px;border-width:1.5px;border-radius:7px}
+@media(max-width:700px){
+  .eo-page{padding:12px 12px 24px}
+  .eo-h{font-size:17px}
+  .eo-bar{padding:10px 12px}
+  .eo-bar .seq-sel,.eo-bar .gpp-mes-sel{flex:1 1 100%;min-width:0}   /* um filtro por linha: o texto escolhido lê-se inteiro */
+  .eo-bar .eot-lote{flex-basis:100%}
+  table.t-cards tbody tr.eot-row-acao{border-left:4px solid var(--red)}   /* o traço de «precisa de ação» fica na borda do cartão e não em cima da primeira letra */
+  table.t-cards tr.eot-row-acao td:first-child{box-shadow:none}
+}
+@media(max-width:900px){
+  .eo{display:flex;flex-direction:column;gap:0}
+  .eotm-body{padding:0}
+  .eo-idx{order:-1;position:sticky;top:0;z-index:20;align-self:stretch;flex-direction:row;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none}
+  .eo-idx::-webkit-scrollbar{display:none}
+  .eo-ix{flex:0 0 auto;min-height:40px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rp);background:var(--surface)}
+  .eo-ix .ic{display:none}
+  .eo-ix.on{border-color:var(--orange)}
+  .eo-main{padding:12px 12px 16px}
+  .eo-top{scroll-margin-top:62px}
+  .eo-f,.eo-w3,.eo-w4{grid-column:span 6}.eo-w8,.eo-w12{grid-column:1/-1}
+}
+@media(max-width:700px){
+  .eo-chip{min-height:44px}
+  .eo-top-h{padding:10px 14px}.eo-top-b{padding:12px 14px 14px}
+  .eo-stats{gap:8px}.eo-st{padding:8px 10px}.eo-st b{font-size:15px}
+  .eoh-av,.eoh-dot{flex-basis:28px}
+}
+@media(max-width:340px){.eo-f,.eo-w3,.eo-w4,.eo-w6{grid-column:1/-1}.eo-stats{grid-template-columns:1fr}}
+@media(prefers-contrast:more){.eo-top,.eo-st,.eo-ix{border-color:var(--text3)}}
 </style>
 </head>
 <body>
@@ -2869,7 +2985,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-18-d';
+const APP_VERSION='2026-12-18-e';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4634,44 +4750,46 @@ function renderFinanceiro(){
       <td>${x.responsavel_id?vendTag(x.responsavel_id):'<span style="color:var(--text3)">por atribuir</span>'}</td>
       <td class="eot-chev">${ico('chevr','ic-sm')}</td>
     </tr>`).join('');
+  const bloco=L.length?`<div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable fin-tbl" data-sem-q="1">
+        <thead><tr>${VA?'<th class="fin-visto-th">Tratado</th>':''}<th>Cliente</th><th>Mota</th><th>Fim</th><th style="text-align:right">Residual</th><th>Fase</th><th>Indicações</th><th>Responsável</th><th></th></tr></thead>
+        <tbody>${linhas}</tbody></table></div>`:(q?vazioHTML('inboxEmpty','Nada encontrado',`Nenhum contrato com «${esc(q)}» nesta vista. Confirma o nome, a matrícula, o modelo ou o n.º de contrato.`):T==='precisa'&&nTodos?vazioHTML('check','Nada à vossa espera',VA?'Todas as EOTs desta lista têm o vosso visto ou estão fechadas. Vê em “Já tratados”.':'Todas as EOTs desta lista já têm indicação vossa ou estão fechadas. Vê em “Já tratados”.'):vazioHTML('inboxEmpty',todos.length?'Nada com estes filtros':'Ainda não há EOTs carregadas',todos.length?'Muda os filtros acima.':'O mapa é carregado pelo chefe de vendas.'));
   return`<div class="app-layout"><div class="main-panel" style="width:100%">
     <div class="hdr"><div class="hdr-accent"></div><div class="hdr-title">EOTs · contratos a terminar</div>
       <button class="hdr-btn hdr-ic" data-action="refresh" title="Atualizar" aria-label="Atualizar">${ico('refresh')}</button>
       ${contaHTML()}</div>
     ${secFinTabs(S.screen==='financeiro'?'fin':'sec')}
-    <div class="content"><div class="sec-wrap">
-      <div class="sec-top"><span class="fin-ctx">BMW Motorrad · Aveiro</span><span class="sec-ro">${VA?'Dá o visto (✓) quando já não faltar nada vosso · clica no contrato para ver e submeter indicações':'Clica num contrato para ver, editar e comentar'}</span>
-        <span class="fin-acr">${isFinanceiro()?`<button class="btn btn-outline btn-sm" data-action="eot-novo" aria-expanded="${!!S.eotNovo}">＋ Contrato à mão</button>`:''}${eotAcrBotao()}</span></div>
+    <div class="content"><div class="sec-wrap eo-page eo-wide">
+      ${eoHead('<span class="fin-ctx">BMW Motorrad · Aveiro</span>',VA?'Dá o visto (✓) quando já não faltar nada vosso. Clica no contrato para ver e submeter indicações.':'Clica num contrato para ver, editar e comentar.',`<span class="fin-acr">${isFinanceiro()?`<button class="btn btn-outline btn-sm" data-action="eot-novo" aria-expanded="${!!S.eotNovo}">＋ Contrato à mão</button>`:''}${eotAcrBotao()}</span>`)}
       ${S.eotErr?`<div class="mg-aviso">Não consegui ler as EOTs (${esc(S.eotErr)}). Fala com o chefe de vendas.</div>`:''}
-      ${S.eotErrImp?`<div class="error" style="margin:0 0 12px">${esc(S.eotErrImp)}</div>`:''}
-      ${S.eotMsg?`<div class="lead-ok" style="margin:0 0 12px">✓ ${esc(S.eotMsg)}</div>`:''}
+      ${S.eotErrImp?`<div class="error">${esc(S.eotErrImp)}</div>`:''}
+      ${S.eotMsg?`<div class="lead-ok">✓ ${esc(S.eotMsg)}</div>`:''}
       ${eotNovoHTML()}
       ${eotAcrHTML()}
       ${notifBannerHTML()}
-      <div class="kpi-strip" style="margin:0 0 14px">
+      <div class="kpi-strip">
         <div class="kpi-c"><span class="kpi-k">No mapa</span><span class="kpi-v">${noMapa.length}</span><span class="kpi-s">${fechados} fechado${fechados!==1?'s':''}${nCart?` · ${nCart} em carteira`:''}</span></div>
         <div class="kpi-c"><span class="kpi-k">Terminam em ≤ 90 dias</span><span class="kpi-v ${n90?'neg':''}">${n90}</span><span class="kpi-s">no mapa</span></div>
         <div class="kpi-c"><span class="kpi-k">91–180 dias</span><span class="kpi-v ${n180?'warn':''}">${n180}</span><span class="kpi-s">no mapa</span></div>
         <div class="kpi-c"><span class="kpi-k">Residual (lista abaixo)</span><span class="kpi-v">${fE(resT)}</span><span class="kpi-s">${L.length} contrato${L.length!==1?'s':''}</span></div>
       </div>
-      ${VA?'':'<div class="mg-aviso" style="margin:0 0 10px">O visto de tratado ainda não está ativo: o chefe de vendas tem de correr o SQL «2026-10-24_eot_visto_financeiro» no Supabase. Até lá, conta como tratado o que já tem indicação vossa.</div>'}
-      ${eotBuscaHTML('fin')}
-      <div class="vchips fin-tabs" role="tablist" aria-label="Indicações dos financeiros">
-        <button class="vchip ${T==='precisa'?'on':''}" role="tab" aria-selected="${T==='precisa'}" data-action="fin-tab" data-t="precisa">Precisa de vocês <span>${nPrec}</span></button>
-        <button class="vchip ${T==='tratados'?'on':''}" role="tab" aria-selected="${T==='tratados'}" data-action="fin-tab" data-t="tratados">Já tratados <span>${nTrat}</span></button>
-        <button class="vchip ${T==='todos'?'on':''}" role="tab" aria-selected="${T==='todos'}" data-action="fin-tab" data-t="todos">Todos <span>${nTodos}</span></button>
-      </div>
-      <div class="seq-bar" style="margin-bottom:10px">
-        ${sel('prazo',[['','Próximos 12 meses'],['90','≤ 90 dias'],['180','91–180 dias'],['mais','181–365 dias'],['fim','Já terminaram'],...(nCart||F.prazo==='cart'?[['cart',`Em carteira: fim a mais de 12 meses (${nCart})`]]:[]),...(F.prazo==='tudo'?[['tudo','Todos, com a carteira']]:[])])}
-        ${sel('fase',[['','Todas as fases'],...EOT_FASES.map(f=>[f,f])])}
-        ${sel('resp',[['','Todos os responsáveis'],['_sem','Por atribuir'],...resps.map(id=>[id,vendName(id)||'?'])])}
-        ${sel('mapa',[['1','Só no mapa atual'],['','Incluir os que saíram do mapa']])}
+      ${VA?'':'<div class="mg-aviso">O visto de tratado ainda não está ativo: o chefe de vendas tem de correr o SQL «2026-10-24_eot_visto_financeiro» no Supabase. Até lá, conta como tratado o que já tem indicação vossa.</div>'}
+      <div class="eo-bar">
+        ${eotBuscaHTML('nb')}
+        <div class="vchips fin-tabs" role="tablist" aria-label="Indicações dos financeiros">
+          <button class="vchip ${T==='precisa'?'on':''}" role="tab" aria-selected="${T==='precisa'}" data-action="fin-tab" data-t="precisa">Precisa de vocês <span>${nPrec}</span></button>
+          <button class="vchip ${T==='tratados'?'on':''}" role="tab" aria-selected="${T==='tratados'}" data-action="fin-tab" data-t="tratados">Já tratados <span>${nTrat}</span></button>
+          <button class="vchip ${T==='todos'?'on':''}" role="tab" aria-selected="${T==='todos'}" data-action="fin-tab" data-t="todos">Todos <span>${nTodos}</span></button>
+        </div>
+        <div class="seq-bar">
+          ${sel('prazo',[['','Próximos 12 meses'],['90','≤ 90 dias'],['180','91–180 dias'],['mais','181–365 dias'],['fim','Já terminaram'],...(nCart||F.prazo==='cart'?[['cart',`Em carteira: fim a mais de 12 meses (${nCart})`]]:[]),...(F.prazo==='tudo'?[['tudo','Todos, com a carteira']]:[])])}
+          ${sel('fase',[['','Todas as fases'],...EOT_FASES.map(f=>[f,f])])}
+          ${sel('resp',[['','Todos os responsáveis'],['_sem','Por atribuir'],...resps.map(id=>[id,vendName(id)||'?'])])}
+          ${sel('mapa',[['1','Só no mapa atual'],['','Incluir os que saíram do mapa']])}
+        </div>
       </div>
       ${nFora?`<div class="seq-noutros"><span>🔎 Esta pesquisa também encontra <b>${nFora}</b> contrato${nFora!==1?'s':''} fora desta vista (separador, prazo, fase, responsável ou mapa).</span> <button class="btn btn-outline btn-sm" data-action="eot-q-tudo">Ver tudo</button></div>`:''}
-      ${L.length?`<div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable fin-tbl" data-sem-q="1">
-        <thead><tr>${VA?'<th class="fin-visto-th">Tratado</th>':''}<th>Cliente</th><th>Mota</th><th>Fim</th><th style="text-align:right">Residual</th><th>Fase</th><th>Indicações</th><th>Responsável</th><th></th></tr></thead>
-        <tbody>${linhas}</tbody></table></div>`:(q?vazioHTML('inboxEmpty','Nada encontrado',`Nenhum contrato com «${esc(q)}» nesta vista. Confirma o nome, a matrícula, o modelo ou o n.º de contrato.`):T==='precisa'&&nTodos?vazioHTML('check','Nada à vossa espera',VA?'Todas as EOTs desta lista têm o vosso visto ou estão fechadas. Vê em “Já tratados”.':'Todas as EOTs desta lista já têm indicação vossa ou estão fechadas. Vê em “Já tratados”.'):vazioHTML('inboxEmpty',todos.length?'Nada com estes filtros':'Ainda não há EOTs carregadas',todos.length?'Muda os filtros acima.':'O mapa é carregado pelo chefe de vendas.'))}
-      <div class="sec-nota">Contratos BMW Motorrad de Aveiro (inclui BMW Bank com concessionário responsável Aveiro), ordenados pela data de fim. Atualizado quando o chefe de vendas carrega o mapa. Com «Acrescentar contratos (Excel)» juntam-se os que faltam (por exemplo, o histórico desde 2023): os que já existem não são tocados e entram sem responsável. Os que terminam daqui a mais de 12 meses e ainda não têm responsável ficam em carteira e aparecem na lista quando faltar um ano; nessa altura são repartidos pelos vendedores.</div>
+      ${bloco}
+      ${eoNota('fin','Como funciona','Contratos BMW Motorrad de Aveiro (inclui BMW Bank com concessionário responsável Aveiro), ordenados pela data de fim. Atualizado quando o chefe de vendas carrega o mapa. Com «Acrescentar contratos (Excel)» juntam-se os que faltam (por exemplo, o histórico desde 2023): os que já existem não são tocados e entram sem responsável. Os que terminam daqui a mais de 12 meses e ainda não têm responsável ficam em carteira e aparecem na lista quando faltar um ano; nessa altura são repartidos pelos vendedores.')}
     </div></div></div></div>`;
 }
 function renderSemAcesso(){
@@ -7170,33 +7288,32 @@ function notifView(){
       <span class="conta-av nt-av">${esc(iniciais(u.autor_nome||'?'))}</span>
       <div class="nt-txt"><div class="nt-top"><b>${esc(u.autor_nome||'—')}</b> <span class="nt-role">${esc(ROLE_LBL[u.autor_role]||u.autor_role||'')}</span> <span class="nt-q" title="${esc(new Date(u.criado_em).toLocaleString('pt-PT'))}">${esc(notifHa(u.criado_em))}</span></div>
         <div class="nt-eot">EOT <b>${esc(x.contrato)}</b>${e.cliente?' · '+esc(e.cliente):''}${e.modelo?' · '+esc(e.modelo):''}${x.n>1?` · <span class="nt-n">${x.n} indicações seguidas</span>`:''}</div>
-        ${txt?`<div class="nt-msg">${esc(txt)}</div>`:''}${nImg?`<div class="nt-img">📎 ${nImg} imagem${nImg>1?'ns':''}</div>`:''}</div>
+        ${txt?`<div class="nt-msg">${esc(txt)}</div>`:''}${nImg?`<div class="nt-img">${ico('file','ic-sm')} ${nImg} imagem${nImg>1?'ns':''}</div>`:''}</div>
       <div class="nt-acts"><button class="btn btn-dark btn-sm" data-action="nt-abrir" data-c="${esc(x.contrato)}">Abrir e responder</button><button class="btn btn-outline btn-sm" data-action="nt-lido" data-c="${esc(x.contrato)}">Lido</button></div></div>`;};
   const eq=isAdmin()?notifEquipa():[];
-  return`<div class="nt-wrap">
-    <div class="nt-head"><div><div class="nt-tit">🔔 Notificações das EOTs${L.length?` <span class="sec-tab-n">${L.length}</span>`:''}</div>
-      <div class="nt-sub">Indicações de outras pessoas que esperam por ti. Responder na EOT tira a notificação a toda a gente do teu lado; «Lido» tira só para ti.</div></div>
-      <div class="nt-hbtn">${L.length>1&&!q?'<button class="btn btn-outline btn-sm" data-action="nt-todas">Marcar todas como lidas</button>':''}
-      ${desk==='default'?'<button class="btn btn-outline btn-sm" data-action="nt-desktop">🔔 Avisar-me no computador</button>':(desk==='granted'?'<span class="nt-ok">✓ Avisos no computador ligados</span>':'')}</div></div>
-    ${S.notifLidas===null?'<div class="mg-aviso">Para usar «Lido» falta correr o SQL "2026-10-23_eot_notificacoes" no Supabase. As notificações já funcionam.</div>':''}
-    ${isAdmin()?'':eotBuscaHTML()}
-    ${q&&LF.length?`<div class="seq-res" style="margin:0"><span><b>${LF.length}</b> de ${L.length} indicaç${L.length!==1?'ões':'ão'} para «${esc(q)}»</span></div>`:''}
-    ${LF.length?`<div class="nt-list">${LF.map(row).join('')}</div>`:(q&&L.length?vazioHTML('inboxEmpty','Nada encontrado','Nenhuma indicação por tratar com «'+esc(q)+'». Confirma o nome, a matrícula, o modelo ou o n.º de contrato.'):vazioHTML('check','Sem notificações por tratar','Quando alguém submeter uma indicação numa EOT que te diz respeito, aparece aqui.'))}
-    ${isAdmin()?`<div class="nt-eq"><div class="nt-tit2">Equipa · à espera de resposta${eq.length?` <span class="sec-tab-n mut">${eq.length}</span>`:''}</div>
-      <div class="nt-sub">Conversas em que a última indicação ainda não teve resposta nem foi marcada como lida por quem a devia tratar. A vermelho: há mais de 24 h.</div>
+  const acoes=`${L.length>1&&!q?'<button class="btn btn-outline btn-sm" data-action="nt-todas">Marcar todas como lidas</button>':''}${desk==='default'?`<button class="btn btn-outline btn-sm" data-action="nt-desktop">${ico('bell','ic-sm')} Avisar-me no computador</button>`:(desk==='granted'?'<span class="nt-ok">✓ Avisos no computador ligados</span>':'')}`;
+  const lista=LF.length?`<div class="nt-list">${LF.map(row).join('')}</div>`:(q&&L.length?vazioHTML('inboxEmpty','Nada encontrado','Nenhuma indicação por tratar com «'+esc(q)+'». Confirma o nome, a matrícula, o modelo ou o n.º de contrato.'):vazioHTML('check','Sem notificações por tratar','Quando alguém submeter uma indicação numa EOT que te diz respeito, aparece aqui.'));
+  const equipa=isAdmin()?eoCard('user','Equipa · à espera de resposta',`<p class="eo-card-s">Conversas em que a última indicação ainda não teve resposta nem foi marcada como lida por quem a devia tratar. A vermelho: há mais de 24 h.</p>
       ${eq.length?`<div class="nt-eqt">${eq.map(x=>{const u=x.ultimo,e=x.eot||{};const horas=(Date.now()-new Date(u.criado_em).getTime())/36e5;
         const quem=x.lado==='C'?'financeiros':(e.responsavel_id?(vendName(e.responsavel_id)||'responsável'):'chefe de vendas');
-        return`<div class="nt-eqr ${horas>=24?'tarde':''}" data-action="nt-abrir" data-c="${esc(x.contrato)}" role="button" tabindex="0"><span class="nt-eqq">${esc(notifHa(u.criado_em))}</span><span class="nt-eqc"><b>${esc(e.cliente||('EOT '+x.contrato))}</b> · ${esc(u.autor_nome||'')}: ${esc(String(u.texto||'📎 imagem').slice(0,90))}</span><span class="nt-eqw">à espera de <b>${esc(quem)}</b></span></div>`;}).join('')}</div>`:'<div class="nt-vazio2">✓ Nenhuma conversa pendurada.</div>'}</div>`:''}
+        return`<div class="nt-eqr ${horas>=24?'tarde':''}" data-action="nt-abrir" data-c="${esc(x.contrato)}" role="button" tabindex="0"><span class="nt-eqq">${esc(notifHa(u.criado_em))}</span><span class="nt-eqc"><b>${esc(e.cliente||('EOT '+x.contrato))}</b> · ${esc(u.autor_nome||'')}: ${esc(String(u.texto||'📎 imagem').slice(0,90))}</span><span class="nt-eqw">à espera de <b>${esc(quem)}</b></span></div>`;}).join('')}</div>`:'<div class="nt-vazio2">✓ Nenhuma conversa pendurada.</div>'}`,{dir:eq.length?`<span class="sec-tab-n mut">${eq.length}</span>`:''}):'';
+  return`<div class="nt-wrap eo-page">
+    ${eoHead(`Notificações das EOTs${L.length?` <span class="sec-tab-n">${L.length}</span>`:''}`,'Indicações de outras pessoas que esperam por ti. Responder na EOT tira a notificação a toda a gente do teu lado; «Lido» tira só para ti.',acoes?`<div class="nt-hbtn">${acoes}</div>`:'')}
+    ${S.notifLidas===null?'<div class="mg-aviso">Para usar «Lido» falta correr o SQL "2026-10-23_eot_notificacoes" no Supabase. As notificações já funcionam.</div>':''}
+    ${isAdmin()?'':`<div class="eo-bar">${eotBuscaHTML('nb')}</div>`}
+    ${q&&LF.length?`<div class="seq-res"><span><b>${LF.length}</b> de ${L.length} indicaç${L.length!==1?'ões':'ão'} para «${esc(q)}»</span></div>`:''}
+    ${eoCard('bell','Por responder',lista,{b0:!!LF.length,dir:LF.length?`<span class="sec-tab-n">${LF.length}</span>`:''})}
+    ${equipa}
   </div>`;}
 function renderNotificacoes(){return`<div class="app-layout"><div class="main-panel" style="width:100%">
     <div class="hdr"><div class="hdr-accent"></div><div class="hdr-title">Notificações</div>
       <button class="hdr-btn hdr-ic" data-action="nt-atualizar" title="Atualizar" aria-label="Atualizar">${ico('refresh')}</button>${contaHTML()}</div>
     ${areaTabs()}
-    <div class="content"><div class="sec-wrap">${notifView()}</div></div></div></div>`;}
+    <div class="content">${notifView()}</div></div></div>`;}
 function renderVNotif(){return`<div class="app-layout"><div class="main-panel" style="width:100%">
   <div class="hdr"><button class="hdr-back" data-action="back-to-list">←</button><div class="hdr-accent"></div><div class="hdr-title">EOTs · indicações</div>
     <button class="hdr-btn hdr-ic" data-action="nt-atualizar" title="Atualizar" aria-label="Atualizar">${ico('refresh')}</button></div>
-  <div class="content"><div class="nt-pad">${notifView()}</div></div></div></div>`;}
+  <div class="content">${notifView()}</div></div></div>`;}
 // EOTs à espera do vendedor: contratos a contactar + contratos com indicação dos financeiros por ler (cada contrato conta uma vez)
 function vEotEspera(){const s=new Set(eotMeus().filter(eotPrecisaAcao).map(x=>String(x.contrato)));
   if(!isAdmin())notifLista().forEach(n=>s.add(String(n.contrato)));return s.size;}
@@ -8573,9 +8690,9 @@ function eotNovoAbrir(){S.eotNovo=S.eotNovo?null:{v:{},erros:{}};render();if(S.e
 function eotNovoHTML(){
   const N=S.eotNovo;if(!N||!(isAdmin()||isFinanceiro()))return'';
   const v=N.v||{},er=N.erros||{};const vend=(S.team||[]).filter(p=>p.role==='vendedor');
-  const f=(k,lb,ph,extra)=>`<div class="vd-f${er[k]?' eotn-err':''}"><label for="eotn-${k}">${lb}</label><input class="norma-inp" id="eotn-${k}" data-eotn="${k}" ${extra||''} value="${esc(v[k]||'')}" placeholder="${esc(ph||'')}"${er[k]?` aria-invalid="true" aria-describedby="eotn-${k}-msg"`:''}>${er[k]?`<small class="eotn-msg" id="eotn-${k}-msg">${esc(er[k])}</small>`:''}</div>`;
+  const f=(k,lb,ph,extra)=>`<div class="vd-f${er[k]?' eotn-err':''}"><label for="eotn-${k}">${lb}</label><input class="field-input" id="eotn-${k}" data-eotn="${k}" ${extra||''} value="${esc(v[k]||'')}" placeholder="${esc(ph||'')}"${er[k]?` aria-invalid="true" aria-describedby="eotn-${k}-msg"`:''}>${er[k]?`<small class="eotn-msg" id="eotn-${k}-msg">${esc(er[k])}</small>`:''}</div>`;
   const dup=N.dup?(S.eot||[]).find(x=>String(x.contrato)===String(N.dup)):null;
-  return`<div class="gpp-card vd-form eotn" style="margin:0 16px 14px">
+  return`<div class="gpp-card vd-form eotn">
     <div class="vd-form-t">✍ Contrato à mão</div>
     <div class="vd-form-sub">Para contratos que não vieram no mapa do banco. Fica ativo até lhe dares uma fase final e a importação do mapa não o tira. Se um dia vier no mapa (mesmo nº), junta-se a este e passa a ser atualizado pelo banco.${isAdmin()?'':' Fica por atribuir: é o chefe de vendas que escolhe o responsável.'}</div>
     ${dup?`<div class="mg-aviso eotn-dup">Já existe o contrato <b>${esc(dup.contrato)}</b> (${esc(dup.cliente||'—')}${dup.no_mapa===false?', '+eotForaTxt(dup):''}). <button class="btn btn-outline btn-sm" data-action="eot-abrir" data-c="${esc(dup.contrato)}">Abrir esse contrato</button></div>`:''}
@@ -8589,8 +8706,8 @@ function eotNovoHTML(){
       ${f('matricula','Matrícula','AA-00-AA')}
       ${f('residual','Valor residual (€)','0,00','inputmode="decimal"')}
       ${f('prestacao','Prestação (€)','0,00','inputmode="decimal"')}
-      ${isAdmin()?`<div class="vd-f"><label for="eotn-responsavel_id">Responsável</label><select class="norma-inp" id="eotn-responsavel_id" data-eotn="responsavel_id"><option value="">— por atribuir —</option>${vend.map(p=>`<option value="${esc(p.id)}" ${String(v.responsavel_id||'')===String(p.id)?'selected':''}>${esc(p.nome||'?')}</option>`).join('')}</select></div>`:''}
-      <div class="vd-f" style="grid-column:1/-1"><label for="eotn-notas">Notas</label><input class="norma-inp" id="eotn-notas" data-eotn="notas" value="${esc(v.notas||'')}" placeholder="Ex: veio de outro concessionário; o banco não o pôs no mapa"></div>
+      ${isAdmin()?`<div class="vd-f"><label for="eotn-responsavel_id">Responsável</label><select class="field-input" id="eotn-responsavel_id" data-eotn="responsavel_id"><option value="">— por atribuir —</option>${vend.map(p=>`<option value="${esc(p.id)}" ${String(v.responsavel_id||'')===String(p.id)?'selected':''}>${esc(p.nome||'?')}</option>`).join('')}</select></div>`:''}
+      <div class="vd-f" style="grid-column:1/-1"><label for="eotn-notas">Notas</label><input class="field-input" id="eotn-notas" data-eotn="notas" value="${esc(v.notas||'')}" placeholder="Ex: veio de outro concessionário; o banco não o pôs no mapa"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="btn btn-orange btn-sm" data-action="eot-novo-criar" ${N.aGravar?'disabled':''}>${N.aGravar?'A criar…':'Criar contrato'}</button>
@@ -8676,16 +8793,15 @@ function eotDistribuicao(ativos,vend,sel){
   const avisos=[];
   porV.forEach(r=>{if(atrib&&resT>0){const qn=r.n/atrib,qr=r.res/resT;if(qr-qn>0.15)avisos.push(`${esc((r.p.nome||'').split(' ')[0])} tem ${pct(r.n,atrib)} dos contratos mas ${pct(r.res,resT)} do valor residual`);}
     if(u180T>=4){const q=(r.u90+r.u180)/u180T;if(q-1/vend.length>0.2)avisos.push(`${esc((r.p.nome||'').split(' ')[0])} tem ${pct(r.u90+r.u180,u180T)} dos contratos a terminar nos próximos 6 meses`);}});
-  return`<div class="eotd">
-    <div class="eotd-h"><b>Distribuição por vendedor</b><span>${atrib} atribuídos · média ${media.toLocaleString('pt-PT',{maximumFractionDigits:1})} por vendedor${sem.n?` · <b style="color:var(--red)">${sem.n} por atribuir</b>`:''}</span></div>
-    <div class="gpp-card" style="overflow-x:auto;margin:0"><table class="gpp-ltable eotd-tbl" data-no-tools="1">
+  return eoCard('chart','Distribuição por vendedor',`<div class="eotd">
+    <div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable eotd-tbl" data-no-tools="1">
       <thead><tr><th>Vendedor</th><th>Atribuídos</th><th class="r">≤ 90 d</th><th class="r">91–180 d</th><th class="r">Valor residual</th><th class="r">Contactados</th><th class="r">Renov./Retom.</th><th>Equilíbrio</th></tr></thead>
       <tbody>${porV.map(row).join('')}
       ${sem.n?`<tr class="eotd-row eotd-sem ${sel==='_sem'?'on':''}" data-action="eot-resp-f" data-v="${sel==='_sem'?'':'_sem'}"><td><i>Por atribuir</i></td><td><b>${sem.n}</b></td><td class="r">${sem.u90}</td><td class="r">${sem.u180}</td><td class="r">${fE0(sem.res)}</td><td class="r">—</td><td class="r">—</td><td></td></tr>`:''}
       </tbody></table></div>
     ${avisos.length?`<div class="eotd-av">⚖️ ${avisos.join(' · ')}</div>`:''}
     <div class="eotd-nota">Conta só os contratos ativos (no mapa${ativos.some(eotManual)?', criados à mão':''}${ativos.some(eotHistorico)?', do histórico':''}; sem os que estão em carteira). Clica numa linha para filtrar. Equilibrado = até ±15% da média; olha também para o valor residual e para os urgentes — quantidade igual não é o mesmo que oportunidades iguais.</div>
-  </div>`;
+  </div>`,{b0:true,cls:'eo-dist',dir:`<span class="eotd-res">${atrib} atribuídos · média ${media.toLocaleString('pt-PT',{maximumFractionDigits:1})} por vendedor${sem.n?` · <b class="neg">${sem.n} por atribuir</b>`:''}</span>`});
 }
 // ---- Vista do chefe (dentro de Leads) ----
 // ===== Ficha da EOT (janela): detalhe, edição, comentários e histórico =====
@@ -8694,8 +8810,13 @@ const EOT_CAMPOS={cliente:'Cliente',contacto_nome:'Contacto',telemovel:'Telemóv
   concessionario:'Concessionário',conc_resp:'Conc. responsável',vendedor_origem:'Vendedor original',no_mapa:'No mapa',nif:'NIF',vin:'VIN',produto:'Produto financeiro',
   responsavel_id:'Responsável',fase:'Fase',temperatura:'Temperatura',proxima_acao:'Próxima ação',proxima_data:'Data da próxima ação',notas:'Notas',negocio_id:'Negócio no funil',adenda_em:'Adenda (contrato prolongado)',fin_visto_em:'Tratado (visto dos financeiros)',origem:'Origem'};
 const EOT_NUM=['prazo','prestacao','residual','despesas','total'],EOT_DATA=['data_fim','proxima_data','adenda_em'];
-const EOT_GRP_CONTRATO=['cliente','nif','contacto_nome','telemovel','telefone','tipo','produto','modelo','matricula','vin','kms','data_fim','prazo','prestacao','residual','despesas','total','seguro','manutencao','concessionario','conc_resp','vendedor_origem','no_mapa'];
-const EOT_GRP_ACOMP=['responsavel_id','fase','temperatura','proxima_acao','proxima_data','notas'];
+// Dados do contrato na ficha: quatro blocos, cada campo com a largura (em 12 colunas)
+const EOT_BLOCOS=[
+  ['Cliente e contacto',[['cliente',8],['nif',4],['contacto_nome',4],['telemovel',4],['telefone',4]]],
+  ['Mota e produto',[['tipo',4],['produto',8],['modelo',8],['matricula',4],['vin',8],['kms',4]]],
+  ['Valores e prazos',[['data_fim',4],['prazo',4],['prestacao',4],['residual',4],['despesas',4],['total',4]]],
+  ['Seguro e concessionário',[['seguro',4],['manutencao',4],['no_mapa',4],['concessionario',4],['conc_resp',4],['vendedor_origem',4]]]
+];
 const EOT_ROLE_LB={admin:'Chefe de Vendas',vendedor:'Vendedor',financeiro:'Financeiro',secretario:'Secretaria',assessor:'Assessor'};
 function eotPodeTudo(){return isAdmin()||isFinanceiro();}
 function eotPodeCampo(k){if(k==='responsavel_id')return isAdmin();   // os vendedores são sempre atribuídos pelo chefe de vendas
@@ -8830,30 +8951,77 @@ function negImgsAplicar(){
 function negImgLbHTML(){const p=S.negImgVer;const u=_negImgUrl.get(p);
   return`<div class="eot-lb${S.negImgZoom?' zoom':''}" data-action="neg-img-fechar" role="dialog" aria-label="Imagem"><img data-neg-img="${esc(p)}" ${u?`src="${esc(u)}"`:''} alt="Imagem do comentário" data-action="neg-img-zoom" title="${S.negImgZoom?'Ajustar ao ecrã':'Ver em tamanho real'}"><button type="button" class="eot-lb-x" data-action="neg-img-fechar" aria-label="Fechar">${ico('x')}</button><div class="eot-lb-dica">${S.negImgZoom?'Tamanho real · clica na imagem para ajustar ao ecrã':'Clica na imagem para ver em tamanho real'} · Esc fecha</div></div>`;}
 function eotHistValor(k,v){if(v==null||v==='')return'(vazio)';if(k==='origem')return v==='manual'?'criado à mão':(v==='mapa'?'mapa do banco':(v==='historico'?'histórico (Excel)':String(v)));if(k==='fin_visto_em')return finVistoDH(v)||String(v);if(k==='responsavel_id')return vendName(v)||'?';if(k==='no_mapa')return String(v)==='true'?'Sim':'Não';if(EOT_DATA.includes(k))return eotDataPT(v);if(['prestacao','residual','despesas','total'].includes(k))return eotEur(v);return String(v);}
+// ---- Ficha da EOT por tópicos (o mesmo desenho do editar negócio): Resumo · Acompanhamento · Indicações e histórico · Dados do contrato ----
+// Cartão de um tópico: ícone + título em maiúsculas. Com `t` fica ancorado e entra no índice (eo-ir); sem `t` é só um cartão (listas e painéis).
+function eoCard(ic,lb,corpo,o){o=o||{};
+  return`<section class="eo-top${o.cls?' '+o.cls:''}"${o.t?` id="eo-t-${o.t}" data-t="${o.t}" aria-labelledby="eo-h-${o.t}"`:''}><div class="eo-top-h">${ico(ic)}<h2 class="eo-top-t"${o.t?` id="eo-h-${o.t}"`:''}>${esc(lb)}</h2>${o.dir?`<div class="eo-top-d">${o.dir}</div>`:''}</div><div class="eo-top-b${o.b0?' eo-b0':''}">${corpo}</div></section>`;}
+// Cabeçalho de página (título, linha de apoio e ações) e nota explicativa que fica fechada: não ocupa a página, lembra-se de estar aberta
+function eoHead(t,s,a){return`<div class="eo-head"><div class="eo-head-t"><h2 class="eo-h">${t}</h2>${s?`<p class="eo-h-s">${s}</p>`:''}</div>${a?`<div class="eo-head-a">${a}</div>`:''}</div>`;}
+function eoNota(id,tit,corpo){return`<details class="eo-nota" data-nota="${id}"${S.eoNotas&&S.eoNotas[id]?' open':''}><summary>${esc(tit)}</summary><div class="eo-nota-b">${corpo}</div></details>`;}
+// Botões de escolha (fase, temperatura): carregar muda no sítio, sem redesenhar a janela (eo-set)
+function eoChips(k,opcoes,cur,cls){
+  return`<div class="eo-chips">${opcoes.map(v=>{const on=String(cur||'')===v,c=cls?cls(v):'';return`<button type="button" class="qf-chip eo-chip${c?' '+c:''}${on?' on':''}" data-action="eo-set" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on?'true':'false'}">${esc(v)}</button>`;}).join('')}</div>`;}
 function eotHistHTML(h){
-  const d=new Date(h.criado_em);const p=n=>String(n).padStart(2,'0');
-  const quando=isNaN(d)?'':`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  const quem=h.tipo==='sistema'?'Importação do mapa':`${esc(h.autor_nome||'?')}${h.autor_role?` (${esc(EOT_ROLE_LB[h.autor_role]||h.autor_role)})`:''}`;
-  const imgs=Array.isArray(h.imagens)&&h.imagens.length?`<div class="eoth-imgs">${h.imagens.map((p,i)=>`<button type="button" class="eoth-img" data-action="eot-img-ver" data-p="${esc(p)}" aria-label="Abrir imagem ${i+1}"><img data-eot-img="${esc(p)}" alt="Imagem ${i+1} do comentário"></button>`).join('')}</div>`:'';
-  const txt=h.tipo==='comentario'?`<span class="eoth-com">${esc(h.texto||'').replace(/\n/g,'<br>')}</span>${imgs}`:
-    `alterou <b>${esc(EOT_CAMPOS[h.campo]||h.campo)}</b>: ${esc(eotHistValor(h.campo,h.valor_antes))} → <b>${esc(eotHistValor(h.campo,h.valor_depois))}</b>`;
-  return`<div class="eoth-it ${esc(h.tipo)}"><div class="eoth-q">${esc(quando)}${h.tipo==='comentario'?' · indicação':''}</div><div class="eoth-t">${quem}: ${txt}</div></div>`;
+  const q=finVistoDH(h.criado_em),sis=h.tipo==='sistema';
+  const quem=sis?'Importação do mapa':esc(h.autor_nome||'?');
+  const papel=!sis&&h.autor_role?esc(EOT_ROLE_LB[h.autor_role]||h.autor_role):'';
+  if(h.tipo==='comentario'){
+    const imgs=Array.isArray(h.imagens)&&h.imagens.length?`<div class="eoth-imgs">${h.imagens.map((p,i)=>`<button type="button" class="eoth-img" data-action="eot-img-ver" data-p="${esc(p)}" aria-label="Abrir imagem ${i+1}"><img data-eot-img="${esc(p)}" alt="Imagem ${i+1} do comentário"></button>`).join('')}</div>`:'';
+    return`<div class="eoh-it comentario"><span class="conta-av eoh-av" aria-hidden="true">${esc(iniciais(h.autor_nome||'?'))}</span><div class="eoh-c"><div class="eoh-q"><b>${quem}</b>${papel?`<span class="eoh-r">${papel}</span>`:''}<span class="eoh-d">${esc(q)}</span></div><div class="eoh-t"><span class="eoth-com">${esc(h.texto||'').replace(/\n/g,'<br>')}</span>${imgs}</div></div></div>`;}
+  return`<div class="eoh-it ${esc(h.tipo)}"><span class="eoh-dot" aria-hidden="true"></span><div class="eoh-c"><div class="eoh-t"><b>${quem}</b>${papel?` (${papel})`:''} alterou <b>${esc(EOT_CAMPOS[h.campo]||h.campo)}</b>: ${esc(eotHistValor(h.campo,h.valor_antes))} → <b>${esc(eotHistValor(h.campo,h.valor_depois))}</b></div><div class="eoh-d">${esc(q)}</div></div></div>`;
 }
-function eotCampoHTML(x,k){
-  const ed=S.eotEd||{};const v=(k in ed)?ed[k]:x[k];const pode=eotPodeCampo(k);const lb=EOT_CAMPOS[k]||k;const wide=['notas','proxima_acao'].includes(k)?' eotm-w2':'';
-  if(!pode){let t='—';if(v!=null&&v!==''){t=eotHistValor(k,v);}
-    if((k==='telemovel'||k==='telefone')&&v)t=`<a class="eot-tel" href="tel:${esc(String(v).replace(/\s/g,''))}">${esc(v)}</a>${waHTML(v)}`;else t=esc(t);
-    return`<div class="eotm-f${wide}"><span>${esc(lb)}</span><div class="eotm-ro">${t}</div></div>`;}
-  let inp;
-  if(k==='responsavel_id'){const vend=(S.team||[]).filter(p=>p.role==='vendedor');inp=`<select class="norma-inp" data-eotm="${k}"><option value="">— por atribuir —</option>${vend.map(p=>`<option value="${p.id}" ${String(v||'')===String(p.id)?'selected':''}>${esc(p.nome||'?')}</option>`).join('')}</select>`;}
-  else if(k==='fase')inp=`<select class="norma-inp" data-eotm="${k}">${EOT_FASES.map(o=>`<option ${String(v||'Por contactar')===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  else if(k==='temperatura')inp=`<select class="norma-inp" data-eotm="${k}"><option value="">—</option>${EOT_TEMP.map(o=>`<option ${String(v||'')===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  else if(k==='no_mapa')inp=`<select class="norma-inp" data-eotm="${k}"><option value="true" ${String(v)!=='false'?'selected':''}>Sim</option><option value="false" ${String(v)==='false'?'selected':''}>Não</option></select>`;
-  else if(k==='notas')inp=`<textarea class="norma-inp" rows="2" data-eotm="${k}">${esc(v||'')}</textarea>`;
-  else if(EOT_DATA.includes(k))inp=`<input type="date" class="norma-inp" data-eotm="${k}" value="${v?esc(String(v).slice(0,10)):''}">`;
-  else if(EOT_NUM.includes(k))inp=`<input class="norma-inp" inputmode="decimal" data-eotm="${k}" value="${v==null?'':esc(String(v).replace('.',','))}">`;
-  else inp=`<input class="norma-inp" data-eotm="${k}" value="${esc(v||'')}">`;
-  return`<label class="eotm-f${wide}"><span>${esc(lb)}</span>${inp}</label>`;
+// Um campo do contrato: editável (etiqueta + controlo) ou só leitura, na grelha de 12 colunas
+function eoCampo(x,k,w){
+  const ed=S.eotEd||{};const v=(k in ed)?ed[k]:x[k];const lb=EOT_CAMPOS[k]||k;const cl='eo-f eo-w'+w;
+  if(!eotPodeCampo(k)){let t;
+    if((k==='telemovel'||k==='telefone')&&v)t=`<a class="eot-tel" href="tel:${esc(String(v).replace(/\s/g,''))}">${esc(v)}</a>${waHTML(v)}`;
+    else if(k==='responsavel_id'&&!v)t='Por atribuir';
+    else t=(v==null||v==='')?'<span class="eo-vazio">—</span>':esc(eotHistValor(k,v));
+    return`<div class="${cl}"><span class="field-label">${esc(lb)}</span><div class="eo-ro">${t}</div></div>`;}
+  const at=`class="field-input" data-eotm="${k}"`;let inp;
+  if(k==='responsavel_id'){const vend=(S.team||[]).filter(p=>p.role==='vendedor');inp=`<select ${at}><option value="">— por atribuir —</option>${vend.map(p=>`<option value="${p.id}" ${String(v||'')===String(p.id)?'selected':''}>${esc(p.nome||'?')}</option>`).join('')}</select>`;}
+  else if(k==='no_mapa')inp=`<select ${at}><option value="true" ${String(v)!=='false'?'selected':''}>Sim</option><option value="false" ${String(v)==='false'?'selected':''}>Não</option></select>`;
+  else if(k==='notas')inp=`<textarea ${at} rows="3">${esc(v||'')}</textarea>`;
+  else if(EOT_DATA.includes(k))inp=`<input type="date" ${at} value="${v?esc(String(v).slice(0,10)):''}">`;
+  else if(EOT_NUM.includes(k))inp=`<input ${at} inputmode="decimal" value="${v==null?'':esc(String(v).replace('.',','))}">`;
+  else inp=`<input ${at} value="${esc(v||'')}">`;
+  return`<label class="${cl}"><span class="field-label">${esc(lb)}</span>${inp}</label>`;
+}
+function eoResumoHTML(x){
+  const st=(l,v)=>`<div class="eo-st"><span>${l}</span><b>${v}</b></div>`;
+  const quando=x.criado_em?' a '+esc(eotDataPT(String(x.criado_em).slice(0,10))):'',por=x.criado_por?' por '+esc(nomePerfil(x.criado_por)||'?'):'';
+  const nota=eotManual(x)?`<div class="eotm-man">${ico('user','ic-sm')}<span>Criado à mão${por}${quando}. Não veio no mapa do banco: a importação não o dá como saído. Se vier no mapa com o mesmo nº, passa a ser atualizado pelo banco.</span></div>`
+    :(eotHistorico(x)?`<div class="eotm-man">${ico('file','ic-sm')}<span>Acrescentado do histórico (Excel)${por}${quando}. Não veio no mapa do banco: a importação não o dá como saído. Se vier no mapa com o mesmo nº, passa a ser atualizado pelo banco.${x.no_mapa===false?' Já tinha terminado quando foi acrescentado: marca a fase com que acabou.':''}</span></div>`:'');
+  const nome=x.contacto_nome?`<b>${esc(x.contacto_nome)}</b> `:'';
+  return`<div class="eo-stats">${st('Prestação',eotEur(x.prestacao))}${st('Valor residual',eotEur(x.residual))}${st('Total a pagar',eotEur(x.total))}</div>
+    <div class="eo-meta">
+      <div class="eo-meta-i"><span class="field-label">Fase</span><div class="eo-meta-v">${eotFaseHTML(x)}</div></div>
+      <div class="eo-meta-i"><span class="field-label">Responsável</span><div class="eo-meta-v">${x.responsavel_id?esc(vendName(x.responsavel_id)||'?'):'<span class="eo-vazio">Por atribuir</span>'}</div></div>
+      <div class="eo-meta-i eo-meta-c"><span class="field-label">Contacto</span><div class="eo-meta-v">${nome}${eotTelHTML(x)}</div></div>
+    </div>${nota}`;
+}
+function eoAcompHTML(x,negBtn){
+  const ed=S.eotEd||{};const val=k=>(k in ed)?ed[k]:x[k];
+  const cF=v=>EOT_GANHO.includes(v)?'eo-ok':(['Liquidado','Perdido'].includes(v)?'eo-fim':'');
+  const fase=eotPodeCampo('fase')?`<div class="eo-f eo-w12" role="group" aria-labelledby="eo-l-fase"><div class="field-label" id="eo-l-fase">Fase</div>${eoChips('fase',EOT_FASES,val('fase')||'Por contactar',cF)}</div>`:eoCampo(x,'fase',12);
+  const temp=eotPodeCampo('temperatura')?`<div class="eo-f eo-w6" role="group" aria-labelledby="eo-l-temp"><div class="field-label" id="eo-l-temp">Temperatura</div>${eoChips('temperatura',EOT_TEMP,val('temperatura')||'',v=>'qf-st-'+v)}</div>`:eoCampo(x,'temperatura',6);
+  return`<div class="eo-g">${fase}${temp}${eoCampo(x,'responsavel_id',6)}${eoCampo(x,'proxima_acao',8)}${eoCampo(x,'proxima_data',4)}${eoCampo(x,'notas',12)}</div>${negBtn?`<div class="eo-acao">${negBtn}</div>`:''}`;
+}
+function eoIndicHTML(x,H){
+  const avisos=finVistoModalHTML(x)+notifModalHTML(x.contrato);
+  const pend=(S.eotImgs||[]).length?`<div class="eot-pend" aria-label="Imagens por enviar">${S.eotImgs.map(i=>`<div class="eot-pend-i"><img src="${esc(i.url)}" alt="Imagem por enviar"><button type="button" class="eot-pend-x" data-action="eot-img-tirar" data-id="${esc(i.id)}" aria-label="Tirar imagem">${ico('x')}</button><small>${Math.max(1,Math.round(i.blob.size/1024))} KB</small></div>`).join('')}<div class="eot-pend-n">${S.eotImgs.length} imagem${S.eotImgs.length>1?'ns':''} por enviar: carrega em Submeter.</div></div>`:'';
+  const hist=S.eotHistLoad===String(x.contrato)&&!H?'<div class="eoth-v">A carregar…</div>':(H&&H.length?H.map(eotHistHTML).join(''):(S.eotHistErr?'':'<div class="eoth-v">Ainda sem registos. As alterações e indicações a partir de agora ficam aqui.</div>'));
+  return`${avisos?`<div class="eo-avisos">${avisos}</div>`:''}
+    <div class="eotm-com"><textarea class="field-input" id="eotm-com" rows="3" aria-label="Nova indicação" placeholder="Escreve a indicação ou cola um print (Ctrl+V). Fica registada com o teu nome e a hora.">${esc(S.eotCom||'')}</textarea>
+      <div class="eotm-com-b"><label class="btn btn-outline btn-sm eot-anexo" title="Anexar imagens (também podes colar com Ctrl+V)">${ico('plus','ic-sm')}<span>Imagem</span><input type="file" id="eot-img-file" accept="image/*" multiple hidden></label>
+      <button class="btn btn-dark btn-sm" data-action="eotm-comentar" ${S._eotEnviando?'disabled':''}>${S._eotEnviando?((S.eotImgs||[]).length?'A enviar imagens…':'A submeter…'):'Submeter'}</button></div></div>
+    ${pend}
+    ${S.eotHistErr?`<div class="mg-aviso" style="margin:8px 0">${esc(S.eotHistErr)}</div>`:''}
+    <div class="eoth eoh">${hist}</div>`;
+}
+function eoDadosHTML(x){
+  return EOT_BLOCOS.map(([lb,campos])=>{const L=campos.filter(([k])=>k in x||!['nif','vin','produto'].includes(k));
+    return L.length?`<h3 class="eo-sub">${esc(lb)}</h3><div class="eo-g">${L.map(([k,w])=>eoCampo(x,k,w)).join('')}</div>`:'';}).join('');
 }
 function eotModalHTML(){
   const x=(S.eot||[]).find(y=>String(y.contrato)===String(S.eotAberto));if(!x)return'';
@@ -8862,32 +9030,18 @@ function eotModalHTML(){
   const negBtn=isFinanceiro()?'':(neg?`<button class="btn btn-outline btn-sm" data-action="${isAdmin()?'open-record-from-dash':'open-detail'}" data-id="${neg.id}">Ver negócio no funil (${esc(neg.status||'')})</button>`:(x.responsavel_id?`<button class="btn btn-outline btn-sm" data-action="eot-negocio" data-c="${esc(x.contrato)}">＋ Criar negócio no funil</button>`:''));
   const nAlt=Object.keys(eotPatch()).length;
   const _in=S._eotmAnim!==S.eotAberto;S._eotmAnim=S.eotAberto;const _cl=_in?' eotm-in':'';
+  const T=[['resumo','chart','Resumo',eoResumoHTML(x),{}],['acomp','flag','Acompanhamento',eoAcompHTML(x,negBtn),{}],['hist','chat','Indicações e histórico',eoIndicHTML(x,H),{}],
+    ['dados','file','Dados do contrato',eoDadosHTML(x),{dir:eotPodeTudo()?'':'<span class="eo-tag">Só leitura</span>'}]];
   return`<div class="eotm-bd${_cl}" data-action="eotm-fechar"></div>
   <div class="eotm${_cl}" role="dialog" aria-modal="true" aria-label="EOT ${esc(x.contrato)}">
     <div class="eotm-h">
-      <div class="eotm-ht"><div class="eotm-tit">EOT: ${esc(x.contrato)}</div><div class="eotm-sub"><b>${esc(x.cliente||'—')}</b> · ${esc(x.modelo||'')}${x.matricula?' · '+esc(x.matricula):''} · fim ${eotDataPT(x.data_fim)} ${eotDiasHTML(x)}${eotOrigemTag(x)}</div></div>
+      <div class="eotm-ht"><div class="eotm-tit">${esc(x.cliente||'EOT '+x.contrato)}</div><div class="eotm-sub">EOT ${esc(x.contrato)}${x.modelo?' · '+esc(x.modelo):''}${x.matricula?' · '+esc(x.matricula):''} · fim ${eotDataPT(x.data_fim)} ${eotDiasHTML(x)}${eotOrigemTag(x)}</div></div>
       <button class="eotm-x" data-action="eotm-fechar" aria-label="Fechar">${ico('x')}</button>
     </div>
-    <div class="eotm-body">
-      <div class="eotm-kpis"><span>Prestação <b>${eotEur(x.prestacao)}</b></span><span>Residual <b>${eotEur(x.residual)}</b></span><span>Total a pagar <b>${eotEur(x.total)}</b></span><span>Fase <b>${esc(x.fase||'Por contactar')}</b></span><span>Responsável <b>${x.responsavel_id?esc(vendName(x.responsavel_id)||'?'):'por atribuir'}</b></span></div>
-      ${eotManual(x)?`<div class="eotm-man">✍ Criado à mão${x.criado_por?' por '+esc(nomePerfil(x.criado_por)||'?'):''}${x.criado_em?' a '+esc(eotDataPT(String(x.criado_em).slice(0,10))):''}. Não veio no mapa do banco: a importação não o dá como saído. Se vier no mapa com o mesmo nº, passa a ser atualizado pelo banco.</div>`:''}
-      ${eotHistorico(x)?`<div class="eotm-man">📄 Acrescentado do histórico (Excel)${x.criado_por?' por '+esc(nomePerfil(x.criado_por)||'?'):''}${x.criado_em?' a '+esc(eotDataPT(String(x.criado_em).slice(0,10))):''}. Não veio no mapa do banco: a importação não o dá como saído. Se vier no mapa com o mesmo nº, passa a ser atualizado pelo banco.${x.no_mapa===false?' Já tinha terminado quando foi acrescentado: marca a fase com que acabou.':''}</div>`:''}
-      <div class="eotm-sec">Acompanhamento</div>
-      <div class="eotm-g">${EOT_GRP_ACOMP.map(k=>eotCampoHTML(x,k)).join('')}</div>
-      ${negBtn?`<div style="margin:8px 0 2px">${negBtn}</div>`:''}
-      <details class="eotm-det" ${S.eotDetAberto?'open':''} data-eot-det="1"><summary>Dados do contrato${eotPodeTudo()?' (editáveis)':' (só leitura)'} · telefone, prazo, prestação, residual…</summary>
-        <div class="eotm-g">${EOT_GRP_CONTRATO.filter(k=>k in x||!['nif','vin','produto'].includes(k)).map(k=>eotCampoHTML(x,k)).join('')}</div>
-      </details>
-      <div class="eotm-sec">Indicações e histórico</div>
-      ${finVistoModalHTML(x)}
-      ${notifModalHTML(x.contrato)}
-      <div class="eotm-com"><textarea class="norma-inp" id="eotm-com" rows="2" aria-label="Nova indicação" placeholder="Escreve a indicação ou cola um print (Ctrl+V). Fica registada com o teu nome e a hora.">${esc(S.eotCom||'')}</textarea>
-        <div class="eotm-com-b"><label class="btn btn-outline btn-sm eot-anexo" title="Anexar imagens (também podes colar com Ctrl+V)">${ico('plus','ic-sm')}<span>Imagem</span><input type="file" id="eot-img-file" accept="image/*" multiple hidden></label>
-        <button class="btn btn-dark btn-sm" data-action="eotm-comentar" ${S._eotEnviando?'disabled':''}>${S._eotEnviando?((S.eotImgs||[]).length?'A enviar imagens…':'A submeter…'):'Submeter'}</button></div></div>
-      ${(S.eotImgs||[]).length?`<div class="eot-pend" aria-label="Imagens por enviar">${S.eotImgs.map(i=>`<div class="eot-pend-i"><img src="${esc(i.url)}" alt="Imagem por enviar"><button type="button" class="eot-pend-x" data-action="eot-img-tirar" data-id="${esc(i.id)}" aria-label="Tirar imagem">${ico('x')}</button><small>${Math.max(1,Math.round(i.blob.size/1024))} KB</small></div>`).join('')}<div class="eot-pend-n">${S.eotImgs.length} imagem${S.eotImgs.length>1?'ns':''} por enviar: carrega em Submeter.</div></div>`:''}
-      ${S.eotHistErr?`<div class="mg-aviso" style="margin:8px 0">${esc(S.eotHistErr)}</div>`:''}
-      <div class="eoth">${S.eotHistLoad===String(x.contrato)&&!H?'<div class="eoth-v">A carregar…</div>':(H&&H.length?H.map(eotHistHTML).join(''):(S.eotHistErr?'':'<div class="eoth-v">Ainda sem registos. As alterações e indicações a partir de agora ficam aqui.</div>'))}</div>
-    </div>
+    <div class="eotm-body"><div class="eo">
+      <div class="eo-main">${T.map(([t,ic,lb,corpo,o])=>eoCard(ic,lb,corpo,Object.assign({t},o))).join('')}</div>
+      <nav class="eo-idx" aria-label="Tópicos da EOT">${T.map(([t,ic,lb])=>`<button type="button" class="eo-ix" data-action="eo-ir" data-t="${t}">${ico(ic,'ic-sm')}<span>${esc(lb)}</span></button>`).join('')}</nav>
+    </div></div>
     <div class="eotm-foot">
       <button class="btn btn-orange" data-action="eotm-guardar" id="eotm-guardar">Guardar${nAlt?` (${nAlt})`:''}</button>
       <button class="btn btn-ghost" data-action="eotm-fechar">Cancelar</button>
@@ -8896,7 +9050,14 @@ function eotModalHTML(){
   </div>
   ${S.eotImgVer?`<div class="eot-lb${S.eotImgZoom?' zoom':''}" data-action="eot-img-fechar" role="dialog" aria-label="Imagem"><img data-eot-img="${esc(S.eotImgVer)}" ${_eotImgUrl.get(S.eotImgVer)?`src="${esc(_eotImgUrl.get(S.eotImgVer))}"`:''} alt="Imagem da indicação" data-action="eot-img-zoom" title="${S.eotImgZoom?'Ajustar ao ecrã':'Ver em tamanho real'}"><button type="button" class="eot-lb-x" data-action="eot-img-fechar" aria-label="Fechar">${ico('x')}</button><div class="eot-lb-dica">${S.eotImgZoom?'Tamanho real · clica na imagem para ajustar ao ecrã':'Clica na imagem para ver em tamanho real'} · Esc fecha</div></div>`:''}`;
 }
-function eotModalInput(el){const k=el.dataset.eotm;S.eotEd=Object.assign({},S.eotEd||{},{[k]:el.value});const b=document.getElementById('eotm-guardar');if(b){const n=Object.keys(eotPatch()).length;b.textContent='Guardar'+(n?` (${n})`:'');}}
+function eotGuardarN(){const b=document.getElementById('eotm-guardar');if(b){const n=Object.keys(eotPatch()).length;b.textContent='Guardar'+(n?` (${n})`:'');}}
+function eotModalInput(el){const k=el.dataset.eotm;S.eotEd=Object.assign({},S.eotEd||{},{[k]:el.value});eotGuardarN();}
+// fase e temperatura são botões: muda no sítio (sem redesenhar, o texto por guardar e a posição na janela ficam como estão). Voltar a tocar na temperatura tira-a.
+function eoEscolher(k,v){const x=(S.eot||[]).find(y=>String(y.contrato)===String(S.eotAberto));if(!x||!['fase','temperatura'].includes(k)||!eotPodeCampo(k))return;
+  const cur=(S.eotEd&&k in S.eotEd)?S.eotEd[k]:x[k];if(k==='temperatura'&&String(cur||'')===v)v='';
+  S.eotEd=Object.assign({},S.eotEd||{},{[k]:v});
+  document.querySelectorAll('.eotm .eo-chip[data-k="'+k+'"]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  eotGuardarN();}
 function eotFaseHTML(x){const f=x.fase||'Por contactar';const c=f==='Por contactar'?'neu':(EOT_GANHO.includes(f)?'ok':(['Liquidado','Perdido'].includes(f)?'mut':'mn'));return`<span class="atag atag-${c==='ok'?'ok':c}">${esc(f)}</span>${x.adenda_em&&f!=='Adenda'?`<span class="eot-ad" title="Contrato prolongado por adenda: conta como renovado">adenda ${esc(eotDataPT(x.adenda_em))}</span>`:''}`;}
 function eotProxHTML(x){if(!x.proxima_data&&!x.proxima_acao)return'<span style="color:var(--text3)">—</span>';const at=x.proxima_data&&String(x.proxima_data).slice(0,10)<=new Date().toISOString().slice(0,10)&&!EOT_FECHO.includes(x.fase);return`${x.proxima_data?`<b class="${at?'neg':''}">${eotDataPT(x.proxima_data)}</b>`:''}${x.proxima_acao?`<div class="eot-sub eot-trunc">${esc(x.proxima_acao)}</div>`:''}`;}
 function eotView(){
@@ -8966,19 +9127,19 @@ function eotView(){
       <td>${eotProxHTML(x)}</td>
       <td class="eot-chev">${x.negocio_id?'<span class="eot-sub">no funil</span> ':''}${ico('chevr','ic-sm')}</td>
     </tr>`;
-  return`<div class="gpp-tot-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <span>EOTs · contratos a terminar (BMW Motorrad · Aveiro)</span>
-      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        ${ultima?`<span class="eot-ult">Última importação: ${esc(new Date(ultima).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
+  const tabela=!todos.length&&!S.eotErr?`<div class="gpp-empty">Ainda não há contratos. Carrega o mapa de terminações (o .xls que descarregas) ou cria um à mão.</div>`:
+    `<div class="gpp-card" style="overflow-x:auto"><table class="gpp-ltable eot-tbl">
+      <thead><tr><th>Cliente</th><th>Mota</th><th>Fim</th><th style="text-align:right">Residual</th><th>Responsável</th><th>Fase</th><th>Próx. contacto</th><th></th></tr></thead>
+      <tbody>${arr.map(linha).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:18px">Nada com estes filtros.</td></tr>'}</tbody></table></div>`;
+  return`<div class="eo-page eo-wide">
+    ${eoHead('EOTs · contratos a terminar',`BMW Motorrad · Aveiro${ultima?` · <span class="eot-ult">Última importação: ${esc(new Date(ultima).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>`:''}`,`
         ${isAdmin()?`<button class="btn btn-outline btn-sm" data-action="eot-novo" aria-expanded="${!!S.eotNovo}">＋ Contrato à mão</button>`:''}
         ${eotAcrBotao()}
-        <label class="btn btn-orange btn-sm" style="cursor:pointer;margin:0">${S.eotBusy&&!P&&S.eotLendo!=='acr'?'A ler…':'📥 Carregar mapa (Excel)'}<input type="file" id="eot-file" accept=".xls,.xlsx" style="display:none"></label>
-      </span>
-    </div>
+        <label class="btn btn-orange btn-sm" style="cursor:pointer;margin:0">${S.eotBusy&&!P&&S.eotLendo!=='acr'?'A ler…':'📥 Carregar mapa (Excel)'}<input type="file" id="eot-file" accept=".xls,.xlsx" style="display:none"></label>`)}
     ${S.eotErr?EOT_SQL_AVISO:''}
-    ${S.eotErrImp?`<div class="error" style="margin:0 16px 12px">${esc(S.eotErrImp)}</div>`:''}
-    <div class="nt-pad0">${notifBannerHTML()}</div>
-    ${S.eotMsg?`<div class="lead-ok" style="margin:0 16px 12px">✓ ${esc(S.eotMsg)}${S.eotRotFeitos&&/em rotação/.test(S.eotMsg)?` <button class="btn btn-outline btn-sm" data-action="eot-rot-desfazer" style="margin-left:8px">Desfazer</button>`:''}</div>`:''}
+    ${S.eotErrImp?`<div class="error">${esc(S.eotErrImp)}</div>`:''}
+    ${notifBannerHTML()}
+    ${S.eotMsg?`<div class="lead-ok">✓ ${esc(S.eotMsg)}${S.eotRotFeitos&&/em rotação/.test(S.eotMsg)?` <button class="btn btn-outline btn-sm" data-action="eot-rot-desfazer" style="margin-left:8px">Desfazer</button>`:''}</div>`:''}
     ${eotNovoHTML()}
     ${prev}
     ${eotAcrHTML()}
@@ -8992,7 +9153,7 @@ function eotView(){
     </div>
     ${distHTML}
     ${kSaiu?`<div class="mg-aviso">⇥ <b>${kSaiu}</b> contrato${kSaiu!==1?'s':''} fora do mapa sem fase final (saíram do mapa, ou já tinham terminado quando vieram do histórico) — vê em "Saíram do mapa / terminados" e marca Renovado / Retomado / Adenda / Liquidado / Perdido.</div>`:''}
-    <div class="eot-filtros">
+    <div class="eo-bar eot-filtros">
       ${sel('resp',F.resp,[['','Todos os responsáveis'],['_sem','— Por atribuir —'],...vend.map(p=>[p.id,p.nome||'?'])])}
       ${sel('fase',F.fase,[['','Todas as fases'],['_abertas','Em aberto'],...EOT_FASES.map(f=>[f,f])])}
       ${sel('temp',F.temp,[['','Todas as temperaturas'],['_sem','Sem temperatura'],...EOT_TEMP.map(t=>[t,t])])}
@@ -9000,11 +9161,9 @@ function eotView(){
       ${sel('saiu',modo==='saiu'?'1':modo,[['',nMan&&nHist?'No mapa, à mão e histórico':(nMan?'No mapa e à mão':(nHist?'No mapa e histórico':'No mapa'))],...(kCart||modo==='cart'?[['cart',`Em carteira: fim a mais de 12 meses (${kCart})`]]:[]),['1',todos.some(x=>eotHistorico(x)&&x.no_mapa===false)?'Saíram do mapa / terminados':'Saíram do mapa']])}
       ${semRespFilt&&vend.length?`<select class="gpp-mes-sel eot-lote" id="eot-lote"><option value="">Atribuir os ${semRespFilt} sem responsável a…</option>${vend.map(p=>`<option value="${p.id}">${esc(p.nome||'?')}</option>`).join('')}</select>`:''}
     </div>
-    ${!todos.length&&!S.eotErr?`<div class="gpp-empty">Ainda não há contratos. Carrega o mapa de terminações (o .xls que descarregas) ou cria um à mão.</div>`:
-    `<div class="gpp-card" style="margin:0 16px 20px;overflow-x:auto"><table class="gpp-ltable eot-tbl">
-      <thead><tr><th>Cliente</th><th>Mota</th><th>Fim</th><th style="text-align:right">Residual</th><th>Responsável</th><th>Fase</th><th>Próx. contacto</th><th></th></tr></thead>
-      <tbody>${arr.map(linha).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:18px">Nada com estes filtros.</td></tr>'}</tbody></table></div>`}
-    <div class="gpp-pend-desc" style="margin:0 16px 16px">Só entram contratos <b>BMW Motorrad</b> com concessionário de <b>Aveiro</b> (ou BMW Bank com concessionário responsável de Aveiro). Cada novo carregamento atualiza <b>apenas os dados do banco</b> — responsável, fase, temperatura, próxima ação e notas ficam como estão. Contratos que deixam de vir no ficheiro passam a "Saíram do mapa" (nunca são apagados). Um contrato que não vem no mapa pode ser criado à mão, ou acrescentado pelo financeiro a partir do histórico (Excel): fica ativo até lhe dares uma fase final e a importação não o tira. Os que terminam daqui a mais de 12 meses e ainda não têm responsável ficam "em carteira" e entram na lista sozinhos quando faltar um ano; os do histórico são então repartidos pelos vendedores em rotação (equilibra quantidade e valor residual; podes desfazer ou mudar). O vendedor só vê os contratos que lhe atribuíres, e as notas são partilhadas com ele.</div>`;
+    ${tabela}
+    ${eoNota('eots','Como funcionam as EOTs','Só entram contratos <b>BMW Motorrad</b> com concessionário de <b>Aveiro</b> (ou BMW Bank com concessionário responsável de Aveiro). Cada novo carregamento atualiza <b>apenas os dados do banco</b> — responsável, fase, temperatura, próxima ação e notas ficam como estão. Contratos que deixam de vir no ficheiro passam a "Saíram do mapa" (nunca são apagados). Um contrato que não vem no mapa pode ser criado à mão, ou acrescentado pelo financeiro a partir do histórico (Excel): fica ativo até lhe dares uma fase final e a importação não o tira. Os que terminam daqui a mais de 12 meses e ainda não têm responsável ficam "em carteira" e entram na lista sozinhos quando faltar um ano; os do histórico são então repartidos pelos vendedores em rotação (equilibra quantidade e valor residual; podes desfazer ou mudar). O vendedor só vê os contratos que lhe atribuíres, e as notas são partilhadas com ele.')}
+  </div>`;
 }
 
 // ---- Vista do vendedor ----
@@ -9028,21 +9187,23 @@ function renderMinhasEot(){
       <div class="eot-cmini">${eotFaseHTML(x)}<span>Residual <b>${eotEur(x.residual)}</b></span>${x.proxima_data?`<span>Próx.: ${eotProxHTML(x)}</span>`:''}<span class="eot-chev">${ico('chevr','ic-sm')}</span></div>
     </div>`;
   const chip=(k,l)=>`<button class="ve-mes ${filt===k?'on':''}" data-action="v-eot-f" data-f="${k}">${l}</button>`;
+  const resumo=`<div class="ve-resumo">${q?`<b>${lista.length}</b> resultado${lista.length!==1?'s':''} para «${esc(q)}»`:`<b>${meus.length}</b> contrato${meus.length!==1?'s':''} atribuído${meus.length!==1?'s':''} a ti${nAcao?` · <b style="color:var(--red)">${nAcao}</b> precisam de ação`:''}`}</div>`;
   return`
   <div class="app-layout"><div class="main-panel" style="width:100%">
   <div class="hdr">
     <button class="hdr-back" data-action="back-to-list">←</button><div class="hdr-accent"></div>
     <div class="hdr-title">EOTs · contratos a terminar</div>
   </div>
-  <div class="content"><div style="padding:12px 0">
+  <div class="content"><div class="eo-page">
     ${S.eotErr?EOT_SQL_AVISO:''}
-    <div class="nt-pad0">${notifBannerHTML()}</div>
-    ${eotBuscaHTML('ve')}
-    <div class="ve-meses">${chip('abertos','Em aberto')}${chip('acao','⚠️ Precisam de ação'+(nAcao?' ('+nAcao+')':''))}${nLonge||filt==='longe'?chip('longe','Fim depois de 12 meses ('+nLonge+')'):''}${chip('todos','Todos')}</div>
-    <div class="ve-resumo">${q?`<b>${lista.length}</b> resultado${lista.length!==1?'s':''} para «${esc(q)}»`:`<b>${meus.length}</b> contrato${meus.length!==1?'s':''} atribuído${meus.length!==1?'s':''} a ti${nAcao?` · <b style="color:var(--red)">${nAcao}</b> precisam de ação`:''}`}</div>
+    ${notifBannerHTML()}
+    <div class="eo-bar">
+      ${eotBuscaHTML('nb')}
+      <div class="ve-meses" role="group" aria-label="Que contratos mostrar">${chip('abertos','Em aberto')}${chip('acao','⚠️ Precisam de ação'+(nAcao?' ('+nAcao+')':''))}${nLonge||filt==='longe'?chip('longe','Fim depois de 12 meses ('+nLonge+')'):''}${chip('todos','Todos')}</div>
+    </div>
     ${nFora?`<div class="seq-noutros ve-noutros"><span>🔎 Esta pesquisa também encontra <b>${nFora}</b> contrato${nFora!==1?'s':''} fora desta lista.</span> <button class="btn btn-outline btn-sm" data-action="v-eot-f" data-f="todos">Ver em Todos</button></div>`:''}
-    ${lista.length?`<div class="ve-list">${lista.map(card).join('')}</div>`:`<div class="gpp-empty">${q?`Nada encontrado para «${esc(q)}».`:'Nada nesta lista.'}</div>`}
-    <div class="gpp-pend-desc" style="margin:0 16px 10px">Contratos BMW Bank que estão a terminar e que o chefe te atribuiu. O <b>residual</b> é o que o cliente tem de pagar ou refinanciar no fim — é a tua porta de entrada para propor retoma ou uma mota nova. Contactar com <b>6 meses</b> de antecedência; "precisa de ação" acende quando falta contactar a ≤ 180 dias ou quando a data da próxima ação chega.</div>
+    ${eoCard('repeat','Contratos',`${resumo}${lista.length?`<div class="ve-list">${lista.map(card).join('')}</div>`:`<div class="gpp-empty">${q?`Nada encontrado para «${esc(q)}».`:'Nada nesta lista.'}</div>`}`,{b0:true,cls:'eo-lista'})}
+    ${eoNota('veot','Como funcionam as EOTs','Contratos BMW Bank que estão a terminar e que o chefe te atribuiu. O <b>residual</b> é o que o cliente tem de pagar ou refinanciar no fim — é a tua porta de entrada para propor retoma ou uma mota nova. Contactar com <b>6 meses</b> de antecedência; "precisa de ação" acende quando falta contactar a ≤ 180 dias ou quando a data da próxima ação chega.')}
   </div></div></div></div>`;
 }
 async function eqAdd(vid){
@@ -9279,7 +9440,7 @@ function tecladoAplicar(){
     let t=e.getAttribute('title')||e.getAttribute('placeholder')||'';
     const td=e.closest('td');
     if(td){const tb=td.closest('table');const hr=tb&&tb.querySelector('thead tr');const th=hr&&hr.children[td.cellIndex];const col=th?th.textContent.trim():'';const pri=td.parentElement.firstElementChild;const lin=(pri&&pri!==td)?pri.textContent.trim():'';t=[col,lin].filter(Boolean).join(' — ')||t;}
-    if(!t){const f=e.closest('.field,.eotm-f,.qf-f,.fm-row,.norma-row');const l=f&&f.querySelector('label,.field-label,span');if(l&&!l.contains(e))t=l.textContent.trim();}
+    if(!t){const f=e.closest('.field,.eo-f,.qf-f,.fm-row,.norma-row');const l=f&&f.querySelector('label,.field-label,span');if(l&&!l.contains(e))t=l.textContent.trim();}
     if(!t&&e.id){const m=e.id.match(/^eqn-([a-z]+)-/);if(m)t={data:'Data',wip:'WIP/OR',fatura:'Fatura',artigo:'Artigo',descricao:'Descrição',qtd:'Quantidade',custo:'Custo',venda:'Venda',campanha:'Campanha'}[m[1]]||'';}
     if(!t&&e.tagName==='SELECT')t=/mes|msel/.test(e.className)?'Escolher mês':'Escolher opção';
     if(!t&&e.type==='date')t='Data';
@@ -11156,6 +11317,23 @@ function neSpy(){
   if(barra){const b=ix.querySelector('.ne-ix.on');if(b&&(b.offsetLeft<ix.scrollLeft||b.offsetLeft+b.offsetWidth>ix.scrollLeft+ix.clientWidth))ix.scrollLeft=Math.max(0,b.offsetLeft-12);}
 }
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('content')&&(S.screen==='edit'||S.screen==='detail')){cancelAnimationFrame(_neRaf);_neRaf=requestAnimationFrame(neSpy);}},true);
+// o mesmo índice na ficha da EOT: quem rola é o corpo da janela (.eotm-body), não a página
+let _eoRaf=0,_eoLock=null;
+function eoSpy(){
+  const sc=document.querySelector('.eotm-body'),ix=document.querySelector('.eotm .eo-idx');if(!sc||!ix){_eoLock=null;return;}
+  const L=[...sc.querySelectorAll('.eo-top')];if(!L.length)return;
+  const barra=ix.offsetWidth>=sc.clientWidth-2?ix.offsetHeight:0;   // no telemóvel o índice é uma barra por cima do conteúdo
+  const lim=sc.getBoundingClientRect().top+barra+28;
+  const fundo=sc.scrollTop>0&&sc.scrollHeight>sc.clientHeight+8&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6;
+  let a=L[0];for(const t of L){if(t.getBoundingClientRect().top<=lim)a=t;else break;}
+  if(fundo)a=L[L.length-1];
+  if(_eoLock){const al=_eoLock.n===String(S.eotAberto)?L.find(t=>t.dataset.t===_eoLock.t):null;
+    const ar=al&&al.getBoundingClientRect(),sr=sc.getBoundingClientRect();   // no fim da página o tópico escolhido só fica marcado enquanto se vê (se já passou por cima, o que se vê é outro)
+    if(al&&(Date.now()<_eoLock.ate||(fundo&&ar.top>=sr.top-2&&ar.top<sr.bottom-40)))a=al;else _eoLock=null;}
+  ix.querySelectorAll('.eo-ix').forEach(b=>{const on=b.dataset.t===a.dataset.t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  if(barra){const b=ix.querySelector('.eo-ix.on');if(b&&(b.offsetLeft<ix.scrollLeft||b.offsetLeft+b.offsetWidth>ix.scrollLeft+ix.clientWidth))ix.scrollLeft=Math.max(0,b.offsetLeft-12);}
+}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('eotm-body')){cancelAnimationFrame(_eoRaf);_eoRaf=requestAnimationFrame(eoSpy);}},true);
 // um erro novo ao gravar sobe à vista (quem grava lá em baixo não vê o aviso no topo)
 function neErroVer(){const er=document.querySelector('#app .ne-erro');if(!er){S._neErro='';return;}if(S._neErro===S.error)return;S._neErro=S.error;neRolarPara(er,'centro',false);}
 // rola só a zona do ecrã (.content): o scrollIntoView também roda a janela inteira quando a página tem qualquer excesso (o cabeçalho subia e ficava um vazio por baixo)
@@ -13603,7 +13781,7 @@ function renderDashboard(){
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
   else if(sec==='pendentes')body=lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView();
-  else if(sec==='notificacoes')body=`<div class="nt-pad">${notifView()}</div>`;
+  else if(sec==='notificacoes')body=notifView();
   else if(sec==='stock')body=stockView('usada');
   else if(sec==='depreciacao')body=depreciacaoView();
   else if(sec==='retomas')body=retomasView();
@@ -13664,6 +13842,7 @@ function render0(){
   try{numAplicar();}catch(e){}
   try{fmStickyAplicar();}catch(e){}
   try{neSpy();neErroVer();}catch(e){}
+  try{eoSpy();}catch(e){}
 }
 
 function bindEvents(){
@@ -13851,8 +14030,8 @@ function bindEvents(){
     }
   };
   app.onclick=function(e){
-    {const sm=e.target.closest&&e.target.closest('.eotm-det>summary');if(sm){setTimeout(()=>{const d=sm.parentElement;S.eotDetAberto=!!(d&&d.open);},0);}}
     {const sm=e.target.closest&&e.target.closest('.fa-recs>summary');if(sm){setTimeout(()=>{const d=sm.parentElement;S.faRecsAberto=!!(d&&d.open);},0);}}
+    {const sm=e.target.closest&&e.target.closest('.eo-nota>summary');if(sm){setTimeout(()=>{const d=sm.parentElement;S.eoNotas=Object.assign({},S.eoNotas,{[d.dataset.nota]:!!d.open});},0);}}
     const el=e.target.closest('[data-action]');if(!el)return;
     const a=el.dataset.action;
     if(window.innerWidth<=700&&S.sidebarOpen&&el.closest('.sidebar')&&!['toggle-vsel','toggle-sidebar','open-sidebar'].includes(a))S.sidebarOpen=false;
@@ -13980,6 +14159,8 @@ function bindEvents(){
       case'eotm-fechar':eotFechar();break;
       case'eotm-guardar':eotModalGuardar();break;
       case'eotm-comentar':eotComentar();break;
+      case'eo-set':eoEscolher(el.dataset.k,el.dataset.v);break;
+      case'eo-ir':{const alvo=document.getElementById('eo-t-'+el.dataset.t);if(alvo){alvo.scrollIntoView({behavior:movReduzido()?'auto':'smooth',block:'start'});const h=alvo.querySelector('.eo-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_eoLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:String(S.eotAberto)};eoSpy();}break;}
       case'eot-img-tirar':eotImgTirar(el.dataset.id);break;
       case'eot-img-ver':setState({eotImgVer:el.dataset.p,eotImgZoom:false});break;
       case'neg-img-ver':{const nc=document.getElementById('neg-com');if(nc)S.negCom=nc.value;setState({negImgVer:el.dataset.p,negImgZoom:false});break;}

@@ -32,9 +32,9 @@ const jwt=sub=>b64({alg:'ES256'})+'.'+b64({sub,exp:Math.floor(Date.now()/1000)+3
    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'image.png',{type:'image/png'});
    const dt=new DataTransfer();dt.items.add(f);const el=document.querySelector(sel);el.focus();
    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));return blob.size;},alvo);
- const adenda=await p.evaluate(()=>{const o=[...document.querySelectorAll('select[data-eotm="fase"] option')].map(x=>x.textContent);const x={fase:'Adenda',no_mapa:true,data_fim:'2026-11-01'};
+ const adenda=await p.evaluate(()=>{const o=[...document.querySelectorAll('.eo-chip[data-k="fase"]')].map(x=>x.textContent);const x={fase:'Adenda',no_mapa:true,data_fim:'2026-11-01'};
    return {opcao:o.includes('Adenda'),fecha:EOT_FECHO.includes('Adenda'),semAcao:!eotPrecisaAcao(x),verde:/atag-ok/.test(eotFaseHTML(x)),ganho:eotGanho(x)};});
- const rotulos=await p.evaluate(()=>({botao:(document.querySelector('[data-action="eotm-comentar"]')||{}).textContent||'',sec:[...document.querySelectorAll('.eotm-sec')].map(x=>x.textContent).join('|')}));
+ const rotulos=await p.evaluate(()=>({botao:(document.querySelector('[data-action="eotm-comentar"]')||{}).textContent||'',sec:[...document.querySelectorAll('.eo-top-t')].map(x=>x.textContent).join('|')}));
  const tamOriginal=await colar('#eotm-com');await p.waitForTimeout(800);
  const pend=await p.$$eval('.eot-pend-i',x=>x.length);
  // colar uma imagem num campo de texto da EOT (notas) não junta nada ao comentário

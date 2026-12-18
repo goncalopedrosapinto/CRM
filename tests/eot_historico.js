@@ -110,7 +110,6 @@ const PERFIS={c1:{id:'c1',nome:'Chefe GPP',role:'admin',linha:'motorrad'},f1:{id
  const comSaidos=await p.evaluate(()=>{const tr=document.querySelector('.fin-tbl tr[data-c="200003"]');return tr?tr.textContent.replace(/[\s  ]+/g,' '):'';});
  // ficha aberta pelo financeiro: vê NIF, VIN e produto; não escolhe responsável; não apaga
  await p.evaluate(()=>eotAbrir('200001'));await p.waitForTimeout(400);
- await p.evaluate(()=>{S.eotDetAberto=true;render();});await p.waitForTimeout(200);
  const fichaF=await p.evaluate(()=>{const m=document.querySelector('.eotm');const t=e=>e?e.textContent.replace(/[\s  ]+/g,' ').trim():'';
    return {resp:!!(m&&m.querySelector('[data-eotm="responsavel_id"]')),nif:t(m&&m.querySelector('[data-eotm="nif"]')?m.querySelector('[data-eotm="nif"]').parentElement:null)+'|'+((m&&m.querySelector('[data-eotm="nif"]'))||{}).value,
      prod:((m&&m.querySelector('[data-eotm="produto"]'))||{}).value,apagar:!!(m&&m.querySelector('[data-action="eot-apagar"]')),nota:t(m&&m.querySelector('.eotm-man')),sub:t(m&&m.querySelector('.eotm-sub'))};});
