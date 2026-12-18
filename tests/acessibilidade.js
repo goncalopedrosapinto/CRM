@@ -33,6 +33,11 @@ const seq=[1,2,3].map(i=>({id:i,lote:'L1',ponto_venda:'Caetano Aveiro',ref:'7622
 const fdados={natureza:'MN',iva:23,modo:'civa',fv:2,modelo:'R 1300 GS',pvb:'24500',preco_venda:'21000',mg_fixa_pct:'6',mg_var_pct:'3.5'};
 const fichas=[{id:31,negocio_id:1,estado:'ativa',criado_em:d(3)+'T10:00:00Z',updated_at:d(1)+'T10:00:00Z',dados:fdados,aprovada_em:null,aprovada_por:null,recusada_em:null,recusada_por:null,recusa_motivo:null},
   {id:32,negocio_id:2,estado:'ativa',criado_em:d(4)+'T10:00:00Z',updated_at:d(2)+'T10:00:00Z',dados:Object.assign({},fdados,{preco_venda:'21300'}),aprovada_em:null,aprovada_por:null,recusada_em:d(1)+'T16:20:00Z',recusada_por:'c1',recusa_motivo:'Rever o valor da retoma'}];
+// documentos carregados no negócio 1: um perto do prazo (pasta por descarregar), um com a pasta já descarregada e o contrato (sem prazo)
+const em=n=>new Date(Date.now()+n*864e5).toISOString();
+const docsCarr=[{id:1,tipo:'cartao_cidadao',caminho:'1/a.pdf',nome:'cartao-cidadao.pdf',tamanho:118000,paginas:1,criado_em:em(-340),criado_por:'v1',exportado_em:null,expira_em:em(10)},
+  {id:2,tipo:'carta_conducao',caminho:'1/b.pdf',nome:'carta-conducao.pdf',tamanho:91000,paginas:2,criado_em:em(-20),criado_por:'v1',exportado_em:em(-5),expira_em:em(176)},
+  {id:3,tipo:'contrato',caminho:'1/c.pdf',nome:'contrato.pdf',tamanho:902000,paginas:3,criado_em:em(-3),criado_por:'v1',exportado_em:null,expira_em:null}];
 async function contexto(b,uid,vp,tema){
   const ctx=await b.newContext({viewport:vp,bypassCSP:true,colorScheme:tema==='escuro'?'dark':'light'});
   await ctx.addInitScript(([t,tm,uid])=>{try{if(uid)localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);}catch(e){}},[jwt(uid||'x'),tema,uid]);
@@ -57,6 +62,7 @@ async function contexto(b,uid,vp,tema){
     if(t==='retomas_valores')return json(uid==='c1'?[{id:1,criado_em:new Date(Date.now()-40*864e5).toISOString(),vendedor_id:'v1',matricula:'11-AA-22',modelo:'R 1250 GS',ano:2020,kms:40000,extras:'Malas',valor_retoma:9000,preparacao:300,valor_venda:12500,venda_minima:11800,estado:'proposta',notas:null},
       {id:2,criado_em:new Date(Date.now()-20*864e5).toISOString(),cliente:'Outro Cliente',modelo:'R 1250 GS',ano:2020,kms:52000,valor_retoma:8500,preparacao:null,valor_venda:12000,venda_minima:null,estado:'recusada',notas:'Achou pouco'}]:[]);
     if(t==='acordos_venda')return json(u.includes('negocio_id=eq.12')?[{dados:{data_acordo:d(0),viatura_cor:'Cinzento Racing',viatura_kms:'41000',retoma_kms:'35000',retoma_valor:'6500',sinal_numerario:'500',sinal_transferencia:'1000',observacoes:'Inclui malas laterais.',bmw_fs:true},updated_at:new Date().toISOString()}]:[]);
+    if(t==='documentos_carregados')return json((u.match(/negocio_id=eq\.(\d+)/)||[])[1]==='1'?docsCarr:[]);
     if(t==='fichas_margem'){const ng=(u.match(/negocio_id=eq\.(\d+)/)||[])[1];const mine=uid==='c1'?fichas:fichas.filter(f=>recs.some(r=>r.id===f.negocio_id&&r.vendedor_id===uid));return json(mine.filter(f=>!ng||f.negocio_id===+ng));}
     return json([]);});
   return ctx;}
@@ -88,6 +94,12 @@ const ECRAS={
       ['Home: «A tratar» aberto','()=>{fmSairDoNegocio();S.screen="dashboard";S.gppSec="home";S.homeTratar=true;render();}'],
       ['Negócio: editar (por tópicos)','()=>{S.homeTratar=false;setState({selected:S.records[0],form:recordToForm(S.records[0]||{}),screen:"edit",error:"",openGroups:{}});}'],
       ['Negócio: editar (Carteira com retoma)','()=>{const r=S.records.find(x=>x.id===4);setState({selected:r,form:Object.assign(recordToForm(r),{retoma:"Sim",retoma_modelo:"Honda NC750X",retoma_mat:"11-AA-22",retoma_valor:"6000",sinal:"500",sinal_forma:"MB"}),screen:"edit",error:""});}'],
+      ['Negócio: editar (documentos carregados, com aviso de prazo)','()=>{S.docn={};S.docnEst={};S._docnAtivo=null;const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{const e=document.getElementById("ne-t-docs");if(e)e.scrollIntoView({block:"start"});},120);}'],
+      ['Negócio: editar (documentos: prazos explicados)','()=>{S.docn={};S.docnEst={};S._docnAtivo=null;const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{const d=document.querySelector("#ne-t-docs .ne-docs-reg");if(d)d.open=true;},150);}'],
+      ['Negócio: editar (documentos a comprimir)','()=>{S.docn={};const r=S.records.find(x=>x.id===1);S._docnAtivo="1|pep";S.docnEst={"1|pep":{fase:"comprimir",msg:"A comprimir…"}};setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
+      ['Negócio: editar (documento com erro ao carregar)','()=>{S.docn={};const r=S.records.find(x=>x.id===1);S._docnAtivo=null;S.docnEst={"1|pep":{fase:"erro",msg:"Só aceito fotografias (JPG, PNG) e PDF."}};setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
+      ['Negócio: editar (documentos sem o SQL)','()=>{const r=S.records.find(x=>x.id===1);S._docnAtivo=null;S.docnEst={};S.docn={"1":{L:[],t:Date.now()+3e5,erro:DOCN_SEM_SQL,semSql:true}};setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
+      ['Negócio: editar (retoma: DUA e IUC por juntar)','()=>{S.docn={};S.docnEst={};S._docnAtivo=null;const r=S.records.find(x=>x.id===4);setState({selected:r,form:Object.assign(recordToForm(r),{retoma:"Sim"}),screen:"edit",error:""});}'],
       ['Negócio: editar (Retail)','()=>{const r=S.records.find(x=>x.id===5);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
       ['Negócio: editar (Perdido)','()=>{const r=S.records.find(x=>x.id===9);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
       ['Negócio: editar (usada com retoma e mota do stock)','()=>{S.stockLoaded=false;const r=S.records.find(x=>x.id===12);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});}'],
@@ -99,6 +111,7 @@ const ECRAS={
       ['Pergunta de confirmação na página','()=>{confirmar("Tirar este contrato do mapa? Não dá para voltar atrás.",{ok:"Tirar",perigo:true});}']],
   v1:[['Hoje','()=>{S.screen="list";S.statusFilter="_hoje";S.alertFilter=null;render();}'],['Funil','()=>{S.screen="list";S.statusFilter="Funil";render();}'],['Carteira','()=>{S.screen="list";S.statusFilter="Carteira";render();}'],
       ['Negócio (detalhe)','()=>{setState({screen:"detail",selected:S.records.find(r=>r.id===5),openGroups:{INFO:true}});}'],['Negócio (editar)','()=>{const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",openGroups:{INFO:true,"Identificação":true}});}'],
+      ['Negócio (editar, documentos carregados)','()=>{S.docn={};S.docnEst={};S._docnAtivo=null;const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{const e=document.getElementById("ne-t-docs");if(e)e.scrollIntoView({block:"start"});},120);}'],
       ['Negócio (editar, com a nota do chefe só para ler)','()=>{const r=S.records.find(x=>x.id===12);setState({selected:r,form:Object.assign(recordToForm(r),{obs_gestor:"Rever o desconto antes de fechar."}),screen:"edit",error:""});}'],
       ['EOTs','()=>{setState({screen:"veot"});}'],['Notificações','()=>{setState({screen:"vnotif"});}'],
       ['EOTs com pesquisa','()=>{setState({screen:"veot",vEotF:"abertos",eotQ:"cliente eot"});}'],['EOTs: pesquisa sem resultado','()=>{setState({screen:"veot",vEotF:"abertos",eotQ:"zzzz"});}'],

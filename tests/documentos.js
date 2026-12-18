@@ -1,0 +1,368 @@
+// Documentos do negócio (18/12/2026). Pedido do chefe: no editar negócio, um tópico «Documentos» onde se juntam o cartão de cidadão, a carta de condução,
+// o comprovativo de morada, PEP, comprovativo de profissão, DUA e IUC da retoma (estes dois só com retoma) e o contrato; frente e verso viram UM só PDF
+// pequeno (só esse fica guardado), descarrega-se cada documento e «tudo» numa pasta com o nome do cliente, e os documentos apagam-se 6 meses depois de
+// o vendedor descarregar a pasta. Dados fictícios.
+// Verifica: lista certa por negócio (retoma), fotografias reduzidas e juntas num PDF (frente e verso na mesma folha), juntar páginas e substituir,
+// PDF pequeno fica igual e PDF grande é reduzido (o contrato nunca), só o PDF final no Storage, erros claros e sem lixo, descarregar um e a pasta toda
+// (zip válido, nomes seguros, data do ficheiro), 6 meses só a partir do vendedor do negócio, aviso de prazo, limpeza pelo chefe, sem SQL, sem scroll de lado
+// no telemóvel, contraste no escuro e teclado.
+const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');const os=require('os');const {execFileSync}=require('child_process');
+const RAIZ=path.resolve(__dirname,'..');const FILE=path.resolve(process.argv[2]||path.join(RAIZ,'index.html'));
+const PDFLib=require(path.join(RAIZ,'vendor/pdf-lib.min.js'));
+const PORTA=8801;
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=u==='/'||u==='/index.html'?FILE:path.join(RAIZ,u.replace(/^\/+/,''));
+  if(!f.startsWith(RAIZ)||!fs.existsSync(f)){s.writeHead(404);return s.end('');}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':(f.endsWith('.js')?'text/javascript':(f.endsWith('.json')?'application/json':'application/octet-stream'))});s.end(fs.readFileSync(f));}).listen(PORTA);
+const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt=sub=>b64({alg:'ES256'})+'.'+b64({sub,exp:Math.floor(Date.now()/1000)+3600})+'.x';
+const PERFIS={c1:{id:'c1',nome:'Chefe GPP',role:'admin',linha:'motorrad'},v1:{id:'v1',nome:'Vendedor Um',role:'vendedor',linha:'motorrad'},v2:{id:'v2',nome:'Vendedor Dois',role:'vendedor',linha:'motorrad'}};
+const h=new Date();const iso=d=>d.toISOString().slice(0,10);const dias=n=>{const x=new Date(h);x.setDate(x.getDate()+n);return iso(x);};
+const ym=`${h.getFullYear()}/${String(h.getMonth()+1).padStart(2,'0')}`;
+const COLS={sinal:null,sinal_forma:null,retoma_ano:null,retoma_kms:null,retoma_cor:null,retoma_data_matricula:null,retoma_valor:null,retoma_valor_comercio:null,data_nascimento:null,decl_circ:null};
+const R=(id,st,extra)=>Object.assign({id,vendedor_id:'v1',status:st,type:'MN',id_cliente:'Cliente '+id,model:'R 1300 GS',version:'Trophy',neg:dias(-20),mes1:ym,pvp:21000,enc:'90000'+id,chas:'CH'+id,biz:'B'+id,obs:'',obs_gestor:'',updated_at:new Date().toISOString(),status_updated_at:dias(-1)+'T10:00:00Z',alert_date:dias(5),retoma:'Não'},COLS,extra||{});
+const NOME1='Joaquim Manuel Teste Silva';
+const base=()=>[
+  R(1,'Quente',{id_cliente:NOME1,contacto:'912 345 678',nif:'123456789',profile:'Particular',origin:'Lead',fin:'PP'}),
+  R(2,'Carteira',{id_cliente:'Maria Retoma Teste',retoma:'Sim',retoma_modelo:'Honda NC750X',retoma_mat:'11-AA-22',retoma_valor:6000,col_198:dias(-5)}),
+  R(3,'Retail',{id_cliente:'Rui Usada Teste',type:'MU',stock_id:31,mat:'AA-11-BB',col_298:dias(-2)}),
+  R(4,'Perdido',{id_cliente:'Paula Perdida Teste',motivo_perda:'Preço',recontactar_em:dias(150),alert_date:null}),
+  R(5,'Quente',{id_cliente:'Cliente do Vendedor Dois',vendedor_id:'v2'}),
+  R(6,'Frio',{id_cliente:'Cliente Com Um Nome Extremamente Comprido Para Partir Qualquer Cabeçalho Teste Silva',model:'R 1250 GS Adventure Triple Black Edition Muito Longo'})];
+const est={};
+const zerar=()=>{Object.assign(est,{recs:base(),docs:[],emit:[],obj:new Map(),emitObj:new Map(),rpc:[],escritas:[],postsObj:0,delsObj:0,falhas:{},nextId:1,reqDocs:0});};zerar();
+const maisMeses=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x;};
+const MIN=(a,c)=>a<c?a:c;
+const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m=r.request().method();if(u.startsWith('http://localhost'))return r.continue();
+  const json=(x,st)=>r.fulfill({status:st||200,contentType:'application/json',body:JSON.stringify(x)});
+  const corpo=()=>{try{return JSON.parse(r.request().postData()||'{}');}catch(e){return {};}};
+  if(u.includes('/auth/v1/token'))return json({access_token:jwt(quem),refresh_token:'rt2'});
+  // Storage
+  const sm=u.match(/storage\/v1\/object\/(authenticated\/)?(negocio-carregados|negocio-documentos)\/(.+)$/);
+  if(sm){const [,aut,bucket,cam]=sm;const mapa=bucket==='negocio-carregados'?est.obj:est.emitObj;
+    if(m==='GET'){if(!mapa.has(cam))return json({statusCode:'404',error:'not_found',message:'Object not found'},404);return r.fulfill({status:200,contentType:'application/pdf',body:mapa.get(cam)});}
+    if(m==='POST'){if(est.demora)await new Promise(ok=>setTimeout(ok,est.demora));if(est.falhas.storage)return json({statusCode:'500',error:'Internal',message:'falha de teste no Storage'},500);if(mapa.has(cam))return json({statusCode:'409',error:'Duplicate',message:'The resource already exists'},409);
+      mapa.set(cam,r.request().postDataBuffer());est.postsObj++;return json({Key:bucket+'/'+cam});}
+    if(m==='DELETE'){est.delsObj++;mapa.delete(cam);return json({message:'Successfully deleted'});}}
+  const t=(u.match(/rest\/v1\/([a-z_]+)/)||[])[1];
+  if(t==='profiles')return json([PERFIS[quem]].concat(Object.values(PERFIS).filter(p=>p.id!==quem)));
+  if(t==='baviera_control'){if(m==='GET')return json(quem==='c1'?est.recs:est.recs.filter(x=>x.vendedor_id===quem));
+    const b=corpo();est.escritas.push([m,u,b]);return json([b]);}
+  if(t==='documentos_emitidos'&&m==='GET'){const nid=(u.match(/negocio_id=eq\.(\d+)/)||[])[1],tp=(u.match(/tipo=eq\.([a-z_]+)/)||[])[1];return json(est.emit.filter(x=>String(x.negocio_id)===nid&&(!tp||x.tipo===tp)));}
+  if(t==='documentos_carregados'){est.reqDocs++;
+    if(est.falhas.tabela)return json({code:'PGRST205',message:"Could not find the table 'public.documentos_carregados' in the schema cache"},404);
+    if(m==='GET'){const nid=(u.match(/negocio_id=eq\.(\d+)/)||[])[1];return json(est.docs.filter(x=>String(x.negocio_id)===nid).sort((a,c)=>c.criado_em.localeCompare(a.criado_em)||c.id-a.id));}
+    if(m==='POST'){if(est.falhas.linha)return json({code:'42501',message:'new row violates row-level security policy for table "documentos_carregados"'},403);
+      const b=corpo(),agora=new Date();const row={id:est.nextId++,negocio_id:b.negocio_id,tipo:b.tipo,caminho:b.caminho,nome:b.nome,tamanho:b.tamanho,paginas:b.paginas,criado_em:agora.toISOString(),criado_por:quem,exportado_em:null,expira_em:b.tipo==='contrato'?null:maisMeses(agora,12).toISOString()};
+      est.docs.push(row);return json([row],201);}
+    if(m==='DELETE'){const id=(u.match(/id=eq\.(\d+)/)||[])[1];est.docs=est.docs.filter(x=>String(x.id)!==id);return r.fulfill({status:204,body:''});}}
+  if(u.includes('/rpc/documentos_marcar_exportado')){const b=corpo();est.rpc.push(['marcar',b,quem]);const n=est.recs.find(x=>x.id===b.p_negocio);if(!n||n.vendedor_id!==quem)return r.fulfill({status:200,contentType:'application/json',body:'null'});
+    const agora=new Date();est.docs.filter(x=>x.negocio_id===b.p_negocio&&x.expira_em).forEach(x=>{x.exportado_em=agora.toISOString();x.expira_em=MIN(maisMeses(new Date(x.criado_em),12),maisMeses(agora,6)).toISOString();});
+    return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(agora.toISOString())});}
+  if(u.includes('/rpc/documentos_para_apagar')){est.rpc.push(['para_apagar',{},quem]);if(quem!=='c1')return json({code:'42501',message:'permission denied'},403);
+    const agora=Date.now();return json(est.docs.filter(x=>x.expira_em&&new Date(x.expira_em).getTime()<agora).map(x=>({id:x.id,caminho:x.caminho})).concat((est.orfaos||[]).map(c=>({id:null,caminho:c}))));}
+  if(u.includes('/rpc/documentos_apagados')){const b=corpo();est.rpc.push(['apagados',b,quem]);est.docs=est.docs.filter(x=>!(b.p_ids||[]).includes(x.id));return json((b.p_ids||[]).length);}
+  if(t==='stock_usadas'||t==='stock_usadas_publico')return json([{id:31,modelo:'F 900 R',matricula:'AA-11-BB',categoria:'usada',estado:'Disponível',data_rececao:dias(-30),valor_entrada:7000,valor_anunciado:8500,created_at:new Date().toISOString(),updated_at:new Date().toISOString()}]);
+  return json([]);};
+// ---------- ficheiros de teste (fictícios) ----------
+const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const f=await d.embedFont(PDFLib.StandardFonts.Helvetica);for(let i=1;i<=n;i++){const pg=d.addPage([595,842]);pg.drawText(`${titulo||'Documento de teste'} (página ${i} de ${n})`,{x:60,y:760,size:16,font:f});}return Buffer.from(await d.save());};
+const pdfDeFotos=async(fotos)=>{const d=await PDFLib.PDFDocument.create();for(const f of fotos){const im=await d.embedJpg(f);const pg=d.addPage([im.width*0.36,im.height*0.36]);pg.drawImage(im,{x:0,y:0,width:im.width*0.36,height:im.height*0.36});}return Buffer.from(await d.save());};
+const PROTEGIDO=Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n4 0 obj<</Filter/Standard/V 1/R 2/O(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)/U(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)/P -4>>endobj\ntrailer<</Root 1 0 R/Size 5/Encrypt 4 0 R>>\nstartxref\n0\n%%EOF\n');
+const paginasImagens=async buf=>{const d=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});return d.getPages().map(pg=>{const res=pg.node.Resources();const xo=res&&res.lookupMaybe(PDFLib.PDFName.of('XObject'),PDFLib.PDFDict);return xo?xo.keys().length:0;});};
+const tamPagina=async buf=>{const d=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});const z=d.getPage(0).getSize();return {w:Math.round(z.width),h:Math.round(z.height)};};
+// EXIF mínimo com a orientação 6 (rodar 90º), como as fotografias tiradas com o telemóvel em pé
+const comExif=jpg=>{const seg=Buffer.concat([Buffer.from([0xFF,0xE1,0x00,0x22]),Buffer.from('Exif\0\0','latin1'),Buffer.from([0x49,0x49,0x2A,0x00,0x08,0x00,0x00,0x00,0x01,0x00,0x12,0x01,0x03,0x00,0x01,0x00,0x00,0x00,0x06,0x00,0x00,0x00,0x00,0x00,0x00,0x00])]);return Buffer.concat([jpg.slice(0,2),seg,jpg.slice(2)]);};
+const palavras=async buf=>{const d=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});return {n:d.getPageCount(),kw:String(d.getKeywords()||''),titulo:d.getTitle()||'',produtor:d.getProducer()||''};};
+// ---------- leitor de zip independente do que a página escreve ----------
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+const lerZip=buf=>{let e=buf.length-22;while(e>=0&&buf.readUInt32LE(e)!==0x06054b50)e--;if(e<0)throw new Error('sem fim de diretório');
+  const n=buf.readUInt16LE(e+10),off=buf.readUInt32LE(e+16);const L=[];let p=off;
+  for(let i=0;i<n;i++){if(buf.readUInt32LE(p)!==0x02014b50)throw new Error('diretório central partido');
+    const fl=buf.readUInt16LE(p+8),met=buf.readUInt16LE(p+10),tm=buf.readUInt16LE(p+12),dt=buf.readUInt16LE(p+14),crc=buf.readUInt32LE(p+16),cs=buf.readUInt32LE(p+20),nl=buf.readUInt16LE(p+28),el=buf.readUInt16LE(p+30),cl=buf.readUInt16LE(p+32),lo=buf.readUInt32LE(p+42);
+    const nome=buf.slice(p+46,p+46+nl).toString((fl&0x800)?'utf8':'latin1');if(buf.readUInt32LE(lo)!==0x04034b50)throw new Error('cabeçalho local partido');
+    const lnl=buf.readUInt16LE(lo+26),lel=buf.readUInt16LE(lo+28),dados=buf.slice(lo+30+lnl+lel,lo+30+lnl+lel+cs);
+    L.push({nome,met,fl,tm,dt,crcOk:CRC(dados)===crc,dados,ltm:buf.readUInt16LE(lo+10),ldt:buf.readUInt16LE(lo+12)});p+=46+nl+el+cl;}
+  return {n,L};};
+const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};};
+(async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const erros=[],dialogos=[];const T={};
+ const abrir=async(quem,o)=>{o=o||{};const ctx=await b.newContext(Object.assign({viewport:o.vp||{width:1440,height:1000},colorScheme:o.tema==='escuro'?'dark':'light',acceptDownloads:true},o.movel?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{},o.reduzir?{reducedMotion:'reduce'}:{}));
+  await ctx.addInitScript(([t,tm])=>{try{localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);}catch(e){}},[jwt(quem),o.tema||'claro']);
+  await ctx.addInitScript(()=>{const o=URL.createObjectURL.bind(URL);URL.createObjectURL=bl=>{if(bl&&bl.type==='application/pdf')window.__ultimoPdf=bl;return o(bl);};});
+  await ctx.route('**/*',rota(quem));const p=await ctx.newPage();p.on('pageerror',e=>erros.push(quem+': '+e.message));p.on('dialog',d=>{dialogos.push(d.message());d.dismiss().catch(()=>{});});
+  await p.goto(`http://localhost:${PORTA}/`);
+  // espera que a plataforma acabe de arrancar (com a CPU ocupada demora mais do que 1,5 s e os últimos pedidos redesenhavam o ecrã a meio de um passo)
+  await p.waitForFunction(()=>typeof S!=='undefined'&&S.me&&S.screen&&S.screen!=='loading',null,{timeout:30000}).catch(()=>{});await p.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});await p.waitForTimeout(1500);return {ctx,p};};
+ const editar=async(p,id)=>{await p.evaluate(id=>{const r=S.records.find(x=>x.id===id);S.fmNeg=null;S.formCompleto=false;S.docn={};S.docnEst={};S.docnMsg='';setState({selected:r,form:recordToForm(r),screen:'edit',error:''});},id);
+   await p.waitForFunction(id=>S.docn&&S.docn[String(id)]&&S.docn[String(id)].t,id,{timeout:15000});await p.waitForTimeout(250);};
+ const livre=(p)=>p.waitForFunction(()=>!S._docnAtivo&&!S._docnZip&&!Object.values(S.docnEst||{}).some(e=>e&&(e.fase==='comprimir'||e.fase==='guardar')),null,{timeout:60000}).then(()=>p.waitForTimeout(300));
+ // fotografia fictícia (cor com ruído, para o JPEG não a comprimir como uma cor lisa)
+ const foto=(p,w,hh,rot,tipo)=>p.evaluate(async([w,hh,rot,tipo])=>{const c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,w,hh);gr.addColorStop(0,'#c9d3df');gr.addColorStop(1,'#7f97b3');g.fillStyle=gr;g.fillRect(0,0,w,hh);
+   const id=g.getImageData(0,0,w,hh),d=id.data;let s=rot.length*7919;for(let i=0;i<d.length;i+=4){s=(s*1664525+1013904223)>>>0;const n=((s>>>24)&15)-8;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);
+   g.fillStyle='#0b1220';g.font=Math.round(hh/7)+'px sans-serif';g.fillText(rot,w/16,hh/2);g.strokeStyle='#0b1220';g.lineWidth=Math.max(3,w/250);g.strokeRect(w/40,hh/40,w-w/20,hh-hh/20);
+   const bl=await new Promise(r=>c.toBlob(r,tipo||'image/jpeg',0.92));const a=new Uint8Array(await bl.arrayBuffer());let bin='';for(let i=0;i<a.length;i+=0x8000)bin+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(bin);},[w,hh,rot,tipo]).then(x=>Buffer.from(x,'base64'));
+ const ficheiro=(nome,tipo,buffer)=>({name:nome,mimeType:tipo,buffer});
+ // abre o seletor de ficheiros com uma tecla (Enter ou Espaço). O ecrã redesenha-se por completo e um botão perde o foco quando isso acontece:
+ // se o seletor não abrir, guarda o estado do ecrã para diagnóstico e repete (até 3 vezes). `tentativas` fica no relatório.
+ const teclaAbre=async(p,sel,tecla,diag)=>{for(let i=1;i<=3;i++){
+   const r=await Promise.all([p.waitForEvent('filechooser',{timeout:i<3?4000:15000}).catch(()=>null),(async()=>{await p.focus(sel);await p.keyboard.press(tecla);})()]);
+   if(r[0])return {fc:r[0],tentativas:i};
+   diag.push({tecla,tentativa:i,estado:await p.evaluate(s=>{const a=document.activeElement,b=document.querySelector(s);return {foco:a?(a.tagName+'|'+(a.dataset&&a.dataset.action||'')+'|'+(a.dataset&&a.dataset.tipo||'')):null,botao:!!b,desligado:!!(b&&b.disabled),ativo:S._docnAtivo||null,ecra:S.screen};},sel)});}
+  throw new Error('o seletor não abriu com '+tecla+' em 3 tentativas: '+JSON.stringify(diag));};
+ const BTN=(tipo,modo)=>`#ne-t-docs [data-docn="${tipo}"] button[data-action="docn-escolher"][data-modo="${modo}"]`;
+ const escolher=async(p,tipo,modo,fs_,antes)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:15000}),p.click(BTN(tipo,modo))]);if(antes)await antes();await fc.setFiles(fs_);};
+ const enviar=async(p,tipo,modo,fs_)=>{await escolher(p,tipo,modo,fs_);await livre(p);};
+ const objs=()=>[...est.obj.entries()];
+ const linha=(p,tipo)=>p.evaluate(tipo=>{const e=document.querySelector('#ne-t-docs [data-docn="'+tipo+'"]');if(!e)return null;const q=s=>e.querySelector(s);return {tem:e.classList.contains('tem'),titulo:(q('.ne-doc-t b')||{}).textContent,sub:[...e.querySelectorAll('.ne-doc-t small')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),erro:(q('.ne-doc-erro')||{}).textContent||'',erroRole:(q('.ne-doc-erro')||{getAttribute(){return null}}).getAttribute('role'),
+     botoes:[...e.querySelectorAll('button')].map(x=>x.textContent.trim()).filter(Boolean),escolher:[...e.querySelectorAll('button[data-action="docn-escolher"]')].map(x=>x.dataset.modo+(x.disabled?'!':'')),aria:[...e.querySelectorAll('button')].map(x=>x.getAttribute('aria-label'))};},tipo);
+ const resumo=p=>p.evaluate(()=>{const q=s=>document.querySelector('#ne-t-docs '+s);return {res:(q('.ne-docs-res b')||{}).textContent,falta:(q('.ne-docs-res small')||{}).textContent,
+   linhas:[...document.querySelectorAll('#ne-t-docs [data-docn]')].map(e=>e.dataset.docn),emit:[...document.querySelectorAll('#ne-t-docs [data-docn-emit]')].map(e=>e.dataset.docnEmit),
+   grupos:[...document.querySelectorAll('#ne-t-docs .ne-doc-g')].map(e=>e.textContent),tudoOff:q('[data-action="docn-tudo"]')?q('[data-action="docn-tudo"]').disabled:null,aviso:(q('.mg-aviso')||{}).textContent||'',
+   nota:(q('.ne-docs-nota')||{}).textContent||'',msg:(q('.sr-only[role="status"]')||{}).textContent||'',reg:!!q('.ne-docs-reg')};});
+ const toastTxt=p=>p.evaluate(()=>{const t=document.getElementById('bm-toast');return t?{txt:(t.querySelector('.bm-toast-m')||{}).textContent,role:t.getAttribute('role'),vis:/show/.test(t.className)}:null;});
+ const capturaPdf=async(p,sel)=>{await p.evaluate(()=>{window.__ultimoPdf=null;});const [pop]=await Promise.all([p.context().waitForEvent('page',{timeout:15000}),p.click(sel)]);
+   for(let i=0;i<150;i++){if(await p.evaluate(()=>!!window.__ultimoPdf))break;await p.waitForTimeout(100);}
+   const x=await p.evaluate(async()=>{if(!window.__ultimoPdf)return null;const a=new Uint8Array(await window.__ultimoPdf.arrayBuffer());let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);});await p.waitForTimeout(200);const modo=await p.evaluate(()=>S.pdfModo);await pop.close().catch(()=>{});return {buf:x?Buffer.from(x,'base64'):null,modo};};
+ const descarregar=async(p,sel)=>{const [dl]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click(sel)]);const f=await dl.path();return {nome:dl.suggestedFilename(),buf:fs.readFileSync(f)};};
+ const letraMin=p=>p.evaluate(()=>{let min=99,onde='';const w=document.createTreeWalker(document.querySelector('#ne-t-docs'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.textContent.trim())continue;const e=n.parentElement;if(!e||e.closest('svg'))continue;if(!e.getClientRects().length)continue;
+   const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')continue;const px=parseFloat(cs.fontSize);if(px<min){min=px;onde=(e.className||e.tagName)+': '+n.textContent.trim().slice(0,30);}}return {min,onde};});
+ const contraste=p=>p.evaluate(()=>{
+   const parse=c=>{const m=String(c).match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1};};
+   const lum=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b);};
+   const mix=(t,bt)=>({r:t.r*t.a+bt.r*(1-t.a),g:t.g*t.a+bt.g*(1-t.a),b:t.b*t.a+bt.b*(1-t.a),a:1});
+   const bgDe=el=>{const L=[];let e=el;while(e&&e.nodeType===1){const c=parse(getComputedStyle(e).backgroundColor);if(c&&c.a>0)L.push(c);if(c&&c.a>=1)break;e=e.parentElement;}let base={r:255,g:255,b:255,a:1};const root=parse(getComputedStyle(document.body).backgroundColor);if(root&&root.a>=1)base=root;for(let i=L.length-1;i>=0;i--)base=mix(L[i],base);return base;};
+   const ratio=(a,bb)=>{const x=lum(a),y=lum(bb);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+   const alvo=[...document.querySelectorAll('#ne-t-docs .ne-doc-t b,#ne-t-docs .ne-doc-t small,#ne-t-docs .ne-docs-res b,#ne-t-docs .ne-docs-res small,#ne-t-docs .ne-doc-g,#ne-t-docs .ne-docs-nota,#ne-t-docs .ne-docs-reg summary,#ne-t-docs .ne-docs-reg li,#ne-t-docs .mg-aviso,#ne-t-docs .btn')];
+   return alvo.filter(e=>e.getClientRects().length).map(e=>{const cs=getComputedStyle(e);const bg=bgDe(e);let fg=parse(cs.color);if(fg.a<1)fg=mix(fg,bg);return {t:(e.className||e.tagName)+': '+(e.textContent||'').trim().slice(0,24),r:Math.round(ratio(fg,bg)*100)/100};});});
+ // ============ chefe, computador, claro ============
+ const C=await abrir('c1',{reduzir:true});const p=C.p;
+ est.emit.push({id:1,negocio_id:1,tipo:'folha_negocio',caminho:'1/folha_negocio-20261218-100000-abcd.pdf',nome:'Folha de Negócio.pdf',criado_em:new Date().toISOString(),criado_por:'c1'});
+ est.emitObj.set('1/folha_negocio-20261218-100000-abcd.pdf',await pdfTexto(1,'Folha de Negócio de teste'));
+ await editar(p,1);
+ // ---- 1. lista certa para um negócio sem retoma ----
+ T.ini=await resumo(p);T.iniCartao=await linha(p,'cartao_cidadao');T.iniNovo=null;
+ // ---- 2. cartão de cidadão: frente e verso (duas fotografias grandes) viram UM PDF pequeno, na mesma folha ----
+ const fFrente=await foto(p,2400,1600,'FRENTE CARTAO'),fVerso=await foto(p,2400,1600,'VERSO CARTAO');
+ await enviar(p,'cartao_cidadao','novo',[ficheiro('frente.jpg','image/jpeg',fFrente),ficheiro('verso.jpg','image/jpeg',fVerso)]);
+ const o1=objs();if(process.env.MANTER_PDF&&o1[0])fs.writeFileSync(process.env.MANTER_PDF,o1[0][1]);T.cartao={entrada:fFrente.length+fVerso.length,objetos:o1.length,caminho:o1[0]&&o1[0][0],tamanho:o1[0]&&o1[0][1].length,linhas:est.docs.map(x=>({t:x.tipo,pag:x.paginas,tam:x.tamanho,neg:x.negocio_id,nome:x.nome})),
+   imagens:o1[0]?await paginasImagens(o1[0][1]):null,meta:o1[0]?await palavras(o1[0][1]):null,pdf:o1[0]?o1[0][1].slice(0,5).toString():'',linha:await linha(p,'cartao_cidadao'),resumo:await resumo(p),msg:await p.evaluate(()=>S.docnMsg),toast:await toastTxt(p)};
+ // ---- 3. abrir e descarregar um documento ----
+ const aberto=await capturaPdf(p,'#ne-t-docs [data-docn="cartao_cidadao"] [data-action="docn-abrir"]');
+ T.abrir={modo:aberto.modo,igual:!!aberto.buf&&!!o1[0]&&aberto.buf.equals(o1[0][1])};
+ const baixado=await descarregar(p,'#ne-t-docs [data-docn="cartao_cidadao"] [data-action="docn-baixar"]');
+ T.baixar={nome:baixado.nome,igual:!!o1[0]&&baixado.buf.equals(o1[0][1])};
+ // ---- 4. carta de condução: a frente sozinha; «Juntar páginas» põe o verso na ranhura livre da mesma folha; mais fotografias vão para folhas novas ----
+ const fCarta1=await foto(p,1800,1200,'CARTA FRENTE'),fCarta2=await foto(p,1800,1200,'CARTA VERSO'),fCarta3=await foto(p,1200,1800,'CARTA EXTRA');
+ await enviar(p,'carta_conducao','novo',[ficheiro('carta-frente.png','image/png',fCarta1)]);
+ const cam1=est.docs.find(x=>x.tipo==='carta_conducao');const pdf1=cam1&&est.obj.get(cam1.caminho);
+ T.carta1={imagens:pdf1?await paginasImagens(pdf1):null,meta:pdf1?await palavras(pdf1):null,linha:await linha(p,'carta_conducao')};
+ await enviar(p,'carta_conducao','juntar',[ficheiro('carta-verso.jpg','image/jpeg',fCarta2)]);
+ const cam2=est.docs.find(x=>x.tipo==='carta_conducao');const pdf2=cam2&&est.obj.get(cam2.caminho);
+ T.carta2={imagens:pdf2?await paginasImagens(pdf2):null,meta:pdf2?await palavras(pdf2):null,docs:est.docs.filter(x=>x.tipo==='carta_conducao').length,objetos:est.obj.size,antigoSaiu:!est.obj.has(cam1.caminho)};
+ await enviar(p,'carta_conducao','juntar',[ficheiro('carta-extra.jpg','image/jpeg',fCarta3)]);
+ const cam3=est.docs.find(x=>x.tipo==='carta_conducao');const pdf3=cam3&&est.obj.get(cam3.caminho);
+ T.carta3={imagens:pdf3?await paginasImagens(pdf3):null,meta:pdf3?await palavras(pdf3):null,docs:est.docs.filter(x=>x.tipo==='carta_conducao').length,objetos:est.obj.size,linha:await linha(p,'carta_conducao')};
+ // «Substituir» troca tudo por um PDF novo; o anterior só sai depois de o novo estar guardado
+ await enviar(p,'carta_conducao','subst',[ficheiro('carta-nova.jpg','image/jpeg',fCarta1),ficheiro('carta-nova2.jpg','image/jpeg',fCarta2)]);
+ const cam4=est.docs.find(x=>x.tipo==='carta_conducao');const pdf4=cam4&&est.obj.get(cam4.caminho);
+ T.cartaSubst={imagens:pdf4?await paginasImagens(pdf4):null,docs:est.docs.filter(x=>x.tipo==='carta_conducao').length,objetos:est.obj.size,antigoSaiu:!est.obj.has(cam3.caminho),novo:cam4.caminho!==cam3.caminho};
+ // ---- 5. comprovativo de morada em PDF: pequeno fica igual; grande (digitalização) é reduzido ----
+ const pequeno=await pdfTexto(2,'Comprovativo de morada de teste');
+ await enviar(p,'comprovativo_morada','novo',[ficheiro('morada.pdf','application/pdf',pequeno)]);
+ const camM=est.docs.find(x=>x.tipo==='comprovativo_morada');T.pdfPequeno={igual:!!camM&&est.obj.get(camM.caminho).equals(pequeno),pag:camM&&camM.paginas,tam:camM&&camM.tamanho,entrada:pequeno.length};
+ const fa=await foto(p,1900,1300,'DIGITALIZACAO 1'),fb=await foto(p,1900,1300,'DIGITALIZACAO 2');const grande=await pdfDeFotos([fa,fb]);
+ await enviar(p,'comprovativo_morada','subst',[ficheiro('morada-grande.pdf','application/pdf',grande)]);
+ const camM2=est.docs.find(x=>x.tipo==='comprovativo_morada');const pdfM2=camM2&&est.obj.get(camM2.caminho);
+ T.pdfGrande={entrada:grande.length,saida:pdfM2&&pdfM2.length,pag:camM2&&camM2.paginas,paginasPdf:pdfM2?(await palavras(pdfM2)).n:null,docs:est.docs.filter(x=>x.tipo==='comprovativo_morada').length,objetos:est.obj.size,msg:await p.evaluate(()=>S.docnMsg)};
+ // juntar um PDF a um PDF que já existe: as páginas somam-se
+ await enviar(p,'comprovativo_morada','juntar',[ficheiro('mais.pdf','application/pdf',pequeno)]);
+ const camM3=est.docs.find(x=>x.tipo==='comprovativo_morada');T.pdfJuntar={pag:camM3&&camM3.paginas,paginasPdf:camM3?(await palavras(est.obj.get(camM3.caminho))).n:null};
+ // ---- 6. contrato: um PDF grande fica tal como veio e nunca se apaga sozinho ----
+ await enviar(p,'contrato','novo',[ficheiro('contrato.pdf','application/pdf',grande)]);
+ const camC=est.docs.find(x=>x.tipo==='contrato');T.contrato={igual:!!camC&&est.obj.get(camC.caminho).equals(grande),expira:camC&&camC.expira_em,linha:await linha(p,'contrato'),resumo:(await resumo(p)).res};
+ // ---- 7. recusas claras, sem deixar lixo no Storage nem linhas ----
+ const antesObj=est.obj.size,antesDocs=est.docs.length,antesPosts=est.postsObj;T.recusas={};
+ const tenta=async(nome,tipo,modo,fs_)=>{await enviar(p,tipo,modo,fs_);T.recusas[nome]={erro:(await linha(p,tipo)||{}).erro,role:(await linha(p,tipo)||{}).erroRole,toast:(await toastTxt(p)||{}).txt,obj:est.obj.size-antesObj,docs:est.docs.length-antesDocs,posts:est.postsObj-antesPosts};};
+ await tenta('misto','pep','novo',[ficheiro('a.jpg','image/jpeg',fFrente),ficheiro('b.pdf','application/pdf',pequeno)]);
+ await tenta('dois pdf','pep','novo',[ficheiro('a.pdf','application/pdf',pequeno),ficheiro('b.pdf','application/pdf',pequeno)]);
+ await tenta('texto','pep','novo',[ficheiro('nota.txt','text/plain',Buffer.from('olá'))]);
+ const fp=await foto(p,400,300,'PEQUENA');await tenta('nove fotos','pep','novo',Array.from({length:9},(_,i)=>ficheiro('f'+i+'.jpg','image/jpeg',fp)));
+ await tenta('protegido','pep','novo',[ficheiro('protegido.pdf','application/pdf',PROTEGIDO)]);
+ await tenta('imagem partida','pep','novo',[ficheiro('partida.jpg','image/jpeg',Buffer.from('isto não é uma imagem'))]);
+ // falha do Storage: nada fica; o documento que já existia continua
+ est.falhas.storage=true;const cartaoAntes=est.docs.find(x=>x.tipo==='cartao_cidadao');await tenta('storage em baixo','cartao_cidadao','subst',[ficheiro('nova.jpg','image/jpeg',fFrente)]);est.falhas.storage=false;
+ T.recusas['storage em baixo'].manteve=!!est.docs.find(x=>x.id===cartaoAntes.id)&&est.obj.has(cartaoAntes.caminho);
+ // falha do registo depois de o ficheiro subir: o ficheiro é apagado (não fica lixo)
+ est.falhas.linha=true;const delsAntes=est.delsObj;await tenta('registo recusado','pep','novo',[ficheiro('pep.pdf','application/pdf',pequeno)]);est.falhas.linha=false;T.recusas['registo recusado'].apagou=est.delsObj-delsAntes;
+ // e depois de um erro, o mesmo botão volta a funcionar
+ await enviar(p,'pep','novo',[ficheiro('pep.pdf','application/pdf',pequeno)]);T.depoisDoErro={pep:!!est.docs.find(x=>x.tipo==='pep'),erro:(await linha(p,'pep')||{}).erro};
+ // ---- 8. apagar: pede confirmação; «Cancelar» não apaga; «Apagar» tira o ficheiro e o registo ----
+ const pepDoc=est.docs.find(x=>x.tipo==='pep'),objAntes=est.obj.size;
+ await p.click('#ne-t-docs [data-docn="pep"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');T.confirma={msg:await p.textContent('#cf-msg'),btn:(await p.textContent('#cf-ok')).trim()};
+ await p.click('#cf-nao');await p.waitForTimeout(300);T.cancelou={docs:est.docs.some(x=>x.id===pepDoc.id),obj:est.obj.size===objAntes};
+ await p.click('#ne-t-docs [data-docn="pep"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await p.click('#cf-ok');await p.waitForTimeout(700);
+ T.apagou={docs:est.docs.some(x=>x.id===pepDoc.id),obj:est.obj.has(pepDoc.caminho),linha:await linha(p,'pep'),msg:await p.evaluate(()=>S.docnMsg)};
+ // ---- 9. «Descarregar tudo»: a pasta com o nome do cliente, cada documento com o nome certo; o chefe não começa os 6 meses ----
+ est.rpc.length=0;
+ const zipChefe=await descarregar(p,'#ne-t-docs [data-action="docn-tudo"]');await p.waitForTimeout(600);
+ const zc=lerZip(zipChefe.buf);const tmpZip=path.join(os.tmpdir(),'bimby-doc-teste-'+process.pid+'.zip');fs.writeFileSync(tmpZip,zipChefe.buf);
+ let py='';try{py=execFileSync('python3',['-I','-c','import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nprint(repr(z.testzip()))\nprint("|".join(z.namelist()))\nprint(z.getinfo(z.namelist()[0]).date_time)',tmpZip],{encoding:'utf8'});}catch(e){py='ERRO '+e.message;}try{fs.unlinkSync(tmpZip);}catch(e){}
+ const hoje=new Date();
+ T.zip={nome:zipChefe.nome,nomes:zc.L.map(x=>x.nome),crc:zc.L.every(x=>x.crcOk),pdf:zc.L.every(x=>x.dados.slice(0,5).toString()==='%PDF-'),utf8:zc.L.every(x=>(x.fl&0x800)!==0),metodo:zc.L.map(x=>x.met),
+   data:zc.L.map(x=>x.dt).every(d=>d===dosHoje().dt),dataLocal:zc.L.map(x=>x.ldt).every(d=>d===dosHoje().dt),horaNaoZero:zc.L.every(x=>x.tm!==0||(hoje.getHours()===0&&hoje.getMinutes()===0)),py:py.trim().split('\n'),
+   igualCartao:(()=>{const e=zc.L.find(x=>/cartao-cidadao\.pdf$/.test(x.nome));const o=est.docs.find(x=>x.tipo==='cartao_cidadao');return !!e&&!!o&&e.dados.equals(est.obj.get(o.caminho));})(),
+   igualFolha:(()=>{const e=zc.L.find(x=>/folha-negocio\.pdf$/.test(x.nome));return !!e&&e.dados.equals(est.emitObj.get('1/folha_negocio-20261218-100000-abcd.pdf'));})(),
+   rpc:est.rpc.filter(x=>x[0]==='marcar').length,msg:await p.evaluate(()=>S.docnMsg),exportados:est.docs.filter(x=>x.exportado_em).length};
+ // ---- 10. negócio com retoma: aparecem o DUA e o IUC da retoma; sem retoma desaparecem (se ainda não têm ficheiro) ----
+ await editar(p,2);T.retomaSim={resumo:await resumo(p),dua:await linha(p,'dua_retoma'),iuc:await linha(p,'iuc_retoma')};
+ await enviar(p,'dua_retoma','novo',[ficheiro('dua.jpg','image/jpeg',fFrente),ficheiro('dua2.jpg','image/jpeg',fVerso)]);
+ T.retomaDua={doc:est.docs.find(x=>x.tipo==='dua_retoma'),pag:(est.docs.find(x=>x.tipo==='dua_retoma')||{}).paginas,imagens:await paginasImagens(est.obj.get((est.docs.find(x=>x.tipo==='dua_retoma')||{}).caminho)),resumo:(await resumo(p)).res};
+ await p.selectOption('#app [data-field="retoma"]','Não');await p.waitForTimeout(400);
+ T.retomaNao={resumo:await resumo(p),dua:await linha(p,'dua_retoma'),iuc:await linha(p,'iuc_retoma')};
+ await p.selectOption('#app [data-field="retoma"]','Sim');await p.waitForTimeout(300);
+ // ---- 11. documentos emitidos que se pedem a cada tipo de negócio ----
+ T.emitRetoma=(await resumo(p)).emit;await editar(p,3);T.emitUsada=(await resumo(p)).emit;await editar(p,1);T.emitNova=(await resumo(p)).emit;
+ // ---- 12. prazos: aviso quando faltam 30 dias ou menos e ninguém descarregou a pasta ----
+ est.docs.length=0;est.obj.clear();const agora=Date.now();const dd=n=>new Date(agora+n*86400000).toISOString();
+ est.docs.push({id:50,negocio_id:1,tipo:'cartao_cidadao',caminho:'1/cartao_cidadao-aviso.pdf',nome:'cartao-cidadao.pdf',tamanho:120000,paginas:1,criado_em:dd(-340),criado_por:'v1',exportado_em:null,expira_em:dd(10)},
+   {id:51,negocio_id:1,tipo:'carta_conducao',caminho:'1/carta_conducao-ok.pdf',nome:'carta-conducao.pdf',tamanho:90000,paginas:1,criado_em:dd(-20),criado_por:'v1',exportado_em:dd(-5),expira_em:dd(176)},
+   {id:52,negocio_id:1,tipo:'pep',caminho:'1/pep-1.pdf',nome:'pep.pdf',tamanho:30000,paginas:1,criado_em:dd(-3),criado_por:'v1',exportado_em:null,expira_em:dd(362)},
+   {id:53,negocio_id:1,tipo:'contrato',caminho:'1/contrato-1.pdf',nome:'contrato.pdf',tamanho:200000,paginas:3,criado_em:dd(-3),criado_por:'v1',exportado_em:null,expira_em:null});
+ await p.evaluate(()=>{S.docn={};render();});await p.waitForFunction(()=>S.docn&&S.docn['1']&&S.docn['1'].t);await p.waitForTimeout(300);
+ T.prazos={aviso:await linha(p,'cartao_cidadao'),exportado:await linha(p,'carta_conducao'),longe:await linha(p,'pep'),contrato:await linha(p,'contrato'),resumo:await resumo(p),
+   avisoCor:await p.evaluate(()=>{const e=document.querySelector('#ne-t-docs [data-docn="cartao_cidadao"] .ne-doc-av');return e?getComputedStyle(e).color:null;})};
+ await p.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await p.waitForTimeout(250);
+ await p.screenshot({path:path.join(__dirname,'documentos.png')});
+ // ---- 13. limpeza pelo chefe: o que passou o prazo e ficheiros sem registo apagam-se pela API do Storage, no máximo de hora a hora ----
+ est.docs.push({id:60,negocio_id:1,tipo:'cartao_cidadao',caminho:'1/cartao_cidadao-velho.pdf',nome:'cartao-cidadao.pdf',tamanho:100000,paginas:1,criado_em:dd(-400),criado_por:'v1',exportado_em:dd(-190),expira_em:dd(-2)});
+ est.obj.set('1/cartao_cidadao-velho.pdf',pequeno);est.obj.set('1/orfao-sem-registo.pdf',pequeno);est.orfaos=['1/orfao-sem-registo.pdf'];est.rpc.length=0;est.delsObj=0;
+ await p.evaluate(()=>{S._docnLimpoEm=0;return docnLimpar();});await p.waitForTimeout(800);
+ T.limpeza={para:est.rpc.filter(x=>x[0]==='para_apagar').length,apagados:est.rpc.filter(x=>x[0]==='apagados').map(x=>x[1].p_ids),objVelho:est.obj.has('1/cartao_cidadao-velho.pdf'),orfao:est.obj.has('1/orfao-sem-registo.pdf'),linhaVelha:est.docs.some(x=>x.id===60),dels:est.delsObj};
+ await p.evaluate(()=>docnLimpar());await p.waitForTimeout(300);T.limpezaDuas={para:est.rpc.filter(x=>x[0]==='para_apagar').length};
+ // ---- 14. negócio novo: só a ficha de margem e o aviso; nenhum pedido aos documentos ----
+ est.reqDocs=0;await p.evaluate(()=>{S.fmRascunho=null;S.formCompleto=true;setState({encNovoVend:null,selected:null,form:emptyForm(),screen:'edit',error:''});});await p.waitForTimeout(500);
+ T.novo=await p.evaluate(()=>({ficha:!!document.querySelector('#ne-t-docs [data-action="fm-negocio"]'),nota:(document.querySelector('#ne-t-docs .ne-docs-nota')||{textContent:''}).textContent,tudo:!!document.querySelector('#ne-t-docs [data-action="docn-tudo"]'),ficheiros:document.querySelectorAll('#ne-t-docs [data-action="docn-escolher"],#ne-t-docs input[type=file]').length}));T.novo.pedidos=est.reqDocs;
+ // ---- 15. sem o SQL: aviso claro, sem botões de carregar, o resto do tópico continua ----
+ est.falhas.tabela=true;await editar(p,1);T.semSql={resumo:await resumo(p),inputs:await p.evaluate(()=>document.querySelectorAll('#ne-t-docs [data-action="docn-escolher"]').length),ficha:await p.evaluate(()=>!!document.querySelector('#ne-t-docs [data-action="fm-negocio"]'))};est.falhas.tabela=false;
+ T.errosChefe=erros.slice();
+ // ---- unidades: nomes seguros, tamanhos, zip com data ----
+ T.unid=await p.evaluate(()=>{const z=_zip([{nome:'a/b.txt',dados:new Uint8Array([1,2,3]),data:new Date(2026,11,18,15,30,44)},{nome:'c.txt',dados:new Uint8Array([4])}]);
+   const dv=new DataView(z.buffer);return {nomes:{barra:docnNomeSeguro('Ana/Silva\\..\\x'),ponto:docnNomeSeguro('..'),pontos2:docnNomeSeguro('../..'),reservado:docnNomeSeguro('CON'),com1:docnNomeSeguro('com1.txt'),finais:docnNomeSeguro('Rui Teste...  '),bidi:docnNomeSeguro('Rui\u202Egnp.exe'),
+     longo:docnNomeSeguro('A'.repeat(200)).length,vazio:docnNomeSeguro('   ...  '),acentos:docnNomeSeguro('João Conceição d’Ávila'),ctrl:docnNomeSeguro('A\u0000B\nC'),aspas:docnNomeSeguro('Rui "O Rápido" <Silva>: 1|2?*'),nulo:docnNomeSeguro(null)},
+     tam:[docnTam(0),docnTam(1023),docnTam(2048),docnTam(1.5*1048576)],dos:{tm1:dv.getUint16(10,true),dt1:dv.getUint16(12,true)},esperado:{tm:(15<<11)|(30<<5)|(44>>1),dt:((2026-1980)<<9)|(12<<5)|18},
+     semData:(()=>{const x=_zip([{nome:'x',dados:new Uint8Array([9])}]);const d=new DataView(x.buffer);return [d.getUint16(10,true),d.getUint16(12,true)];})(),
+     nomeFicheiro:[docnNomeFicheiro('cartao-cidadao',{id_cliente:'Ana/Maria'}),docnNomeFicheiro('pep',{id_cliente:''})]};});
+ await C.ctx.close();
+ // ============ robustez do carregamento ============
+ zerar();const Rb=await abrir('c1',{reduzir:true});const rp=Rb.p;await editar(rp,1);
+ // (a) o ecrã redesenha-se com o seletor aberto (dados que chegam, atualização automática): a escolha não se perde
+ const fR1=await foto(rp,1800,1200,'REDESENHO FRENTE'),fR2=await foto(rp,1800,1200,'REDESENHO VERSO');
+ await escolher(rp,'cartao_cidadao','novo',[ficheiro('f.jpg','image/jpeg',fR1),ficheiro('v.jpg','image/jpeg',fR2)],async()=>{await rp.evaluate(()=>{for(let i=0;i<3;i++)render();});await rp.waitForTimeout(300);});await livre(rp);
+ T.redesenho={docs:est.docs.map(x=>x.tipo),pdf:est.docs[0]?await paginasImagens(est.obj.get(est.docs[0].caminho)):null,campos:await rp.evaluate(()=>document.querySelectorAll('input[type=file]').length)};
+ // (b) fotografia de telemóvel «em pé» (a rotação vem no EXIF): a folha sai em pé, não deitada
+ const horiz=await foto(rp,1800,1200,'DEITADA');
+ await enviar(rp,'pep','novo',[ficheiro('exif.jpg','image/jpeg',comExif(horiz))]);const dPep=est.docs.find(x=>x.tipo==='pep');
+ const semExif=await (async()=>{await enviar(rp,'comprovativo_morada','novo',[ficheiro('normal.jpg','image/jpeg',horiz)]);const d=est.docs.find(x=>x.tipo==='comprovativo_morada');return tamPagina(est.obj.get(d.caminho));})();
+ T.exif={comExif:await tamPagina(est.obj.get(dPep.caminho)),semExif};
+ // (c) fotografia de 12 MP: reduzida a um PDF pequeno, sem demorar nem encher a memória
+ const grande12=await foto(rp,4032,3024,'FOTO 12 MEGAPIXEIS');const t12=Date.now();
+ await enviar(rp,'comprovativo_profissao','novo',[ficheiro('12mp.jpg','image/jpeg',grande12)]);const d12=est.docs.find(x=>x.tipo==='comprovativo_profissao');
+ T.mp12={entrada:grande12.length,saida:d12&&d12.tamanho,ms:Date.now()-t12,pag:d12&&d12.paginas};
+ // (d) mudar de negócio durante o carregamento: o outro negócio não herda o «a guardar…» nem a mensagem; só um carregamento de cada vez
+ est.demora=900;const fD1=await foto(rp,2000,1300,'DURANTE 1'),fD2=await foto(rp,2000,1300,'DURANTE 2');
+ await escolher(rp,'cartao_cidadao','subst',[ficheiro('d1.jpg','image/jpeg',fD1),ficheiro('d2.jpg','image/jpeg',fD2)]);
+ await rp.waitForFunction(()=>!!S._docnAtivo,null,{timeout:5000});
+ T.durante={ocupadoAqui:await linha(rp,'cartao_cidadao'),trava:await rp.evaluate(()=>{const b=document.querySelector('#ne-t-docs [data-action="docn-escolher"][data-tipo="pep"]');return b?b.disabled:null;})};
+ T.durante.segundo=await rp.waitForEvent('filechooser',{timeout:600}).then(()=>'abriu',()=>'recusado').catch(()=>'?');
+ await rp.evaluate(()=>{const b=document.querySelector('#ne-t-docs [data-action="docn-escolher"][data-tipo="pep"]');if(b){b.disabled=false;b.click();}});
+ await rp.evaluate(()=>{const r=S.records.find(x=>x.id===2);S.selected=r;S.form=recordToForm(r);render();});await rp.waitForFunction(()=>S.docn&&S.docn['2']&&S.docn['2'].t,null,{timeout:5000}).catch(()=>{});
+ T.durante.outro=await linha(rp,'cartao_cidadao');T.durante.msgOutro=await rp.evaluate(()=>S.docnMsg);
+ await livre(rp);est.demora=0;
+ T.durante.fim={docs:est.docs.filter(x=>x.tipo==='cartao_cidadao').map(x=>({n:x.negocio_id,pag:x.paginas,cam:x.caminho.split('/')[0]})),msgOutro:await rp.evaluate(()=>S.docnMsg),outroSub:(await linha(rp,'cartao_cidadao')).sub};
+ T.errosRb=erros.slice();await Rb.ctx.close();
+ // ============ vendedor ============
+ zerar();est.emit.push({id:1,negocio_id:1,tipo:'folha_negocio',caminho:'1/folha_negocio-v.pdf',nome:'Folha.pdf',criado_em:new Date().toISOString(),criado_por:'v1'});est.emitObj.set('1/folha_negocio-v.pdf',await pdfTexto(1,'Folha v'));
+ const V=await abrir('v1',{reduzir:true});const vp=V.p;await editar(vp,1);
+ T.vIni={resumo:await resumo(vp),cartao:await linha(vp,'cartao_cidadao')};
+ const vFrente=await foto(vp,2000,1400,'V FRENTE'),vVerso=await foto(vp,2000,1400,'V VERSO');
+ await enviar(vp,'cartao_cidadao','novo',[ficheiro('f.jpg','image/jpeg',vFrente),ficheiro('v.jpg','image/jpeg',vVerso)]);
+ T.vCartao={docs:est.docs.map(x=>x.tipo+':'+x.criado_por),expira:est.docs[0]&&est.docs[0].expira_em,exportado:est.docs[0]&&est.docs[0].exportado_em,linha:await linha(vp,'cartao_cidadao')};
+ est.rpc.length=0;const zipV=await descarregar(vp,'#ne-t-docs [data-action="docn-tudo"]');await vp.waitForTimeout(800);
+ const zv=lerZip(zipV.buf);const d6=est.docs[0]&&est.docs[0].expira_em?new Date(est.docs[0].expira_em):null;const em6=new Date();em6.setMonth(em6.getMonth()+6);
+ T.vZip={nome:zipV.nome,nomes:zv.L.map(x=>x.nome),rpc:est.rpc.filter(x=>x[0]==='marcar').map(x=>[x[1],x[2]]),exportado:!!(est.docs[0]&&est.docs[0].exportado_em),seisMeses:d6?Math.abs(d6-em6)<2*86400000:false,msg:await vp.evaluate(()=>S.docnMsg),linha:await linha(vp,'cartao_cidadao'),toast:await toastTxt(vp)};
+ // um vendedor que não é o do negócio não carrega nem apaga (a base também o recusa)
+ T.vAlheio=await vp.evaluate(()=>{const r=Object.assign({},S.selected,{vendedor_id:'v2'});S.selected=r;render();return {inputs:document.querySelectorAll('#ne-t-docs [data-action="docn-escolher"]').length,apagar:document.querySelectorAll('#ne-t-docs [data-action="docn-apagar"]').length,abrir:document.querySelectorAll('#ne-t-docs [data-action="docn-abrir"]').length};});
+ await vp.evaluate(()=>{S._docnLimpoEm=0;return docnLimpar();});await vp.waitForTimeout(400);T.vLimpa=est.rpc.filter(x=>x[0]==='para_apagar').length;
+ T.errosV=erros.slice();await V.ctx.close();
+ // ============ teclado: o botão de carregar chega-se com Tab e abre com Enter ============
+ zerar();const K=await abrir('c1',{reduzir:true});const kp=K.p;await editar(kp,1);
+ T.teclado=await kp.evaluate(()=>{const b=document.querySelector('#ne-t-docs [data-docn="pep"] button[data-action="docn-escolher"]');return {rotulo:b.getAttribute('aria-label'),tag:b.tagName,tipo:b.type,sr:!!document.querySelector('#ne-t-docs .sr-only[role="status"]'),campoDentroDoEcra:!!document.querySelector('#app input[type=file]')};});
+ await kp.focus(BTN('pep','novo'));T.tecladoFoco=await kp.evaluate(()=>{const a=document.activeElement;const cs=getComputedStyle(a);return {foco:!!a&&a.dataset.action==='docn-escolher'&&a.dataset.tipo==='pep',anel:cs.outlineStyle,larg:cs.outlineWidth};});
+ const dgK=[];
+ {const {fc,tentativas}=await teclaAbre(kp,BTN('pep','novo'),'Enter',dgK);await fc.setFiles([ficheiro('pep.pdf','application/pdf',await pdfTexto(1,'PEP'))]);await livre(kp);T.tecladoEnter={docs:est.docs.map(x=>x.tipo),tentativas};}
+ {const {fc,tentativas}=await teclaAbre(kp,BTN('comprovativo_morada','novo'),'Space',dgK);await fc.setFiles([ficheiro('m.pdf','application/pdf',await pdfTexto(1,'Morada'))]);await livre(kp);T.tecladoEspaco={docs:est.docs.map(x=>x.tipo),tentativas};}
+ T.tecladoDiag=dgK;
+ await K.ctx.close();
+ // ============ escuro e claro: contraste dos textos e botões do tópico ============
+ const contrastes={};
+ for(const tema of ['escuro','claro']){zerar();const t0=Date.now();est.docs.push({id:50,negocio_id:1,tipo:'cartao_cidadao',caminho:'1/a.pdf',nome:'a.pdf',tamanho:120000,paginas:1,criado_em:dd(-340),criado_por:'v1',exportado_em:null,expira_em:dd(10)},{id:51,negocio_id:1,tipo:'carta_conducao',caminho:'1/b.pdf',nome:'b.pdf',tamanho:90000,paginas:1,criado_em:dd(-20),criado_por:'v1',exportado_em:dd(-5),expira_em:dd(176)});
+  const X=await abrir('c1',{tema,reduzir:true});await editar(X.p,1);contrastes[tema]={vazio:await contraste(X.p)};
+  await enviar(X.p,'pep','novo',[ficheiro('a.txt','text/plain',Buffer.from('x'))]);contrastes[tema].erro=await contraste(X.p);
+  await editar(X.p,2);contrastes[tema].retoma=await contraste(X.p);
+  if(tema==='escuro'){await editar(X.p,1);await X.p.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await X.p.waitForTimeout(250);await X.p.screenshot({path:path.join(__dirname,'documentos_escuro.png')});}
+  await X.ctx.close();}
+ // ============ telemóvel (390 px) ============
+ T.movel={};
+ for(const [quem,tema] of [['c1','claro'],['v1','escuro']]){zerar();est.docs.push({id:50,negocio_id:1,tipo:'cartao_cidadao',caminho:'1/a.pdf',nome:'cartao-cidadao.pdf',tamanho:120000,paginas:1,criado_em:dd(-340),criado_por:'v1',exportado_em:null,expira_em:dd(10)},{id:51,negocio_id:1,tipo:'carta_conducao',caminho:'1/b.pdf',nome:'carta-conducao.pdf',tamanho:90000,paginas:2,criado_em:dd(-20),criado_por:'v1',exportado_em:dd(-5),expira_em:dd(176)},{id:53,negocio_id:1,tipo:'contrato',caminho:'1/c.pdf',nome:'contrato.pdf',tamanho:900000,paginas:3,criado_em:dd(-3),criado_por:'v1',exportado_em:null,expira_em:null});
+  est.recs[0].retoma='Sim';est.recs[0].id_cliente='Cliente Com Um Nome Extremamente Comprido Para Partir Qualquer Cabeçalho Teste Silva';
+  const M=await abrir(quem,{vp:{width:390,height:844},movel:true,tema,reduzir:true});const mp=M.p;await editar(mp,1);
+  await mp.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await mp.waitForTimeout(300);
+  T.movel[quem+'-'+tema]=await mp.evaluate(()=>{const c=document.querySelector('#app .content'),sec=document.querySelector('#ne-t-docs');const bt=[...sec.querySelectorAll('.btn')].filter(e=>e.getClientRects().length);
+    const dentro=[...sec.querySelectorAll('.ne-doc')].every(e=>e.scrollWidth<=e.clientWidth+1);const linhas=[...sec.querySelectorAll('.ne-doc')].map(e=>e.getBoundingClientRect().height);
+    const lab=sec.querySelector('button[data-action="docn-escolher"]');const csA=lab?getComputedStyle(lab,'::after'):null;const bA=sec.querySelector('button.btn-sm');
+    return {larg:document.documentElement.scrollWidth<=window.innerWidth+1,contLarg:c.scrollWidth<=c.clientWidth+1,dentro,coarse:matchMedia('(pointer:coarse)').matches,
+     botoes:bt.length,menor:Math.min.apply(null,bt.map(e=>Math.round(e.getBoundingClientRect().height))),hitBtn:bA?getComputedStyle(bA,'::after').height:null,hitLabel:csA?csA.height:null,carregar:!!lab,
+     linhaMax:Math.round(Math.max.apply(null,linhas)),textoLongo:(()=>{const t=sec.querySelector('.ne-docs-res');return t.scrollWidth<=t.clientWidth+1;})()};});
+  T.movel[quem+'-'+tema].letra=await letraMin(mp);
+  if(quem==='c1'){await mp.setViewportSize({width:390,height:1900});await mp.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await mp.waitForTimeout(300);await mp.screenshot({path:path.join(__dirname,'documentos_telemovel.png')});}
+  await M.ctx.close();}
+ console.log(JSON.stringify(Object.assign(T,{erros,dialogos,contrastes:Object.fromEntries(Object.entries(contrastes).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([e,L])=>[e,{n:L.length,min:Math.min.apply(null,L.map(x=>x.r)),pior:L.slice().sort((a,c)=>a.r-c.r).slice(0,3)}]))]))}),(k,v)=>k==='dados'?undefined:v,1));
+ // ---------- verificações ----------
+ const NOMES5='Cartão de cidadão, Carta de condução, Comprovativo de morada, PEP, Comprovativo de profissão';
+ const ctr=(L,min)=>L.length>8&&L.every(x=>x.r>=min);
+ const CNT=Object.values(contrastes).flatMap(o=>Object.values(o));
+ const ok={
+  'sem retoma: pede só os 5 documentos do cliente e o contrato; sem DUA nem IUC; o resumo diz «0 de 5» e o que falta; «Descarregar tudo» desligado':T.ini.res==='0 de 5 documentos carregados'&&T.ini.falta.includes('Faltam: '+NOMES5)&&/Os da retoma só aparecem se o negócio tiver retoma/.test(T.ini.falta)&&T.ini.linhas.join()==='cartao_cidadao,carta_conducao,comprovativo_morada,pep,comprovativo_profissao,contrato'&&T.ini.tudoOff===false&&T.ini.grupos.join()==='Fichas e documentos emitidos,Cliente,Contrato'&&T.ini.reg,
+  'cartão de cidadão: duas fotografias grandes viram um só PDF pequeno (frente e verso na mesma folha), e só esse PDF fica guardado':T.cartao.objetos===1&&T.cartao.linhas.length===1&&T.cartao.linhas[0].t==='cartao_cidadao'&&T.cartao.linhas[0].pag===1&&T.cartao.linhas[0].neg===1&&T.cartao.linhas[0].nome==='cartao-cidadao.pdf'&&T.cartao.pdf==='%PDF-'&&T.cartao.imagens.join()==='2'&&T.cartao.tamanho<=400*1024&&T.cartao.tamanho<T.cartao.entrada/4&&T.cartao.linhas[0].tam===T.cartao.tamanho,
+  'o ficheiro vai para a pasta do negócio e o PDF tem título e produtor da plataforma':/^1\/cartao_cidadao-\d{8}-\d{6}-[a-z0-9]+\.pdf$/.test(T.cartao.caminho)&&T.cartao.meta.titulo==='Cartão de cidadão'&&T.cartao.meta.produtor==='Bimby Motorrad'&&T.cartao.meta.kw==='bimby-cartao-2',
+  'depois de carregar: a linha fica marcada com tamanho, páginas, data e prazo; o resumo passa a «1 de 5»; mensagem para leitor de ecrã e aviso no ecrã':T.cartao.linha.tem&&T.cartao.linha.sub[0].includes('1 página')&&/KB/.test(T.cartao.linha.sub[0])&&/apaga-se a/.test(T.cartao.linha.sub[0])&&T.cartao.resumo.res==='1 de 5 documentos carregados'&&T.cartao.resumo.tudoOff===false&&/Cartão de cidadão guardado/.test(T.cartao.msg)&&T.cartao.resumo.msg===T.cartao.msg&&!!T.cartao.toast&&/guardado/.test(T.cartao.toast.txt),
+  'abrir mostra o PDF guardado num separador e descarregar dá «cartao-cidadao - Nome do cliente.pdf», iguais ao guardado':T.abrir.modo==='aberto'&&T.abrir.igual&&T.baixar.nome==='cartao-cidadao - '+NOME1+'.pdf'&&T.baixar.igual,
+  'carta de condução: a frente sozinha fica numa folha; «Juntar páginas» põe o verso na ranhura livre da mesma folha; mais uma fotografia vai para folha nova; o anterior sai sempre depois do novo':T.carta1.imagens.join()==='1'&&T.carta1.meta.kw==='bimby-cartao-1'&&T.carta2.imagens.join()==='2'&&T.carta2.meta.n===1&&T.carta2.meta.kw==='bimby-cartao-2'&&T.carta2.docs===1&&T.carta2.antigoSaiu&&T.carta3.meta.n===2&&T.carta3.imagens.join()==='2,1'&&T.carta3.docs===1&&T.carta3.linha.sub[0].includes('2 páginas'),
+  '«Substituir» troca o documento por um novo (frente e verso) e apaga o anterior; no Storage fica um objeto por documento':T.cartaSubst.imagens.join()==='2'&&T.cartaSubst.docs===1&&T.cartaSubst.antigoSaiu&&T.cartaSubst.novo&&T.cartaSubst.objetos===2,
+  'PDF pequeno fica exatamente como veio; PDF grande (digitalização) é reduzido e mantém as páginas; juntar PDFs soma as páginas':T.pdfPequeno.igual&&T.pdfPequeno.pag===2&&T.pdfGrande.saida<T.pdfGrande.entrada*0.8&&T.pdfGrande.pag===2&&T.pdfGrande.paginasPdf===2&&T.pdfGrande.docs===1&&T.pdfGrande.objetos===3&&T.pdfJuntar.pag===4&&T.pdfJuntar.paginasPdf===4,
+  'contrato: o PDF fica tal como veio (nunca é reduzido), não tem prazo e a linha não fala em apagar':T.contrato.igual&&T.contrato.expira===null&&T.contrato.linha.tem&&!/apaga-se/.test(T.contrato.linha.sub.join(' '))&&T.contrato.resumo==='3 de 5 documentos carregados',
+  'recusas: misto, dois PDF, texto, nove fotografias, PDF protegido e imagem partida dão erro claro (role=alert) e não guardam nada':['misto','dois pdf','texto','nove fotos','protegido','imagem partida'].every(k=>T.recusas[k]&&T.recusas[k].obj===0&&T.recusas[k].docs===0&&T.recusas[k].posts===0&&T.recusas[k].role==='alert'&&T.recusas[k].erro)&&/só fotografias ou só um PDF/.test(T.recusas.misto.erro)&&/um PDF de cada vez/.test(T.recusas['dois pdf'].erro)&&/Só aceito fotografias/.test(T.recusas.texto.erro)&&/No máximo 8/.test(T.recusas['nove fotos'].erro)&&/palavra-passe/.test(T.recusas.protegido.erro)&&/Não consegui ler/.test(T.recusas['imagem partida'].erro),
+  'Storage em baixo: o erro aparece, não fica ficheiro nem registo novo e o documento que já existia continua':T.recusas['storage em baixo'].manteve&&T.recusas['storage em baixo'].obj===0&&T.recusas['storage em baixo'].docs===0&&!!T.recusas['storage em baixo'].erro&&T.recusas['storage em baixo'].role==='alert',
+  'registo recusado depois de o ficheiro subir: o ficheiro é apagado (não fica lixo) e há erro':T.recusas['registo recusado'].apagou>=1&&T.recusas['registo recusado'].obj===0&&T.recusas['registo recusado'].docs===0&&!!T.recusas['registo recusado'].erro&&T.recusas['registo recusado'].posts===1,
+  'depois de um erro, carregar outra vez funciona e o erro desaparece':T.depoisDoErro.pep&&!T.depoisDoErro.erro,
+  'apagar pede confirmação que nomeia o documento (botão «Apagar»); «Cancelar» não apaga; «Apagar» tira o ficheiro e o registo':/Apagar «PEP»/.test(T.confirma.msg)&&T.confirma.btn==='Apagar'&&T.cancelou.docs&&T.cancelou.obj&&!T.apagou.docs&&!T.apagou.obj&&T.apagou.linha&&!T.apagou.linha.tem&&/apagado/.test(T.apagou.msg),
+  '«Descarregar tudo»: zip «Nome do cliente.zip» com a pasta do cliente e cada documento com o nome certo (os carregados e a folha emitida), válido (CRC e leitor externo), com data de hoje':T.zip.nome===NOME1+'.zip'&&T.zip.nomes.join()===['cartao-cidadao','carta-conducao','comprovativo-morada','contrato','folha-negocio'].map(n=>NOME1+'/'+n+'.pdf').join()&&T.zip.crc&&T.zip.pdf&&T.zip.utf8&&T.zip.metodo.every(m=>m===0)&&T.zip.data&&T.zip.dataLocal&&T.zip.py[0]==='None'&&T.zip.py[1]===T.zip.nomes.join('|')&&T.zip.igualCartao&&T.zip.igualFolha,
+  'o chefe descarrega a pasta mas NÃO começa os 6 meses (só o vendedor do negócio); a mensagem explica':T.zip.rpc===0&&T.zip.exportados===0&&/só começam quando o vendedor do negócio descarregar/.test(T.zip.msg),
+  'com retoma: o DUA e o IUC da retoma aparecem (grupo Retoma) e o resumo passa a 7; o DUA (folha A4) junta as duas fotografias num só PDF, uma por folha':T.retomaSim.resumo.res==='0 de 7 documentos carregados'&&T.retomaSim.resumo.linhas.join()==='cartao_cidadao,carta_conducao,comprovativo_morada,pep,comprovativo_profissao,dua_retoma,iuc_retoma,contrato'&&T.retomaSim.resumo.grupos.includes('Retoma')&&T.retomaSim.dua&&T.retomaSim.iuc&&!/Os da retoma só aparecem/.test(T.retomaSim.resumo.falta)&&T.retomaDua.pag===2&&T.retomaDua.imagens.join()==='1,1'&&T.retomaDua.resumo==='1 de 7 documentos carregados',
+  'retoma passa a Não: o IUC (sem ficheiro) desaparece, o DUA já carregado continua à vista mas deixa de contar, e o resumo volta a 5':T.retomaNao.resumo.res==='0 de 5 documentos carregados'&&T.retomaNao.iuc===null&&!!T.retomaNao.dua&&T.retomaNao.dua.tem&&T.retomaNao.resumo.linhas.includes('dua_retoma')&&!T.retomaNao.resumo.linhas.includes('iuc_retoma'),
+  'documentos emitidos pedidos conforme o negócio: ficha de avaliação com retoma, acordo de venda na usada, folha de negócio na mota nova':T.emitRetoma.join()==='folha_negocio,ficha_avaliacao'&&T.emitUsada.join()==='acordo_venda'&&T.emitNova.join()==='folha_negocio',
+  'prazos: aviso (⚠️, a cor de aviso) quando faltam 30 dias ou menos e ninguém descarregou a pasta; com a pasta descarregada ou longe, só a data; o contrato não fala em prazo':!!T.prazos.aviso&&T.prazos.aviso.sub.length===2&&/descarrega a pasta antes/.test(T.prazos.aviso.sub[1])&&/⚠️/.test(T.prazos.aviso.sub[1])&&T.prazos.avisoCor!==null&&T.prazos.exportado.sub.length===1&&/pasta descarregada a/.test(T.prazos.exportado.sub[0])&&/apaga-se a/.test(T.prazos.exportado.sub[0])&&T.prazos.longe.sub.length===1&&!/descarrega a pasta antes/.test(T.prazos.longe.sub.join())&&T.prazos.contrato.sub.length===1&&!/apaga-se/.test(T.prazos.contrato.sub[0]),
+  'limpeza pelo chefe: o que passou o prazo e o ficheiro sem registo apagam-se pela API do Storage, a lista de apagados vai ao servidor, e só uma vez por hora':T.limpeza.para===1&&T.limpeza.apagados.length===1&&T.limpeza.apagados[0].join()==='60'&&!T.limpeza.objVelho&&!T.limpeza.orfao&&!T.limpeza.linhaVelha&&T.limpeza.dels===2&&T.limpezaDuas.para===1,
+  'negócio novo: só a ficha de margem e o aviso para gravar primeiro; sem «Descarregar tudo», sem campos de ficheiro e sem pedidos aos documentos':T.novo.ficha&&/Grava o negócio/.test(T.novo.nota)&&!T.novo.tudo&&T.novo.ficheiros===0&&T.novo.pedidos===0,
+  'sem o SQL: aviso claro com o nome do ficheiro, sem botões de carregar, e a ficha de margem continua':/Falta correr o SQL "2026-12-18_documentos_carregados"/.test(T.semSql.resumo.aviso)&&T.semSql.inputs===0&&T.semSql.ficha,
+  'nomes seguros: sem barras, sem «..», sem nomes reservados do Windows, sem setas de direção, sem pontos finais, até 80 letras, acentos mantêm-se':!/[\\/]/.test(T.unid.nomes.barra)&&T.unid.nomes.ponto===''&&T.unid.nomes.pontos2===''&&T.unid.nomes.reservado==='_CON'&&T.unid.nomes.com1==='_com1.txt'&&T.unid.nomes.finais==='Rui Teste'&&!/\u202e/.test(T.unid.nomes.bidi)&&T.unid.nomes.longo===80&&T.unid.nomes.vazio===''&&T.unid.nomes.acentos==='João Conceição d’Ávila'&&T.unid.nomes.ctrl==='A B C'&&!/[<>:"|?*]/.test(T.unid.nomes.aspas)&&T.unid.nomes.nulo===''&&T.unid.nomeFicheiro[0]==='cartao-cidadao - Ana Maria.pdf'&&T.unid.nomeFicheiro[1]==='pep.pdf',
+  'tamanhos à portuguesa e zip com a data e a hora certas (e sem data fica a zero como antes, para o XLSX não mudar)':T.unid.tam.join()==='0 B,1023 B,2 KB,1,5 MB'&&T.unid.dos.tm1===T.unid.esperado.tm&&T.unid.dos.dt1===T.unid.esperado.dt&&T.unid.semData.join()==='0,0',
+  'o ecrã redesenha-se com o seletor aberto e a escolha não se perde (há um só campo de ficheiro, fora do ecrã que se redesenha)':T.redesenho.docs.join()==='cartao_cidadao'&&T.redesenho.pdf.join()==='2'&&T.redesenho.campos===1,
+  'fotografia de telemóvel com a rotação no EXIF sai em pé (folha A4 vertical); sem EXIF, a mesma fotografia deitada sai numa folha deitada':T.exif.comExif.w<T.exif.comExif.h&&T.exif.semExif.w>T.exif.semExif.h,
+  'fotografia de 12 MP (4032×3024) fica num PDF pequeno (até 250 KB) e depressa':T.mp12.saida<=250*1024&&T.mp12.saida<T.mp12.entrada/10&&T.mp12.ms<25000&&T.mp12.pag===1,
+  'mudar de negócio durante o carregamento: o outro não herda «a guardar…» nem a mensagem, o documento fica no negócio certo, e só um carregamento de cada vez (os botões desligam e um segundo clique não abre o seletor)':!!T.durante.ocupadoAqui&&T.durante.ocupadoAqui.sub.some(x=>/A comprimir|A guardar/.test(x))&&T.durante.trava===true&&T.durante.segundo==='recusado'&&!T.durante.outro.sub.some(x=>/A comprimir|A guardar/.test(x))&&T.durante.msgOutro===''&&T.durante.fim.docs.length===1&&T.durante.fim.docs[0].cam==='1'&&T.durante.fim.docs[0].n===1&&T.durante.fim.docs[0].pag===1&&T.durante.fim.msgOutro===''&&T.durante.outro.escolher.every(x=>x.endsWith('!')),
+  'vendedor do negócio: carrega, vê o resumo e as ações; descarregar a pasta começa os 6 meses (o servidor marca) e a linha mostra «pasta descarregada a…»':T.vIni.cartao.escolher.join()==='novo'&&T.vCartao.docs.join()==='cartao_cidadao:v1'&&T.vCartao.exportado===null&&T.vZip.rpc.length===1&&T.vZip.rpc[0][0].p_negocio===1&&T.vZip.rpc[0][1]==='v1'&&T.vZip.exportado&&T.vZip.seisMeses&&/apagam-se daqui a 6 meses/.test(T.vZip.msg)&&/pasta descarregada a/.test(T.vZip.linha.sub[0])&&T.vZip.nome===NOME1+'.zip'&&T.vZip.nomes.join()===['cartao-cidadao','folha-negocio'].map(n=>NOME1+'/'+n+'.pdf').join(),
+  'vendedor que não é o do negócio: só vê/abre, nunca carrega nem apaga; e o vendedor nunca corre a limpeza':T.vAlheio.inputs===0&&T.vAlheio.apagar===0&&T.vAlheio.abrir>=1&&T.vLimpa===0,
+  'teclado: o botão de carregar é um botão com nome acessível, fica focável com anel visível e abre o seletor com Enter e com Espaço (o campo de ficheiro está fora do ecrã que se redesenha)':/Carregar PEP/.test(T.teclado.rotulo)&&T.teclado.tag==='BUTTON'&&T.teclado.tipo==='button'&&T.teclado.sr&&!T.teclado.campoDentroDoEcra&&T.tecladoFoco.foco&&T.tecladoFoco.anel!=='none'&&T.tecladoEnter.docs.join()==='pep'&&T.tecladoEspaco.docs.join()==='pep,comprovativo_morada',
+  'escuro e claro: textos e botões do tópico com contraste de pelo menos 4,5:1 (vazio, com erro e com retoma)':CNT.length===6&&CNT.every(L=>L.length>8&&Math.min.apply(null,L.map(x=>x.r))>=4.5),
+  'telemóvel (390 px): sem scroll de lado, linhas dentro do cartão, letra de pelo menos 11 px, botões com área de toque de 44 px (o de carregar também)':Object.values(T.movel).every(r=>r.larg&&r.contLarg&&r.dentro&&r.coarse&&r.letra.min>=11&&r.textoLongo&&r.hitBtn==='44px'&&r.carregar&&r.hitLabel==='44px'),
+  'sem erros JS nem janelas do browser':erros.length===0&&dialogos.length===0};
+ let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}
+ console.log(f?`FALHOU (${f})`:'Documentos do negócio corretos');await b.close();srv.close();process.exit(f?1:0);})();

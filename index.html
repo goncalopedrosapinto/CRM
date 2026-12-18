@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-18-a">
+<meta name="app-version" content="2026-12-18-b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2337,6 +2337,20 @@ a{color:var(--blue)}
 .ne-doc.tem{border-color:var(--orange);background:var(--orange-bg)}.ne-doc.tem>.ic{color:var(--orange)}
 .ne-doc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .ne-doc-t b{font-size:13px;color:var(--text)}.ne-doc-t small{font-size:12px;color:var(--text3)}
+.ne-doc{flex-wrap:wrap}
+.ne-doc-ac{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ne-doc-mais{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;padding-left:32px}
+.ne-doc-t small.ne-doc-busy{color:var(--orange);font-weight:600}
+.ne-doc-t small.ne-doc-av{color:var(--amber);font-weight:600}
+.ne-doc-t small.ne-doc-erro{color:var(--red);font-weight:600}
+.ne-docs-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface2)}
+.ne-docs-res{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 220px}
+.ne-docs-res b{font-size:13px;color:var(--text)}.ne-docs-res small{font-size:12px;color:var(--text3)}
+.ne-doc-g{margin:10px 0 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.ne-docs-nota{margin:2px 0 0;font-size:12px;color:var(--text3)}
+.ne-docs-reg{margin-top:6px;font-size:12px;color:var(--text2)}
+.ne-docs-reg summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;color:var(--text2)}
+.ne-docs-reg ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
 .ne-erro{margin:0}
 .ne-foot{margin-top:2px}
 .ne-tit{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.2}
@@ -2358,7 +2372,9 @@ a{color:var(--blue)}
   .ne-f,.ne-w3,.ne-w4,.ne-w6,.ne-w8{grid-column:1/-1}
   .ne-tg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ne-top-h{padding:11px 14px}.ne-top-b{padding:14px 14px 16px}
-  .ne-doc{flex-wrap:wrap}
+  .ne-doc-t{flex:1 1 calc(100% - 32px)}
+  .ne-doc-ac{margin-left:32px;justify-content:flex-start}
+  .ne-doc-mais{padding-left:32px}
 }
 @media(prefers-contrast:more){.ne-top,.ne-doc,.ne-ix{border-color:var(--text3)}}
 /* ===== Comentários do negócio ===== */
@@ -2822,7 +2838,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-18-a';
+const APP_VERSION='2026-12-18-b';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -2880,6 +2896,7 @@ async function atualizarDadosSilencioso(){
     if(rec){S.records=rec;if(S.selected){const n=rec.find(x=>String(x.id)===String(S.selected.id));if(n)S.selected=n;}}
   }catch(e){return;}
   S._ultimaAtualizacao=new Date();
+  if(isAdmin())docnLimpar();   // o chefe apaga os documentos que passaram o prazo (no máximo de hora a hora)
   if(aEscrever()){S._renderPend=true;}else renderSeguro();
 }
 // render em segundo plano: guarda primeiro o que está escrito no formulário (ainda não gravado)
@@ -3077,7 +3094,7 @@ window.addEventListener('unhandledrejection',function(ev){const r=ev&&ev.reason;
 document.addEventListener('securitypolicyviolation',function(ev){erroRegistar('csp','Bloqueado pela política de segurança: '+(ev.violatedDirective||'')+' '+(function(u){try{return new URL(u).origin}catch(e){return String(u||'').slice(0,40)}})(ev.blockedURI),'',(ev.sourceFile||'').split('?')[0]);});
 async function supabaseApi0(m,path,body,_retry){const h={'apikey':S.config.key,'Authorization':`Bearer ${S.token}`,'Content-Type':'application/json'};if(m==='POST'||m==='PATCH')h['Prefer']='return=representation';const o={method:m,headers:h};if(body)o.body=JSON.stringify(body);let r;try{r=await fetchT(`${S.config.url}/rest/v1${path}`,o,m==='GET'?20000:45000);}catch(e){if(m==='GET'&&!o._rep){o._rep=1;r=await fetchT(`${S.config.url}/rest/v1${path}`,o,25000).catch(()=>{throw new Error('Failed to fetch: o servidor demorou demasiado a responder')});}else throw new Error(e&&e.name==='AbortError'?'Failed to fetch: o servidor demorou demasiado a responder':String(e&&e.message||e));}if(r.status===401&&!_retry){const nt=await refreshSession();if(nt){S.token=nt;return supabaseApi(m,path,body,true)}}if(!r.ok){const e=await r.text();throw new Error(e)}const t=await r.text();if(m!=='GET'&&!_retry_silencio(path))toastGravado(m);return t?JSON.parse(t):null}
 // sem o aviso «Gravado»: leituras feitas por RPC (POST) e gravações com estado próprio no ecrã
-function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos)/.test(String(p||''));}
+function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_)/.test(String(p||''));}
 let _tgT=null;function toastGravado(m){clearTimeout(_tgT);_tgT=setTimeout(()=>{try{toast(m==='DELETE'?'Apagado':'Gravado')}catch(e){}},250);}
 const LINHA_LABELS={motorrad:'Motorrad',auto:'Equipa Teste'};
 const LINHA_ICONS={motorrad:'\u{1F3CD}',auto:'\u{1F697}'};
@@ -8695,8 +8712,10 @@ async function storagePedido(metodo,bucket,path,blob){
   let r=await fazer(S.token);
   if(r.status===401||r.status===403||r.status===400){const tx=await r.clone().text();if(/jwt|token|expired|unauthori/i.test(tx)){const nt=await refreshSession();if(nt){S.token=nt;r=await fazer(nt);}}}
   if(!r.ok){let tx='';try{tx=await r.text();}catch(e){}let m=tx;try{const j=JSON.parse(tx);m=j.message||j.error||tx;}catch(e){}
-    const eotB=bucket===EOT_IMG_BUCKET,docB=bucket===DOC_BUCKET,evtB=bucket===EVT_DOC_BUCKET;
-    if(evtB&&/bucket not found/i.test(m))m='Falta correr o SQL "2026-11-09_eventos_externos" no Supabase.';
+    const eotB=bucket===EOT_IMG_BUCKET,docB=bucket===DOC_BUCKET,evtB=bucket===EVT_DOC_BUCKET,dcnB=bucket===DOCN_BUCKET;
+    if(dcnB&&/bucket not found/i.test(m))m=DOCN_SEM_SQL;
+    else if(dcnB&&/row-level security|unauthorized|403/i.test(m+r.status))m='Não tens permissão para os documentos deste negócio.';
+    else if(evtB&&/bucket not found/i.test(m))m='Falta correr o SQL "2026-11-09_eventos_externos" no Supabase.';
     else if(evtB&&/row-level security|unauthorized|403/i.test(m+r.status))m='Não tens permissão para os documentos desta inscrição (confirma a autorização do cliente).';
     else if(/bucket not found/i.test(m))m=`Falta correr o SQL "${docB?'2026-11-04_documentos_emitidos':(eotB?'2026-10-22_eot_imagens':'2026-10-26_negocio_imagens')}" no Supabase.`;
     else if(/row-level security|unauthorized|403/i.test(m+r.status))m=docB?'Não tens permissão para os documentos deste negócio.':`Não tens permissão para imagens ${eotB?'desta EOT':'deste negócio'}.`;
@@ -9213,7 +9232,7 @@ function travar(nome){const fn=window[nome];if(typeof fn!=='function'||fn._trava
   const w=async function(...a){let k;try{k=nome+'|'+JSON.stringify(a);}catch(_){k=nome;}if(_emCurso.has(k))return;_emCurso.add(k);document.body.classList.add('a-gravar');
     try{return await fn.apply(this,a);}finally{_emCurso.delete(k);if(!_emCurso.size)document.body.classList.remove('a-gravar');}};
   w._travado=true;window[nome]=w;}
-['mrConfirmar','mrRecusar','dmsConfirmar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir'].forEach(n=>{try{travar(n);}catch(e){}});
+['mrConfirmar','mrRecusar','dmsConfirmar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir','docnEscolher','docnApagar','docnTudo'].forEach(n=>{try{travar(n);}catch(e){}});
 // ---- Teclado: tudo o que é clicável recebe foco e abre com Enter/Espaço; campos ganham nome para leitores de ecrã ----
 function tecladoAplicar(){
   const raiz=document.getElementById('app');if(!raiz)return;
@@ -9706,6 +9725,279 @@ async function docGuardar(id,tipo,nome,bytes,dados){
 async function docAbrir(docId,k){const st=(S.docsEmit||{})[k];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x){pdfJanelaFechar();return;}
   try{const r=await storagePedido('GET',DOC_BUCKET,x.caminho);docDescarregarBytes(await r.arrayBuffer(),x.nome);}
   catch(e){pdfJanelaFechar();toast('Não consegui abrir o documento: '+((e&&e.message)||e),'erro');}}
+// ===== Documentos do negócio: carregar, comprimir, juntar frente e verso num só PDF, descarregar um a um e tudo num zip =====
+// Cada documento carregado vira UM PDF pequeno: as fotografias são reduzidas no browser e a frente e o verso ficam na mesma folha;
+// só esse PDF final é guardado (Storage privado «negocio-carregados», uma pasta por negócio, e o registo em documentos_carregados).
+// Os prazos (6 meses depois de o vendedor descarregar a pasta, 12 meses de segurança, 30 dias se o negócio ficar Perdido) são do servidor:
+// sql/migracoes/2026-12-18_documentos_carregados.sql. O contrato e os documentos emitidos pela plataforma (acordo, folha, avaliação) não se apagam.
+const DOCN_BUCKET='negocio-carregados',DOCN_MAX=10*1024*1024,DOCN_ENTRADA_MAX=30*1024*1024,DOCN_FOTOS_MAX=8;
+const DOCN_SEM_SQL='Falta correr o SQL "2026-12-18_documentos_carregados" no Supabase.';
+const DOCN_GRUPOS=[['cliente','Cliente'],['retoma','Retoma'],['contrato','Contrato']];
+// Um documento por linha. f(form): só é pedido quando o negócio precisa dele (os da retoma só com retoma). lay «cartao»: frente e verso na
+// mesma folha A4; «paginas»: uma imagem por folha. raster:false: um PDF carregado fica tal como veio (o contrato). Para juntar um tipo novo
+// basta acrescentar uma linha (o servidor aceita qualquer tipo; só o contrato não tem prazo).
+const DOCN_TIPOS=[
+  {t:'cartao_cidadao',l:'Cartão de cidadão',f:'cartao-cidadao',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
+  {t:'carta_conducao',l:'Carta de condução',f:'carta-conducao',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
+  {t:'comprovativo_morada',l:'Comprovativo de morada',f:'comprovativo-morada',g:'cliente',lay:'paginas'},
+  {t:'pep',l:'PEP',f:'pep',g:'cliente',lay:'paginas',dica:'Pessoa politicamente exposta.'},
+  {t:'comprovativo_profissao',l:'Comprovativo de profissão',f:'comprovativo-profissao',g:'cliente',lay:'paginas'},
+  {t:'dua_retoma',l:'DUA da retoma',f:'dua-retoma',g:'retoma',lay:'paginas',quando:f=>f.retoma==='Sim'},
+  {t:'iuc_retoma',l:'Comprovativo de IUC da retoma',f:'iuc-retoma',g:'retoma',lay:'paginas',quando:f=>f.retoma==='Sim'},
+  {t:'contrato',l:'Contrato',f:'contrato',g:'contrato',lay:'paginas',raster:false,semPrazo:true}
+];
+// os que a plataforma emite (ficam guardados tal como saíram): só aparecem quando fazem sentido para este negócio, ou se já existem
+const DOCN_EMIT=[
+  {t:'acordo_venda',l:'Acordo de venda',f:'acordo-venda',btn:'📄 Acordo de venda',ok:r=>acordoElegivel(r),principal:r=>r.type==='MU'},
+  {t:'folha_negocio',l:'Folha de Negócio',f:'folha-negocio',btn:'📋 Folha de Negócio',ok:r=>folhaElegivel(r),principal:r=>r.type!=='MU'},
+  {t:'ficha_avaliacao',l:'Ficha de Avaliação',f:'ficha-avaliacao',btn:'🏍️ Ficha de Avaliação',ok:r=>fichaAvElegivel(r),principal:r=>r.retoma==='Sim'}
+];
+function docnTipo(t){return DOCN_TIPOS.find(x=>x.t===t)||null;}
+function docnLabel(t){const d=docnTipo(t);if(d)return d.l;const e=DOCN_EMIT.find(x=>x.t===t);return e?e.l:String(t||'');}
+function docnTam(n){n=Number(n)||0;if(n<1024)return n+' B';if(n<1024*1024)return Math.round(n/1024)+' KB';return (Math.round(n/1048576*10)/10).toLocaleString('pt-PT')+' MB';}
+function docnData(v){const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-PT');}
+function docnCarimbo(){const h=new Date(),p2=n=>String(n).padStart(2,'0');return`${h.getFullYear()}${p2(h.getMonth()+1)}${p2(h.getDate())}-${p2(h.getHours())}${p2(h.getMinutes())}${p2(h.getSeconds())}-${Math.random().toString(36).slice(2,6)}`;}
+// nome de pasta/ficheiro que o Windows, o Mac e o zip aceitam (sem \ / : * ? " < > |, sem controlos nem setas de direção do texto)
+function docnNomeSeguro(s){let t=String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>:"\/\\|?*\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(t))t='_'+t;
+  return t.slice(0,80).trim().replace(/[. ]+$/,'');}
+function docnErro(e){const m=String((e&&e.message)||e||'');
+  if(/PGRST205|PGRST202|42P01|schema cache|bucket not found|Could not find the function/i.test(m))return DOCN_SEM_SQL;
+  return erroTexto(e);}
+// ---- reduzir e juntar ----
+const DOCN_A4=[595.28,841.89];
+const DOCN_PASSOS=[[1600,.74],[1500,.68],[1400,.62],[1300,.56],[1200,.5],[1100,.46],[1000,.42],[900,.4]];   // lado maior em px, qualidade JPEG: desce até caber no alvo
+const DOCN_PDF_LIMIAR=350*1024;                                                                             // PDF até aqui já é pequeno: fica como veio
+function docnAlvo(lay,n){return (lay==='cartao'?(n>=2?300:220):200*n)*1024;}                               // bytes de imagem, antes de montar o PDF
+// abre a imagem (já com a rotação do telemóvel aplicada) e logo a reduz ao máximo que vamos usar: assim 8 fotografias de 12 MP não enchem a memória
+async function docnImagem(file){
+  const lado=DOCN_PASSOS[0][0];let bmp=null;try{if(window.createImageBitmap)bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){bmp=null;}
+  const url=bmp?null:URL.createObjectURL(file);let src=bmp,w=bmp?bmp.width:0,h=bmp?bmp.height:0,fim=()=>{try{if(bmp)bmp.close();if(url)URL.revokeObjectURL(url);}catch(_){}};
+  try{
+    if(!bmp){src=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Não consegui ler «'+(file.name||'a imagem')+'». Usa uma fotografia JPG ou PNG, ou um PDF.'));i.src=url;});w=src.naturalWidth||1;h=src.naturalHeight||1;}
+    const k=Math.min(1,lado/Math.max(w,h));
+    if(k<1){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);
+      fim();return{src:c,w:c.width,h:c.height,fim:()=>{c.width=c.height=0;}};}   // o original já se pode largar
+    return{src,w,h,fim};}
+  catch(e){fim();throw e;}}
+async function docnJpeg(im,lado,q){
+  const k=Math.min(1,lado/Math.max(im.w,im.h)),w=Math.max(1,Math.round(im.w*k)),h=Math.max(1,Math.round(im.h*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(im.src,0,0,w,h);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('Não consegui converter a imagem.');
+  return{bytes:new Uint8Array(await b.arrayBuffer()),w,h};}
+async function docnComprimir(ims,lay){
+  const alvo=docnAlvo(lay,ims.length);let melhor=null;
+  for(const [lado,q] of DOCN_PASSOS){const L=[];let tot=0;for(const im of ims){const j=await docnJpeg(im,lado,q);L.push(j);tot+=j.bytes.length;}melhor=L;if(tot<=alvo)break;}
+  return melhor;}
+function docnCaixa(w,h,cx,cy,cw,ch){const k=Math.min(cw/w,ch/h),dw=w*k,dh=h*k;return{x:cx+(cw-dw)/2,y:cy+(ch-dh)/2,width:dw,height:dh};}
+// cartão: a frente em cima e o verso em baixo, na mesma folha (a ranhura 1 só se enche quando se junta o verso)
+async function docnDesenharCartao(doc,pg,jpg,ranhura){const [PW,PH]=DOCN_A4,M=40,H=(PH-2*M-24)/2;const img=await doc.embedJpg(jpg.bytes);
+  pg.drawImage(img,docnCaixa(jpg.w,jpg.h,M,ranhura===0?PH-M-H:M,PW-2*M,H));}
+async function docnPaginaImagem(doc,jpg){const [A,B]=DOCN_A4,larga=jpg.w>jpg.h*1.15,PW=larga?B:A,PH=larga?A:B,M=24;
+  const pg=doc.addPage([PW,PH]);const img=await doc.embedJpg(jpg.bytes);pg.drawImage(img,docnCaixa(jpg.w,jpg.h,M,M,PW-2*M,PH-2*M));}
+function docnMeta(doc,def){doc.setTitle(def.l);doc.setProducer('Bimby Motorrad');doc.setCreator('Bimby Motorrad');}
+async function docnPdfDeImagens(jpgs,def){
+  const L=await acordoLib();const doc=await L.PDFDocument.create();docnMeta(doc,def);
+  if(def.lay==='cartao'&&jpgs.length<=2){const pg=doc.addPage(DOCN_A4);for(let i=0;i<jpgs.length;i++)await docnDesenharCartao(doc,pg,jpgs[i],i);doc.setKeywords(['bimby-cartao-'+jpgs.length]);}
+  else for(const j of jpgs)await docnPaginaImagem(doc,j);
+  return doc;}
+// juntar a um PDF que já existe: o verso entra na ranhura livre da folha do cartão; o resto vai em folhas novas
+async function docnAcrescentar(baseBytes,jpgs,def){
+  const L=await acordoLib();const doc=await L.PDFDocument.load(baseBytes);docnMeta(doc,def);let resto=jpgs.slice();
+  if(def.lay==='cartao'&&doc.getPageCount()===1&&/bimby-cartao-1/.test(String(doc.getKeywords()||''))&&resto.length){await docnDesenharCartao(doc,doc.getPage(0),resto.shift(),1);doc.setKeywords(['bimby-cartao-2']);}
+  for(const j of resto)await docnPaginaImagem(doc,j);
+  return doc;}
+async function docnAcrescentarPdf(baseBytes,pdfBytes,def){
+  const L=await acordoLib();const doc=await L.PDFDocument.load(baseBytes);docnMeta(doc,def);
+  const src=await L.PDFDocument.load(pdfBytes);(await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p));return doc;}
+// PDF carregado: se for grande (digitalizações de telemóvel, 1-3 MB) refaz as páginas em imagens reduzidas e fica com o mais pequeno
+async function docnRasterPdf(bytes,lado,q,maxPag){
+  const P=await pdfjsCarregar();const pdf=await P.getDocument({data:bytes.slice(0)}).promise;const out=[];
+  try{if(pdf.numPages>maxPag)throw new Error('O PDF tem '+pdf.numPages+' páginas (máximo '+maxPag+').');
+    for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const v1=pg.getViewport({scale:1}),k=Math.min(3,lado/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:k});
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(vp.width));c.height=Math.max(1,Math.ceil(vp.height));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:g,viewport:vp}).promise;
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('Não consegui converter a página '+n+'.');
+      out.push({bytes:new Uint8Array(await b.arrayBuffer()),pw:v1.width,ph:v1.height});}}
+  finally{try{await pdf.destroy();}catch(_){}}
+  return out;}
+async function docnComprimirPdf(bytes,def){
+  const L=await acordoLib();let orig;
+  try{orig=await L.PDFDocument.load(bytes);}catch(e){throw new Error(/encrypt/i.test(String(e&&e.message))?'O PDF está protegido com palavra-passe. Guarda uma cópia sem proteção e carrega essa.':'Não consegui abrir este PDF. Confirma que não está danificado.');}
+  const n=orig.getPageCount();
+  if(def.raster===false||bytes.length<=DOCN_PDF_LIMIAR||n>12)return{bytes,paginas:n};
+  try{let melhor=null;
+    for(const [lado,q] of [[1400,.62],[1200,.52],[1000,.44]]){
+      const R=await docnRasterPdf(bytes,lado,q,12);const doc=await L.PDFDocument.create();docnMeta(doc,def);
+      for(const j of R){const pg=doc.addPage([j.pw,j.ph]);const img=await doc.embedJpg(j.bytes);pg.drawImage(img,{x:0,y:0,width:j.pw,height:j.ph});}
+      melhor=await doc.save();if(melhor.length<=bytes.length*0.35||melhor.length<=140*1024*R.length)break;}
+    if(melhor&&melhor.length<bytes.length*0.8)return{bytes:melhor,paginas:n};}
+  catch(e){}
+  return{bytes,paginas:n};}   // não ficou claramente mais pequeno (ou o leitor de PDF não carregou): fica o original
+// ficheiros escolhidos → o PDF final {bytes, paginas, antes, depois}. base: bytes do PDF que já existe, quando se está a juntar
+async function docnPreparar(files,def,base){
+  const fs=[...(files||[])];if(!fs.length)throw new Error('Não escolheste nenhum ficheiro.');
+  const ehImg=f=>/^image\//i.test(f.type||'')||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name||'');
+  const ehPdf=f=>/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+  const imgs=fs.filter(ehImg),pdfs=fs.filter(f=>!ehImg(f)&&ehPdf(f));
+  if(imgs.length+pdfs.length!==fs.length)throw new Error('Só aceito fotografias (JPG, PNG) e PDF.');
+  if(imgs.length&&pdfs.length)throw new Error('Escolhe só fotografias ou só um PDF de cada vez.');
+  if(pdfs.length>1)throw new Error('Escolhe um PDF de cada vez.');
+  if(imgs.length>DOCN_FOTOS_MAX)throw new Error('No máximo '+DOCN_FOTOS_MAX+' fotografias de cada vez.');
+  if(fs.some(f=>f.size>DOCN_ENTRADA_MAX))throw new Error('Ficheiro demasiado grande (máximo '+docnTam(DOCN_ENTRADA_MAX)+').');
+  const antes=fs.reduce((a,f)=>a+f.size,0);let bytes,paginas;
+  if(pdfs.length){
+    const r=await docnComprimirPdf(new Uint8Array(await pdfs[0].arrayBuffer()),def);
+    if(base){const doc=await docnAcrescentarPdf(base,r.bytes,def);bytes=await doc.save();paginas=doc.getPageCount();}else{bytes=r.bytes;paginas=r.paginas;}
+  }else{
+    const ims=[];
+    try{for(const f of imgs)ims.push(await docnImagem(f));
+      const jpgs=await docnComprimir(ims,def.lay);const doc=base?await docnAcrescentar(base,jpgs,def):await docnPdfDeImagens(jpgs,def);
+      bytes=await doc.save();paginas=doc.getPageCount();}
+    finally{ims.forEach(i=>{try{i.fim();}catch(_){}});}}
+  if(bytes.length>DOCN_MAX)throw new Error('O PDF ficou com '+docnTam(bytes.length)+' (o máximo é '+docnTam(DOCN_MAX)+').');
+  return{bytes,paginas,antes,depois:bytes.length};}
+// ---- dados ----
+let _docnVoo={};
+async function docnCarregar(id,forcar){
+  S.docn=S.docn||{};const k=String(id);if((!forcar&&S.docn[k]!==undefined)||_docnVoo[k])return;S.docn[k]=S.docn[k]||null;_docnVoo[k]=true;
+  try{const L=(await supabaseApi('GET','/documentos_carregados?negocio_id=eq.'+encodeURIComponent(id)+'&select=id,tipo,caminho,nome,tamanho,paginas,criado_em,criado_por,exportado_em,expira_em&order=criado_em.desc,id.desc'))||[];S.docn[k]={L,t:Date.now()};}
+  catch(e){const m=docnErro(e);S.docn[k]={L:[],t:Date.now(),erro:m,semSql:m===DOCN_SEM_SQL};}
+  finally{_docnVoo[k]=false;}
+  render();}
+function docnUltimo(L,t){return (L||[]).find(x=>x.tipo===t)||null;}
+// ---- carregar / juntar / substituir ----
+async function docnEscolher(tipo,files,modo){
+  const def=docnTipo(tipo),r=S.selected;if(!def||!r||S._docnAtivo)return;
+  const id=r.id,ch=id+'|'+tipo,aqui=()=>!!S.selected&&String(S.selected.id)===String(id);S._docnAtivo=ch;S.docnMsg='';S.docnEst=Object.assign({},S.docnEst||{},{[ch]:{fase:'comprimir',msg:'A comprimir…'}});render();
+  try{
+    const st=(S.docn||{})[String(id)]||{L:[]};const antigos=(st.L||[]).filter(x=>x.tipo===tipo);let base=null;
+    if(modo==='juntar'&&antigos[0]){const resp=await storagePedido('GET',DOCN_BUCKET,antigos[0].caminho);base=new Uint8Array(await resp.arrayBuffer());}
+    const p=await docnPreparar(files,def,base);
+    S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'guardar',msg:'A guardar…'}});render();
+    const caminho=`${id}/${tipo}-${docnCarimbo()}.pdf`;
+    await storagePedido('POST',DOCN_BUCKET,caminho,new Blob([p.bytes],{type:'application/pdf'}));
+    try{await supabaseApi('POST','/documentos_carregados',{negocio_id:Number(id),tipo,caminho,nome:def.f+'.pdf',tamanho:p.bytes.length,paginas:p.paginas});}
+    catch(e){try{await storagePedido('DELETE',DOCN_BUCKET,caminho);}catch(_){}throw e;}
+    for(const x of antigos){try{await docnRemover(x);}catch(_){}}   // o anterior sai só depois de o novo estar guardado
+    const dif=base?'':(p.antes>p.depois*1.15?' (as fotografias tinham '+docnTam(p.antes)+')':'');
+    const msg=def.l+' guardado: '+docnTam(p.depois)+', '+p.paginas+' página'+(p.paginas!==1?'s':'')+dif+'.';
+    S.docnEst=Object.assign({},S.docnEst);delete S.docnEst[ch];if(aqui())S.docnMsg=msg;
+    await docnCarregar(id,true);toast(msg);if(aqui())neFoco(`[data-docn="${tipo}"] [data-action="docn-abrir"]`);
+  }catch(e){const m=docnErro(e);S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'erro',msg:m}});toast(def.l+': '+m,'erro');}
+  finally{S._docnAtivo=null;render();}}
+async function docnRemover(x){
+  try{await storagePedido('DELETE',DOCN_BUCKET,x.caminho);}catch(e){if(!/not.?found|404/i.test(String(e&&e.message||e)))throw e;}
+  await supabaseApi('DELETE','/documentos_carregados?id=eq.'+encodeURIComponent(x.id));}
+async function docnApagar(docId){
+  const id=S.selected&&S.selected.id;const st=(S.docn||{})[String(id)];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x)return;
+  const ok=await confirmar('Apagar «'+docnLabel(x.tipo)+'» deste negócio?\nO ficheiro deixa de existir na plataforma.',{ok:'Apagar',perigo:true});if(!ok)return;
+  try{await docnRemover(x);await docnCarregar(id,true);S.docnMsg=docnLabel(x.tipo)+' apagado.';toast(S.docnMsg);render();}
+  catch(e){toast('Não consegui apagar: '+docnErro(e),'erro');}}
+// ---- descarregar ----
+function docnNomeFicheiro(f,r){const c=docnNomeSeguro(r&&r.id_cliente);return f+(c?' - '+c:'')+'.pdf';}
+async function docnBaixar(docId){
+  const id=S.selected&&S.selected.id;const st=(S.docn||{})[String(id)];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x){pdfJanelaFechar();return;}
+  const d=docnTipo(x.tipo);
+  try{const r=await storagePedido('GET',DOCN_BUCKET,x.caminho);docDescarregarBytes(await r.arrayBuffer(),docnNomeFicheiro(d?d.f:x.tipo,S.selected));}
+  catch(e){pdfJanelaFechar();toast('Não consegui abrir o documento: '+docnErro(e),'erro');}}
+async function docnBaixarEmit(k,docId){
+  const st=(S.docsEmit||{})[k];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x)return;
+  try{const r=await storagePedido('GET',DOC_BUCKET,x.caminho);docDescarregarBytes(await r.arrayBuffer(),x.nome);}
+  catch(e){toast('Não consegui descarregar o documento: '+erroTexto(e),'erro');}}
+function docnGuardarFicheiro(blob,nome){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},4000);}
+// «Descarregar tudo»: um zip com a pasta «Nome do Cliente» e cada documento com o nome certo (cartao-cidadao.pdf, dua-retoma.pdf, folha-negocio.pdf…).
+// Se quem descarrega é o vendedor do negócio, começa a contar o prazo de 6 meses dos documentos carregados (o servidor é que o marca).
+async function docnTudo(){
+  const r=S.selected;if(!r||S._docnZip)return;const id=r.id;
+  S._docnZip=true;S.docnMsg='';render();
+  try{
+    const pasta=docnNomeSeguro(r.id_cliente)||('negocio-'+id),agora=new Date(),itens=[];
+    for(const e of DOCN_EMIT)if((S.docsEmit||{})[docChave(id,e.t)]===undefined)await docsCarregar(id,e.t);
+    const st=(S.docn||{})[String(id)]||{L:[]};
+    for(const d of DOCN_TIPOS){const x=docnUltimo(st.L,d.t);if(!x)continue;const resp=await storagePedido('GET',DOCN_BUCKET,x.caminho);itens.push({nome:pasta+'/'+d.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});}
+    for(const e of DOCN_EMIT){const s=(S.docsEmit||{})[docChave(id,e.t)];const x=s&&s.L&&s.L[0];if(!x)continue;const resp=await storagePedido('GET',DOC_BUCKET,x.caminho);itens.push({nome:pasta+'/'+e.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});}
+    if(!itens.length){S.docnMsg='Ainda não há documentos para descarregar.';toast(S.docnMsg);return;}
+    docnGuardarFicheiro(new Blob([_zip(itens)],{type:'application/zip'}),pasta+'.zip');
+    const comPrazo=(st.L||[]).some(x=>x.expira_em),eDono=!!(S.me&&r.vendedor_id===S.me.id);let aviso='';
+    if(comPrazo&&eDono){try{await supabaseApi('POST','/rpc/documentos_marcar_exportado',{p_negocio:Number(id)});aviso=' Os documentos carregados apagam-se daqui a 6 meses.';}
+      catch(e){toast('A pasta foi descarregada, mas não consegui marcar o início dos 6 meses: '+docnErro(e),'erro');}}
+    else if(comPrazo)aviso=' Os 6 meses dos documentos só começam quando o vendedor do negócio descarregar a pasta.';
+    S.docnMsg='Pasta «'+pasta+'» descarregada ('+itens.length+' documento'+(itens.length!==1?'s':'')+').'+aviso;toast(S.docnMsg);
+    await docnCarregar(id,true);
+  }catch(e){S.docnMsg='Não consegui juntar a pasta: '+docnErro(e);toast(S.docnMsg,'erro');}
+  finally{S._docnZip=false;render();}}
+// ---- limpeza (o chefe): o que passou o prazo e ficheiros sem registo. O servidor não apaga ficheiros por SQL; apaga-se pela API do Storage ----
+async function docnLimpar(){
+  if(!isAdmin()||!S.token||Date.now()-(S._docnLimpoEm||0)<3600000)return;S._docnLimpoEm=Date.now();
+  try{const L=(await supabaseApi('POST','/rpc/documentos_para_apagar',{}))||[];if(!L.length)return;const feitos=[];
+    for(const x of L){try{await storagePedido('DELETE',DOCN_BUCKET,x.caminho);if(x.id!=null)feitos.push(x.id);}catch(e){if(/not.?found|404/i.test(String(e&&e.message||e))&&x.id!=null)feitos.push(x.id);}}
+    if(feitos.length)await supabaseApi('POST','/rpc/documentos_apagados',{p_ids:feitos});
+  }catch(e){}}
+// ---- ecrã (tópico «Documentos» do editar negócio) ----
+function docnPrazo(x){
+  if(!x.expira_em)return{txt:'',aviso:false};
+  const dias=Math.ceil((new Date(x.expira_em)-Date.now())/86400000);
+  return{txt:(x.exportado_em?'pasta descarregada a '+docnData(x.exportado_em)+' · ':'')+'apaga-se a '+docnData(x.expira_em),aviso:!x.exportado_em&&dias<=30};}
+// O ecrã redesenha-se sozinho (dados que chegam, atualização automática) e levaria consigo um campo de ficheiro com o seletor aberto: ficaria sem
+// efeito a escolha feita no telemóvel. Por isso há UM só campo, fora do ecrã, que nunca se redesenha; os botões só o abrem e dizem para que documento.
+function docnInput(){let i=document.getElementById('docn-file');if(i)return i;
+  i=document.createElement('input');i.type='file';i.id='docn-file';i.multiple=true;i.accept='image/*,application/pdf';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
+  i.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+  i.addEventListener('change',()=>{const fs=[...(i.files||[])],a=S._docnPick||{};i.value='';S._docnPick=null;if(a.tipo&&fs.length)docnEscolher(a.tipo,fs,a.modo);});
+  document.body.appendChild(i);return i;}
+function docnPedirFicheiros(tipo,modo){if(S._docnAtivo||!docnTipo(tipo))return;S._docnPick={tipo,modo:modo||'novo'};docnInput().click();}
+function docnBotaoFicheiro(d,modo,txt,cls){
+  const aria=modo==='novo'?'Carregar '+d.l:(modo==='juntar'?'Juntar páginas, '+d.l:'Substituir '+d.l);
+  return`<button type="button" class="btn ${cls} btn-sm" data-action="docn-escolher" data-tipo="${esc(d.t)}" data-modo="${modo}" aria-label="${esc(aria)}"${S._docnAtivo?' disabled':''}>${esc(txt)}</button>`;}
+function docnLinhaUp(d,x,pode){
+  const est=(S.docnEst||{})[(S.selected?S.selected.id:'')+'|'+d.t];const ocup=est&&(est.fase==='comprimir'||est.fase==='guardar');
+  let sub='',acoes='',mais='';
+  if(ocup)sub=`<small class="ne-doc-busy">${esc(est.msg)}</small>`;
+  else if(x){const p=docnPrazo(x);
+    sub=`<small>${esc(docnTam(x.tamanho))} · ${x.paginas} página${x.paginas!==1?'s':''} · carregado a ${esc(docnData(x.criado_em))}${p.txt&&!p.aviso?' · '+esc(p.txt):''}</small>${p.aviso?`<small class="ne-doc-av">⚠️ ${esc(p.txt)}: descarrega a pasta antes, para não perderes o documento.</small>`:''}`;
+    acoes=`<button type="button" class="btn btn-outline btn-sm" data-action="docn-abrir" data-doc="${esc(x.id)}" aria-label="Abrir ${esc(d.l)}">Abrir</button><button type="button" class="btn btn-outline btn-sm" data-action="docn-baixar" data-doc="${esc(x.id)}" aria-label="Descarregar ${esc(d.l)}">Descarregar</button>`;
+    if(pode)mais=`<div class="ne-doc-mais">${docnBotaoFicheiro(d,'juntar','Juntar páginas','btn-ghost')}${docnBotaoFicheiro(d,'subst','Substituir','btn-ghost')}<button type="button" class="btn btn-ghost btn-sm" data-action="docn-apagar" data-doc="${esc(x.id)}" aria-label="Apagar ${esc(d.l)}">Apagar</button></div>`;}
+  else{sub=`<small>${esc(d.dica||'Por juntar')}</small>`;if(pode)acoes=docnBotaoFicheiro(d,'novo','Carregar','btn-orange');}
+  const erro=est&&est.fase==='erro'?`<small class="ne-doc-erro" role="alert">${esc(est.msg)}</small>`:'';
+  return`<div class="ne-doc${x?' tem':''}" data-docn="${esc(d.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(d.l)}</b>${sub}${erro}</div><div class="ne-doc-ac">${acoes}</div>${mais}</div>`;}
+function docnLinhaEmit(e,r){
+  const k=docChave(r.id,e.t),s=(S.docsEmit||{})[k],x=s&&s.L&&s.L[0];
+  const quando=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});};
+  const sub=!s?'A carregar…':(s.erro&&!x?s.erro:(x?'Guardado a '+quando(x.criado_em)+(nomePerfil(x.criado_por)?' · '+nomePerfil(x.criado_por):''):'Ainda não gerado: faz-se no ecrã do negócio, no botão «'+e.btn+'».'));
+  const acoes=x?`<button type="button" class="btn btn-outline btn-sm" data-action="doc-abrir" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Abrir ${esc(e.l)}">Abrir</button><button type="button" class="btn btn-outline btn-sm" data-action="docn-emit-baixar" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Descarregar ${esc(e.l)}">Descarregar</button>`:'';
+  return`<div class="ne-doc${x?' tem':''}" data-docn-emit="${esc(e.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(e.l)}</b><small>${esc(sub)}</small></div><div class="ne-doc-ac">${acoes}</div></div>`;}
+function docnFichaMargemHTML(novo,id){
+  const tem=novo?!!S.fmRascunho:!!(S.fichasIdx||{})[String(id)];
+  const est=novo?(tem?'Preenchida: liga-se ao negócio quando gravares':'Ainda por preencher'):(tem?'Guardada · imprime-se à parte (não entra no zip)':'Ainda não criada');
+  return`<div class="ne-doc${tem?' tem':''}">${ico('calc')}<div class="ne-doc-t"><b>Ficha de margem</b><small>${esc(est)}</small></div>
+    <div class="ne-doc-ac"><button type="button" class="btn ${tem?'btn-outline':'btn-orange'} btn-sm" data-action="fm-negocio" data-id="${id}" aria-label="${tem?'Abrir':(novo?'Preencher':'Criar')} a ficha de margem">${tem?'Abrir':(novo?'Preencher':'Criar')}</button></div></div>`;}
+function neDocsHTML(){
+  const novo=!S.selected,id=novo?'novo':S.selected.id;
+  if(novo)return`<div class="ne-docs">${docnFichaMargemHTML(true,id)}<p class="ne-docs-nota">Grava o negócio para juntar os restantes documentos (cartão de cidadão, carta de condução, comprovativos, contrato…).</p></div>`;
+  const r=S.selected,f=S.form||{},k=String(id);
+  const st=(S.docn||{})[k];if(st===undefined||(st&&Date.now()-(st.t||0)>60000))docnCarregar(id,st!==undefined);
+  const pode=(isAdmin()||!!(S.me&&r.vendedor_id===S.me.id))&&!(st&&st.semSql);
+  DOCN_EMIT.forEach(e=>{if(e.ok(r)&&(S.docsEmit||{})[docChave(id,e.t)]===undefined)docsCarregar(id,e.t);});
+  const L=(st&&st.L)||[];
+  const pedidos=DOCN_TIPOS.filter(d=>!d.quando||d.quando(f));
+  const visiveis=DOCN_TIPOS.filter(d=>pedidos.includes(d)||docnUltimo(L,d.t));
+  const contam=pedidos.filter(d=>!d.semPrazo),tem=contam.filter(d=>docnUltimo(L,d.t)),faltam=contam.filter(d=>!docnUltimo(L,d.t));
+  const emitidos=DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||e.principal(r));});
+  const algum=L.length||DOCN_EMIT.some(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];});
+  const grupo=(tit,corpo)=>corpo?`<h3 class="ne-doc-g">${esc(tit)}</h3>${corpo}`:'';
+  const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${f.retoma!=='Sim'?' Os da retoma só aparecem se o negócio tiver retoma.':''}</small></div>
+    <button type="button" class="btn btn-orange btn-sm" data-action="docn-tudo"${!algum||S._docnZip?' disabled':''}${S._docnZip?' aria-busy="true"':''}>${ico('download','ic-sm')} ${S._docnZip?'A juntar a pasta…':'Descarregar tudo (zip)'}</button></div>`;
+  const aviso=st&&st.erro?`<div class="mg-aviso" role="alert">${esc(st.erro)}</div>`:'';
+  const reg=`<details class="ne-docs-reg"><summary>Quando se apagam os documentos?</summary><ul>
+    <li>6 meses depois de o vendedor do negócio descarregar a pasta completa («Descarregar tudo»).</li>
+    <li>Prazo de segurança: 12 meses depois de o documento ser carregado, mesmo que ninguém descarregue a pasta.</li>
+    <li>Negócio Perdido: 30 dias.</li>
+    <li>O contrato e os documentos que a plataforma emite (acordo, folha, avaliação) não se apagam.</li></ul></details>`;
+  const grupos=DOCN_GRUPOS.map(([g,tit])=>grupo(tit,visiveis.filter(d=>d.g===g).map(d=>docnLinhaUp(d,docnUltimo(L,d.t),pode)).join(''))).join('');
+  return`<div class="ne-docs">${top}${aviso}
+    ${grupo('Fichas e documentos emitidos',docnFichaMargemHTML(false,id)+emitidos.map(e=>docnLinhaEmit(e,r)).join(''))}
+    ${grupos}${reg}<div class="sr-only" role="status" aria-live="polite">${esc(S.docnMsg||'')}</div></div>`;}
 // ===== Folha de Negócio (motas novas e demos): o PDF de gestão preenchido com os dados do negócio =====
 // Mesma linha de acordos_venda (um por negócio), com as chaves fn_*. Modelo: docs/folha-negocio.pdf (gerado por docs/fontes/folha_negocio.py).
 const FOLHA_PDF='docs/folha-negocio.pdf';
@@ -10730,13 +11022,6 @@ function neStatusHTML(campos){
 function neExtrasHTML(){
   const g=FIELD_GROUPS.find(x=>x.g==='Extras');if(!g)return'';
   return`<div class="ne-tg">${g.fields.map(fd=>`<button type="button" class="toggle-btn${S.form[fd.k]?' on':''}" data-action="toggle-flag" data-field="${fd.k}" aria-pressed="${S.form[fd.k]?'true':'false'}">${S.form[fd.k]?'✓ ':''}${esc(fd.l)}</button>`).join('')}</div>`;}
-// Documentos: hoje só a ficha de margem (que estava solta no topo do formulário); os outros documentos do negócio entram aqui
-function neDocsHTML(){
-  const novo=!S.selected;const id=novo?'novo':S.selected.id;
-  const tem=novo?!!S.fmRascunho:!!(S.fichasIdx||{})[String(id)];
-  const est=novo?(tem?'Preenchida: liga-se ao negócio quando gravares':'Ainda por preencher'):(tem?'Guardada':'Ainda não criada');
-  return`<div class="ne-docs"><div class="ne-doc${tem?' tem':''}">${ico('calc')}<div class="ne-doc-t"><b>Ficha de margem</b><small>${esc(est)}</small></div>
-    <button type="button" class="btn ${tem?'btn-outline':'btn-orange'} btn-sm" data-action="fm-negocio" data-id="${id}" aria-label="${tem?'Abrir':(novo?'Preencher':'Criar')} a ficha de margem">${tem?'Abrir':(novo?'Preencher':'Criar')}</button></div></div>`;}
 function neTopicoHTML(tp){
   let corpo='';
   const campos=(tp.c||[]).map(([k,w])=>{const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&campoVisivel(fd)?neCampo(fd,w):'';}).join('');
@@ -11284,15 +11569,17 @@ function _crcTab(){if(_crcT)return _crcT;const t=new Uint32Array(256);for(let n=
 function _crc32(buf){const t=_crcTab();let c=0xFFFFFFFF;for(let i=0;i<buf.length;i++)c=t[(c^buf[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
 function _utf8(s){return new TextEncoder().encode(s);}
 // --- ZIP (STORE) ---
+// data e hora do ficheiro no formato do zip (DOS); sem data fica a 0, como sempre foi (o XLSX não muda)
+function _zipDos(d){if(!(d instanceof Date)||isNaN(d)||d.getFullYear()<1980)return[0,0];return[(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()];}
 function _zip(ficheiros){
   const enc=[],cd=[];let off=0;
   const w16=(a,v)=>{a.push(v&0xFF,(v>>>8)&0xFF)},w32=(a,v)=>{a.push(v&0xFF,(v>>>8)&0xFF,(v>>>16)&0xFF,(v>>>24)&0xFF)};
   ficheiros.forEach(f=>{
-    const nome=_utf8(f.nome),dados=f.dados,crc=_crc32(dados);
-    const lh=[];w32(lh,0x04034b50);w16(lh,20);w16(lh,0x0800);w16(lh,0);w16(lh,0);w16(lh,0);
+    const nome=_utf8(f.nome),dados=f.dados,crc=_crc32(dados),[tm,dt]=_zipDos(f.data);
+    const lh=[];w32(lh,0x04034b50);w16(lh,20);w16(lh,0x0800);w16(lh,0);w16(lh,tm);w16(lh,dt);
     w32(lh,crc);w32(lh,dados.length);w32(lh,dados.length);w16(lh,nome.length);w16(lh,0);
     enc.push(new Uint8Array(lh),nome,dados);
-    const ce=[];w32(ce,0x02014b50);w16(ce,20);w16(ce,20);w16(ce,0x0800);w16(ce,0);w16(ce,0);w16(ce,0);
+    const ce=[];w32(ce,0x02014b50);w16(ce,20);w16(ce,20);w16(ce,0x0800);w16(ce,0);w16(ce,tm);w16(ce,dt);
     w32(ce,crc);w32(ce,dados.length);w32(ce,dados.length);w16(ce,nome.length);w16(ce,0);w16(ce,0);w16(ce,0);w16(ce,0);w32(ce,0);w32(ce,off);
     cd.push(new Uint8Array(ce),nome);
     off+=lh.length+nome.length+dados.length;
@@ -11415,6 +11702,9 @@ function EXPORT_FOLHAS(){
     ]},
     {nome:'Documentos emitidos',path:'/documentos_emitidos?select=id,negocio_id,tipo,nome,caminho,criado_em,criado_por&order=criado_em.asc',cols:[
       {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>v==='acordo_venda'?'Acordo de venda':(v==='folha_negocio'?'Folha de Negócio':(v==='ficha_avaliacao'?'Ficha de Avaliação':v))},{c:'nome',l:'Ficheiro'},{c:'criado_em',l:'Emitido em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'caminho',l:'Caminho (Storage)'},
+    ]},
+    {nome:'Documentos carregados',path:'/documentos_carregados?select=id,negocio_id,tipo,nome,caminho,tamanho,paginas,criado_em,criado_por,exportado_em,expira_em&order=criado_em.asc',cols:[
+      {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>docnLabel(v)},{c:'nome',l:'Ficheiro'},{c:'tamanho',l:'Tamanho (bytes)'},{c:'paginas',l:'Páginas'},{c:'criado_em',l:'Carregado em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'exportado_em',l:'Pasta descarregada em',f:dt},{c:'expira_em',l:'Apaga-se em',f:dt},{c:'caminho',l:'Caminho (Storage)'},
     ]},
     {nome:'Retomas (valores dados)',path:'/retomas_valores?select=*&order=criado_em.asc,id.asc',cols:[
       {c:'id',l:'ID'},{c:'criado_em',l:'Data',f:dt},{c:'vendedor_id',l:'Vendedor',f:nome},{c:'cliente',l:'Cliente (registos antigos)'},{c:'matricula',l:'Matrícula'},{c:'modelo',l:'Modelo'},{c:'ano',l:'Ano'},{c:'kms',l:'Km'},{c:'extras',l:'Extras'},
@@ -13756,6 +14046,12 @@ function bindEvents(){
       case'dz-pdf':dzPDF();break;
       case'folha-pdf':if(!S.acordoGerando)pdfJanelaAbrir();folhaDescarregar(el.dataset.id);break;
       case'doc-abrir':pdfJanelaAbrir();docAbrir(el.dataset.doc,el.dataset.k);break;
+      case'docn-escolher':docnPedirFicheiros(el.dataset.tipo,el.dataset.modo);break;
+      case'docn-abrir':pdfJanelaAbrir();docnBaixar(el.dataset.doc);break;
+      case'docn-baixar':docnBaixar(el.dataset.doc);break;
+      case'docn-apagar':docnApagar(el.dataset.doc);break;
+      case'docn-tudo':docnTudo();break;
+      case'docn-emit-baixar':docnBaixarEmit(el.dataset.k,el.dataset.doc);break;
       case'ret-limpar':S.retForm=null;render();break;
       case'ret-novo':retNovoDe(el.dataset.id);break;
       case'ret-apagar':retApagar(el.dataset.id);break;

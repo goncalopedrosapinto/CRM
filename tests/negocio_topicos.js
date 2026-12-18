@@ -166,6 +166,10 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  const N=await abrir('c1');await editar(N.p,1);
  const medir=(p,t)=>p.evaluate(t=>{const c=document.querySelector('#app .content'),s=document.getElementById('ne-t-'+t);return {topo:Math.round(s.getBoundingClientRect().top-c.getBoundingClientRect().top),y:c.scrollTop,on:[...document.querySelectorAll('#app .ne-ix.on')].map(x=>x.dataset.t),cur:[...document.querySelectorAll('#app .ne-ix[aria-current]')].map(x=>x.dataset.t)};},t);
  await N.p.click('#app .ne-ix[data-t="retoma"]');await N.p.waitForTimeout(1300);T.suave=await medir(N.p,'retoma');
+ // o último tópico (os Documentos) é alto e faz o penúltimo chegar ao topo: para provar o salto a um tópico que NÃO chega ao topo,
+ // o ecrã fica com a altura do que vem depois das Observações mais 240 px (assim sobram sempre 240 px acima do tópico, venha o que vier)
+ T.altoEcra=await N.p.evaluate(()=>{const c=document.querySelector('#app .content'),s=document.getElementById('ne-t-obs');const depois=c.scrollHeight-(s.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop);return Math.ceil(depois+(window.innerHeight-c.clientHeight)+240);});
+ await N.p.setViewportSize({width:1440,height:T.altoEcra});await N.p.waitForTimeout(400);
  await N.p.click('#app .ne-ix[data-t="obs"]');await N.p.waitForTimeout(1500);T.suaveUltimo=await medir(N.p,'obs');
  await N.p.evaluate(()=>{const c=document.querySelector('#app .content');c.scrollTop=c.scrollTop-400;});await N.p.waitForTimeout(400);T.suaveSobe=await medir(N.p,'obs');
  await N.ctx.close();

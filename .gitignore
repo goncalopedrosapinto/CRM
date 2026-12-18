@@ -68,3 +68,6 @@ tests/negocio_topicos_topo.png
 tests/negocio_topicos_fim.png
 tests/negocio_topicos_escuro.png
 tests/negocio_topicos_telemovel.png
+tests/documentos.png
+tests/documentos_escuro.png
+tests/documentos_telemovel.png

@@ -63,6 +63,14 @@ const conta=t=>()=>n(`select count(*) n from public.${t}`);
 const apaga=(where)=>()=>n(`with d as (delete from public.baviera_control where ${where} returning 1) select count(*) n from d`);
 const ok=async q=>{await db.query(q);return 'consegue';};
 const bloq=q=>async()=>{try{await db.query(q);return 'passou';}catch(e){return /já está/.test(e.message)?'bloqueado':'ERRO: '+e.message.slice(0,90);}};
+// documentos carregados no negócio: o servidor é que decide quem, quando e o prazo; o resto prova-se com linhas de partida feitas como servidor
+let seqDoc=0;
+const nega=async(q,re)=>{await db.exec('savepoint sp');try{await db.query(q);return 'aceitou';}catch(e){await db.exec('rollback to savepoint sp');return (re||/row-level security|permission denied|check constraint|violates/i).test(e.message)?'recusado':'ERRO: '+e.message.slice(0,90);}};
+const fixDoc=async(neg,tipo,set)=>{await db.exec('reset role');const r=await db.query(`insert into public.documentos_carregados(negocio_id,tipo,caminho,nome,tamanho,paginas) values(${neg},'${tipo}','${neg}/${tipo}-${++seqDoc}.pdf','${tipo}.pdf',120000,1) returning id,caminho`);
+  if(set)await db.query(`update public.documentos_carregados set ${set} where id=${r.rows[0].id}`);await db.exec('set local role authenticated');return r.rows[0];};
+const fixObj=async(neg,nome,quem,idade)=>{await db.exec('reset role');await db.query(`insert into storage.objects(bucket_id,name,owner,created_at) values('negocio-carregados','${neg}/${nome}','${U[quem]}',now() - interval '${idade||'0 minutes'}')`);await db.exec('set local role authenticated');};
+const ins=(neg,tipo,extra)=>`insert into public.documentos_carregados(negocio_id,tipo,caminho,nome,tamanho,paginas${extra?','+extra[0]:''}) values(${neg},'${tipo}','${neg}/${tipo}-${++seqDoc}.pdf','${tipo}.pdf',120000,1${extra?','+extra[1]:''})`;
+const entre=(col,d1,d2)=>`${col} between now() + interval '${d1} days' and now() + interval '${d2} days'`;
 
 const C=[ // [área, perfil, descrição, função, esperado]
   ['anónimo','anon','lê negócios',conta('baviera_control'),'recusado'],
@@ -415,6 +423,78 @@ const C=[ // [área, perfil, descrição, função, esperado]
   ['vendedor','vend','lê o estado da escala',async()=>{await db.exec('reset role');await db.query(`insert into public.escala_meses(linha,mes,estado) values('motorrad','2026-12','submetido')`);await db.exec('set local role authenticated');return conta('escala_meses')();},1],
   ['eventos','evt','lê o estado da escala',async()=>{await db.exec('reset role');await db.query(`insert into public.escala_meses(linha,mes,estado) values('motorrad','2026-12','submetido')`);await db.exec('set local role authenticated');return conta('escala_meses')();},0],
   ['anónimo','anon','lê o estado da escala',conta('escala_meses'),'recusado'],
+  // ---------- documentos carregados no negócio (cartão de cidadão, carta, comprovativos, DUA, IUC, contrato…) ----------
+  ['documentos','vend','guarda documento no seu negócio',()=>ok(ins(N.frio,'cartao_cidadao')),'consegue'],
+  ['documentos','vend','guarda documento no negócio do colega',()=>ok(ins(N.v2q,'cartao_cidadao')),'recusado'],
+  ['documentos','vend','caminho fora da pasta do negócio',()=>nega(`insert into public.documentos_carregados(negocio_id,tipo,caminho,nome,tamanho) values(${N.frio},'pep','${N.v2q}/x.pdf','x.pdf',1000)`,/pasta_check/),'recusado'],
+  ['documentos','vend','tipo com formato inválido (letras, espaços, barras)',async()=>{const r=[];for(const t of ['Cartão','a b','../x','x']){r.push(await nega(ins(N.frio,t),/tipo_check/));}return r.join();},'recusado,recusado,recusado,recusado'],
+  ['documentos','vend','tipo novo com o formato certo (sem SQL novo)',()=>ok(ins(N.frio,'comprovativo_novo')),'consegue'],
+  ['documentos','vend','documento com mais de 10 MB',()=>nega(`insert into public.documentos_carregados(negocio_id,tipo,caminho,nome,tamanho) values(${N.frio},'pep','${N.frio}/g.pdf','g.pdf',10485761)`,/tamanho_check/),'recusado'],
+  ['documentos','vend','fica quem e quando (o servidor, não o browser)',async()=>{await db.query(ins(N.frio,'pep',["criado_por,criado_em","'"+U.vend2+"','2000-01-01'"]));return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and criado_por='${U.vend}' and criado_em > now() - interval '1 minute'`);},1],
+  ['documentos','vend','prazo de segurança: 12 meses depois de carregar',async()=>{await db.query(ins(N.frio,'pep'));return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and ${entre('expira_em',364,367)} and exportado_em is null`);},1],
+  ['documentos','vend','escolhe ele o prazo ou a data da pasta (fica sem efeito)',async()=>{await db.query(ins(N.frio,'pep',["expira_em,exportado_em","now() + interval '1000 years',now()"]));return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and ${entre('expira_em',364,367)} and exportado_em is null`);},1],
+  ['documentos','vend','o contrato não tem prazo',async()=>{await db.query(ins(N.frio,'contrato',["expira_em","now() + interval '1 day'"]));return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and tipo='contrato' and expira_em is null`);},1],
+  ['documentos','vend','lê os documentos do seu negócio',async()=>{await fixDoc(N.frio,'pep');await fixDoc(N.v2q,'pep');return conta('documentos_carregados')();},1],
+  ['documentos','vend','lê os do colega',async()=>{await fixDoc(N.v2q,'pep');return conta('documentos_carregados')();},0],
+  ['documentos','vend','o que passou o prazo deixa de se ver',async()=>{await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");return conta('documentos_carregados')();},0],
+  ['documentos','vend','altera um registo (só se apaga e volta a guardar)',()=>nega(`update public.documentos_carregados set tamanho=1 where negocio_id=${N.frio}`),'recusado'],
+  ['documentos','vend','muda o prazo diretamente',async()=>{await fixDoc(N.frio,'pep');return nega(`update public.documentos_carregados set expira_em=now() + interval '100 years' where negocio_id=${N.frio}`);},'recusado'],
+  ['documentos','vend','apaga documento do seu negócio',async()=>{await fixDoc(N.frio,'pep');return n(`with d as (delete from public.documentos_carregados where negocio_id=${N.frio} returning 1) select count(*) n from d`);},1],
+  ['documentos','vend','apaga documento do colega',async()=>{await fixDoc(N.v2q,'pep');return n(`with d as (delete from public.documentos_carregados where negocio_id=${N.v2q} returning 1) select count(*) n from d`);},0],
+  ['documentos','vend','apagar o negócio leva os documentos',async()=>{await fixDoc(N.frio,'pep');await db.query(`delete from public.baviera_control where id=${N.frio}`);await db.exec('reset role');return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio}`);},0],
+  ['documentos','chefe','guarda e apaga documento de qualquer negócio',async()=>{await db.query(ins(N.v2q,'cartao_cidadao'));return n(`with d as (delete from public.documentos_carregados where negocio_id=${N.v2q} returning 1) select count(*) n from d`);},1],
+  ['documentos','chefe','lê os documentos de todos os negócios',async()=>{await fixDoc(N.frio,'pep');await fixDoc(N.v2q,'pep');return conta('documentos_carregados')();},2],
+  ['documentos','chefe','o que passou o prazo também deixa de se ver',async()=>{await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");return conta('documentos_carregados')();},0],
+  ['documentos','sec','lê os documentos',async()=>{await fixDoc(N.frio,'pep');return conta('documentos_carregados')();},0],
+  ['documentos','sec','guarda documento',()=>ok(ins(N.frio,'pep')),'recusado'],
+  ['documentos','fin','lê os documentos',async()=>{await fixDoc(N.frio,'pep');return conta('documentos_carregados')();},0],
+  ['documentos','ass','guarda documento',()=>ok(ins(N.frio,'pep')),'recusado'],
+  ['documentos','evt','lê os documentos',async()=>{await fixDoc(N.frio,'pep');return conta('documentos_carregados')();},0],
+  ['documentos','anon','lê os documentos',conta('documentos_carregados'),'recusado'],
+  ['documentos','anon','guarda documento',()=>ok(ins(N.frio,'pep')),'recusado'],
+  // os 6 meses: só começam quando o vendedor DO NEGÓCIO descarrega a pasta completa
+  ['documentos','vend','descarrega a pasta: os documentos passam a 6 meses (o contrato fica)',async()=>{await fixDoc(N.frio,'pep');await fixDoc(N.frio,'carta_conducao');await fixDoc(N.frio,'contrato');const t=(await db.query(`select public.documentos_marcar_exportado(${N.frio}) r`)).rows[0].r;
+    return (t?'marcou':'nada')+'/'+await n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and exportado_em is not null and ${entre('expira_em',180,185)}`)+'/'+await n(`select count(*) n from public.documentos_carregados where tipo='contrato' and exportado_em is null and expira_em is null`);},'marcou/2/1'],
+  ['documentos','vend','descarrega a pasta do colega (não conta)',async()=>{await fixDoc(N.v2q,'pep');const t=(await db.query(`select public.documentos_marcar_exportado(${N.v2q}) r`)).rows[0].r;await db.exec('reset role');return (t?'marcou':'nada')+'/'+await n(`select count(*) n from public.documentos_carregados where exportado_em is not null`);},'nada/0'],
+  ['documentos','chefe','descarrega a pasta de um vendedor (não conta)',async()=>{await fixDoc(N.frio,'pep');const t=(await db.query(`select public.documentos_marcar_exportado(${N.frio}) r`)).rows[0].r;return (t?'marcou':'nada')+'/'+await n(`select count(*) n from public.documentos_carregados where exportado_em is not null`);},'nada/0'],
+  ['documentos','vend','descarregar outra vez não prolonga o prazo',async()=>{const d=await fixDoc(N.frio,'pep',"exportado_em=now() - interval '5 months', expira_em=now() + interval '1 month'");await db.query(`select public.documentos_marcar_exportado(${N.frio})`);
+    return n(`select count(*) n from public.documentos_carregados where id=${d.id} and exportado_em < now() - interval '4 months' and expira_em < now() + interval '40 days'`);},1],
+  ['documentos','vend','os 6 meses nunca passam o prazo de segurança de 12',async()=>{await fixDoc(N.frio,'pep',"criado_em=now() - interval '11 months', expira_em=now() + interval '1 month'");await db.query(`select public.documentos_marcar_exportado(${N.frio})`);
+    return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and expira_em < now() + interval '40 days'`);},1],
+  ['documentos','vend','documento novo depois de a pasta ter sido descarregada (não nasce já vencido)',async()=>{await fixDoc(N.frio,'cartao_cidadao',"exportado_em=now() - interval '7 months', expira_em=now() - interval '1 month'");await db.query(ins(N.frio,'pep'));
+    return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and tipo='pep' and exportado_em is null and ${entre('expira_em',364,367)}`);},1],
+  ['documentos','anon','descarrega a pasta',()=>ok(`select public.documentos_marcar_exportado(${N.frio})`),'recusado'],
+  // negócio Perdido: 30 dias; reaberto, volta ao prazo normal
+  ['documentos','vend','perde o negócio: os documentos passam a 30 dias (o contrato fica)',async()=>{await fixDoc(N.frio,'pep');await fixDoc(N.frio,'contrato');await db.query(`update public.baviera_control set status='Perdido', motivo_perda='Preço' where id=${N.frio}`);
+    return (await n(`select count(*) n from public.documentos_carregados where tipo='pep' and ${entre('expira_em',29,31)}`))+'/'+(await n(`select count(*) n from public.documentos_carregados where tipo='contrato' and expira_em is null`));},'1/1'],
+  ['documentos','vend','reabre o negócio perdido: volta ao prazo normal',async()=>{await fixDoc(N.frio,'pep');await db.query(`update public.baviera_control set status='Perdido', motivo_perda='Preço' where id=${N.frio}`);await db.query(`update public.baviera_control set status='Quente' where id=${N.frio}`);
+    return n(`select count(*) n from public.documentos_carregados where tipo='pep' and ${entre('expira_em',364,367)}`);},1],
+  ['documentos','vend','documento novo num negócio perdido nasce com 30 dias',async()=>{await db.exec('reset role');await db.query(`update public.baviera_control set status='Perdido', motivo_perda='Preço' where id=${N.frio}`);await db.exec('set local role authenticated');await db.query(ins(N.frio,'pep'));
+    return n(`select count(*) n from public.documentos_carregados where negocio_id=${N.frio} and ${entre('expira_em',29,31)}`);},1],
+  // limpeza (só o chefe): vencidos e ficheiros sem registo com mais de 1 hora; o servidor nunca apaga o que está dentro do prazo
+  ['documentos','chefe','lista o que apagar: vencidos e ficheiros velhos sem registo',async()=>{await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");await fixDoc(N.frio,'carta_conducao');await fixObj(N.frio,'orfao-velho.pdf','vend','2 hours');await fixObj(N.frio,'orfao-novo.pdf','vend','5 minutes');
+    const L=(await db.query(`select id, caminho from public.documentos_para_apagar() order by caminho`)).rows;return L.length+'/'+L.filter(x=>x.id!=null).length+'/'+L.some(x=>/orfao-velho/.test(x.caminho))+'/'+L.some(x=>/orfao-novo/.test(x.caminho));},'2/1/true/false'],
+  ['documentos','vend','pede a lista do que apagar',async()=>{await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");await fixObj(N.frio,'orfao-velho.pdf','vend','2 hours');return n(`select count(*) n from public.documentos_para_apagar()`);},0],
+  ['documentos','sec','pede a lista do que apagar',async()=>{await fixObj(N.frio,'orfao-velho.pdf','vend','2 hours');return n(`select count(*) n from public.documentos_para_apagar()`);},0],
+  ['documentos','anon','pede a lista do que apagar',()=>n(`select count(*) n from public.documentos_para_apagar()`),'recusado'],
+  ['documentos','chefe','apaga os registos vencidos (nunca os que estão dentro do prazo)',async()=>{const a=await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");const b=await fixDoc(N.frio,'carta_conducao');const r=(await db.query(`select public.documentos_apagados(array[${a.id},${b.id}]::bigint[]) r`)).rows[0].r;
+    return r+'/'+await n(`select count(*) n from public.documentos_carregados where id=${a.id}`)+'/'+await n(`select count(*) n from public.documentos_carregados where id=${b.id}`);},'1/0/1'],
+  ['documentos','vend','apaga registos pela função de limpeza',async()=>{const a=await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");const r=(await db.query(`select public.documentos_apagados(array[${a.id}]::bigint[]) r`)).rows[0].r;await db.exec('reset role');return r+'/'+await n(`select count(*) n from public.documentos_carregados where id=${a.id}`);},'0/1'],
+  // ficheiros (Storage privado «negocio-carregados»)
+  ['documentos','vend','junta PDF na pasta do seu negócio',()=>ok(`insert into storage.objects(bucket_id,name,owner) values('negocio-carregados','${N.frio}/a.pdf','${U.vend}')`),'consegue'],
+  ['documentos','vend','junta PDF na pasta do negócio do colega',()=>ok(`insert into storage.objects(bucket_id,name,owner) values('negocio-carregados','${N.v2q}/a.pdf','${U.vend}')`),'recusado'],
+  ['documentos','vend','junta PDF fora de uma pasta de negócio',()=>ok(`insert into storage.objects(bucket_id,name,owner) values('negocio-carregados','solto.pdf','${U.vend}')`),'recusado'],
+  ['documentos','vend','lê o ficheiro de um documento do seu negócio',async()=>{const d=await fixDoc(N.frio,'pep');await fixObj(N.frio,d.caminho.split('/')[1],'chefe');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},1],
+  ['documentos','vend','lê o ficheiro de um documento do colega',async()=>{const d=await fixDoc(N.v2q,'pep');await fixObj(N.v2q,d.caminho.split('/')[1],'vend2');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},0],
+  ['documentos','vend','lê o ficheiro que acabou de enviar (ainda sem registo)',async()=>{await fixObj(N.frio,'novo.pdf','vend');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},1],
+  ['documentos','vend','lê o ficheiro sem registo que outro enviou',async()=>{await fixObj(N.frio,'alheio.pdf','vend2');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},0],
+  ['documentos','vend','o ficheiro de um documento vencido deixa de se ver',async()=>{const d=await fixDoc(N.frio,'pep',"expira_em=now() - interval '1 day'");await fixObj(N.frio,d.caminho.split('/')[1],'vend');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},0],
+  ['documentos','vend','apaga o ficheiro do seu negócio',async()=>{const d=await fixDoc(N.frio,'pep');await fixObj(N.frio,d.caminho.split('/')[1],'vend');return n(`with d as (delete from storage.objects where bucket_id='negocio-carregados' returning 1) select count(*) n from d`);},1],
+  ['documentos','vend','apaga o ficheiro do negócio do colega',async()=>{const d=await fixDoc(N.v2q,'pep');await fixObj(N.v2q,d.caminho.split('/')[1],'vend2');return n(`with d as (delete from storage.objects where bucket_id='negocio-carregados' returning 1) select count(*) n from d`);},0],
+  ['documentos','chefe','vê e apaga o ficheiro de qualquer negócio',async()=>{await fixObj(N.frio,'a.pdf','vend');await fixObj(N.v2q,'b.pdf','vend2');return (await n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`))+'/'+(await n(`with d as (delete from storage.objects where bucket_id='negocio-carregados' returning 1) select count(*) n from d`));},'2/2'],
+  ['documentos','sec','lê e junta ficheiros',async()=>{await fixObj(N.frio,'a.pdf','vend');const lidos=await n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);return lidos+'/'+await nega(`insert into storage.objects(bucket_id,name,owner) values('negocio-carregados','${N.frio}/z.pdf','${U.sec}')`);},'0/recusado'],
+  ['documentos','anon','lê ficheiros',async()=>{await fixObj(N.frio,'a.pdf','vend');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},0],
+  ['documentos','chefe','o bucket é privado, só PDF e até 10 MB',async()=>{const b=(await db.query(`select public p, file_size_limit l, allowed_mime_types m from storage.buckets where id='negocio-carregados'`)).rows[0];return b.p+'/'+b.l+'/'+(b.m||[]).join('|');},'false/10485760/application/pdf'],
 ];
 
 let falhas=0;const linhas=[];
