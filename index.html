@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-18-b">
+<meta name="app-version" content="2026-12-18-d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2331,7 +2331,7 @@ a{color:var(--blue)}
 .ne-hint{margin:10px 0 0}
 .ne-tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ne-tg .toggle-btn{min-height:44px}
-.ne-docs{display:flex;flex-direction:column;gap:8px}
+.ne-docs{display:flex;flex-direction:column;gap:8px;position:relative}   /* relative: o aviso escondido (.sr-only, absolute) fica preso a este tópico; solto, esticava a página e o índice «Documentos» fazia subir a janela toda */
 .ne-doc{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
 .ne-doc>.ic{width:20px;height:20px;flex-shrink:0;color:var(--text3)}
 .ne-doc.tem{border-color:var(--orange);background:var(--orange-bg)}.ne-doc.tem>.ic{color:var(--orange)}
@@ -2357,6 +2357,35 @@ a{color:var(--blue)}
 .ne-tit-n,.ne-tit-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ne-tit-n{font-size:15px;font-weight:700;color:var(--text)}
 .ne-tit-s{font-size:12px;font-weight:500;color:var(--text3)}
+/* ver o negócio (só leitura): o mesmo desenho do editar, tópicos com o índice ao lado */
+.ne-val{font-size:14px;line-height:1.4;color:var(--text);min-height:22px;overflow-wrap:anywhere;white-space:pre-line}
+.ne-val.vazio{color:var(--text3)}
+.ne-tel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}   /* o telefone e o WhatsApp lado a lado, ou um por baixo do outro sem se tocarem (alvos de pelo menos 24 px) */
+.ne-tel .eot-tel{display:inline-flex;align-items:center;min-height:24px}
+.ne-tel .wa-btn{margin-left:0;min-height:24px;box-sizing:border-box}
+.ne-rt{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.ne-rt li{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--rp);background:var(--surface);font-size:13px;font-weight:700;color:var(--text3)}
+.ne-rt li.on{border-color:var(--orange);background:var(--orange-bg);color:var(--orange)}
+.ne-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.ne-st .card-status{font-size:13px;padding:4px 12px}
+.ne-st .ne-hint{margin:0;flex:1 1 260px}
+.ne-st+.ne-g{margin-top:14px}
+.ne-resumo{display:flex;flex-direction:column;gap:10px}
+.ne-resumo:empty{display:none}
+.ne-acoes{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+.ne-ver .detail-badges,.ne-ver .copy-actions,.ne-ver .detail-actions{padding:0}
+.ne-ver .neg-contacto,.ne-ver .neg-aviso,.ne-ver .confirm-bar{margin:0}
+.ne-ver .neg-hist{margin:0;padding:0;border:0;box-shadow:none;background:none}
+.ne-ver .neg-hist-h{justify-content:flex-end;margin-bottom:6px}
+.ne-ver .neg-hist-h>span:first-child{display:none}
+.ne-ver .cm-ficha{margin:0;padding:0;border:0;background:none}
+.ne-ver .cm-ficha-h{display:none}
+.ne-ver .fm-btn-neg{margin:0;width:100%}
+.ne-ver .ac-box{margin:10px 0 0}
+.ne-ver .neg-chips{flex-wrap:wrap;overflow:visible}   /* numa coluna mais estreita as respostas rápidas escondiam-se à direita sem sinal */
+.ne-ver .cm-ficha .stock-eurwrap{max-width:140px}
+.ne-ver .cm-ficha .stock-inp{width:100%;max-width:none;box-sizing:border-box;padding:7px 22px 7px 10px;border:1px solid var(--border2);border-radius:6px;font-size:14px;background:var(--surface);color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.ne-ver .cm-ficha .stock-inp:focus-visible{border-color:var(--orange);outline:2px solid var(--orange);outline-offset:1px}
 @media(max-width:900px){
   .ne{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 28px}
   .ne-idx{order:-1;position:sticky;top:0;z-index:20;flex-direction:row;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none}
@@ -2370,6 +2399,8 @@ a{color:var(--blue)}
 }
 @media(max-width:560px){
   .ne-f,.ne-w3,.ne-w4,.ne-w6,.ne-w8{grid-column:1/-1}
+  .ne-ver .ne-f,.ne-ver .ne-w3,.ne-ver .ne-w4,.ne-ver .ne-w6{grid-column:span 6}.ne-ver .ne-w8,.ne-ver .ne-w12{grid-column:1/-1}
+  .ne-ver .neg-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
   .ne-tg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ne-top-h{padding:11px 14px}.ne-top-b{padding:14px 14px 16px}
   .ne-doc-t{flex:1 1 calc(100% - 32px)}
@@ -2838,7 +2869,7 @@ const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-18-b';
+const APP_VERSION='2026-12-18-d';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -9972,10 +10003,10 @@ function docnFichaMargemHTML(novo,id){
   const est=novo?(tem?'Preenchida: liga-se ao negócio quando gravares':'Ainda por preencher'):(tem?'Guardada · imprime-se à parte (não entra no zip)':'Ainda não criada');
   return`<div class="ne-doc${tem?' tem':''}">${ico('calc')}<div class="ne-doc-t"><b>Ficha de margem</b><small>${esc(est)}</small></div>
     <div class="ne-doc-ac"><button type="button" class="btn ${tem?'btn-outline':'btn-orange'} btn-sm" data-action="fm-negocio" data-id="${id}" aria-label="${tem?'Abrir':(novo?'Preencher':'Criar')} a ficha de margem">${tem?'Abrir':(novo?'Preencher':'Criar')}</button></div></div>`;}
-function neDocsHTML(){
+function neDocsHTML(ver){   // ver: no ecrã de ver o negócio (as fichas têm lá os botões de gerar e o formulário é o do negócio gravado)
   const novo=!S.selected,id=novo?'novo':S.selected.id;
   if(novo)return`<div class="ne-docs">${docnFichaMargemHTML(true,id)}<p class="ne-docs-nota">Grava o negócio para juntar os restantes documentos (cartão de cidadão, carta de condução, comprovativos, contrato…).</p></div>`;
-  const r=S.selected,f=S.form||{},k=String(id);
+  const r=S.selected,f=(ver?r:S.form)||{},k=String(id);
   const st=(S.docn||{})[k];if(st===undefined||(st&&Date.now()-(st.t||0)>60000))docnCarregar(id,st!==undefined);
   const pode=(isAdmin()||!!(S.me&&r.vendedor_id===S.me.id))&&!(st&&st.semSql);
   DOCN_EMIT.forEach(e=>{if(e.ok(r)&&(S.docsEmit||{})[docChave(id,e.t)]===undefined)docsCarregar(id,e.t);});
@@ -9983,7 +10014,7 @@ function neDocsHTML(){
   const pedidos=DOCN_TIPOS.filter(d=>!d.quando||d.quando(f));
   const visiveis=DOCN_TIPOS.filter(d=>pedidos.includes(d)||docnUltimo(L,d.t));
   const contam=pedidos.filter(d=>!d.semPrazo),tem=contam.filter(d=>docnUltimo(L,d.t)),faltam=contam.filter(d=>!docnUltimo(L,d.t));
-  const emitidos=DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||e.principal(r));});
+  const emitidos=DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||(!ver&&e.principal(r)));});   // no ver, as por gerar não aparecem em linha (têm o botão de gerar logo acima)
   const algum=L.length||DOCN_EMIT.some(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];});
   const grupo=(tit,corpo)=>corpo?`<h3 class="ne-doc-g">${esc(tit)}</h3>${corpo}`:'';
   const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${f.retoma!=='Sim'?' Os da retoma só aparecem se o negócio tiver retoma.':''}</small></div>
@@ -9996,7 +10027,7 @@ function neDocsHTML(){
     <li>O contrato e os documentos que a plataforma emite (acordo, folha, avaliação) não se apagam.</li></ul></details>`;
   const grupos=DOCN_GRUPOS.map(([g,tit])=>grupo(tit,visiveis.filter(d=>d.g===g).map(d=>docnLinhaUp(d,docnUltimo(L,d.t),pode)).join(''))).join('');
   return`<div class="ne-docs">${top}${aviso}
-    ${grupo('Fichas e documentos emitidos',docnFichaMargemHTML(false,id)+emitidos.map(e=>docnLinhaEmit(e,r)).join(''))}
+    ${grupo('Fichas e documentos emitidos',(ver?negFichasHTML(r):docnFichaMargemHTML(false,id))+emitidos.map(e=>docnLinhaEmit(e,r)).join(''))}
     ${grupos}${reg}<div class="sr-only" role="status" aria-live="polite">${esc(S.docnMsg||'')}</div></div>`;}
 // ===== Folha de Negócio (motas novas e demos): o PDF de gestão preenchido com os dados do negócio =====
 // Mesma linha de acordos_venda (um por negócio), com as chaves fn_*. Modelo: docs/folha-negocio.pdf (gerado por docs/fontes/folha_negocio.py).
@@ -10778,57 +10809,102 @@ function copiarTexto(txt,btn){
 }
 function fallbackCopy(txt,cb){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.top='-1000px';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);cb&&cb();}catch(e){avisoErro('Não foi possível copiar automaticamente.');}}
 
+// ===== Ver o negócio por tópicos (18/12/2026): o mesmo desenho do editar, só para ler =====
+const NE_VER_LB={recontactar_em:'Voltar a contactar em',alert_date:'Alertar no dia'};   // os rótulos longos do editar explicam regras de escrita
+const NE_TIPO_LB={MN:'Nova · MN',MD:'Demo · MD',MU:'Usada · MU'};
+function neVazio(v){return v==null||String(v).trim()==='';}
+function neVerStockHTML(id){
+  if(neVazio(id))return'';
+  const m=(S.stock||[]).find(x=>String(x.id)===String(id));
+  return m?esc((m.modelo||'?')+(m.matricula?' · '+m.matricula:'')):esc('Mota n.º '+id);}
+function neVerValorHTML(fd,r){
+  const v=r[fd.k];
+  if(fd.k==='contacto'&&!neVazio(v))return`<span class="ne-tel">${telHTML(v)}</span>`;
+  if(fd.t==='date'){const d=fd.k==='recontactar_em'?recontData(r):v;return neVazio(d)?'':esc(fmtDate(d));}
+  if(fd.k==='type')return neVazio(v)?'':esc(NE_TIPO_LB[v]||v);
+  if(fd.t==='stockpick')return neVerStockHTML(v);
+  return neVazio(v)?'':esc(v);}
+function neVerCampo(fd,w,r){
+  const h=neVerValorHTML(fd,r);
+  return`<div class="ne-f ne-w${w}"><div class="field-label">${esc(NE_VER_LB[fd.k]||fd.l)}</div><div class="ne-val${h?'':' vazio'}">${h||'—'}</div></div>`;}
+function neVerExtrasHTML(r){
+  const g=FIELD_GROUPS.find(x=>x.g==='Extras');if(!g)return'';
+  return`<ul class="ne-rt">${g.fields.map(fd=>`<li class="${r[fd.k]?'on':''}">${esc(fd.l)} · ${r[fd.k]?'Sim':'Não'}</li>`).join('')}</ul>`;}
+function neVerStatusHTML(r,campos){
+  const st=r.status||'';
+  return`<div class="ne-st"><span class="card-status s-${esc(st)}">${esc(st||'—')}</span><p class="qf-hint ne-hint">${neStatusDica(st)}</p></div>${campos?`<div class="ne-g">${campos}</div>`:''}`;}
+function neVerTopicoHTML(tp,r,F){
+  let corpo='';
+  const campos=(tp.c||[]).map(([k,w])=>{const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&(campoVisivel(fd,F)||!neVazio(r[fd.k]))?neVerCampo(fd,w,r):'';}).join('');
+  if(tp.t==='status')corpo=neVerStatusHTML(r,campos);
+  else if(tp.x==='extras')corpo=neVerExtrasHTML(r);
+  else if(campos)corpo=`<div class="ne-g">${campos}</div>`;
+  return corpo?neCaixa(tp,corpo):null;}
+// a comissão e as fichas são as de sempre (mesmo HTML e mesmas ações); só mudam de sítio, para dentro de tópicos
+function negComissaoHTML(r){
+if(!comElegivel(r)&&r.type!=='MD')return'';const c=comissaoDe(r);const m=margemDe(r.id);const fE=n=>Number(n||0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  return`<div class="cm-ficha"><div class="cm-ficha-h">💶 Comissão</div><div class="cm-ficha-g">
+    <div><div class="detail-label">Margem libertada</div><div class="detail-value">${r.type==='MD'?'<span class="cm-na">n/a (demo)</span>':(isAdmin()&&!comFechado(retailYM(r))?`<div class="stock-eurwrap"><input class="stock-inp stock-num" data-mrg-id="${r.id}" type="number" step="0.01" value="${m!=null?m:''}" placeholder="—"><span class="stock-eur2">€</span></div>`:(m!=null?fE(m):'<span class="cm-na">por lançar</span>'))}</div></div>
+    <div><div class="detail-label">Regra</div><div class="detail-value" style="font-size:13px;color:var(--text3)">${esc(c.regra)}</div></div>
+    <div><div class="detail-label">Comissão</div><div class="detail-value" style="font-weight:800;color:${c.valor==null?'var(--amber)':'var(--green)'}">${c.valor==null?'por lançar':fE(c.valor)}</div></div>
+  </div>${isAdmin()?'':'<div class="cm-ficha-n">Valor definido pelo chefe de vendas.</div>'}</div>`;}
+function negFichasHTML(r){
+  return`<button class="btn fm-btn-neg ${(S.fichasIdx||{})[String(r.id)]?'tem':''}" data-action="fm-negocio" data-id="${r.id}">🧮 Ficha de margem ${(S.fichasIdx||{})[String(r.id)]?`<span>· ${((S.fichasN||{})[String(r.id)]||1)>1?((S.fichasN||{})[String(r.id)])+' fichas'+((S.fichasVend||{})[String(r.id)]?' · vendida escolhida':''):'guardada'}</span>`:'<span>· criar</span>'}</button>
+    ${acordoElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="acordo-abrir" data-id="${r.id}" aria-expanded="${String(S.acordoAberto)===String(r.id)}">📄 Acordo de venda <span>· PDF preenchido com este negócio</span></button>${acordoHTML(r)}`:''}
+    ${folhaElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="folha-abrir" data-id="${r.id}" aria-expanded="${String(S.folhaAberta)===String(r.id)}">📋 Folha de Negócio <span>· PDF preenchido com este negócio</span></button>${folhaHTML(r)}`:''}
+    ${fichaAvElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="fichaav-abrir" data-id="${r.id}" aria-expanded="${String(S.fichaAvAberta)===String(r.id)}">🏍️ Ficha de Avaliação <span>· retoma · PDF preenchido com este negócio</span></button>${fichaAvHTML(r)}`:''}`;}
+// quem vê e carrega documentos: o chefe e o vendedor do negócio (o resto nem os vê: a base não os mostra)
+function neVerDocs(r){return isAdmin()||(!!S.me&&r.vendedor_id===S.me.id);}
+function neVerTopicos(r){
+  const F=recordToForm(r);
+  if(r.stock_id&&!S.stockLoaded&&!S.stockLoading){S.stockLoading=true;(isAdmin()?loadStock():loadStockPublico()).then(()=>{S.stockLoading=false;render();});}   // para mostrar a mota do stock pelo nome
+  const L=neTopicos(F).filter(tp=>tp.t!=='docs').map(tp=>neVerTopicoHTML(tp,r,F)).filter(Boolean);
+  L.push(neCaixa({t:'coment',lb:'Comentários',ic:'inbox'},negHistHTML(r)));
+  const cm=negComissaoHTML(r);if(cm)L.push(neCaixa({t:'comissao',lb:'Comissão',ic:'calc'},cm));
+  if(neVerDocs(r))L.push(neCaixa({t:'docs',lb:'Documentos',ic:'file'},neDocsHTML(true)));
+  else L.push(neCaixa({t:'docs',lb:'Fichas',ic:'calc'},`<div class="ne-docs">${negFichasHTML(r)}</div>`));
+  return L;}
 function renderDetail(){
   const r=S.selected;if(!r)return'';
+  const T=neVerTopicos(r);
+  const sub=[r.model,r.version].filter(Boolean).join(' ');
   return`
   <div class="app-layout"><div class="main-panel" style="width:100%">
   <div class="hdr">
-    <button class="hdr-back" data-action="back-to-list">←</button>
+    <button class="hdr-back" data-action="back-to-list" aria-label="Voltar">←</button>
     <div class="hdr-accent"></div>
-    <div class="hdr-title" style="font-size:14px">${esc(r.id_cliente||'Registo')}</div>
+    <div class="hdr-title ne-tit"><span class="ne-tit-n">${esc(r.id_cliente||'Registo')}</span>${sub?`<span class="ne-tit-s">${esc(sub)}</span>`:''}</div>
     <button class="hdr-btn" data-action="open-edit" style="color:var(--orange);border-color:var(--orange)">Editar</button>
   </div>
-  <div class="content">
-    <div class="detail-badges">
-      <span class="card-status s-${esc(r.status)}" style="font-size:11px;padding:3px 10px">${esc(r.status)}</span>
-      <span class="tag tag-sm" style="background:var(--bg3);color:var(--text)">👤 ${esc(vendName(r.vendedor_id)||'—')}</span>
-      ${r.gar?`<span class="tag tag-gar">${esc(r.gar)}</span>`:''}
-      ${r.type?`<span class="tag tag-sm">${esc(r.type)}</span>`:''}
-      ${r.fin?`<span class="tag tag-sm">${esc(r.fin)}</span>`:''}
-      ${r.bev?'<span class="tag tag-bev">BEV</span>':''}${r.xev&&!r.bev?'<span class="tag tag-xev">xEV</span>':''}
-    </div>
-    ${r.contacto&&telHTML(r.contacto)!==esc(String(r.contacto).trim())?`<div class="neg-contacto">${ico('phone','ic-sm')}${telHTML(r.contacto)}</div>`:''}
-    ${negAvisosHTML(r)}
-    ${FIELD_GROUPS.map(g=>`<div class="section">
-      <div class="section-head" data-action="toggle-section" data-group="${esc(g.g)}">
-        <span class="section-title">${esc(g.g)}</span>
-        <span class="section-arrow ${S.openGroups[g.g]?'open':''}">›</span>
+  <div class="content"><div class="ne ne-ver">
+    <div class="ne-main">
+      <div class="ne-resumo">
+        <div class="detail-badges">
+          <span class="card-status s-${esc(r.status)}" style="font-size:11px;padding:3px 10px">${esc(r.status)}</span>
+          <span class="tag tag-sm" style="background:var(--bg3);color:var(--text)">👤 ${esc(vendName(r.vendedor_id)||'—')}</span>
+          ${r.gar?`<span class="tag tag-gar">${esc(r.gar)}</span>`:''}
+          ${r.type?`<span class="tag tag-sm">${esc(r.type)}</span>`:''}
+          ${r.fin?`<span class="tag tag-sm">${esc(r.fin)}</span>`:''}
+          ${r.bev?'<span class="tag tag-bev">BEV</span>':''}${r.xev&&!r.bev?'<span class="tag tag-xev">xEV</span>':''}
+        </div>
+        ${r.contacto&&telHTML(r.contacto)!==esc(String(r.contacto).trim())?`<div class="neg-contacto">${ico('phone','ic-sm')}${telHTML(r.contacto)}</div>`:''}
+        ${negAvisosHTML(r)}
       </div>
-      ${S.openGroups[g.g]?`<div class="section-body"><div class="detail-grid ${g.g==='Flags'?'flags':''}">
-        ${g.fields.filter(fd=>(fd.k!=='decl_circ'||r.type==='MN')&&(fd.show!=='retoma'||r.retoma==='Sim')&&(!NEG_OPCIONAIS.includes(fd.k)||negTemColuna(fd.k))).map(fd=>`<div><div class="detail-label">${esc(fd.l)}</div><div class="detail-value">${fd.t==='toggle'?(r[fd.k]?'<span style="color:var(--green)">✓ Sim</span>':'<span style="color:var(--text3)">✗ Não</span>'):fd.t==='date'?fmtDate(fd.k==='recontactar_em'?recontData(r):r[fd.k]):(fd.k==='contacto'&&r.contacto?telHTML(r.contacto):esc(r[fd.k]))||'<span style="color:var(--text4)">—</span>'}</div></div>`).join('')}
-      </div></div>`:''}
-    </div>`).join('')}
-    ${S.confirmDelete?`<div class="confirm-bar"><p>Apagar este registo?</p><button class="btn btn-sm" data-action="confirm-delete" ${S.loading?'disabled':''} style="background:var(--red);color:#fff">${S.loading?'…':'Sim'}</button><button class="btn btn-outline btn-sm" data-action="cancel-delete">Não</button></div>`:''}
-    ${negHistHTML(r)}
-    ${(()=>{if(!comElegivel(r)&&r.type!=='MD')return'';const c=comissaoDe(r);const m=margemDe(r.id);const fE=n=>Number(n||0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-      return`<div class="cm-ficha"><div class="cm-ficha-h">💶 Comissão</div><div class="cm-ficha-g">
-        <div><div class="detail-label">Margem libertada</div><div class="detail-value">${r.type==='MD'?'<span class="cm-na">n/a (demo)</span>':(isAdmin()&&!comFechado(retailYM(r))?`<div class="stock-eurwrap"><input class="stock-inp stock-num" data-mrg-id="${r.id}" type="number" step="0.01" value="${m!=null?m:''}" placeholder="—"><span class="stock-eur2">€</span></div>`:(m!=null?fE(m):'<span class="cm-na">por lançar</span>'))}</div></div>
-        <div><div class="detail-label">Regra</div><div class="detail-value" style="font-size:13px;color:var(--text3)">${esc(c.regra)}</div></div>
-        <div><div class="detail-label">Comissão</div><div class="detail-value" style="font-weight:800;color:${c.valor==null?'var(--amber)':'var(--green)'}">${c.valor==null?'por lançar':fE(c.valor)}</div></div>
-      </div>${isAdmin()?'':'<div class="cm-ficha-n">Valor definido pelo chefe de vendas.</div>'}</div>`;})()}
-    <button class="btn fm-btn-neg ${(S.fichasIdx||{})[String(r.id)]?'tem':''}" data-action="fm-negocio" data-id="${r.id}">🧮 Ficha de margem ${(S.fichasIdx||{})[String(r.id)]?`<span>· ${((S.fichasN||{})[String(r.id)]||1)>1?((S.fichasN||{})[String(r.id)])+' fichas'+((S.fichasVend||{})[String(r.id)]?' · vendida escolhida':''):'guardada'}</span>`:'<span>· criar</span>'}</button>
-    ${acordoElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="acordo-abrir" data-id="${r.id}" aria-expanded="${String(S.acordoAberto)===String(r.id)}">📄 Acordo de venda <span>· PDF preenchido com este negócio</span></button>${acordoHTML(r)}`:''}
-    ${folhaElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="folha-abrir" data-id="${r.id}" aria-expanded="${String(S.folhaAberta)===String(r.id)}">📋 Folha de Negócio <span>· PDF preenchido com este negócio</span></button>${folhaHTML(r)}`:''}
-    ${fichaAvElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="fichaav-abrir" data-id="${r.id}" aria-expanded="${String(S.fichaAvAberta)===String(r.id)}">🏍️ Ficha de Avaliação <span>· retoma · PDF preenchido com este negócio</span></button>${fichaAvHTML(r)}`:''}
-    <div class="copy-actions">
-      <button class="btn btn-copy" data-action="copy-matricula">📋 Pedido de matrícula</button>
-      <button class="btn btn-copy" data-action="copy-venda">📋 Comunicação de venda</button>
+      ${T.map(x=>x.html).join('')}
+      <div class="ne-foot ne-acoes">
+        ${S.confirmDelete?`<div class="confirm-bar"><p>Apagar este registo?</p><button class="btn btn-sm" data-action="confirm-delete" ${S.loading?'disabled':''} style="background:var(--red);color:#fff">${S.loading?'…':'Sim'}</button><button class="btn btn-outline btn-sm" data-action="cancel-delete">Não</button></div>`:''}
+        <div class="copy-actions">
+          <button class="btn btn-copy" data-action="copy-matricula">📋 Pedido de matrícula</button>
+          <button class="btn btn-copy" data-action="copy-venda">📋 Comunicação de venda</button>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-dark" data-action="open-edit" style="flex:1">Editar</button>
+          ${!S.confirmDelete&&podeApagar(r)?`<button class="btn btn-danger" data-action="ask-delete">Apagar</button>`:''}
+        </div>
+      </div>
     </div>
-    <div class="detail-actions">
-      <button class="btn btn-dark" data-action="open-edit" style="flex:1">Editar</button>
-      ${!S.confirmDelete&&podeApagar(r)?`<button class="btn btn-danger" data-action="ask-delete">Apagar</button>`:''}
-    </div>
-  </div>
+    <nav class="ne-idx" aria-label="Tópicos do negócio">${T.map(x=>`<button type="button" class="ne-ix" data-action="ne-ir" data-t="${x.t}">${ico(x.ic,'ic-sm')}<span>${esc(x.lb)}</span></button>`).join('')}</nav>
+  </div></div>
   </div></div>`}
 
 function renderStockPick(){
@@ -10933,7 +11009,7 @@ function comsRecentesHTML(titulo){const L=comsNovos();if(!L.length)return'';
 // ===== Criação rápida de negócio =====
 function qfCampo(k){const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&campoVisivel(fd)?`<label class="qf-f"><span>${esc(fd.l)}</span>${campoControlo(fd)}</label>`:'';}
 function qfChip(k,v,lb){return`<button class="qf-chip ${String(S.form[k]||'')===v?'on':''} ${k==='status'?'qf-st-'+v:''}" data-action="qf-set" data-k="${k}" data-v="${v}"${k==='status'&&FUNIL_DEF[v]?` title="${esc(FUNIL_DEF[v])}"`:''}>${lb||v}</button>`;}
-function campoVisivel(fd){if(NEG_OPCIONAIS.includes(fd.k)&&!negTemColuna(fd.k))return false;const F=S.form||{};
+function campoVisivel(fd,F0){if(NEG_OPCIONAIS.includes(fd.k)&&!negTemColuna(fd.k))return false;const F=F0||S.form||{};
   return !fd.show||(fd.show==='campanha'&&!!negTxt(F.campanha))||(fd.show==='funil'&&FUNIL.includes(F.status))||(fd.show==='retoma'&&F.retoma==='Sim')||(fd.show==='perdido'&&F.status==='Perdido')||(fd.show==='recont'&&(F.status==='Perdido'||F.status==='Adiado'))||(fd.show==='garantia'&&F.gar==='Sim')||(fd.show==='stockpick'&&(F.type==='MD'||F.type==='MU'))||(fd.show==='lead'&&F.origin==='Lead')||(fd.show==='declcirc'&&F.type==='MN'&&!!F.dmat);}
 function campoControlo(fd){
   return fd.t==='vendedores'?renderVendedorSelect(fd.k):
@@ -10996,11 +11072,11 @@ const NEG_TOPICOS=[
   {t:'obs',lb:'Observações',ic:'chat',c:[['obs',12],['obs_gestor',12]]},
   {t:'docs',lb:'Documentos',ic:'file',x:'docs'}
 ];
-function neTopicos(){
+function neTopicos(F0){
   const cob=new Set(['status']);NEG_TOPICOS.forEach(t=>(t.c||[]).forEach(x=>cob.add(x[0])));
   const ext=FIELD_GROUPS.find(g=>g.g==='Extras');if(ext)ext.fields.forEach(f=>cob.add(f.k));
   const L=NEG_TOPICOS.slice();
-  const resto=ALL_FIELDS.filter(fd=>!cob.has(fd.k)&&fd.t!=='toggle'&&campoVisivel(fd));
+  const resto=ALL_FIELDS.filter(fd=>!cob.has(fd.k)&&fd.t!=='toggle'&&campoVisivel(fd,F0));
   if(resto.length)L.splice(L.length-1,0,{t:'outros',lb:'Outros campos',ic:'more',c:resto.map(fd=>[fd.k,4])});   // antes dos Documentos
   return L;
 }
@@ -11014,10 +11090,12 @@ function neCampo(fd,w){
   const tem=c.includes('data-field="'+fd.k+'"');
   if(tem)c=c.replace('data-field="'+fd.k+'"','id="'+id+'" data-field="'+fd.k+'"');
   return`<div class="ne-f ne-w${w}">${tem?`<label class="field-label" for="${id}">${esc(fd.l)}</label>`:`<div class="field-label">${esc(fd.l)}</div>`}${c}</div>`;}
+function neStatusDica(st){
+  return st==='Adiado'?`<b>Adiado</b>: ${esc(FUNIL_DEF.Adiado)}. Volta a aparecer-te na data abaixo.`:FUNIL.includes(st)?`<b>${esc(st)}</b>: ${esc(FUNIL_DEF[st])}. Fica a lembrar-te de contactar na data abaixo.`:
+    st==='Perdido'?`<b>Perdido</b>: ${esc(FUNIL_DEF.Perdido)}.`:st==='Carteira'?'<b>Carteira</b>: vendida, ainda por entregar.':st==='Retail'?'<b>Retail</b>: já entregue (298 feito).':'Quente / Morno / Frio = funil · Carteira = vendida por entregar · Retail = entregue';}
 function neStatusHTML(campos){
   const st=(S.form||{}).status||'';
-  const hint=st==='Adiado'?`<b>Adiado</b>: ${esc(FUNIL_DEF.Adiado)}. Volta a aparecer-te na data abaixo.`:FUNIL.includes(st)?`<b>${esc(st)}</b>: ${esc(FUNIL_DEF[st])}. Fica a lembrar-te de contactar na data abaixo.`:
-    st==='Perdido'?`<b>Perdido</b>: ${esc(FUNIL_DEF.Perdido)}.`:st==='Carteira'?'<b>Carteira</b>: vendida, ainda por entregar.':st==='Retail'?'<b>Retail</b>: já entregue (298 feito).':'Quente / Morno / Frio = funil · Carteira = vendida por entregar · Retail = entregue';
+  const hint=neStatusDica(st);
   return`${neChips('status',['Quente','Morno','Frio','Adiado','Carteira','Retail','Perdido'].map(v=>[v,v]),'Status do negócio')}<p class="qf-hint ne-hint">${hint}</p>${campos?`<div class="ne-g ne-g-st">${campos}</div>`:''}`;}
 function neExtrasHTML(){
   const g=FIELD_GROUPS.find(x=>x.g==='Extras');if(!g)return'';
@@ -11030,6 +11108,8 @@ function neTopicoHTML(tp){
   else if(tp.x==='docs')corpo=neDocsHTML();
   else if(campos)corpo=`<div class="ne-g">${campos}</div>`;
   if(!corpo)return null;
+  return neCaixa(tp,corpo);}
+function neCaixa(tp,corpo){
   return{t:tp.t,lb:tp.lb,ic:tp.ic,html:`<section class="ne-top" id="ne-t-${tp.t}" data-t="${tp.t}" aria-labelledby="ne-h-${tp.t}"><div class="ne-top-h">${ico(tp.ic)}<h2 class="ne-top-t" id="ne-h-${tp.t}">${esc(tp.lb)}</h2></div><div class="ne-top-b">${corpo}</div></section>`};}
 function neFoco(sel){setTimeout(()=>{const b=document.querySelector('#app '+sel);if(b&&(!document.activeElement||document.activeElement===document.body))b.focus({preventScroll:true});},0);}
 function renderEdit(){
@@ -11075,9 +11155,17 @@ function neSpy(){
   ix.querySelectorAll('.ne-ix').forEach(b=>{const on=b.dataset.t===a.dataset.t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
   if(barra){const b=ix.querySelector('.ne-ix.on');if(b&&(b.offsetLeft<ix.scrollLeft||b.offsetLeft+b.offsetWidth>ix.scrollLeft+ix.clientWidth))ix.scrollLeft=Math.max(0,b.offsetLeft-12);}
 }
-document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('content')&&S.screen==='edit'){cancelAnimationFrame(_neRaf);_neRaf=requestAnimationFrame(neSpy);}},true);
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('content')&&(S.screen==='edit'||S.screen==='detail')){cancelAnimationFrame(_neRaf);_neRaf=requestAnimationFrame(neSpy);}},true);
 // um erro novo ao gravar sobe à vista (quem grava lá em baixo não vê o aviso no topo)
-function neErroVer(){const er=document.querySelector('#app .ne-erro');if(!er){S._neErro='';return;}if(S._neErro===S.error)return;S._neErro=S.error;er.scrollIntoView({block:'center'});}
+function neErroVer(){const er=document.querySelector('#app .ne-erro');if(!er){S._neErro='';return;}if(S._neErro===S.error)return;S._neErro=S.error;neRolarPara(er,'centro',false);}
+// rola só a zona do ecrã (.content): o scrollIntoView também roda a janela inteira quando a página tem qualquer excesso (o cabeçalho subia e ficava um vazio por baixo)
+function neRolarPara(alvo,pos,suave){
+  const sc=document.querySelector('#app .content');if(!sc||!alvo)return;
+  const a=alvo.getBoundingClientRect(),c=sc.getBoundingClientRect();
+  const margem=parseFloat(getComputedStyle(alvo).scrollMarginTop)||0;
+  let y=sc.scrollTop+(pos==='centro'?(a.top-c.top)-(c.height-a.height)/2:(a.top-c.top)-margem);
+  y=Math.max(0,Math.min(y,sc.scrollHeight-sc.clientHeight));
+  if(suave&&sc.scrollTo)sc.scrollTo({top:y,behavior:'smooth'});else sc.scrollTop=y;}
 
 function objTotalCalc(teamIds){return S.objetivos.filter(o=>teamIds.includes(o.vendedor_id)).reduce((a,o)=>a+(o.objetivo_unidades||0),0)}
 function vendIniciais(v){return(v.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
@@ -14137,7 +14225,7 @@ function bindEvents(){
         if(k==='status'&&FUNIL.includes(v)&&!S.form.alert_date)S.form.alert_date=sugereAlerta(v);
         if(k==='status'&&v==='Retail'&&!S.form.col_298){const h=new Date();S.form.col_298=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;}
         S.error='';render();neFoco('.ne-chip[data-k="'+k+'"][data-v="'+v+'"]');break;}
-      case'ne-ir':{const alvo=document.getElementById('ne-t-'+el.dataset.t);if(alvo){alvo.scrollIntoView({behavior:movReduzido()?'auto':'smooth',block:'start'});const h=alvo.querySelector('.ne-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_neLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:neChave()};neSpy();}break;}
+      case'ne-ir':{const alvo=document.getElementById('ne-t-'+el.dataset.t);if(alvo){neRolarPara(alvo,'topo',!movReduzido());const h=alvo.querySelector('.ne-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_neLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:neChave()};neSpy();}break;}
       case'qf-set':{collectFormData();const k=el.dataset.k,v=el.dataset.v;S.form[k]=(S.form[k]===v&&k==='type')?'':v;if(k==='status'&&FUNIL.includes(v)&&!S.form.alert_date)S.form.alert_date=sugereAlerta(v);if(k==='status'&&v==='Carteira'&&!S.form.neg)S.form.neg=new Date().toISOString().slice(0,10);if(k==='status'&&v==='Retail'&&!S.form.col_298){const h=new Date();S.form.col_298=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;}S.error='';render();break;}
       case'qf-completo':collectFormData();S.formCompleto=true;setState({openGroups:Object.assign({},S.openGroups,{INFO:true,'Identificação':true,'Negócio':true,'Viatura':true,OBS:true})});break;
       case'neg-comentar':negComentar(el.dataset.id);break;

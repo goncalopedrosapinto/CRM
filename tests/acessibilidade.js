@@ -157,6 +157,9 @@ const PERFIL={c1:'Chefe',v1:'Vendedor',s1:'Secretário',f1:'Financeiro',a1:'Asse
       document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.value&&el.getClientRects().length)testar(el,getComputedStyle(el,'::placeholder').color,'placeholder '+(el.id||el.className));});
       return out;},(r.find(v=>v.id==='?color-contrast')||{nodes:[]}).nodes.map(n=>n.t));
     if(med.length)r.push({id:'contraste-medido',impact:'serious',help:'Contraste medido à mão (casos que o axe não decide)',nodes:med.map(m=>({t:m.t,h:m.txt+' · '+m.cls,d:{fgColor:m.fg,bgColor:m.bg,contrastRatio:m.r,fontSize:m.px+'px',fontWeight:m.w}}))});
+    // a página nunca pode ser mais alta do que o ecrã: um elemento posicionado solto (absolute/fixed sem antepassado posicionado) estica-a, e o salto para um tópico empurrava a plataforma toda para cima (erro do fundo do ecrã, 18/12/2026)
+    const esticada=await p.evaluate(()=>{const d=document.documentElement;return {sh:d.scrollHeight,ih:innerHeight,st:d.scrollTop+document.body.scrollTop};});
+    if(esticada.sh>esticada.ih+1||esticada.st>0)r.push({id:'pagina-esticada',impact:'serious',help:'A página é mais alta do que o ecrã (algo posicionado solto estica-a e o salto para um tópico empurra a plataforma toda)',nodes:[{t:'html',h:'altura da página '+esticada.sh+' px, ecrã '+esticada.ih+' px, rolada '+esticada.st+' px',d:null}]});
     const ecra=await p.evaluate(()=>S.screen+(S.gppSec?'/'+S.gppSec:''));
     res.push({perfil:PERFIL[uid],ecra:nome,real:ecra,vp:vpN,tema,v:r});
     if(CAP){await p.screenshot({path:path.join(CAP,`${vpN}-${tema}-${PERFIL[uid]}-${nome}`.replace(/[^a-z0-9\-]+/gi,'_')+'.png')});}
