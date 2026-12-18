@@ -114,7 +114,7 @@ c.setFont('Carlito-Bold', 17)
 c.drawRightString(X1 - 14, BANDA_BASE + 25, 'FICHA DE AVALIAÇÃO USADOS')
 c.setFillColor(CINZA_CLARO)
 c.setFont('Carlito', 9.5)
-c.drawRightString(X1 - 14, BANDA_BASE + 11, 'BMW Motorrad Premium Selection  ·  Usados de Seleção')
+c.drawRightString(X1 - 14, BANDA_BASE + 11, 'BMW Motorrad Premium Selection')
 c.setFillColor(black)
 
 TOPO = BANDA_BASE
@@ -208,7 +208,8 @@ c.setFillColor(black)
 c.setFont('Carlito-Bold', 7.8)
 c.drawString(X1 - 78, y - 10, 'Sim')
 c.drawString(X1 - 40, y - 10, 'Não')
-CHECK = ['Manuais', 'Livro de Revisões', 'Duplicado da chave', 'Inspeção válida', 'IUC válido', 'IVA dedutível']
+# (18/12/2026, a pedido do chefe: sem «Inspeção válida» e sem «IVA dedutível»; sem «· Usados de Seleção» no cabeçalho)
+CHECK = ['Manuais', 'Livro de Revisões', 'Duplicado da chave', 'IUC válido']
 for i, item in enumerate(CHECK):
     base = b - i * 17
     c.setFillColor(black)

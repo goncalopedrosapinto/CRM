@@ -137,8 +137,11 @@ const hoje=new Date();const hojeISO=hoje.getFullYear()+'-'+p2(hoje.getMonth()+1)
   'o painel diz o que falta no negócio (km da retoma) e nada quando o negócio está completo':/Falta no negócio: Km da retoma/.test(chefeFaltas.faltas)&&!/Cliente|Modelo|Matrícula|Valor/.test(chefeFaltas.faltas.replace(/^Falta no negócio:/,''))&&!D.faltas&&!B.faltas,
   'se a retoma passa a «Não», o botão e o painel desaparecem':!semRetoma.botao&&!semRetoma.aberto,
   'sem o SQL novo o PDF sai e o aviso diz que SQL falta':/2026-12-17_ficha_avaliacao/.test(avisoSemSql),
-  'modelo de PDF: «BMW Motorrad Premium Selection», as condições e os 30 dias':/BMW Motorrad Premium Selection/.test(tipoPDF)&&/Usados de Seleção/.test(tipoPDF)&&/Avaliação válida por 30 dias/.test(tipoPDF)&&
+  'modelo de PDF: «BMW Motorrad Premium Selection» sozinho no cabeçalho, as condições e os 30 dias':/BMW Motorrad Premium Selection/.test(tipoPDF)&&!/Usados de Seleção/.test(tipoPDF)&&/Avaliação válida por 30 dias/.test(tipoPDF)&&
     /Variação, pelo tempo, do valor de mercado/.test(tipoPDF)&&/Não conformidade verificada à data de entrega/.test(tipoPDF)&&textos['docs/ficha-avaliacao.pdf'].paginas===1&&!/BMW Premium Selection/.test(tipoPDF),
+  'check-list da ficha só com manuais, livro de revisões, duplicado da chave e IUC (sem «Inspeção válida» nem «IVA dedutível», no texto e nos campos)':
+    /Manuais/.test(tipoPDF)&&/Livro de Revisões/.test(tipoPDF)&&/Duplicado da chave/.test(tipoPDF)&&/IUC válido/.test(tipoPDF)&&!/Inspeção válida/.test(tipoPDF)&&!/IVA dedutível/.test(tipoPDF)&&
+    Object.keys(pdf).filter(k=>/^ck_/.test(k)).sort().join()==='ck_duplicado_da_chave_nao,ck_duplicado_da_chave_sim,ck_iuc_valido_nao,ck_iuc_valido_sim,ck_livro_de_revisoes_nao,ck_livro_de_revisoes_sim,ck_manuais_nao,ck_manuais_sim',
   'o acordo de venda também passou a «BMW Motorrad Premium Selection»':/Viaturas Usadas\s+·\s+BMW Motorrad Premium Selection/.test(acordoPDF)&&!/BMW Premium Selection/.test(acordoPDF)&&!/Premium Selection/.test(textos['docs/folha-negocio.pdf'].t),
   'exportação para Excel: folha «Fichas de avaliação» só com o que tem dados da ficha e rótulo do documento':exporta.ha&&/baviera_control.retoma=eq.Sim/.test(exporta.rota)&&exporta.filtro.join()==='true,false,false'&&exporta.valores.join('|')==='D|A|V|P|Q'&&exporta.rotulo==='Ficha de Avaliação',
   'chefe: vê a ficha em qualquer negócio com retoma («Sim»), não nos outros, e é o avaliador por omissão':/Ficha de Avaliação/.test(chefe35.botao)&&!chefe33.botao&&chefeAberto.aberto&&chefeAberto.v.fa_avaliador==='Chefe GPP',
