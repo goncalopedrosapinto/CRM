@@ -229,7 +229,7 @@ const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d
  T.prazos={aviso:await linha(p,'cartao_cidadao'),exportado:await linha(p,'carta_conducao'),longe:await linha(p,'pep'),contrato:await linha(p,'contrato'),resumo:await resumo(p),
    avisoCor:await p.evaluate(()=>{const e=document.querySelector('#ne-t-docs [data-docn="cartao_cidadao"] .ne-doc-av');return e?getComputedStyle(e).color:null;})};
  await p.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await p.waitForTimeout(250);
- await p.screenshot({path:path.join(__dirname,'documentos.png')});
+ await p.evaluate(()=>{document.querySelectorAll('#bm-toast').forEach(t=>t.style.display='none');});await p.screenshot({path:path.join(__dirname,'documentos.png')});
  // ---- 13. limpeza pelo chefe: o que passou o prazo e ficheiros sem registo apagam-se pela API do Storage, no máximo de hora a hora ----
  est.docs.push({id:60,negocio_id:1,tipo:'cartao_cidadao',caminho:'1/cartao_cidadao-velho.pdf',nome:'cartao-cidadao.pdf',tamanho:100000,paginas:1,criado_em:dd(-400),criado_por:'v1',exportado_em:dd(-190),expira_em:dd(-2)});
  est.obj.set('1/cartao_cidadao-velho.pdf',pequeno);est.obj.set('1/orfao-sem-registo.pdf',pequeno);est.orfaos=['1/orfao-sem-registo.pdf'];est.rpc.length=0;est.delsObj=0;
@@ -306,7 +306,7 @@ const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d
   const X=await abrir('c1',{tema,reduzir:true});await editar(X.p,1);contrastes[tema]={vazio:await contraste(X.p)};
   await enviar(X.p,'pep','novo',[ficheiro('a.txt','text/plain',Buffer.from('x'))]);contrastes[tema].erro=await contraste(X.p);
   await editar(X.p,2);contrastes[tema].retoma=await contraste(X.p);
-  if(tema==='escuro'){await editar(X.p,1);await X.p.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await X.p.waitForTimeout(250);await X.p.screenshot({path:path.join(__dirname,'documentos_escuro.png')});}
+  if(tema==='escuro'){await editar(X.p,1);await X.p.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await X.p.waitForTimeout(250);await X.p.evaluate(()=>{document.querySelectorAll('#bm-toast').forEach(t=>t.style.display='none');});await X.p.screenshot({path:path.join(__dirname,'documentos_escuro.png')});}
   await X.ctx.close();}
  // ============ telemóvel (390 px) ============
  T.movel={};
@@ -321,7 +321,7 @@ const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d
      botoes:bt.length,menor:Math.min.apply(null,bt.map(e=>Math.round(e.getBoundingClientRect().height))),hitBtn:bA?getComputedStyle(bA,'::after').height:null,hitLabel:csA?csA.height:null,carregar:!!lab,
      linhaMax:Math.round(Math.max.apply(null,linhas)),textoLongo:(()=>{const t=sec.querySelector('.ne-docs-res');return t.scrollWidth<=t.clientWidth+1;})()};});
   T.movel[quem+'-'+tema].letra=await letraMin(mp);
-  if(quem==='c1'){await mp.setViewportSize({width:390,height:1900});await mp.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await mp.waitForTimeout(300);await mp.screenshot({path:path.join(__dirname,'documentos_telemovel.png')});}
+  if(quem==='c1'){await mp.setViewportSize({width:390,height:1900});await mp.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await mp.waitForTimeout(300);await mp.evaluate(()=>{document.querySelectorAll('#bm-toast').forEach(t=>t.style.display='none');});await mp.screenshot({path:path.join(__dirname,'documentos_telemovel.png')});}
   await M.ctx.close();}
  console.log(JSON.stringify(Object.assign(T,{erros,dialogos,contrastes:Object.fromEntries(Object.entries(contrastes).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([e,L])=>[e,{n:L.length,min:Math.min.apply(null,L.map(x=>x.r)),pior:L.slice().sort((a,c)=>a.r-c.r).slice(0,3)}]))]))}),(k,v)=>k==='dados'?undefined:v,1));
  // ---------- verificações ----------
