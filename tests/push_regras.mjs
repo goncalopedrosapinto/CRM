@@ -3,6 +3,8 @@
 // Prova também: nada de nomes nem de dados de clientes no aviso, quem escreve não é avisado de si próprio, uma instrução com vários
 // negócios dá um só aviso por pessoa, ninguém é chamado quando não há alertas ligados, e as regras desligam-se.
 import {baseDeEnsaio} from './base.mjs';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 
 const {db}=await baseDeEnsaio();
 const U={chefe:'00000000-0000-0000-0000-0000000000a1',vend:'00000000-0000-0000-0000-0000000000b1',vend2:'00000000-0000-0000-0000-0000000000b2',
@@ -136,6 +138,32 @@ t('EOT: o responsável sem alertas ligados → ninguém',async()=>{const c=await
 t('EOT: alterações e registos do sistema não são indicações → ninguém',async()=>{const c=await eot('vend');return como('sql',`insert into public.eot_historico(contrato,tipo,campo,valor_antes,valor_depois) values ('${c}','alteracao','fase','a','b'),('${c}','sistema','no_mapa','t','f')`);},'ninguém');
 t('EOT: regra desligada → ninguém',async()=>{const c=await eot('vend');return como('fin',com(c),{antes:desligar('eot')});},'ninguém');
 t('EOT: o aviso não leva o texto da indicação nem o cliente',async()=>{const c=await eot('vend');const x=await caso('fin',()=>db.exec(com(c,'Segredo da proposta do Cliente EOT')));return /Segredo|Cliente|proposta/.test(JSON.stringify(x[0].corpo));},false);
+
+// ---------- quando o aviso falha, o trabalho de quem grava não pode falhar ----------
+// (1) o pedido à função de envio rebenta (pg_net em baixo): o push_send avisa e devolve nada;
+// (2) um erro dentro do próprio gatilho (aqui, a tabela de configuração desaparece): a gravação do negócio, dos documentos e da indicação passa na mesma.
+const REDE_EM_BAIXO=()=>db.exec(`create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb, timeout_milliseconds integer default 5000) returns bigint language plpgsql as $$ begin raise exception 'rede em baixo'; end $$`);
+const SEM_CONFIG=()=>db.exec('alter table public.push_config rename to push_config_x');
+t('falha do envio: com o pg_net em baixo, o push_send não rebenta e devolve nada',async()=>{await REDE_EM_BAIXO();
+  return String((await q(`select public.push_send(array['${U.vend}']::uuid[],'Bimby','x','teste') r`)).rows[0].r);},'null');
+t('falha do envio: um negócio novo grava-se na mesma (gatilho das leads)',()=>como('chefe',neg('vend','Morno'),{antes:SEM_CONFIG}),'ninguém');
+t('falha do envio: a passagem de uma lead a outro vendedor grava-se na mesma',async()=>{const id=await negId('vend','Morno');
+  return como('chefe',`update public.baviera_control set vendedor_id='${U.vend2}' where id=${id}`,{antes:SEM_CONFIG});},'ninguém');
+t('falha do envio: os documentos completos gravam-se na mesma',async()=>{const id=await negId('vend','Carteira',{fin:"'PP'"});return como('vend',entV(id,BASE),{antes:SEM_CONFIG});},'ninguém');
+t('falha do envio: a indicação da EOT grava-se na mesma',async()=>{const c=await eot('vend');return como('fin',com(c),{antes:SEM_CONFIG});},'ninguém');
+
+// a lista de documentos do SQL tem de ser a da checklist de Entregas da plataforma: se mudar numa e não na outra, o aviso à secretaria sai errado
+t('docs: a lista de documentos do SQL é a mesma da checklist da plataforma (ENT_DOCS_BASE e entDocsFor, no index.html), em todas as combinações',async()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const base=/const ENT_DOCS_BASE=(\[[^\]]*\]);/.exec(html),fn=/function entDocsFor\(r\)\{[^\n]*\}/.exec(html);
+  if(!base||!fn)return 'não encontrei ENT_DOCS_BASE/entDocsFor no index.html';
+  const js=vm.runInNewContext(`const ENT_DOCS_BASE=${base[1]};${fn[0]};entDocsFor`);
+  const dif=[];
+  for(const fin of [null,'','PP','Fint','Fext','Pronto pagamento'])for(const retoma of [null,'','Sim','Não']){
+    const sql=(await q('select public.entrega_docs_necessarios($1,$2) d',[fin,retoma])).rows[0].d;
+    const a=JSON.stringify(js({fin,retoma})),b=JSON.stringify(sql);if(a!==b)dif.push(`${fin}/${retoma}: página ${a} ≠ SQL ${b}`);}
+  return dif.join(' | ')||'iguais';},'iguais');
 
 await db.exec('begin');
 let falhas=0;const linhas=[];

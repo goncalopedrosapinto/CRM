@@ -84,7 +84,7 @@ function verificarVapid(cab,endpoint,assunto,pubEsperada){
   const r=await enviar({endpoint:ep,...d.sub},aviso,{...k,assunto:'https://exemplo.pt/'},{fetch:falso(201)});
   const H=pedido.i.headers;
   t('enviar: POST ao endereço do dispositivo com os cabeçalhos do Web Push',pedido.u===ep&&pedido.i.method==='POST'&&H['Content-Encoding']==='aes128gcm'&&H['Content-Type']==='application/octet-stream'&&H['TTL']==='86400'&&H['Urgency']==='high'&&!('Topic' in H),JSON.stringify(H).slice(0,200));
-  t('enviar: o corpo decifra-se para o aviso e a autorização VAPID é válida',decifrar(pedido.i.body,d.e,d.auth)===JSON.stringify(aviso)&&verificarVapid(H.Authorization,ep,'https://exemplo.pt/',k.publica)==='ok');
+  t('enviar: o corpo decifra-se para o aviso e a autorização VAPID é válida',(()=>{try{return decifrar(pedido.i.body,d.e,d.auth)===JSON.stringify(aviso);}catch(e){return false;}})()&&verificarVapid(H.Authorization,ep,'https://exemplo.pt/',k.publica)==='ok','o corpo não se decifrou com a chave do dispositivo');
   t('enviar: 201 = entregue',r.ok&&!r.apagar&&r.estado===201);
   for(const [estado,ok,apagar] of[[200,true,false],[202,true,false],[404,false,true],[410,false,true],[400,false,false],[401,false,false],[403,false,false],[413,false,false],[429,false,false],[500,false,false],[503,false,false]]){
     const x=await enviar({endpoint:ep,...d.sub},aviso,{...k,assunto:'https://exemplo.pt/'},{fetch:falso(estado)});
@@ -170,6 +170,12 @@ let vapidPub=mundo.vapid_publica;
     await mau('utilizadores a mais',corpoOk({user_ids:Array.from({length:201},()=>A)})),await mau('user_ids que não é lista',corpoOk({user_ids:A})),await mau('injeção no filtro',corpoOk({user_ids:[A+',id.gt.0']})),await mau('JSON inválido','{nao é json')];
   t('pedido inválido → 400 em todos os casos: '+maus.map(x=>x[0]).join(', '),maus.every(x=>x[1]),maus.filter(x=>!x[1]).map(x=>x[0]).join());
   const sem=await pedir(corpoOk({bp:undefined}));t('o texto no plural é opcional',sem.status===200);
+}
+{ // pedidos grandes
+  const grande=await pedir(corpoOk(),{cab:{'content-length':'20001'}});
+  t('pedido com mais de 20 000 bytes → 413 (depois de provar o segredo)',grande.status===413,grande.status);
+  const grandeSemSegredo=await pedir(corpoOk(),{seg:null,cab:{'content-length':'20001'}});
+  t('pedido grande sem segredo → 401 (o segredo vem primeiro)',grandeSemSegredo.status===401,grandeSemSegredo.status);
 }
 { // rotação do segredo e falhas do servidor (com um relógio que anda à vontade: a função só usa Date.now)
   const real=Date.now;let desvio=0;Date.now=()=>real()+desvio;const passar=ms=>{desvio+=ms;};

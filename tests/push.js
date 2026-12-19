@@ -8,7 +8,7 @@
 // mesmo dispositivo não herda os alertas; mensagens do service worker; e o aviso do computador das EOTs não se repete com o push ligado.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const RAIZ=path.resolve(__dirname,'..');const FILE=path.resolve(process.argv[2]||path.join(RAIZ,'index.html'));
-const PORTA=8811;
+const PORTA=+process.env.PORTA||8811;
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=u==='/'||u==='/index.html'?FILE:path.join(RAIZ,u.replace(/^\/+/,''));
   if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end('');}
   s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':(f.endsWith('.js')?'text/javascript':(f.endsWith('.json')?'application/json':(f.endsWith('.png')?'image/png':'application/octet-stream')))});s.end(fs.readFileSync(f));}).listen(PORTA);
@@ -47,7 +47,10 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
     await ctx.exposeFunction('__ev',n=>{tempo.push(n);});
     await ctx.addInitScript(([t,tm,flag])=>{try{localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);if(flag)localStorage.setItem('bm_push',flag);}catch(e){}},[jwt(quem),c.tema||'claro',c.flag||'']);
     await ctx.addInitScript(cfg=>{
-      const E=window.__push={eventos:[],sub:null,perm:cfg.permissao||'default',n:0,paginaAvisos:[]};const ev=n=>{E.eventos.push(n);try{window.__ev(n);}catch(e){}};
+      const E=window.__push={eventos:[],sub:null,perm:cfg.permissao||'default',n:0,paginaAvisos:[],toasts:[]};const ev=n=>{E.eventos.push(n);try{window.__ev(n);}catch(e){}};
+      // tudo o que passou pelo aviso no fundo do ecrã (o último texto esconde os anteriores, e um «Gravado» a piscar também conta)
+      const vigiar=()=>{new MutationObserver(()=>{const x=document.getElementById('bm-toast');if(x&&/\bshow\b/.test(x.className)){const s=(x.innerText||'').trim();if(s&&E.toasts[E.toasts.length-1]!==s)E.toasts.push(s);}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});};
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vigiar);else vigiar();
       const N=function(t,o){E.paginaAvisos.push({t,body:o&&o.body});};N.prototype.close=function(){};
       Object.defineProperty(N,'permission',{get:()=>E.perm});
       N.requestPermission=async()=>{ev('permissao');E.perm=cfg.resposta||'granted';return E.perm;};
@@ -140,13 +143,13 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
   zerar();({ctx,p}=await abrir('v1'));
   await p.click('.vnav-quemlinha [data-action="push-menu"]');await esperar(p,()=>S.pushOn);await p.waitForTimeout(300);
   T.ligaOrdem=tempo.slice();
-  T.ligaEstado={on:await p.evaluate(()=>S.pushOn),flag:await flag(p),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),toast:await toastTxt(p),sw:await regs(p),opcoes:await p.evaluate(()=>window.__push.opcoes)};
+  T.ligaEstado={on:await p.evaluate(()=>S.pushOn),flag:await flag(p),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),toast:await toastTxt(p),sw:await regs(p),opcoes:await p.evaluate(()=>window.__push.opcoes),toasts:await p.evaluate(()=>window.__push.toasts.slice())};
   T.ligaRegistar=so('push_registar')[0];T.ligaEstadoRpc=so('push_estado')[0];
   await p.screenshot({path:path.join(__dirname,'push_vendedor_ligado.png')});
   // desligar
   const epLigado=await p.evaluate(()=>window.__push.sub&&window.__push.sub.endpoint);
   tempo.length=0;await p.click('.vnav-quemlinha [data-action="push-menu"]');await esperar(p,()=>!S.pushOn);await p.waitForTimeout(300);
-  T.desliga={on:await p.evaluate(()=>S.pushOn),flag:await flag(p),sub:await p.evaluate(()=>window.__push.sub),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),toast:await toastTxt(p),remover:so('push_remover').map(c=>c.corpo),ep:epLigado,ordem:tempo.slice()};
+  T.desliga={on:await p.evaluate(()=>S.pushOn),flag:await flag(p),sub:await p.evaluate(()=>window.__push.sub),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),toast:await toastTxt(p),remover:so('push_remover').map(c=>c.corpo),ep:epLigado,ordem:tempo.slice(),toasts:await p.evaluate(()=>window.__push.toasts.slice())};
   await ctx.close();
 
   // duplo toque: só uma ligação
@@ -202,7 +205,7 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
   // ---------------- ao arrancar ----------------
   zerar();({ctx,p}=await abrir('v1',{permissao:'granted',flag:'v1'}));
   await esperar(p,()=>S.pushOn);await p.waitForTimeout(300);
-  T.arranque={on:await p.evaluate(()=>S.pushOn),rpc:chamadas.map(c=>c.rpc),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),sw:await regs(p),eventos:await eventos(p),toast:await toastTxt(p),eot:await p.evaluate(()=>S.pushEot)};
+  T.arranque={on:await p.evaluate(()=>S.pushOn),rpc:chamadas.map(c=>c.rpc),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]'),sw:await regs(p),eventos:await eventos(p),toast:await toastTxt(p),eot:await p.evaluate(()=>S.pushEot),toasts:await p.evaluate(()=>window.__push.toasts.slice())};
   await ctx.close();
   zerar();({ctx,p}=await abrir('v1',{permissao:'default',flag:'v1'}));
   T.arranqueSemPermissao={on:await p.evaluate(()=>S.pushOn),rpc:chamadas.length,eventos:await eventos(p),sw:await regs(p),botao:await botao(p,'.vnav-quemlinha [data-action="push-menu"]')};
@@ -230,7 +233,7 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
   await esperar(p,()=>S.pushOn);await p.waitForTimeout(200);
   const epAntes=await p.evaluate(()=>window.__push.sub.endpoint);tempo.length=0;chamadas.length=0;
   await p.evaluate(()=>{(document.querySelector('.vnav-fbs [data-action="logout"]')||{click(){}}).click();});await esperar(p,()=>S.screen==='login');await p.waitForTimeout(400);
-  T.sair={ecra:await p.evaluate(()=>S.screen),on:await p.evaluate(()=>S.pushOn),flag:await flag(p),sub:await p.evaluate(()=>window.__push.sub),remover:so('push_remover').map(c=>({ep:c.corpo.p_endpoint,quem:quemE(c.auth)})),epAntes,ordem:tempo.slice()};
+  T.sair={ecra:await p.evaluate(()=>S.screen),on:await p.evaluate(()=>S.pushOn),flag:await flag(p),sub:await p.evaluate(()=>window.__push.sub),remover:so('push_remover').map(c=>({ep:c.corpo.p_endpoint,quem:quemE(c.auth)})),epAntes,ordem:tempo.slice(),toasts:await p.evaluate(()=>window.__push.toasts.slice())};
   // a mesma pessoa volta a entrar: os alertas voltam sozinhos
   tempo.length=0;chamadas.length=0;await p.evaluate(()=>{S.screen='login';render();});await p.fill('#f-email','v1@teste.pt');await p.fill('#f-pw','segredo123');await p.click('[data-action="login"]');
   await esperar(p,()=>S.pushOn);await p.waitForTimeout(300);
@@ -273,8 +276,11 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
     window.notifLista=orig;return window.__push.paginaAvisos.length;});
   zerar();({ctx,p}=await abrir('c1',{permissao:'granted',flag:'c1'}));await esperar(p,()=>S.pushOn);
   T.eotComPush=await avisoEot(p);
-  await p.evaluate(()=>{S.pushEot=false;});T.eotRegraOff=await avisoEot(p);
   await p.evaluate(()=>{S.pushOn=false;S.pushEot=true;});T.eotSemPush=await avisoEot(p);
+  await ctx.close();
+  // a regra das EOTs desligada no servidor (push_estado devolve eot:false): a página fica a sabê-lo sozinha e mantém o seu aviso
+  zerar();est.eot=false;({ctx,p}=await abrir('c1',{permissao:'granted',flag:'c1'}));await esperar(p,()=>S.pushOn);
+  T.eotRegraOff={pushEot:await p.evaluate(()=>S.pushEot),aviso:await avisoEot(p)};
   await ctx.close();
 
   // ---------------- escuro e telemóvel ----------------
@@ -323,6 +329,7 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
     'ligar: pede a subscrição só com avisos visíveis e com a chave pública do servidor (a mesma, byte a byte)':K.opcoes&&K.opcoes.userVisibleOnly===true&&K.opcoes.chave===CHAVE,
     'ligar: regista no servidor o endereço, as duas chaves do dispositivo e o navegador, com a sessão de quem ligou':!!T.ligaRegistar&&/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/teste-1$/.test(T.ligaRegistar.corpo.p_endpoint)&&T.ligaRegistar.corpo.p_p256dh.length===87&&T.ligaRegistar.corpo.p_auth.length===22&&/Chrome|Mozilla/.test(T.ligaRegistar.corpo.p_agente)&&quemE(T.ligaRegistar.auth)==='v1'&&Object.keys(T.ligaRegistar.corpo).sort().join()==='p_agente,p_auth,p_endpoint,p_p256dh',
     'ligar: o service worker registado é o sw.js, com o escopo na raiz, e a página não teve erros de CSP':K.sw.length===1&&/\/sw\.js$/.test(K.sw[0].sw)&&K.sw[0].escopo===`http://localhost:${PORTA}/`&&erros.length===0,
+    'nenhum «Gravado» a piscar: ligar, desligar, arrancar e sair só mostram os avisos próprios (os pedidos dos alertas não dão o aviso de gravação)':[K.toasts,T.desliga.toasts,T.arranque.toasts,T.sair.toasts].every(l=>Array.isArray(l)&&!l.some(x=>/Gravado/.test(x)))&&K.toasts.length===1&&T.desliga.toasts.length===2&&T.arranque.toasts.length===0,
     'ligar duas vezes seguidas: só uma ligação (uma autorização, um registo)':T.duplo.registar===1&&T.duplo.estado===1&&T.duplo.subscribe===1&&T.duplo.permissao===1,
     'autorização recusada: avisa que o navegador bloqueou, não fala com o servidor e o botão passa a «Alertas bloqueados»':!!T.recusa.toast&&T.recusa.toast.role==='alert'&&/bloqueou/.test(T.recusa.toast.txt)&&T.recusa.on===false&&!T.recusa.flag&&T.recusa.rpc===0&&T.recusa.botao.aria==='Alertas bloqueados'&&T.recusa.sw.length===0,
     'autorização ignorada (pergunta fechada): avisa, não liga e o botão continua «Ligar alertas»':!!T.ignorada.toast&&/não deu autorização/.test(T.ignorada.toast.txt)&&T.ignorada.on===false&&T.ignorada.rpc===0&&T.ignorada.botao.aria==='Ligar alertas',
@@ -353,7 +360,7 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
     'mensagens sem ninguém com sessão iniciada não fazem nada':T.msgSemSessao.leituras===0&&T.msgSemSessao.rpc===0,
     // EOTs
     'EOTs: com o push ligado (e a regra das EOTs ligada) a página não repete o aviso do computador':T.eotComPush===0,
-    'EOTs: se a regra das EOTs do push estiver desligada, o aviso do computador da página mantém-se':T.eotRegraOff===1,
+    'EOTs: se a regra das EOTs do push estiver desligada no servidor, a página fica a sabê-lo (S.pushEot falso) e o aviso do computador mantém-se':T.eotRegraOff.pushEot===false&&T.eotRegraOff.aviso===1,
     'EOTs: sem push neste dispositivo, o aviso do computador da página mantém-se':T.eotSemPush===1,
     // aspeto
     'escuro: o botão ligado é verde claro e o do menu da conta e da folha também ficam verdes':T.escuroOn.on&&T.escuroOn.cor==='rgb(74, 222, 128)'&&T.menuLigado.on&&T.menuLigado.txt==='Alertas ligados'&&T.menuCor==='rgb(74, 222, 128)'&&T.sheetLigado.on&&/Alertas ligados/.test(T.sheetLigado.txt)&&T.sheetCor==='rgb(74, 222, 128)',

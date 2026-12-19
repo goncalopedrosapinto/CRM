@@ -6,7 +6,7 @@
 //     protocolo do DevTools e confere as notificações que o navegador realmente criou.
 const fs=require('fs');const path=require('path');const http=require('http');const vm=require('vm');const zlib=require('zlib');
 const RAIZ=path.resolve(__dirname,'..');
-const SRC=fs.readFileSync(path.join(RAIZ,'sw.js'),'utf8');
+const SRC=fs.readFileSync(process.env.SW_FILE?path.resolve(process.env.SW_FILE):path.join(RAIZ,'sw.js'),'utf8');   // SW_FILE: uma cópia sabotada, para provar que o teste a apanha
 const R=[];const t=(d,ok,extra)=>R.push([d,!!ok,ok?'':String(extra==null?'':extra)]);
 const ESCOPO='https://exemplo.github.io/CRM/';
 

@@ -255,7 +255,7 @@ create trigger push_lead_passadas_trg after update on public.baviera_control
   referencing old table as antigas new table as novas for each statement execute function public.push_lead_passadas();
 
 -- 9c) documentos da entrega completos: os mesmos da lista de Entregas da plataforma (ENT_DOCS_BASE e entDocsFor, no index.html;
---     o teste «push» compara as duas listas). Só avisa na passagem de incompleto a completo.
+--     o teste «pushregras» compara as duas listas). Só avisa na passagem de incompleto a completo.
 create or replace function public.entrega_docs_necessarios(p_fin text, p_retoma text) returns text[]
 language sql immutable as $$
   select array['CC / NIF', 'Comprovativo de morada', 'Carta de condução', 'Proposta / contrato assinado']
