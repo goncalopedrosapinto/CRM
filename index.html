@@ -9050,6 +9050,13 @@ function eotModalHTML(){
   </div>
   ${S.eotImgVer?`<div class="eot-lb${S.eotImgZoom?' zoom':''}" data-action="eot-img-fechar" role="dialog" aria-label="Imagem"><img data-eot-img="${esc(S.eotImgVer)}" ${_eotImgUrl.get(S.eotImgVer)?`src="${esc(_eotImgUrl.get(S.eotImgVer))}"`:''} alt="Imagem da indicação" data-action="eot-img-zoom" title="${S.eotImgZoom?'Ajustar ao ecrã':'Ver em tamanho real'}"><button type="button" class="eot-lb-x" data-action="eot-img-fechar" aria-label="Fechar">${ico('x')}</button><div class="eot-lb-dica">${S.eotImgZoom?'Tamanho real · clica na imagem para ajustar ao ecrã':'Clica na imagem para ver em tamanho real'} · Esc fecha</div></div>`:''}`;
 }
+// rola só o corpo da janela (.eotm-body): o scrollIntoView também roda a página de trás quando esta tem qualquer excesso (o cabeçalho subia e ficava um vazio por baixo)
+function eoRolarPara(alvo,suave){
+  const sc=document.querySelector('.eotm-body');if(!sc||!alvo)return;
+  const a=alvo.getBoundingClientRect(),c=sc.getBoundingClientRect();
+  const margem=parseFloat(getComputedStyle(alvo).scrollMarginTop)||0;
+  const y=Math.max(0,Math.min(sc.scrollTop+(a.top-c.top)-margem,sc.scrollHeight-sc.clientHeight));
+  if(suave&&sc.scrollTo)sc.scrollTo({top:y,behavior:'smooth'});else sc.scrollTop=y;}
 function eotGuardarN(){const b=document.getElementById('eotm-guardar');if(b){const n=Object.keys(eotPatch()).length;b.textContent='Guardar'+(n?` (${n})`:'');}}
 function eotModalInput(el){const k=el.dataset.eotm;S.eotEd=Object.assign({},S.eotEd||{},{[k]:el.value});eotGuardarN();}
 // fase e temperatura são botões: muda no sítio (sem redesenhar, o texto por guardar e a posição na janela ficam como estão). Voltar a tocar na temperatura tira-a.
@@ -14160,7 +14167,7 @@ function bindEvents(){
       case'eotm-guardar':eotModalGuardar();break;
       case'eotm-comentar':eotComentar();break;
       case'eo-set':eoEscolher(el.dataset.k,el.dataset.v);break;
-      case'eo-ir':{const alvo=document.getElementById('eo-t-'+el.dataset.t);if(alvo){alvo.scrollIntoView({behavior:movReduzido()?'auto':'smooth',block:'start'});const h=alvo.querySelector('.eo-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_eoLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:String(S.eotAberto)};eoSpy();}break;}
+      case'eo-ir':{const alvo=document.getElementById('eo-t-'+el.dataset.t);if(alvo){eoRolarPara(alvo,!movReduzido());const h=alvo.querySelector('.eo-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_eoLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:String(S.eotAberto)};eoSpy();}break;}
       case'eot-img-tirar':eotImgTirar(el.dataset.id);break;
       case'eot-img-ver':setState({eotImgVer:el.dataset.p,eotImgZoom:false});break;
       case'neg-img-ver':{const nc=document.getElementById('neg-com');if(nc)S.negCom=nc.value;setState({negImgVer:el.dataset.p,negImgZoom:false});break;}
