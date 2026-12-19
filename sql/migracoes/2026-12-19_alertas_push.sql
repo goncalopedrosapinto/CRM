@@ -19,10 +19,15 @@
 
 begin;
 
--- 0) pg_net: deixa a base chamar a função de envio sem esperar pela resposta (no Supabase não vem instalado por omissão)
+-- 0) pg_net: deixa a base chamar a função de envio sem esperar pela resposta (no Supabase não vem instalado por omissão).
+--    Fica no schema «extensions», como as outras extensões do projeto e como o Supabase recomenda (as funções ficam em net.*).
 do $$ begin
   if to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
-    create extension if not exists pg_net;
+    if exists (select 1 from pg_namespace where nspname = 'extensions') then
+      create extension if not exists pg_net with schema extensions;
+    else
+      create extension if not exists pg_net;
+    end if;
   end if;
 end $$;
 
