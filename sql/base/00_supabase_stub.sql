@@ -25,3 +25,17 @@ grant select, insert, update, delete on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
 create or replace function storage.foldername(name text) returns text[] language sql immutable as
 $$ select (string_to_array(name, '/'))[1:greatest(array_length(string_to_array(name, '/'), 1) - 1, 0)] $$;
+-- Vault (segredos) e pg_net (pedidos HTTP da base): só o que os alertas push usam.
+-- O Vault guarda o texto tal como entra (no Supabase está cifrado); o pg_net apenas regista o pedido em net._chamadas,
+-- para os testes verem o que a base mandaria à função de envio (nunca sai da base de ensaio).
+create schema if not exists vault;
+create table if not exists vault.secrets(id uuid primary key default gen_random_uuid(), name text unique, description text default '',
+  secret text not null, created_at timestamptz default now(), updated_at timestamptz default now());
+create or replace view vault.decrypted_secrets as select id, name, description, secret, secret as decrypted_secret, created_at, updated_at from vault.secrets;
+create or replace function vault.create_secret(new_secret text, new_name text default null, new_description text default '', new_key_id uuid default null)
+returns uuid language sql as $$ insert into vault.secrets(secret, name, description) values (new_secret, new_name, coalesce(new_description,'')) returning id $$;
+create schema if not exists net;
+create table if not exists net._chamadas(id bigint generated always as identity primary key, url text, headers jsonb, body jsonb, criado_em timestamptz default now());
+create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds integer default 5000)
+returns bigint language plpgsql as $$ declare v bigint; begin insert into net._chamadas(url, headers, body) values (url, headers, body) returning id into v; return v; end $$;

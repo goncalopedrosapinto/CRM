@@ -82,3 +82,11 @@ tests/eot_topicos_escuro.png
 tests/eot_topicos_financeiro.png
 tests/eot_topicos_movel.png
 tests/eot_topicos_vendedor.png
+tests/push_vendedor_desligado.png
+tests/push_vendedor_ligado.png
+tests/push_vendedor_escuro.png
+tests/push_chefe_desktop.png
+tests/push_chefe_movel.png
+tests/push_menu_conta.png
+tests/push_menu_conta_ligado.png
+tests/push_ios_aviso.png

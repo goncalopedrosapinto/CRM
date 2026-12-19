@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-18-e">
+<meta name="app-version" content="2026-12-19-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1915,6 +1915,7 @@ a{color:var(--blue)}
 .conta-quem b{font-size:14px;color:var(--text)}.conta-quem span{font-size:12px;color:var(--text3)}
 .conta-it{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--text);text-align:left}
 .conta-it:hover{background:var(--surface2)}
+.conta-it.on .ic{color:var(--green)}
 .conta-it .ic{color:var(--text2)}
 .conta-sair{color:var(--red)}.conta-sair .ic{color:var(--red)}
 @media(max-width:700px){.conta-nm,.conta-btn>.ic{display:none}.conta-btn{padding:0 4px;border:0;background:none}}
@@ -1929,6 +1930,7 @@ a{color:var(--blue)}
 .cf-bd{position:fixed;inset:0;z-index:500;background:rgba(11,18,32,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .cf-box{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r2);box-shadow:0 16px 48px rgba(15,23,42,.3);padding:18px;max-width:440px;width:100%}
 .cf-msg{font-size:14px;line-height:1.5;margin-bottom:16px}.cf-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.push-tx{margin:6px 0 0}.push-passos{margin:10px 0 0;padding-left:20px}.push-passos li{margin:4px 0}
 .cf-opcoes{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .cf-op{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:11px 14px;border:1.5px solid var(--border2);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}
 .cf-op span{color:var(--text3);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2015,6 +2017,7 @@ a{color:var(--blue)}
   .gpp-sheet-ic{display:flex;align-items:center;justify-content:center;color:var(--text2)}
   .gpp-sheet-item.active .gpp-sheet-ic{color:var(--orange)}
   .gpp-sheet-ic .ic{width:22px;height:22px}
+  .gpp-sheet-item.on .gpp-sheet-ic{color:var(--green)}
   .gpp-sheet-lb{font-size:11px}
   .gpp-sheet-search .gpp-search-inp{background-color:var(--surface2)!important;border-color:var(--border2)!important;color:var(--text)!important}
   .gpp-sheet-search .gpp-search-inp::placeholder{color:var(--text3)}
@@ -2039,6 +2042,7 @@ a{color:var(--blue)}
 .ht-n.red{background:var(--red-bg);color:var(--red)}.ht-atr{color:var(--red)}
 .vnav-n{color:#94A3B8;opacity:1}
 .vnav-foot{flex-direction:column;align-items:stretch;gap:10px;border-top-color:rgba(255,255,255,.07)}
+.vnav-quemlinha{display:flex;align-items:center;gap:6px;min-width:0}.vnav-quemlinha .vnav-quem{flex:1}
 .vnav-quem{display:flex;align-items:center;gap:10px;color:#E2E8F0;font-size:13px;font-weight:600;min-width:0}
 .vnav-quem span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vnav-quem .conta-av{background:rgba(255,255,255,.1)}
@@ -2046,6 +2050,7 @@ a{color:var(--blue)}
 .vnav-fb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;flex:0 0 44px;color:#CBD5E1}
 .vnav-fb[data-action="logout"]{flex:1}
 .vnav-fb .ic{width:18px;height:18px}
+.vnav-fb.on{color:#4ADE80}
 @media(max-width:700px){
   .vbn{background:var(--surface);border-top:1px solid var(--border);box-shadow:none;padding:4px 4px calc(var(--safe-b) + 4px)}
   .vbn-i{min-height:52px;justify-content:center;font-size:11px;color:var(--text3)}
@@ -2848,6 +2853,7 @@ const I={
 // ===== Redesign 2026: ícones (estilo Lucide, traço 1.8) =====
 const ICO={
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  bellOff:'<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
   inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
@@ -2937,6 +2943,7 @@ function contaHTML(extra){
     ${ab?`<div class="conta-bd" data-action="conta-fechar"></div><div class="conta-menu" role="menu">
       <div class="conta-quem"><b>${esc(me.nome||'')}</b><span>${esc(({admin:'Chefe de Vendas',vendedor:'Vendedor',secretario:'Secretaria comercial',assessor:'Assessor de serviço',financeiro:'Financeiro'}[me.role]||'')+(me.role!=='financeiro'&&me.financeiro===true?' · Financeiro':''))}</span></div>
       ${extra||''}
+      ${pushItemHTML('menu')}
       <button class="conta-it" role="menuitem" data-action="tema-toggle">${ico(esc_?'sun':'moon')}<span>${esc_?'Tema claro':'Tema escuro'}</span></button>
       <button class="conta-it" role="menuitem" data-action="go-password">${ico('key')}<span>Alterar password</span></button>
       <button class="conta-it conta-sair" role="menuitem" data-action="logout">${ico('logout')}<span>Sair</span></button>
@@ -2984,8 +2991,140 @@ function ymCurto(ym){const m=String(ym||'').match(/^(\d{4})[\/-](\d{2})/);return
 const ALERTA_TAG={mat:['Matrícula','al'],cart:['Encomenda','mn'],cme:['CME','av'],biz:['Bizagi','md'],entrega_risco:['Atraso','al'],sem_chassis:['Chassis','av'],atrasadas:['Atraso','al'],sem_pvp:['PVP','av'],eot:['EOT','neu'],notif:['Notificação','al'],ent:['Entrega','mn'],recont:['Re-contactar','av'],decl_circ:['Declaração','al'],aniv:['Aniversário','ok']};
 function alertaTag(id){const t=ALERTA_TAG[id]||(String(id).startsWith('funil_')?['Funil','av']:['Aviso','neu']);return`<span class="atag atag-${t[1]}">${t[0]}</span>`;}
 function vazioHTML(icn,tit,sub){return`<div class="bm-vazio">${ico(icn||'inboxEmpty')}<b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div>`;}
+// ===== Alertas push: avisos no telemóvel e no computador sem a plataforma aberta =====
+// O service worker (sw.js) mostra os avisos; a função «push» do Supabase envia-os (README, «Alertas push»).
+// Cada pessoa liga os alertas em cada dispositivo. «bm_push» guarda quem os ligou neste dispositivo, para voltarem sozinhos ao entrar.
+const PUSH_PERFIS=['admin','vendedor','secretario','assessor','financeiro'];
+function pushElegivel(){return!!(S.me&&PUSH_PERFIS.includes(S.me.role));}
+function pushIOS(){const u=navigator.userAgent||'';return/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function pushInstalada(){try{return!!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);}catch(e){return false;}}
+function pushSuportado(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;}
+function pushFlag(){try{return localStorage.getItem('bm_push')||'';}catch(e){return'';}}
+function pushFlagPor(v){try{if(v)localStorage.setItem('bm_push',v);else localStorage.removeItem('bm_push');}catch(e){}}
+// o que o menu mostra: '' (nada), 'ios' (falta instalar a app), 'bloqueado', 'ligar' ou 'ligado'
+function pushModo(){
+  if(!pushElegivel())return'';
+  if(pushIOS()&&!pushInstalada())return'ios';
+  if(!pushSuportado())return'';
+  if(Notification.permission==='denied')return'bloqueado';
+  return S.pushOn?'ligado':'ligar';
+}
+function pushItemHTML(tipo){
+  const m=pushModo();if(!m)return'';
+  const lb=m==='ligado'?'Alertas ligados':m==='bloqueado'?'Alertas bloqueados':'Ligar alertas',on=m==='ligado',ic=ico(m==='bloqueado'?'bellOff':'bell');
+  if(tipo==='menu')return`<button class="conta-it${on?' on':''}" role="menuitem" data-action="push-menu">${ic}<span>${lb}</span></button>`;
+  if(tipo==='sheet')return`<button class="gpp-sheet-item${on?' on':''}" data-action="push-menu"><span class="gpp-sheet-ic">${ic}</span><span class="gpp-sheet-lb">${lb}</span></button>`;
+  return`<button class="vnav-fb${on?' on':''}" data-action="push-menu" title="${lb}" aria-label="${lb}">${ic}</button>`;
+}
+function pushB64(s){const t=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(t+'='.repeat((4-t.length%4)%4));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function pushB64u(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+// a subscrição foi pedida com outra chave do serviço (só acontece se as chaves forem trocadas): tem de ser refeita
+function pushChaveMudou(sub,chave){try{const k=sub.options&&sub.options.applicationServerKey;return!!k&&pushB64u(k)!==chave;}catch(e){return false;}}
+function pushEspera(p,ms,msg){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(msg)),ms);})]).finally(()=>clearTimeout(t));}
+async function pushRegisto(){
+  await navigator.serviceWorker.register('sw.js');
+  return pushEspera(navigator.serviceWorker.ready,15000,'O serviço de alertas não arrancou neste navegador.');
+}
+async function pushEstadoServidor(){
+  const r=await supabaseApi('POST','/rpc/push_estado',{});
+  S.pushEot=!!(r&&r.eot);
+  return r&&r.chave?String(r.chave):'';
+}
+async function pushSubscrever(reg,chave){
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&pushChaveMudou(sub,chave)){try{await sub.unsubscribe();}catch(e){}sub=null;}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(chave)});
+  return sub;
+}
+async function pushRegistarServidor(sub){
+  const j=sub.toJSON?sub.toJSON():{},k=j.keys||{};
+  await supabaseApi('POST','/rpc/push_registar',{p_endpoint:sub.endpoint,p_p256dh:k.p256dh,p_auth:k.auth,p_agente:String(navigator.userAgent||'').slice(0,300)});
+}
+function pushRender(){if(!S.screen||S.screen==='loading')return;if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}
+// pequena janela com explicações (não usa a pergunta «#cf-msg» da plataforma: aqui não há nada a confirmar)
+function pushAviso(titulo,texto,passos){
+  const velho=document.getElementById('push-bd');if(velho)velho.remove();
+  const antes=document.activeElement,bd=document.createElement('div');bd.id='push-bd';bd.className='cf-bd';
+  bd.innerHTML='<div class="cf-box" role="dialog" aria-modal="true" aria-labelledby="push-tit"><div class="cf-msg"><b id="push-tit">'+esc(titulo)+'</b><p class="push-tx">'+esc(texto)+'</p>'+(passos&&passos.length?'<ol class="push-passos">'+passos.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+'</div><div class="cf-btns"><button type="button" class="btn btn-orange btn-sm" id="push-ok">Percebi</button></div></div>';
+  const fim=()=>{document.removeEventListener('keydown',tecla,true);bd.remove();try{if(antes&&antes.isConnected)antes.focus();}catch(e){}};
+  const tecla=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fim();}else if(e.key==='Tab'){e.preventDefault();bd.querySelector('#push-ok').focus();}};
+  bd.addEventListener('click',e=>{if(e.target===bd)fim();});
+  document.body.appendChild(bd);bd.querySelector('#push-ok').onclick=fim;document.addEventListener('keydown',tecla,true);bd.querySelector('#push-ok').focus();
+}
+function pushMenu(){
+  const m=pushModo();render();   // fecha o menu da conta
+  if(m==='ligar')return pushLigar();
+  if(m==='ligado')return pushDesligar();
+  if(m==='ios')return pushAviso('Alertas no iPhone e no iPad','No iPhone e no iPad (iOS 16.4 ou mais recente) os alertas só funcionam com a plataforma instalada no ecrã principal.',['No Safari, toca em Partilhar (o quadrado com a seta).','Escolhe «Adicionar ao ecrã principal».','Abre a Bimby Motorrad pelo ícone novo e toca em «Ligar alertas» no menu da conta.']);
+  if(m==='bloqueado')return pushAviso('Alertas bloqueados','Este navegador tem as notificações da Bimby Motorrad bloqueadas.',['No computador: toca no cadeado junto ao endereço e muda «Notificações» para «Permitir».','No iPhone ou iPad: Definições › Notificações › Bimby Motorrad.','Volta aqui e toca em «Ligar alertas».']);
+}
+async function pushLigar(){
+  if(S._pushOcup)return;S._pushOcup=true;
+  try{
+    // o pedido de autorização tem de vir primeiro, logo a seguir ao toque (o Safari não o aceita depois de esperas)
+    let perm=Notification.permission;
+    if(perm==='default')perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast(perm==='denied'?'O navegador bloqueou as notificações. Ativa-as nas definições do site e tenta outra vez.':'Os alertas não ficaram ligados: o navegador não deu autorização.','erro');return;}
+    const chave=await pushEstadoServidor();
+    if(!chave){toast('Os alertas ainda não estão preparados no servidor. Fala com o chefe de vendas.','erro');return;}
+    const reg=await pushRegisto();
+    const sub=await pushSubscrever(reg,chave);
+    await pushRegistarServidor(sub);
+    pushFlagPor(S.me.id);S.pushOn=true;
+    toast('Alertas ligados neste dispositivo');
+  }catch(e){S.pushOn=false;toast('Não consegui ligar os alertas: '+erroTexto(e),'erro');}
+  finally{S._pushOcup=false;pushRender();}
+}
+async function pushDesligar(){
+  if(S._pushOcup)return;S._pushOcup=true;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();
+    const sub=reg?await reg.pushManager.getSubscription():null;
+    if(sub){
+      try{await supabaseApi('POST','/rpc/push_remover',{p_endpoint:sub.endpoint});}catch(e){/* se não chegar ao servidor, ele limpa-o sozinho quando o serviço de push o recusar */}
+      await sub.unsubscribe();
+    }
+    if(pushFlag()===S.me.id)pushFlagPor('');
+    S.pushOn=false;
+    toast('Alertas desligados neste dispositivo');
+  }catch(e){toast('Não consegui desligar os alertas: '+erroTexto(e),'erro');}
+  finally{S._pushOcup=false;pushRender();}
+}
+// ao arrancar: se esta pessoa tinha os alertas ligados neste dispositivo, confirma a subscrição e volta a registá-la no servidor
+async function pushSincronizar(){
+  const antes=!!S.pushOn;
+  try{
+    S.pushOn=false;
+    if(!pushElegivel()||!pushSuportado()||(pushIOS()&&!pushInstalada()))return;
+    const flag=pushFlag();
+    if(flag&&flag!==S.me.id){   // alertas ligados por outra pessoa neste dispositivo: não continuam a avisar esta
+      const r0=await navigator.serviceWorker.getRegistration(),s0=r0?await r0.pushManager.getSubscription():null;
+      if(s0)await s0.unsubscribe();
+      pushFlagPor('');return;}
+    if(flag!==S.me.id||Notification.permission!=='granted')return;
+    const chave=await pushEstadoServidor();if(!chave)return;
+    const reg=await pushRegisto();
+    await pushRegistarServidor(await pushSubscrever(reg,chave));
+    S.pushOn=true;
+  }catch(e){S.pushOn=false;}
+  finally{if(!!S.pushOn!==antes)pushRender();}
+}
+// «Sair» desliga os alertas deste dispositivo (voltam sozinhos ao entrar outra vez)
+function pushSaiu(){
+  const tok=S.token,cfg=S.config,eu=S.me&&S.me.id;
+  S.pushOn=false;
+  if(!tok||!eu||!pushSuportado()||pushFlag()!==eu)return;
+  navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.pushManager.getSubscription()).then(sub=>{
+    if(!sub)return;
+    try{fetch(`${cfg.url}/rest/v1/rpc/push_remover`,{method:'POST',headers:{'apikey':cfg.key,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({p_endpoint:sub.endpoint})}).catch(()=>{});}catch(e){}
+    return sub.unsubscribe();
+  }).catch(()=>{});
+}
+// o service worker pede à página: «tocaram num aviso» (atualiza os dados) ou «a subscrição mudou» (volta a registá-la)
+if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
+  if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-18-e';
+const APP_VERSION='2026-12-19-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3241,7 +3380,7 @@ window.addEventListener('unhandledrejection',function(ev){const r=ev&&ev.reason;
 document.addEventListener('securitypolicyviolation',function(ev){erroRegistar('csp','Bloqueado pela política de segurança: '+(ev.violatedDirective||'')+' '+(function(u){try{return new URL(u).origin}catch(e){return String(u||'').slice(0,40)}})(ev.blockedURI),'',(ev.sourceFile||'').split('?')[0]);});
 async function supabaseApi0(m,path,body,_retry){const h={'apikey':S.config.key,'Authorization':`Bearer ${S.token}`,'Content-Type':'application/json'};if(m==='POST'||m==='PATCH')h['Prefer']='return=representation';const o={method:m,headers:h};if(body)o.body=JSON.stringify(body);let r;try{r=await fetchT(`${S.config.url}/rest/v1${path}`,o,m==='GET'?20000:45000);}catch(e){if(m==='GET'&&!o._rep){o._rep=1;r=await fetchT(`${S.config.url}/rest/v1${path}`,o,25000).catch(()=>{throw new Error('Failed to fetch: o servidor demorou demasiado a responder')});}else throw new Error(e&&e.name==='AbortError'?'Failed to fetch: o servidor demorou demasiado a responder':String(e&&e.message||e));}if(r.status===401&&!_retry){const nt=await refreshSession();if(nt){S.token=nt;return supabaseApi(m,path,body,true)}}if(!r.ok){const e=await r.text();throw new Error(e)}const t=await r.text();if(m!=='GET'&&!_retry_silencio(path))toastGravado(m);return t?JSON.parse(t):null}
 // sem o aviso «Gravado»: leituras feitas por RPC (POST) e gravações com estado próprio no ecrã
-function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_)/.test(String(p||''));}
+function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_|rpc\/push_)/.test(String(p||''));}
 let _tgT=null;function toastGravado(m){clearTimeout(_tgT);_tgT=setTimeout(()=>{try{toast(m==='DELETE'?'Apagado':'Gravado')}catch(e){}},250);}
 const LINHA_LABELS={motorrad:'Motorrad',auto:'Equipa Teste'};
 const LINHA_ICONS={motorrad:'\u{1F3CD}',auto:'\u{1F697}'};
@@ -7257,7 +7396,7 @@ function notifAnunciar(){
   if(!novos.length)return;
   const x0=novos[0];
   if(document.visibilityState==='visible')toast(`🔔 ${x0.ultimo.autor_nome||'Nova indicação'} · EOT ${x0.contrato}${novos.length>1?` (+${novos.length-1})`:''}`);
-  else if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+  else if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&!(S.pushOn&&S.pushEot)){
     novos.slice(0,3).forEach(x=>{try{const e=x.eot||{};const n=new Notification(`EOT ${x.contrato}${e.cliente?' · '+e.cliente:''}`,{body:`${x.ultimo.autor_nome||''}: ${String(x.ultimo.texto||'📎 imagem').slice(0,140)}`,tag:'eot-'+x.contrato,icon:'icon-192.png'});
       n.onclick=()=>{try{window.focus();}catch(_){}notifAbrir(x.contrato);n.close();};}catch(_){}});}
 }
@@ -7509,7 +7648,7 @@ function vSidebarHTML(A){
     ${isAdmin()?renderViewSelector():''}
     ${nav}
     <div class="vnav-foot">
-      <div class="vnav-quem"><span class="conta-av">${esc(iniciais((S.me&&S.me.nome)||''))}</span><span>${esc((S.me&&S.me.nome)||'')}</span></div>
+      <div class="vnav-quemlinha"><div class="vnav-quem"><span class="conta-av">${esc(iniciais((S.me&&S.me.nome)||''))}</span><span>${esc((S.me&&S.me.nome)||'')}</span></div>${pushItemHTML('fb')}</div>
       <div class="vnav-fbs">
       <button class="vnav-fb" data-action="tema-toggle" title="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}" aria-label="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}">${ico(temaAtual()==='escuro'?'sun':'moon')}</button>
       <button class="vnav-fb" data-action="go-password" title="Alterar password" aria-label="Alterar password">${ico('key')}</button>
@@ -12369,6 +12508,7 @@ function renderDashboard(){
         })():`${NAV_GRUPOS.map(([titulo,ids])=>`<div class="gpp-sheet-grupo">${titulo}</div><div class="gpp-sheet-grid">${ids.map(id=>{const G=GRUPOS_SEC[id];const t=G?[id,G.ic,G.lb]:TOPICOS.find(x=>x[0]===id);if(!t)return'';return`<button class="gpp-sheet-item ${(G?grupoDe(sec)===id:sec===id)?'active':''}" data-action="gpp-sec" data-s="${id}"><span class="gpp-sheet-ic">${icE(t[1])}</span><span class="gpp-sheet-lb">${t[2]}</span>${badgeDe(id)}</button>`;}).join('')}</div>`).join('')}
         <div class="gpp-sheet-grupo">Conta</div>
         <div class="gpp-sheet-grid">
+          ${pushItemHTML('sheet')}
           <button class="gpp-sheet-item" data-action="tema-toggle"><span class="gpp-sheet-ic">${ico(temaAtual()==='escuro'?'sun':'moon')}</span><span class="gpp-sheet-lb">${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}</span></button>
           <button class="gpp-sheet-item" data-action="go-password"><span class="gpp-sheet-ic">${ico('key')}</span><span class="gpp-sheet-lb">Password</span></button>
           <button class="gpp-sheet-item" data-action="logout"><span class="gpp-sheet-ic">${ico('logout')}</span><span class="gpp-sheet-lb">Sair</span></button>
@@ -13804,6 +13944,7 @@ function renderDashboard(){
   <div class="app-layout ${S.gppSideOff?'side-off':''} ${S.railAberto?'rail-open':''}">
   <div class="rail-bd" data-action="gpp-toggle-side"></div>
   <div class="gpp-side"><button class="rail-exp" data-action="gpp-toggle-side" aria-label="Abrir menu" title="Abrir menu">${ico('menu')}</button>${renderViewSelector()}${nav}<div class="gpp-foot">
+    ${pushItemHTML('fb')}
     <button class="vnav-fb" data-action="tema-toggle" title="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}" aria-label="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}">${ico(temaAtual()==='escuro'?'sun':'moon')}</button>
     <button class="vnav-fb" data-action="go-password" title="Alterar password" aria-label="Alterar password">${ico('key')}</button>
     <button class="vnav-fb gpp-sair" data-action="logout" title="Sair">${ico('logout')}<span>Sair</span></button>
@@ -14047,6 +14188,7 @@ function bindEvents(){
     if(S.railAberto&&a!=='gpp-toggle-side'&&a!=='toggle-vsel'&&!(el.closest('.gpp-nav-search')))S.railAberto=false;
     switch(a){
       case'conta-toggle':setState({contaAberto:!S.contaAberto});break;
+      case'push-menu':pushMenu();break;
       case'conta-fechar':render();break;
       case'tema-toggle':temaMudar();render();break;
       case'login':{const em=document.getElementById('f-email')?.value?.trim(),pw=document.getElementById('f-pw')?.value;if(!em||!pw){setState({error:'Preenche email e password.'});return}setState({loading:true,error:''});supabaseAuth(em,pw).then(r=>{S.token=r.access_token;return afterAuth()}).catch(e=>setState({error:e.message,loading:false}));break}
@@ -14066,7 +14208,7 @@ function bindEvents(){
           .catch(e=>setState({pwLoading:false,pwErr:e.message,pwMsg:''}));
         break;
       }
-      case'logout':apagarPendenteJa();clearSession();S.inscFicha=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
+      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
       case'toggle-vsel':setState({vselOpen:!S.vselOpen});break;
       case'dash-linha':setState({dashLinha:el.dataset.linha});break;
       case'dash-periodo':setState({dashPeriodo:el.dataset.p});break;
@@ -14499,7 +14641,7 @@ function bindEvents(){
 
 function collectFormData(){document.querySelectorAll('input[data-field],select[data-field],textarea[data-field]').forEach(el=>{const k=el.dataset.field;let v=el.value;if(el.dataset.fmt==='month'&&v)v=v.replace('-','/');S.form[k]=v})}
 
-function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();})}
+function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();pushSincronizar();})}
 (function(){
   S.screen='loading';render();
   // Link de recuperacao do Supabase: #access_token=...&type=recovery

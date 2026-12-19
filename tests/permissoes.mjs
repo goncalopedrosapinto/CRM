@@ -72,6 +72,10 @@ const fixObj=async(neg,nome,quem,idade)=>{await db.exec('reset role');await db.q
 const ins=(neg,tipo,extra)=>`insert into public.documentos_carregados(negocio_id,tipo,caminho,nome,tamanho,paginas${extra?','+extra[0]:''}) values(${neg},'${tipo}','${neg}/${tipo}-${++seqDoc}.pdf','${tipo}.pdf',120000,1${extra?','+extra[1]:''})`;
 const entre=(col,d1,d2)=>`${col} between now() + interval '${d1} days' and now() + interval '${d2} days'`;
 
+// alertas push: dispositivos de ensaio
+const PEP='https://fcm.googleapis.com/fcm/send/';
+const pReg=ep=>`select public.push_registar('${ep}','${'B'.repeat(87)}','${'a'.repeat(22)}','Chrome de ensaio')`;
+const pSubs=async w=>{await db.exec('reset role');return n(`select count(*) n from public.push_subscriptions ${w||''}`);};
 const C=[ // [área, perfil, descrição, função, esperado]
   ['anónimo','anon','lê negócios',conta('baviera_control'),'recusado'],
   ['vendedor','vend','fixa a própria comissão',()=>n(`with u as (update public.margens set comissao_fixa=999 where negocio_id=${N.retail} returning 1) select count(*) n from u`),0],
@@ -495,6 +499,54 @@ const C=[ // [área, perfil, descrição, função, esperado]
   ['documentos','sec','lê e junta ficheiros',async()=>{await fixObj(N.frio,'a.pdf','vend');const lidos=await n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);return lidos+'/'+await nega(`insert into storage.objects(bucket_id,name,owner) values('negocio-carregados','${N.frio}/z.pdf','${U.sec}')`);},'0/recusado'],
   ['documentos','anon','lê ficheiros',async()=>{await fixObj(N.frio,'a.pdf','vend');return n(`select count(*) n from storage.objects where bucket_id='negocio-carregados'`);},0],
   ['documentos','chefe','o bucket é privado, só PDF e até 10 MB',async()=>{const b=(await db.query(`select public p, file_size_limit l, allowed_mime_types m from storage.buckets where id='negocio-carregados'`)).rows[0];return b.p+'/'+b.l+'/'+(b.m||[]).join('|');},'false/10485760/application/pdf'],
+  // alertas push: cada dispositivo só se regista, desliga e lê por funções; a tabela, a configuração e o envio não se abrem a ninguém (só ao servidor)
+  ...['chefe','vend','sec','ass','fin','assSec'].map(k=>['alertas',k,'regista o seu dispositivo',()=>ok(pReg(PEP+k)),'consegue']),
+  ['alertas','evt','regista dispositivo (perfil externo)',()=>ok(pReg(PEP+'evt')),'recusado'],
+  ['alertas','anon','regista dispositivo',()=>ok(pReg(PEP+'anon')),'recusado'],
+  ['alertas','vend','dispositivo registado fica na sua conta',async()=>{await db.query(pReg(PEP+'a'));return pSubs(`where user_id='${U.vend}'`);},1],
+  ['alertas','vend','endereço que não é https',()=>nega(pReg('http://fcm.googleapis.com/fcm/send/abcdefgh'),/inválida/),'recusado'],
+  ['alertas','vend','chaves com tamanho errado',()=>nega(`select public.push_registar('${PEP}x','curta','curta','a')`,/inválida/),'recusado'],
+  ['alertas','vend','endereço com espaços',()=>nega(pReg('https://fcm.googleapis.com/fcm/send/ab cd efgh'),/inválida/),'recusado'],
+  ['alertas','vend','o mesmo dispositivo passa para quem entrou depois (a conta antiga deixa de receber)',async()=>{
+    await db.query(pReg(PEP+'troca'));await db.exec(`select set_config('request.jwt.claims','{"sub":"${U.vend2}","role":"authenticated"}',true)`);await db.query(pReg(PEP+'troca'));
+    return (await pSubs(`where user_id='${U.vend}'`))+'/'+(await pSubs(`where user_id='${U.vend2}'`));},'0/1'],
+  ['alertas','vend','no máximo 10 dispositivos: o mais antigo sai',async()=>{for(let i=1;i<=11;i++){await db.query(pReg(PEP+'d'+i));if(i<=10){await db.exec('reset role');await db.query(`update public.push_subscriptions set atualizado_em=now() - interval '${20-i} minutes' where endpoint like '%d${i}'`);await db.exec('set local role authenticated');}}
+    await db.exec('reset role');const r=(await n(`select count(*) n from public.push_subscriptions where user_id='${U.vend}'`))+'/'+(await n(`select count(*) n from public.push_subscriptions where endpoint like '%d1'`))+'/'+(await n(`select count(*) n from public.push_subscriptions where endpoint like '%d11'`));return r;},'10/0/1'],
+  ['alertas','vend','desliga o seu dispositivo',async()=>{await db.query(pReg(PEP+'x'));await db.query(`select public.push_remover('${PEP}x')`);return pSubs(`where user_id='${U.vend}'`);},0],
+  ['alertas','vend','desliga o dispositivo de outra pessoa',async()=>{await db.exec('reset role');await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values('${U.vend2}','${PEP}alheio','${'B'.repeat(87)}','${'a'.repeat(22)}')`);await db.exec('set local role authenticated');
+    await db.query(`select public.push_remover('${PEP}alheio')`);return pSubs(`where endpoint like '%alheio'`);},1],
+  ['alertas','anon','desliga dispositivo',()=>ok(`select public.push_remover('${PEP}x')`),'recusado'],
+  ['alertas','vend','lê a tabela de dispositivos diretamente',conta('push_subscriptions'),'recusado'],
+  ['alertas','chefe','lê a tabela de dispositivos diretamente',conta('push_subscriptions'),'recusado'],
+  ['alertas','vend','escreve na tabela de dispositivos diretamente',()=>nega(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values('${U.vend}','${PEP}direto','${'B'.repeat(87)}','${'a'.repeat(22)}')`),'recusado'],
+  ['alertas','vend','altera a tabela de dispositivos diretamente',()=>nega(`update public.push_subscriptions set user_id='${U.vend}'`),'recusado'],
+  ['alertas','vend','apaga da tabela de dispositivos diretamente',()=>nega(`delete from public.push_subscriptions`),'recusado'],
+  ['alertas','anon','lê a tabela de dispositivos',conta('push_subscriptions'),'recusado'],
+  ['alertas','vend','lê a configuração dos alertas',conta('push_config'),'recusado'],
+  ['alertas','chefe','altera a configuração dos alertas',()=>nega(`update public.push_config set valor='nao'`),'recusado'],
+  ['alertas','anon','lê a configuração dos alertas',conta('push_config'),'recusado'],
+  ['alertas','vend','manda um aviso a quem quiser',()=>ok(`select public.push_send(array['${U.vend2}']::uuid[],'Bimby','Aviso falso','x')`),'recusado'],
+  ['alertas','chefe','manda um aviso a quem quiser',()=>ok(`select public.push_send(array['${U.vend2}']::uuid[],'Bimby','Aviso falso','x')`),'recusado'],
+  ['alertas','anon','manda um aviso',()=>ok(`select public.push_send(array['${U.vend2}']::uuid[],'Bimby','Aviso falso','x')`),'recusado'],
+  ['alertas','chefe','lê os segredos dos alertas',()=>ok(`select public.push_segredos()`),'recusado'],
+  ['alertas','vend','lê os segredos dos alertas',()=>ok(`select public.push_segredos()`),'recusado'],
+  ['alertas','anon','lê os segredos dos alertas',()=>ok(`select public.push_segredos()`),'recusado'],
+  ['alertas','chefe','guarda chaves dos alertas',()=>ok(`select public.push_guardar_vapid('${'P'.repeat(87)}','${'K'.repeat(43)}')`),'recusado'],
+  ['alertas','chefe','arranca o serviço de alertas',()=>ok(`select public.push_iniciar()`),'recusado'],
+  ['alertas','chefe','pergunta se uma regra está ligada',()=>ok(`select public.push_regra('lead')`),'recusado'],
+  ['alertas','vend','chama o gatilho à mão',()=>ok(`select public.push_lead_novas()`),'recusado'],
+  ['alertas','vend','pede o estado dos alertas (chave pública e regra das EOTs)',()=>ok(`select public.push_estado()`),'consegue'],
+  ['alertas','anon','pede o estado dos alertas (chave pública e regra das EOTs)',()=>ok(`select public.push_estado()`),'recusado'],
+  ['alertas','vend','o estado traz a chave (vazia até iniciar) e a regra das EOTs (ligada por omissão)',async()=>{const e=(await db.query(`select public.push_estado() e`)).rows[0].e;return [e.chave===null,e.eot].join('/');},'true/true'],
+  ['alertas','vend','com a regra das EOTs desligada o estado di-lo, e traz a chave guardada',async()=>{await db.exec('reset role');await db.exec(`update public.push_config set valor='nao' where chave='regra_eot'`);
+    await db.exec(`insert into public.push_config(chave,valor) values('vapid_public','${'P'.repeat(87)}') on conflict (chave) do update set valor=excluded.valor`);await db.exec('set local role authenticated');
+    const e=(await db.query(`select public.push_estado() e`)).rows[0].e;return [e.chave.length,e.eot].join('/');},'87/false'],
+  ['alertas','chefe','servidor: lê os segredos (o segredo partilhado tem 64 caracteres)',async()=>{await db.exec('reset role');await db.exec('set local role service_role');return (await db.query(`select public.push_segredos() s`)).rows[0].s.hook.length;},64],
+  ['alertas','chefe','servidor: as chaves só se guardam uma vez (quem chega depois recebe as primeiras)',async()=>{await db.exec('reset role');await db.exec('set local role service_role');
+    const a=(await db.query(`select public.push_guardar_vapid('${'P'.repeat(87)}','${'K'.repeat(43)}') r`)).rows[0].r;const b=(await db.query(`select public.push_guardar_vapid('${'Q'.repeat(87)}','${'L'.repeat(43)}') r`)).rows[0].r;
+    const s=(await db.query(`select public.push_segredos() s`)).rows[0].s;return [a===b,a.length,s.vapid_publica===a,s.vapid_privada.length].join('/');},'true/87/true/43'],
+  ['alertas','chefe','servidor: lê e apaga dispositivos, mas não os cria à mão (só a função)',async()=>{await db.exec('reset role');await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values('${U.vend}','${PEP}srv','${'B'.repeat(87)}','${'a'.repeat(22)}')`);await db.exec('set local role service_role');
+    const l=await n(`select count(*) n from public.push_subscriptions where endpoint like '%srv'`);const d=await n(`with x as (delete from public.push_subscriptions where endpoint like '%srv' returning 1) select count(*) n from x`);return l+'/'+d;},'1/1'],
 ];
 
 let falhas=0;const linhas=[];

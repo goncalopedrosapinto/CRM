@@ -23,6 +23,10 @@ jobs:
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
       - name: Matriz de permissões com as migrações pendentes
         run: npm run permissoes
+      - name: Alertas push, regras (quem recebe o quê, na base de ensaio)
+        run: npm run pushregras
+      - name: Alertas push, função de envio (cifra Web Push e VAPID, sem rede)
+        run: npm run pushfuncao
 
   pagina:
     name: Página (segurança, erros, integridade)
@@ -81,6 +85,8 @@ jobs:
       - run: npm run polimento
       - run: npm run alertas
       - run: npm run notificacoes
+      - run: npm run push
+      - run: npm run pushsw
       - run: npm run financeiros
       - run: npm run eotpesquisa
       - run: npm run eottopicos
