@@ -1,10 +1,11 @@
 // Festejo do objetivo da equipa: a conta do servidor (celebracao_objetivo_em / celebracao_objetivo / celebracao_visto).
-// Na base de ensaio (esquema real + migrações pendentes, que a base corre duas vezes). Cada caso corre dentro de um ponto de salvaguarda anulado.
+// Na base de ensaio (esquema real + todas as migrações; as ainda pendentes a base corre duas vezes). Cada caso corre dentro de um ponto de salvaguarda anulado.
 // Prova: só conta Retail de motas novas e demos (MN + MD) do mês pela data de matrícula; só chefe e vendedores recebem; cada pessoa vê cada mês
 // uma só vez (o registo é por pessoa); nos 7 primeiros dias do mês também vem o mês anterior; nunca saem números; nenhum perfil toca na tabela.
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {baseDeEnsaio} from './base.mjs';
 
-const {db,pendentes}=await baseDeEnsaio();
+const {db}=await baseDeEnsaio();
 const U={chefe:'00000000-0000-0000-0000-0000000000a1',vend:'00000000-0000-0000-0000-0000000000b1',vend2:'00000000-0000-0000-0000-0000000000b2',
   sec:'00000000-0000-0000-0000-0000000000c1',ass:'00000000-0000-0000-0000-0000000000d1',fin:'00000000-0000-0000-0000-0000000000e1',
   evt:'00000000-0000-0000-0000-000000000902',pend:'00000000-0000-0000-0000-000000000901'};
@@ -37,7 +38,11 @@ const visto=(quem,chaves)=>q("select set_config('request.jwt.claims',$1,true)",[
 const T=[];const t=(d,f,e)=>T.push([d,f,e]);
 const DEZ='2026-12-15',DEZ1='2026-12-01';
 
-t('a migração é nova (ainda não corrida em produção) e a base correu-a duas vezes sem erro',async()=>pendentes.includes('2026-12-20_celebracao_objetivo.sql')?'pendente':'ja-aplicada','pendente');
+// a migração pode correr outra vez (sem o begin/commit, que fechariam o ponto de salvaguarda do caso), esteja ou não já registada em sql/APLICADAS.txt
+t('a migração corre duas vezes seguidas sem erro (idempotente) e deixa a tabela com RLS e as três funções',()=>caso('sql',async()=>{
+  const sql=fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'..','sql/migracoes/2026-12-20_celebracao_objetivo.sql'),'utf8').replace(/^\s*(begin|commit);\s*$/gim,'');
+  await db.exec(sql);await db.exec(sql);
+  return (await db.query(`select (select count(*) from pg_class where relname='celebracoes_vistas' and relnamespace='public'::regnamespace)||'/'||(select count(*) from pg_proc where pronamespace='public'::regnamespace and proname in ('celebracao_objetivo','celebracao_objetivo_em','celebracao_visto'))||'/'||(select relrowsecurity from pg_class where relname='celebracoes_vistas' and relnamespace='public'::regnamespace) as r`)).rows[0].r;}),'1/3/true');
 
 // ---------- a conta ----------
 t('sem objetivo lançado para o mês: nada',()=>caso('sql',async()=>{await retail('vend','MN','2026-12-10',5);return recebe('chefe',DEZ);}),'[]');

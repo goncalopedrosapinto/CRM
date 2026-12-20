@@ -36,3 +36,4 @@
 2026-12-17_ficha_avaliacao.sql
 2026-12-18_documentos_carregados.sql
 2026-12-19_alertas_push.sql
+2026-12-20_celebracao_objetivo.sql
