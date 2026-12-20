@@ -35,3 +35,4 @@
 2026-12-10_stock_usadas_dms.sql
 2026-12-17_ficha_avaliacao.sql
 2026-12-18_documentos_carregados.sql
+2026-12-19_alertas_push.sql
