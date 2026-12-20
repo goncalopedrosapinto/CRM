@@ -313,7 +313,7 @@ const iPhone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit
   const ok={
     // quem vê o botão
     'vendedor (computador): «Ligar alertas» ao lado do nome, no rodapé do menu, com nome acessível; os 4 botões de sempre continuam todos dentro da barra':!!T.vendBotao&&T.vendBotao.aria==='Ligar alertas'&&T.vendBotao.title==='Ligar alertas'&&!T.vendBotao.on&&T.vendBotao.w>=40&&T.vendBotao.h>=40&&T.vendCaixa.dentro&&!T.vendCaixa.sobrepoe&&T.vendCaixa.fbs===4&&T.vendCaixa.sinoNaLinhaDoNome,
-    'chefe (computador): o botão está no rodapé da barra lateral, dentro dela':!!T.chefeBotao&&T.chefeBotao.aria==='Ligar alertas'&&T.chefeCaixa.dentro&&T.chefeCaixa.n===4,
+    'chefe (computador): o botão está no rodapé da barra lateral, dentro dela (com o das celebrações, o tema e a password são 5 botões, «Sair» na linha de baixo)':!!T.chefeBotao&&T.chefeBotao.aria==='Ligar alertas'&&T.chefeCaixa.dentro&&T.chefeCaixa.n===5,
     'chefe (telemóvel): «Ligar alertas» na folha «Conta», na mesma linha que Tema, Password e Sair, sem scroll de lado':!!T.chefeMovel&&/Ligar alertas/.test(T.chefeMovel.txt)&&T.chefeMovelCaixa.n===4&&T.chefeMovelCaixa.mesmaLinha===1&&T.chefeMovelCaixa.dentro&&!T.chefeMovelCaixa.scrollX,
     'financeiro, secretaria e assessor: «Ligar alertas» no menu da conta':['f1','s1','a1'].every(q=>T['menu_'+q]&&/^Ligar alertas$/.test(T['menu_'+q].txt)&&T['menu_'+q].h>=40),
     'eventos e pendente: sem botão e sem mexer em nada':['e1','p1'].every(q=>T['inelegivel_'+q].botao===null&&T['inelegivel_'+q].modo===''&&T['inelegivel_'+q].elegivel===false&&T['inelegivel_'+q].rpc===0),

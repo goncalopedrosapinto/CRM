@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-19-a">
+<meta name="app-version" content="2026-12-20-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2833,6 +2833,121 @@ body.a-gravar [data-action]{cursor:progress}
 }
 @media(max-width:340px){.eo-f,.eo-w3,.eo-w4,.eo-w6{grid-column:1/-1}.eo-stats{grid-template-columns:1fr}}
 @media(prefers-contrast:more){.eo-top,.eo-st,.eo-ix{border-color:var(--text3)}}
+/* ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração ===== */
+/* O ecrã redesenha-se por inteiro a cada render: as entradas animam-se uma vez, depois do render (JS, Web Animations). «Reduzir movimento»: sem deslocações,
+   rotações nem balões; ficam o texto, os fundos e fades curtos. */
+/* -- duas camadas de texto: a de baixo é o botão em repouso, a de cima (recortada pelo --p) é o enchimento -- */
+.btn.hold,.btn.prog{position:relative;overflow:hidden;isolation:isolate}
+.btn .fb-off{display:inline-grid;align-items:center;justify-items:center}
+.btn .fb-off>*{grid-area:1/1}
+.btn .fb-dim{visibility:hidden;white-space:nowrap}
+.btn .fb-on{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none;clip-path:inset(0 calc(100% - var(--p,0)*100%) 0 0)}
+.btn .fb-t{white-space:nowrap}
+/* segurar para confirmar */
+.cf-dica{margin:-6px 0 14px;font-size:12px;line-height:1.45;color:var(--text2)}
+.btn.hold{min-width:176px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.btn.hold .fb-on{background:var(--red);color:#fff}
+:root[data-theme="dark"] .btn.hold .fb-on{color:#0B1220}
+.btn.hold:not(.segura) .fb-on{transition:clip-path .22s ease-out}
+.btn.hold.segura{transform:scale(.98)}
+.btn.hold.feito .fb-on{clip-path:inset(0)}
+.btn.hold:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* botão que vira barra de progresso */
+.btn.prog,.btn.prog:disabled{opacity:1;cursor:progress;background:var(--orange-bg);color:var(--orange2);box-shadow:inset 0 0 0 1.5px var(--orange)}
+.btn.prog .fb-on{background:var(--orange);color:#fff;transition:clip-path .35s cubic-bezier(.2,.8,.25,1)}
+:root[data-theme="dark"] .btn.prog .fb-on{color:#0B1220}
+.btn.prog.indet .fb-on{clip-path:inset(0 100% 0 0);transition:none;animation:progVai 1.25s ease-in-out infinite}
+.btn.prog.ok .fb-on{clip-path:inset(0);transition:clip-path .25s ease-out}
+.btn.prog .fb-ck{width:15px;height:15px;stroke-width:3}
+.btn.prog.ok .fb-ck path{stroke-dasharray:26;stroke-dashoffset:26;animation:movTraco .38s .12s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes progVai{0%{clip-path:inset(0 100% 0 0)}50%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+/* enquanto a barra espera por um passo que não se mede (o envio), um brilho percorre a parte cheia: está a trabalhar, não encravou */
+.btn.prog:not(.indet):not(.ok) .fb-on::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.38) 50%,transparent 100%);transform:translateX(-100%);animation:progBrilho 1.5s ease-in-out infinite}
+@keyframes progBrilho{0%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
+@keyframes movTraco{to{stroke-dashoffset:0}}
+/* esqueleto: o brilho usa um relógio comum (--sk-d), por isso um redesenho não o faz recomeçar */
+.sk{position:relative;overflow:hidden;background:var(--bg3);border-radius:6px}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.65) 50%,transparent 100%);transform:translateX(-100%);animation:skVai 1.4s ease-in-out infinite;animation-delay:var(--sk-d,0ms)}
+:root[data-theme="dark"] .sk::after{background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.08) 50%,transparent 100%)}
+@keyframes skVai{to{transform:translateX(100%)}}
+.sk-h10{height:10px}.sk-h12{height:12px}.sk-h14{height:14px}.sk-h16{height:16px}.sk-h22{height:22px}.sk-h34{height:34px}
+.sk-w25{width:25%}.sk-w35{width:35%}.sk-w45{width:45%}.sk-w55{width:55%}.sk-w65{width:65%}.sk-w80{width:80%}.sk-pill{width:64px;height:20px;border-radius:999px}
+.sk-ghost{animation:none}
+.sk-card{cursor:default;pointer-events:none}
+.sk-card .vcard-top{gap:12px}
+.sk-card .vcard-nome{display:block}
+.sk-box{pointer-events:none}
+.sk-page{display:flex;height:100%;overflow:hidden;background:var(--bg)}
+.sk-side{display:none;width:232px;min-width:232px;flex-shrink:0;background:var(--nav);padding:20px 14px;flex-direction:column;gap:14px}
+.sk-side .sk{background:rgba(255,255,255,.09)}
+.sk-side .sk::after{background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.1) 50%,transparent 100%)}
+.sk-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.sk-hdr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.sk-hdr .sk-acc{width:4px;height:28px;border-radius:4px;background:var(--orange);opacity:.5}
+.sk-corpo{flex:1;overflow:hidden;padding-top:14px}
+.sk-chips{display:flex;gap:8px;padding:0 16px 10px}.sk-chips .sk{width:92px;height:32px;border-radius:999px}
+.sk-lenta{margin:0 16px 12px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface);font-size:13px;line-height:1.5;color:var(--text2);text-align:center}
+@media(min-width:1101px){.sk-side{display:flex}}
+@media(min-width:701px) and (max-width:1100px){.sk-side{display:flex;width:72px;min-width:72px}.sk-side .sk-t{display:none}}
+/* menus: abrem a partir do botão (JS), sem animação de CSS que recomeçava a cada redesenho */
+.conta-menu{animation:none}
+/* pesquisa das EOTs: no telemóvel é um ícone que cresce até ao campo; no computador continua sempre à vista */
+.eot-busca-ic,.eot-busca-x{display:none}
+@media(max-width:700px){
+  .eo-bar:has(.eot-busca:not(.aberta)){position:relative}
+  .eo-bar:has(.eot-busca:not(.aberta)) .eot-busca{position:absolute;top:11px;right:11px;width:40px;height:40px}
+  .eo-bar:has(.eot-busca:not(.aberta))>.vchips,.eo-bar:has(.eot-busca:not(.aberta))>.ve-meses{margin-right:50px;min-height:40px;align-content:center}
+  .eot-busca:not(.aberta) .eot-busca-c{display:none}
+  .eot-busca:not(.aberta) .eot-busca-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);color:var(--text)}
+  .eot-busca:not(.aberta) .eot-busca-ic:hover{background:var(--surface2)}
+  .eot-busca.aberta .eot-busca-x{display:inline-flex}
+  .eot-busca.aberta .eot-busca-c .sec-q:not(.tem){padding-right:76px!important}
+  .eot-busca.aberta .eot-busca-c .eot-busca-x{position:absolute;right:4px;top:4px;bottom:4px;min-height:0;padding:0 10px}
+}
+/* o botão «Carregar» ocupado tem de ter largura para a barra se ver */
+.ne-doc-ac .btn.prog{min-width:150px}
+/* pesquisa das EOTs no computador: continua à vista; um pouco mais estreita em repouso e alarga ao focar ou quando há texto */
+@media(min-width:701px){
+  .eo-bar .eot-busca-c{max-width:470px;transition:max-width .32s cubic-bezier(.2,.8,.25,1)}
+  .eo-bar .eot-busca-c:focus-within,.eo-bar .eot-busca-c:has(.sec-q.tem){max-width:100%}
+}
+/* rodapé da barra lateral do chefe: os 4 ícones (alertas, celebrações, tema, password) numa linha e «Sair» por baixo, em vez de sair da barra */
+@media(min-width:1101px){.gpp-foot{flex-wrap:wrap}.gpp-foot .gpp-sair{flex:1 1 100%}}
+@media(min-width:701px) and (max-width:1100px){.app-layout.rail-open .gpp-foot{flex-wrap:wrap}.app-layout.rail-open .gpp-foot .gpp-sair{flex:1 1 100%}}
+/* celebração */
+body:has(#cel) .fab{visibility:hidden}
+.cel{position:fixed;inset:0;z-index:380;overflow:hidden;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;--cel-a:#1D4ED8;--cel-b:#0B1E5B}
+.cel.cel-retail{--cel-a:#15803D;--cel-b:#064E3B}
+.cel-tinta{position:absolute;inset:0;background:radial-gradient(circle at var(--cx,50%) var(--cy,50%),var(--cel-a) 0,var(--cel-b) 85%)}
+.cel-bal,.cel-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cel-b{position:absolute;left:0;top:0;will-change:transform}
+.cel-b svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+.cel-p{position:absolute;left:0;top:0;border-radius:2px;will-change:transform,opacity}
+.cel-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 40px));text-align:center;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.25)}
+.cel-ck{display:block;width:116px;height:116px;margin:0 auto 14px;overflow:visible}
+.cel-ck-c{fill:rgba(255,255,255,.14);stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transform:rotate(-90deg);transform-origin:50% 50%}
+.cel-ck-t{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:72;stroke-dashoffset:72}
+.cel-t{font-size:clamp(38px,8vw,64px);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.cel-s{margin-top:12px;font-size:clamp(15px,2.6vw,19px);line-height:1.45}
+.cel-chip{display:inline-block;padding:1px 11px;border-radius:999px;background:#fff;color:var(--cel-a);font-weight:800;text-shadow:none}
+.cel-m{margin-top:4px;font-size:13px;font-weight:500}
+.cel-x{margin-top:20px;font-size:12.5px;letter-spacing:.01em}
+.cel:not(.cel-reduz) .cel-ck-c{animation:celCirculo .55s .4s cubic-bezier(.65,0,.35,1) forwards}
+.cel:not(.cel-reduz) .cel-ck-t{animation:celTraco .36s .92s cubic-bezier(.65,0,.35,1) forwards}
+.cel:not(.cel-reduz) .cel-ck{animation:celPop .45s 1.2s ease-out}
+.cel:not(.cel-reduz) .cel-t{animation:celSobe .55s 1s cubic-bezier(.2,.9,.25,1) both}
+.cel:not(.cel-reduz) .cel-s{animation:celSobe .55s 1.15s cubic-bezier(.2,.9,.25,1) both}
+.cel:not(.cel-reduz) .cel-m,.cel:not(.cel-reduz) .cel-x{animation:celSobe .55s 1.3s cubic-bezier(.2,.9,.25,1) both}
+@keyframes celCirculo{to{stroke-dashoffset:0}}
+@keyframes celTraco{to{stroke-dashoffset:0}}
+@keyframes celPop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes celSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* sem movimento: um cartão quieto, já completo */
+.cel.cel-reduz{background:rgba(11,18,32,.38)}
+.cel.cel-reduz .cel-tinta,.cel.cel-reduz .cel-bal,.cel.cel-reduz .cel-conf{display:none}
+.cel.cel-reduz .cel-card{padding:26px 22px 20px;border-radius:22px;background:linear-gradient(160deg,var(--cel-a),var(--cel-b));box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.cel.cel-reduz .cel-ck-c,.cel.cel-reduz .cel-ck-t{stroke-dashoffset:0}
+.cel.cel-reduz .cel-ck{width:84px;height:84px}
 </style>
 </head>
 <body>
@@ -2944,6 +3059,7 @@ function contaHTML(extra){
       <div class="conta-quem"><b>${esc(me.nome||'')}</b><span>${esc(({admin:'Chefe de Vendas',vendedor:'Vendedor',secretario:'Secretaria comercial',assessor:'Assessor de serviço',financeiro:'Financeiro'}[me.role]||'')+(me.role!=='financeiro'&&me.financeiro===true?' · Financeiro':''))}</span></div>
       ${extra||''}
       ${pushItemHTML('menu')}
+      ${celItemHTML('menu')}
       <button class="conta-it" role="menuitem" data-action="tema-toggle">${ico(esc_?'sun':'moon')}<span>${esc_?'Tema claro':'Tema escuro'}</span></button>
       <button class="conta-it" role="menuitem" data-action="go-password">${ico('key')}<span>Alterar password</span></button>
       <button class="conta-it conta-sair" role="menuitem" data-action="logout">${ico('logout')}<span>Sair</span></button>
@@ -2969,13 +3085,23 @@ function avisoErro(msg){toast(msg,'erro');}
 function confirmar(msg,opt){opt=opt||{};
   return new Promise(res=>{
     const velho=document.getElementById('cf-bd');if(velho)velho.remove();
+    const org=movOrigem();
     const antes=document.activeElement;const bd=document.createElement('div');bd.id='cf-bd';bd.className='cf-bd';
-    bd.innerHTML='<div class="cf-box" id="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cf-msg"><div class="cf-msg" id="cf-msg">'+esc(String(msg||'')).replace(/\n/g,'<br>')+'</div><div class="cf-btns"><button type="button" class="btn btn-dark btn-sm" id="cf-nao">'+esc(opt.nao||'Cancelar')+'</button><button type="button" class="btn '+(opt.perigo?'btn-danger':'btn-orange')+' btn-sm" id="cf-ok">'+esc(opt.ok||'Confirmar')+'</button></div></div>';
+    // segurar: o botão vermelho só confirma se for mantido premido (ver segurarLigar); a pergunta abre com o foco em «Cancelar»
+    const seg=opt.segurar?(Number(opt.segurar)>1?Number(opt.segurar):1000):0,seguro=Math.max(1,Math.round(seg/1000));
+    const lbSeg='Manter para '+esc(String(opt.ok||'confirmar').toLowerCase());
+    const botaoOk=seg?'<button type="button" class="btn btn-danger btn-sm hold" id="cf-ok"><span class="fb-off">'+lbSeg+'</span><span class="fb-on" aria-hidden="true">'+lbSeg+'</span></button>'
+      :'<button type="button" class="btn '+(opt.perigo?'btn-danger':'btn-orange')+' btn-sm" id="cf-ok">'+esc(opt.ok||'Confirmar')+'</button>';
+    bd.innerHTML='<div class="cf-box" id="cf-box" role="alertdialog" aria-modal="true" aria-labelledby="cf-msg"'+(seg?' aria-describedby="cf-dica"':'')+'><div class="cf-msg" id="cf-msg">'+esc(String(msg||'')).replace(/\n/g,'<br>')+'</div>'
+      +(seg?'<div class="cf-dica" id="cf-dica">Mantém o botão vermelho premido durante '+seguro+' segundo'+(seguro>1?'s':'')+' (ou Espaço/Enter no teclado).<span class="sr-only"> Com um leitor de ecrã, basta ativar o botão.</span></div>':'')
+      +'<div class="cf-btns"><button type="button" class="btn btn-dark btn-sm" id="cf-nao">'+esc(opt.nao||'Cancelar')+'</button>'+botaoOk+'</div></div>';
     const fim=v=>{document.removeEventListener('keydown',tecla,true);bd.remove();try{if(antes&&antes.isConnected)antes.focus();}catch(e){}res(v);};
     const tecla=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fim(false);}else if(e.key==='Tab'){const a=bd.querySelector('#cf-nao'),b=bd.querySelector('#cf-ok');e.preventDefault();(document.activeElement===b?a:b).focus();}};
     bd.addEventListener('click',e=>{if(e.target===bd)fim(false);});
-    document.body.appendChild(bd);bd.querySelector('#cf-nao').onclick=()=>fim(false);bd.querySelector('#cf-ok').onclick=()=>fim(true);
-    document.addEventListener('keydown',tecla,true);bd.querySelector('#cf-ok').focus();});}
+    document.body.appendChild(bd);bd.querySelector('#cf-nao').onclick=()=>fim(false);
+    if(seg)segurarLigar(bd.querySelector('#cf-ok'),seg,()=>fim(true));else bd.querySelector('#cf-ok').onclick=()=>fim(true);
+    document.addEventListener('keydown',tecla,true);bd.querySelector(seg?'#cf-nao':'#cf-ok').focus();
+    try{movAbrir(bd.querySelector('#cf-box'),org,{fundo:bd});}catch(e){}});}
 // apagar com «Anular»: some logo do ecrã, só é apagado de facto ao fim de uns segundos (ou ao sair da página)
 let ANULAR_MS=5000,_apagarPend=null;
 function apagarPendenteJa(){const p=_apagarPend;if(!p||p.feito)return Promise.resolve();p.feito=true;clearTimeout(p.t);_apagarPend=null;
@@ -2985,6 +3111,185 @@ function apagarComAnular(txt,esconder,apagar,repor){
   const p={feito:false,apagar,repor};_apagarPend=p;p.t=setTimeout(apagarPendenteJa,ANULAR_MS);
   toast(txt,'',{lb:'Anular',ms:ANULAR_MS,fn:()=>{if(p.feito)return;p.feito=true;clearTimeout(p.t);if(_apagarPend===p)_apagarPend=null;repor();}});}
 window.addEventListener('pagehide',()=>{apagarPendenteJa();});
+// ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração =====
+// O ecrã redesenha-se por inteiro a cada render (innerHTML): por isso as animações de entrada correm uma só vez, depois do render (Web Animations),
+// e o que vive fora do #app (janela de confirmação, celebração) não é tocado pelos redesenhos. «Reduzir movimento»: sem deslocações, rotações nem
+// balões; ficam o texto, os fundos e fades curtos.
+let _movPt={x:0,y:0,t:0},_movMenu=null,_movEngolir=false;
+document.addEventListener('pointerdown',e=>{_movPt={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+// engole o «clique» que sobra de quem manteve o botão premido até ao fim (a janela já fechou e o dedo cai sobre o que estava por baixo)
+document.addEventListener('click',e=>{if(_movEngolir){e.stopPropagation();e.preventDefault();}},true);
+document.addEventListener('pointerup',()=>{if(_movEngolir)setTimeout(()=>{_movEngolir=false;},350);},true);
+// de onde sai o movimento: o ponto onde se carregou (se foi há pouco), senão o centro do elemento com foco (teclado), senão o meio do ecrã
+function movOrigem(el){
+  if(Date.now()-_movPt.t<2500)return{x:_movPt.x,y:_movPt.y};
+  const a=el||document.activeElement;
+  if(a&&a!==document.body&&a.getBoundingClientRect){const r=a.getBoundingClientRect();if(r.width||r.height)return{x:r.left+r.width/2,y:r.top+r.height/2};}
+  return{x:innerWidth/2,y:innerHeight/2};}
+// janela ou menu que cresce a partir de `org` (a origem pode estar fora da caixa: sai do botão que a abriu)
+function movAbrir(box,org,o){o=o||{};if(!box||!box.animate)return;
+  const red=movReduzido();
+  if(o.fundo)o.fundo.animate([{opacity:0},{opacity:1}],{duration:red?90:160,easing:'ease-out'});
+  if(red){box.animate([{opacity:0},{opacity:1}],{duration:100});return;}
+  const r=box.getBoundingClientRect(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  box.style.transformOrigin=cl(org.x-r.left,-120,r.width+120)+'px '+cl(org.y-r.top,-120,r.height+120)+'px';
+  box.animate([{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1)'}],{duration:o.ms||210,easing:'cubic-bezier(.2,.9,.25,1)'});}
+// entrada em cascata dos elementos que acabaram de aparecer (no máximo `max`, para não custar nada)
+function movEntra(els,o){o=o||{};if(movReduzido())return;
+  [...els].slice(0,o.max||14).forEach((el,i)=>{try{el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:o.ms||280,delay:(o.de||0)+i*(o.passo||28),easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'});}catch(e){}});}
+// ---- segurar para confirmar ----
+// O botão vermelho das apagações só confirma se for mantido premido (rato, dedo, ou Espaço/Enter) durante ~1 s; largar antes cancela e o enchimento recua.
+// Com leitor de ecrã, ativar o botão (um clique sem ponteiro nem tecla) confirma logo: quem não consegue manter premido não fica sem a ação.
+function segurarLigar(btn,ms,feito){
+  let t0=0,raf=0,ativo=false,como='',pid=null,fim=false;
+  const pinta=p=>btn.style.setProperty('--p',String(p));
+  const passo=()=>{if(!ativo)return;const p=Math.min(1,(performance.now()-t0)/ms);pinta(p);
+    if(p>=1){ativo=false;fim=true;btn.classList.remove('segura');btn.classList.add('feito');if(como==='ponteiro'){_movEngolir=true;setTimeout(()=>{_movEngolir=false;},6000);}
+      try{if(navigator.vibrate)navigator.vibrate(20);}catch(e){}setTimeout(feito,movReduzido()?0:150);return;}
+    raf=requestAnimationFrame(passo);};
+  const inicio=c=>{if(ativo||fim)return;ativo=true;como=c;t0=performance.now();btn.classList.add('segura');raf=requestAnimationFrame(passo);};
+  const larga=()=>{if(!ativo)return;ativo=false;cancelAnimationFrame(raf);btn.classList.remove('segura');pinta(0);};
+  btn.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();pid=e.pointerId;try{btn.setPointerCapture(e.pointerId);}catch(_){}inicio('ponteiro');});
+  btn.addEventListener('pointerup',e=>{if(e.pointerId===pid)larga();});
+  btn.addEventListener('pointercancel',larga);
+  btn.addEventListener('pointermove',e=>{if(!ativo||como!=='ponteiro')return;const r=btn.getBoundingClientRect();if(e.clientX<r.left-6||e.clientX>r.right+6||e.clientY<r.top-6||e.clientY>r.bottom+6)larga();});
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)inicio('teclado');}});
+  btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(como==='teclado')larga();}});
+  btn.addEventListener('blur',larga);
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail===0&&!fim&&!ativo){fim=true;feito();}});}
+// ---- botão que vira barra de progresso ----
+// S.prog[chave]={p:0..1, msg, indet (não se mede), ok}. O botão ocupado tem a mesma caixa do normal (não salta) e fica desligado.
+// Entre redesenhos pinta-se o botão que já está no ecrã (progPintar), porque um redesenho cria outro e a barra saltaria.
+function progIni(k,msg,indet){S.prog=Object.assign({},S.prog||{},{[k]:{p:0,msg:msg||'',indet:!!indet}});}
+function progPasso(k,p,msg,indet){const o=S.prog&&S.prog[k];if(!o)return;if(p!=null)o.p=Math.max(o.p||0,Math.min(1,p));if(indet!=null)o.indet=!!indet;if(msg!=null)o.msg=msg;progPintar(k);}
+function progPintar(k){const o=S.prog&&S.prog[k];if(!o)return;
+  document.querySelectorAll('[data-prog]').forEach(b=>{if(b.dataset.prog!==k)return;b.style.setProperty('--p',String(o.p||0));b.classList.toggle('indet',!!o.indet);b.classList.toggle('ok',!!o.ok);
+    b.querySelectorAll('.fb-t').forEach(t=>{if(t.textContent!==o.msg)t.textContent=o.msg;});});}
+// ok=true: mostra «✓ …» durante ms e só depois volta ao botão normal; ok=false: volta já
+function progAcabar(k,ok,msg,ms){const o=S.prog&&S.prog[k];if(!o)return;
+  const tirar=()=>{const n=Object.assign({},S.prog||{});delete n[k];S.prog=n;};
+  if(!ok){tirar();return;}
+  o.ok=true;o.p=1;o.indet=false;if(msg)o.msg=msg;progPintar(k);
+  setTimeout(()=>{tirar();render();},movReduzido()?700:(ms||1200));}
+// o botão: em repouso é o normal; ocupado é o mesmo botão com a barra. o.lb é o texto em repouso (dá a largura ao botão ocupado, que não encolhe)
+function progBtnHTML(k,o,e){e=e||(S.prog&&S.prog[k])||null;
+  const ar=o.aria?' aria-label="'+esc(o.aria)+'"':'',dt=(o.act?' data-action="'+esc(o.act)+'"':'')+(o.data?' '+o.data:''),sx=o.st||'';
+  if(!e)return'<button type="button" class="btn '+o.cls+'"'+dt+ar+(sx?' style="'+esc(sx)+'"':'')+(o.dis?' disabled':'')+'>'+(o.ic||'')+esc(o.lb)+'</button>';
+  const t=esc(e.msg||o.busy||'A trabalhar…'),ck=e.ok?ico('checkSm','ic-sm fb-ck'):'';
+  return'<button type="button" class="btn '+o.cls+' prog'+(e.indet?' indet':'')+(e.ok?' ok':'')+'" data-prog="'+esc(k)+'"'+dt+' style="--p:'+(e.p||0)+';'+esc(sx)+'" disabled aria-busy="'+(e.ok?'false':'true')+'">'
+    +'<span class="fb-off"><span class="fb-dim" aria-hidden="true">'+(o.ic||'')+esc(o.lb)+'</span><span class="fb-t">'+t+'</span></span>'
+    +'<span class="fb-on" aria-hidden="true">'+ck+'<span class="fb-t">'+t+'</span></span></button>';}
+// Guardar o negócio: o botão que está no ecrã (são três) enche enquanto grava; sem entrada em S.prog (um apagar também põe S.loading) fica só a barra a correr
+function guardarBtnHTML(cls,lb,st){return progBtnHTML('guardar',{cls,act:'save-record',lb,busy:'A guardar…',st},S.loading?((S.prog&&S.prog.guardar)||{p:0,msg:'A guardar…',indet:true}):null);}
+// Gerar PDF (acordo, folha, avaliação): um só PDF de cada vez, por isso uma só chave
+function pdfBtnHTML(act,id){return progBtnHTML('pdf',{cls:'btn-orange',act,data:'data-id="'+esc(id)+'"',lb:'Gerar PDF',busy:'A preparar o PDF…'},(S.prog&&S.prog.pdf)||(S.acordoGerando?{p:0,msg:'A preparar o PDF…',indet:true}:null));}
+// ---- esqueletos ----
+function skFase(){return'--sk-d:-'+(Math.round(performance.now())%1400)+'ms;';}
+function skCartoes(n){return'<div class="cards sk-cards" data-sk="lista" role="status" style="'+skFase()+'"><span class="sr-only">A carregar os negócios…</span>'
+  +Array.from({length:n||6},(_,i)=>'<div class="card vcard sk-card" aria-hidden="true"><div class="card-accent sk" style="opacity:.55"></div><div class="vcard-b"><div class="vcard-top"><span class="sk sk-h14 sk-w45"></span><span style="flex:1"></span><span class="sk sk-pill"></span></div>'
+    +'<div class="sk sk-h12 '+(i%2?'sk-w55':'sk-w65')+'" style="margin-top:9px"></div><div class="sk sk-h10 sk-w35" style="margin-top:8px"></div></div></div>').join('')+'</div>';}
+function skStock(n){return'<div class="stock-grid sk-grid" data-sk="stock" role="status" style="padding:12px 16px;'+skFase()+'"><span class="sr-only">A carregar o stock…</span>'
+  +Array.from({length:n||4},()=>'<div class="stock-card sk-box" aria-hidden="true"><div class="sk sk-h16 sk-w65"></div><div class="sk sk-h12 sk-w35" style="margin-top:12px"></div><div class="sk sk-h12 sk-w25" style="margin-top:10px"></div><div class="sk sk-h34" style="margin-top:14px"></div></div>').join('')+'</div>';}
+function skTabela(n){return'<div class="gpp-card sk-box" data-sk="stock" role="status" style="margin:12px 16px;padding:14px;'+skFase()+'"><span class="sr-only">A carregar o stock…</span>'
+  +'<div style="display:flex;gap:10px;margin-bottom:14px"><span class="sk sk-h34 sk-w25"></span><span class="sk sk-h34 sk-w25"></span><span class="sk sk-h34 sk-w25"></span></div>'
+  +Array.from({length:n||8},(_,i)=>'<div aria-hidden="true" style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border)"><span class="sk sk-h14" style="width:22%"></span><span class="sk sk-h12" style="width:12%"></span><span class="sk sk-h12" style="width:9%"></span><span style="flex:1"></span><span class="sk sk-h14" style="width:'+(8+(i%3)*2)+'%"></span></div>').join('')+'</div>';}
+// a página inteira no arranque (ainda não se sabe o perfil): barra lateral, cabeçalho e cartões de negócios
+function skPagina(lento){return'<div class="sk-page" data-sk="app" role="status" aria-label="A carregar" style="'+skFase()+'"><span class="sr-only">A carregar…</span>'
+  +'<div class="sk-side" aria-hidden="true"><span class="sk sk-h34 sk-t"></span><span class="sk sk-h14 sk-w65 sk-t" style="margin-top:14px"></span><span class="sk sk-h14 sk-w80 sk-t"></span><span class="sk sk-h14 sk-w55 sk-t"></span><span class="sk sk-h14 sk-w80 sk-t"></span><span class="sk sk-h14 sk-w65 sk-t"></span></div>'
+  +'<div class="sk-main"><div class="sk-hdr" aria-hidden="true"><span class="sk-acc"></span><span class="sk sk-h16 sk-w25"></span><span style="flex:1"></span><span class="sk sk-h22" style="width:36px;border-radius:8px"></span></div>'
+  +'<div class="sk-corpo">'+(lento?'<div class="sk-lenta">A ligação ao servidor está lenta. Continua a tentar sozinho; se preferires, recomeça. <button class="btn btn-dark btn-sm" data-action="recarregar" style="margin-left:6px">Tentar outra vez</button></div>':'')
+  +'<div class="sk-chips" aria-hidden="true"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>'+skCartoes(7).replace(' data-sk="lista"','').replace(/ role="status"/,'')+'</div></div></div>';}
+// ---- antes e depois de cada render ----
+// antes: guarda o esqueleto e os menus que estão no ecrã; depois: o esqueleto desvanece-se por cima enquanto o conteúdo entra em cascata; um menu que
+// acabou de abrir cresce a partir do botão; um menu que fechou encolhe para ele.
+function movAntesRender(app){const o={fant:[],menus:[]};
+  try{
+    app.querySelectorAll('[data-sk]').forEach(el=>{const r=el.getBoundingClientRect();if(r.width>8&&r.height>8){const p=el.parentElement,i=p?[...p.children].indexOf(el):0;o.fant.push({k:el.getAttribute('data-sk'),r,c:el.cloneNode(true),pc:p&&p.classList[0]||'',i});}});
+    app.querySelectorAll('.conta-menu,.cf-pdfmenu').forEach(el=>o.menus.push({s:el.classList[0],c:el.cloneNode(true),r:el.getBoundingClientRect(),to:el.style.transformOrigin}));
+  }catch(e){}
+  return o;}
+function movAposRender(app,o){
+  try{
+    if(o&&!movReduzido()){
+      for(const g of o.fant){
+        if(app.querySelector('[data-sk="'+g.k+'"]'))continue;
+        const f=g.c;f.removeAttribute('data-sk');f.classList.add('sk-ghost');f.style.cssText+=';position:fixed;left:'+g.r.left+'px;top:'+g.r.top+'px;width:'+g.r.width+'px;height:'+g.r.height+'px;margin:0;z-index:60;pointer-events:none';
+        document.body.appendChild(f);const a=f.animate([{opacity:1},{opacity:0}],{duration:280,delay:70,easing:'ease-out',fill:'forwards'});a.onfinish=a.oncancel=()=>f.remove();
+        let alvo=[];
+        if(g.k==='app')alvo=[...app.querySelectorAll('.hdr,.content > *')];
+        else{const p=g.pc&&app.querySelector('.'+g.pc);if(p)alvo=[...p.children].slice(g.i,g.i+14);
+          alvo=alvo.reduce((a,el)=>a.concat(el.children.length>2&&/grid|cards|list/.test(el.className)?[...el.children]:[el]),[]);}
+        movEntra(alvo,{ms:300,de:60});}
+      for(const m of o.menus){
+        if(app.querySelector('.'+m.s))continue;
+        const f=m.c;f.style.cssText+=';position:fixed;left:'+m.r.left+'px;top:'+m.r.top+'px;right:auto;bottom:auto;width:'+m.r.width+'px;margin:0;z-index:520;pointer-events:none;transform-origin:'+(m.to||'top right');
+        document.body.appendChild(f);const a=f.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.9)'}],{duration:120,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>f.remove();}}
+    if(_movMenu){const q=_movMenu;_movMenu=null;const m=app.querySelector(q.s),t=app.querySelector(q.t);
+      if(m&&t){const r=t.getBoundingClientRect();
+        if(q.alt){const h=m.scrollHeight;if(!movReduzido()){m.style.overflow='hidden';const a=m.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.25,1)'});a.onfinish=a.oncancel=()=>{m.style.overflow='';};}else m.animate([{opacity:0},{opacity:1}],{duration:100});}
+        else movAbrir(m,{x:r.left+r.width/2,y:r.top+r.height/2});}}
+  }catch(e){}}
+// ---- celebração: um negócio passa do funil para Carteira ou Retail ----
+// A tinta espalha-se a partir do botão que se carregou (como a mudança de tema que nasce no interruptor); o círculo do visto fecha-se e o visto desenha-se;
+// balões sobem e um estoiro de confettis sai do mesmo ponto. Fora do #app (os redesenhos não lhe tocam), fecha ao tocar, com Esc, ou sozinha.
+// Cada pessoa pode desligá-la neste dispositivo (bm_cel='nao'); com «reduzir movimento» é só um cartão quieto.
+const CEL_DE=['Quente','Morno','Frio','Adiado'];
+function celLigada(){try{return localStorage.getItem('bm_cel')!=='nao';}catch(e){return true;}}
+function celPode(){return!!S.me&&(isAdmin()||isVendedor());}
+function celItemHTML(tipo){if(!celPode())return'';const on=celLigada(),lb=on?'Celebrações ligadas':'Celebrações desligadas';
+  if(tipo==='menu')return`<button class="conta-it${on?' on':''}" role="menuitemcheckbox" aria-checked="${on}" data-action="cel-toggle">${ico('star')}<span>${lb}</span></button>`;
+  if(tipo==='sheet')return`<button class="gpp-sheet-item${on?' on':''}" role="menuitemcheckbox" aria-checked="${on}" data-action="cel-toggle"><span class="gpp-sheet-ic">${ico('star')}</span><span class="gpp-sheet-lb">${lb}</span></button>`;
+  return`<button class="vnav-fb${on?' on':''}" data-action="cel-toggle" title="${lb}" aria-label="${lb}" aria-pressed="${on}">${ico('star')}</button>`;}
+function celToggle(){const on=!celLigada();try{localStorage.setItem('bm_cel',on?'sim':'nao');}catch(e){}render();
+  if(on)setTimeout(()=>celebrar({para:'Carteira',cli:'Assim é a celebração',modelo:'',org:movOrigem(),previa:true}),80);else toast('Celebrações desligadas neste dispositivo');}
+// chamada antes de gravar: só há celebração se um negócio já existente sai do funil para Carteira/Retail
+function celPreparar(){const a=S.selected&&S.selected.status,p=S.form&&S.form.status;
+  if(!S.selected||!CEL_DE.includes(a)||!(p==='Carteira'||p==='Retail'))return null;
+  const F=S.form||{},R=S.selected;return{para:p,cli:String(F.id_cliente||R.id_cliente||'').trim(),modelo:[F.model||R.model,F.version||R.version].filter(Boolean).join(' '),org:movOrigem()};}
+function celFechar(ja){const r=document.getElementById('cel');if(!r)return;clearTimeout(r._t);document.removeEventListener('keydown',r._k,true);
+  if(r._fechando)return;r._fechando=true;
+  if(ja||movReduzido()||!r.animate){r.remove();return;}
+  const card=r.querySelector('.cel-card'),tinta=r.querySelector('.cel-tinta'),R=r._raio||1200,x=r._x||innerWidth/2,y=r._y||innerHeight/2;
+  [r.querySelector('.cel-bal'),r.querySelector('.cel-conf')].forEach(e=>e&&e.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}));
+  if(card)card.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
+  const a=tinta.animate([{clipPath:'circle('+R+'px at '+x+'px '+y+'px)'},{clipPath:'circle(0px at '+x+'px '+y+'px)'}],{duration:520,delay:80,easing:'cubic-bezier(.55,0,.8,.4)',fill:'forwards'});
+  a.onfinish=a.oncancel=()=>r.remove();setTimeout(()=>r.remove(),1200);}
+function celebrar(c){
+  if(!c||(!c.previa&&!celLigada())||!document.body)return;
+  celFechar(true);
+  const red=movReduzido(),W=innerWidth,H=innerHeight,x=Math.max(0,Math.min(W,c.org&&c.org.x!=null?c.org.x:W/2)),y=Math.max(0,Math.min(H,c.org&&c.org.y!=null?c.org.y:H/2));
+  const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+24;
+  const r=document.createElement('div');r.id='cel';r.className='cel'+(c.para==='Retail'?' cel-retail':'')+(red?' cel-reduz':'');r.setAttribute('role','status');r.setAttribute('aria-live','polite');
+  r.style.setProperty('--cx',x+'px');r.style.setProperty('--cy',y+'px');r._raio=R;r._x=x;r._y=y;
+  const quem=String(c.cli||'').trim();
+  r.innerHTML='<div class="cel-tinta"></div><div class="cel-conf" aria-hidden="true"></div><div class="cel-bal" aria-hidden="true"></div>'
+    +'<div class="cel-card"><svg class="cel-ck" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="cel-ck-c" cx="50" cy="50" r="42"/><path class="cel-ck-t" d="M30 52l14 14 27-30"/></svg>'
+    +'<div class="cel-t">Parabéns!</div><div class="cel-s">'+(quem?'<b>'+esc(quem)+'</b> passou para ':'Negócio passou para ')+'<span class="cel-chip">'+esc(c.para)+'</span></div>'
+    +(c.modelo?'<div class="cel-m">'+esc(c.modelo)+'</div>':'')+'<div class="cel-x" aria-hidden="true">'+(matchMedia('(pointer:coarse)').matches?'Toca para fechar':'Clica ou prime Esc para fechar')+'</div></div>';
+  r.addEventListener('click',()=>celFechar());
+  r._k=e=>{if(e.key==='Escape')celFechar();};document.addEventListener('keydown',r._k,true);
+  document.body.appendChild(r);
+  if(!red&&r.animate){
+    r.querySelector('.cel-tinta').animate([{clipPath:'circle(0px at '+x+'px '+y+'px)'},{clipPath:'circle('+R+'px at '+x+'px '+y+'px)'}],{duration:760,easing:'cubic-bezier(.22,.8,.2,1)',fill:'both'});
+    celFesta(r,x,y,W,H);}
+  r._t=setTimeout(()=>celFechar(),red?3200:4300);}
+function celFesta(r,x,y,W,H){
+  const fraco=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2,pequeno=W<700;
+  const cores=['#FB923C','#60A5FA','#4ADE80','#FACC15','#F472B6','#A78BFA','#FFFFFF'];
+  const nb=fraco?6:(pequeno?9:15),nc=fraco?10:(pequeno?18:30),rnd=(a,b)=>a+Math.random()*(b-a);
+  const bal=r.querySelector('.cel-bal'),conf=r.querySelector('.cel-conf');
+  for(let i=0;i<nb;i++){
+    const w=rnd(pequeno?34:40,pequeno?58:74),px=rnd(-w*.2,W-w*.8),dur=rnd(3300,5000),atraso=rnd(250,1300),dx=rnd(-60,60),c=cores[i%cores.length];
+    const b=document.createElement('div');b.className='cel-b';b.style.width=w+'px';
+    b.innerHTML='<svg viewBox="0 0 40 64" aria-hidden="true" focusable="false"><path d="M20 1C9.5 1 2 9 2 19.5 2 31 12 40 19 43.5L16.5 47h7L21 43.5C28 40 38 31 38 19.5 38 9 30.5 1 20 1Z" fill="'+c+'"/><ellipse cx="12.5" cy="14" rx="3.6" ry="7" transform="rotate(24 12.5 14)" fill="#fff" opacity=".38"/><path d="M20 47c-4 4 4 8 0 17" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    bal.appendChild(b);
+    b.animate([{transform:'translate('+px+'px,'+(H+30)+'px)'},{transform:'translate('+(px+dx)+'px,'+(-w*1.8)+'px)'}],{duration:dur,delay:atraso,easing:'cubic-bezier(.3,.55,.4,1)',fill:'both'});
+    b.firstElementChild.animate([{transform:'rotate(-7deg) translateX(-9px)'},{transform:'rotate(7deg) translateX(9px)'}],{duration:rnd(900,1600),delay:rnd(0,500),iterations:Infinity,direction:'alternate',easing:'ease-in-out'});}
+  for(let i=0;i<nc;i++){
+    const p=document.createElement('div');p.className='cel-p';const lado=rnd(6,11);p.style.cssText='width:'+lado+'px;height:'+(lado*rnd(.9,1.8))+'px;background:'+cores[(i+2)%cores.length]+(i%3?';border-radius:2px':';border-radius:50%');
+    conf.appendChild(p);const ang=rnd(0,Math.PI*2),v=rnd(120,340),dx=Math.cos(ang)*v,dy=Math.sin(ang)*v*.7-rnd(80,200),rot=rnd(-540,540);
+    p.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0deg)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy)+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.42},{transform:'translate('+(x+dx*1.2)+'px,'+(y+dy+rnd(380,620))+'px) rotate('+rot+'deg)',opacity:0}],{duration:rnd(1500,2300),delay:rnd(200,420),easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'});}}
 // ---- Datas curtas "Out 26" ----
 const MES_CURTO_T=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function ymCurto(ym){const m=String(ym||'').match(/^(\d{4})[\/-](\d{2})/);return m?MES_CURTO_T[+m[2]-1]+' '+m[1].slice(2):String(ym||'');}
@@ -3124,7 +3429,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-19-a';
+const APP_VERSION='2026-12-20-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4456,7 +4761,8 @@ function fmSet(k,v){S.fm=Object.assign({},S.fm||{},{[k]:v});if(S.fmDoPdf&&S.fmDo
   render();}
 function renderPreservandoFoco(){render();}
 async function fmLimpar(){
-  if(!await confirmar(S.fmNeg&&S.fmNeg!=='novo'?((S.fmFichas||[]).length>1?'Apagar esta ficha? As outras fichas deste negócio ficam.':'Limpar a ficha deste negócio e começar do zero?'):'Limpar a ficha?'))return;
+  const _real=!!(S.fmNeg&&S.fmNeg!=='novo');   // só a ficha já gravada no negócio pede para manter premido; o rascunho limpa-se à vontade
+  if(!await confirmar(_real?((S.fmFichas||[]).length>1?'Apagar esta ficha? As outras fichas deste negócio ficam.':'Limpar a ficha deste negócio e começar do zero?'):'Limpar a ficha?',_real?{ok:'Apagar',perigo:true,segurar:true}:undefined))return;
   if(S.fmNeg==='novo'){S.fm=fmPrefill(S.form||{});S.fmRascunho=null;render();return;}
   if(S.fmNeg){const id=S.fmNeg;const r=(S.records||[]).find(x=>String(x.id)===String(id))||{};const fid=S.fmFicha;
     await fmEsperarGravacao();
@@ -5829,6 +6135,7 @@ async function fichaMarcarVendidaAuto(fid,negId){
   try{await supabaseApi('POST','/rpc/ficha_marcar_vendida',{p_id:Number(fid)});if(negId!=null){S.fichasVend=Object.assign({},S.fichasVend||{},{[String(negId)]:true});S.fichasAtivasN=Object.assign({},S.fichasAtivasN||{},{[String(negId)]:1});}}
   catch(e){toast('O negócio ficou gravado, mas não consegui marcar a ficha da mota vendida: '+erroTexto(e),'erro');}}
 async function saveRecord(){
+  const _cel=celPreparar();   // só há festa se um negócio que já existia passa do funil para Carteira ou Retail (a origem é o botão carregado)
   if(!S.selected){
     if(!S.form.status){setState({error:'Escolhe em que fase está o negócio (Quente, Morno, Frio, Carteira ou Retail).',loading:false});return;}
     if(!String(S.form.id_cliente||'').trim()){setState({error:'Escreve o nome do cliente.',loading:false});return;}
@@ -5847,7 +6154,7 @@ async function saveRecord(){
   }
   // Ficha de margem: mota nova ou demo só passa a Carteira com ficha; ao fechar fica marcada a ficha da mota vendida
   const _fv=await fichaAoFechar();if(_fv===false)return;
-  setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();setState({screen:'list',selected:null,loading:false});if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
+  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState({screen:'list',selected:null,loading:false});if(_cel)celebrar(_cel);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
 async function syncStockComNegocio(stockId,status){
   // Estado da mota acompanha o negocio: funil=A negociar; carteira/retail=Vendida; perdido=Disponivel
   if(!stockId)return;
@@ -5862,6 +6169,10 @@ async function syncStockComNegocio(stockId,status){
   }catch(e){console.warn('Sync stock falhou:',e.message);}
 }
 function podeApagar(r){if(isAdmin())return true;if(!r)return false;if(r.status==='Retail'||r.status==='Carteira')return false;const k=String(r.id);if(S.margens&&S.margens[k])return false;if(S.fichasIdx&&S.fichasIdx[k])return false;return true;}
+// apagar um negócio: a janela pede para manter o botão premido (um toque por engano não estraga nada)
+async function apagarNegocioPerguntar(){const r=S.selected;if(!r)return;
+  const ok=await confirmar('Apagar o negócio de «'+(r.id_cliente||'—')+'»?\nIsto não se pode desfazer.',{ok:'Apagar',perigo:true,segurar:true});if(!ok||!S.selected||String(S.selected.id)!==String(r.id))return;
+  deleteRecord();}
 async function deleteRecord(){const _id=S.selected.id;setState({loading:true,error:''});try{await supabaseApi('DELETE',`/baviera_control?id=eq.${_id}`);await loadRecords();if(S.records.some(x=>String(x.id)===String(_id))){setState({confirmDelete:false,loading:false,error:'Este negócio já esteve em Carteira ou Retail — só o chefe o pode apagar.'});return;}setState({screen:'list',selected:null,confirmDelete:false,loading:false})}catch(e){setState({error:'Erro: '+erroTexto(e),loading:false})}}
 
 function fmtDate(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'})}catch{return d}}
@@ -6178,7 +6489,7 @@ function renderStockVend(){
       <button class="stock-tab ${cat==='usada'?'active':''}" data-action="stock-cat" data-c="usada">🏍️ Usadas</button>
       <button class="stock-tab ${cat==='demo'?'active':''}" data-action="stock-cat" data-c="demo">⭐ Demos</button>
     </div>
-    ${S.stockErr?`<div class="gpp-empty" style="margin-top:12px;color:var(--red)">Erro ao carregar o stock: ${esc(S.stockErr)}</div>`:!S.stockLoaded?'<div class="gpp-empty" style="margin-top:12px">A carregar…</div>':lista.length===0?`<div class="gpp-empty" style="margin-top:12px">Sem ${cat==='demo'?'demos disponíveis':'usadas'} de momento.</div>`:`
+    ${S.stockErr?`<div class="gpp-empty" style="margin-top:12px;color:var(--red)">Erro ao carregar o stock: ${esc(S.stockErr)}</div>`:!S.stockLoaded?skStock(4):lista.length===0?`<div class="gpp-empty" style="margin-top:12px">Sem ${cat==='demo'?'demos disponíveis':'usadas'} de momento.</div>`:`
     <div class="stock-grid" style="padding:12px 16px">
       ${lista.map(card).join('')}
     </div>
@@ -7439,7 +7750,7 @@ function notifView(){
   return`<div class="nt-wrap eo-page">
     ${eoHead(`Notificações das EOTs${L.length?` <span class="sec-tab-n">${L.length}</span>`:''}`,'Indicações de outras pessoas que esperam por ti. Responder na EOT tira a notificação a toda a gente do teu lado; «Lido» tira só para ti.',acoes?`<div class="nt-hbtn">${acoes}</div>`:'')}
     ${S.notifLidas===null?'<div class="mg-aviso">Para usar «Lido» falta correr o SQL "2026-10-23_eot_notificacoes" no Supabase. As notificações já funcionam.</div>':''}
-    ${isAdmin()?'':`<div class="eo-bar">${eotBuscaHTML('nb')}</div>`}
+    ${isAdmin()?'':`<div class="eo-bar">${eotBuscaHTML('nb',true)}</div>`}
     ${q&&LF.length?`<div class="seq-res"><span><b>${LF.length}</b> de ${L.length} indicaç${L.length!==1?'ões':'ão'} para «${esc(q)}»</span></div>`:''}
     ${eoCard('bell','Por responder',lista,{b0:!!LF.length,dir:LF.length?`<span class="sec-tab-n">${LF.length}</span>`:''})}
     ${equipa}
@@ -7648,7 +7959,7 @@ function vSidebarHTML(A){
     ${isAdmin()?renderViewSelector():''}
     ${nav}
     <div class="vnav-foot">
-      <div class="vnav-quemlinha"><div class="vnav-quem"><span class="conta-av">${esc(iniciais((S.me&&S.me.nome)||''))}</span><span>${esc((S.me&&S.me.nome)||'')}</span></div>${pushItemHTML('fb')}</div>
+      <div class="vnav-quemlinha"><div class="vnav-quem"><span class="conta-av">${esc(iniciais((S.me&&S.me.nome)||''))}</span><span>${esc((S.me&&S.me.nome)||'')}</span></div>${pushItemHTML('fb')}${celItemHTML('fb')}</div>
       <div class="vnav-fbs">
       <button class="vnav-fb" data-action="tema-toggle" title="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}" aria-label="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}">${ico(temaAtual()==='escuro'?'sun':'moon')}</button>
       <button class="vnav-fb" data-action="go-password" title="Alterar password" aria-label="Alterar password">${ico('key')}</button>
@@ -7741,7 +8052,7 @@ function renderList(){
   if(sf==='Perdido:recont')f.sort((a,b)=>String(recontData(a)).localeCompare(String(recontData(b))));
   const grupos=(mesMode&&mesSel==='all')?(()=>{const m={};f.forEach(r=>{const k=mesDe(r)||'Sem mês';(m[k]=m[k]||[]).push(r);});return Object.keys(m).sort((a,b)=>grp==='Retail'?b.localeCompare(a):a.localeCompare(b)).map(k=>({month:k==='Sem mês'?(grp==='Retail'?'Sem data 298':'Sem mês de entrega'):mesLbl(k),records:m[k]}));})():null;
   if(mesMode&&mesSel!=='all')f.sort(grp==='Retail'?((a,b)=>String(b.col_298||'').localeCompare(String(a.col_298||''))):((a,b)=>String(a.id_cliente||'').localeCompare(String(b.id_cliente||''),'pt')));
-  const lista=f.length===0?(procura?vazioHTML('search','Nada encontrado','Experimenta outro nome, modelo ou matrícula.'):(mesMode&&mesSel!=='all'?vazioHTML('calendar','Nada neste mês','Escolhe outro mês ou “Todos”.'):vazioHTML('inboxEmpty','Nenhum registo aqui'))):
+  const lista=(S.loading&&!(S.records||[]).length)?skCartoes(6):f.length===0?(procura?vazioHTML('search','Nada encontrado','Experimenta outro nome, modelo ou matrícula.'):(mesMode&&mesSel!=='all'?vazioHTML('calendar','Nada neste mês','Escolhe outro mês ou “Todos”.'):vazioHTML('inboxEmpty','Nenhum registo aqui'))):
     agrupar?(grupos||groupByMonth(f)).map(g=>`
         <div class="month-group"><span class="month-group-label">${esc(g.month)}</span><span class="month-group-count">${g.records.length}</span><div class="month-group-line"></div></div>
         <div class="cards">${g.records.map(r=>renderCard(r)).join('')}</div>`).join(''):
@@ -8887,7 +9198,7 @@ async function eotCriarManual(){
 // apagar só um contrato criado à mão (por engano, ou com o nº errado: o nº não se muda depois de criado)
 async function eotApagarManual(c){
   const x=(S.eot||[]).find(y=>String(y.contrato)===String(c));if(!x||!eotForaMapa(x)||!isAdmin())return;
-  if(!await confirmar(`Apagar o contrato ${x.contrato} (${x.cliente||'—'})?\n${eotManual(x)?'Foi criado à mão':'Veio do histórico (Excel)'}. Perdem-se também as indicações e o histórico deste contrato.`))return;
+  if(!await confirmar(`Apagar o contrato ${x.contrato} (${x.cliente||'—'})?\n${eotManual(x)?'Foi criado à mão':'Veio do histórico (Excel)'}. Perdem-se também as indicações e o histórico deste contrato.`,{ok:'Apagar contrato',perigo:true,segurar:true}))return;
   try{
     await supabaseApi('DELETE','/eot_contratos?contrato=eq.'+encodeURIComponent(x.contrato)+'&origem=in.(manual,historico)');
     eotFechar(true);await loadEot();render();
@@ -9499,8 +9810,18 @@ function eotProcura(x,q){const termos=String(q==null?'':q).trim().split(/\s+/).f
 // o texto da pesquisa; quando acaba (Limpar, apagar tudo ou sair das EOTs), a vista que o «Ver tudo» alargou volta ao que era
 function eotQSet(v){S.eotQ=v;
   if(!String(v).trim()&&S.eotQAnt){if(S.finF&&S.finF.prazo==='tudo'){S.finTab=S.eotQAnt.finTab;S.finF=S.eotQAnt.finF;}S.eotQAnt=null;}}
-function eotBuscaHTML(cls){const q=S.eotQ||'';
-  return`<div class="eot-busca${cls?' '+cls:''}"><div class="eot-busca-c"><input class="sec-q${q?' tem':''}" id="eot-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Procurar cliente, matrícula, modelo ou n.º de contrato…" aria-label="Procurar nas EOTs por cliente, matrícula, modelo ou número de contrato" value="${esc(q)}">${q?'<button type="button" class="btn btn-ghost btn-sm" data-action="eot-q-limpar" aria-label="Limpar a pesquisa">Limpar</button>':''}</div></div>`;}
+function eotBuscaHTML(cls,fixa){const q=S.eotQ||'',ab=!!(fixa||S.eotBuscaAberta||q);   // fixa: a barra só tem a pesquisa (notificações), por isso fica sempre aberta
+  return`<div class="eot-busca${cls?' '+cls:''}${ab?' aberta':''}">${fixa?'':`<button type="button" class="eot-busca-ic" data-action="eot-busca-abrir" aria-label="Procurar nas EOTs" aria-expanded="${ab}">${ico('search')}</button>`}<div class="eot-busca-c"><input class="sec-q${q?' tem':''}" id="eot-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Procurar cliente, matrícula, modelo ou n.º de contrato…" aria-label="Procurar nas EOTs por cliente, matrícula, modelo ou número de contrato" value="${esc(q)}">${q?'<button type="button" class="btn btn-ghost btn-sm" data-action="eot-q-limpar" aria-label="Limpar a pesquisa">Limpar</button>':(fixa?'':'<button type="button" class="btn btn-ghost btn-sm eot-busca-x" data-action="eot-busca-fechar" aria-label="Fechar a pesquisa">Fechar</button>')}</div></div>`;}
+// abrir e fechar a pesquisa só mexem em classes (nada se redesenha): o campo ganha o foco dentro do toque, e o teclado do telemóvel abre
+function eotBuscaAbrir(){S.eotBuscaAberta=true;
+  document.querySelectorAll('.eot-busca').forEach(b=>{b.classList.add('aberta');const ic=b.querySelector('.eot-busca-ic');if(ic)ic.setAttribute('aria-expanded','true');});
+  const i=document.getElementById('eot-q');if(!i)return;
+  const c=i.closest('.eot-busca-c');
+  if(c&&c.animate&&!movReduzido()){const W=c.getBoundingClientRect().width||300;c.animate([{clipPath:'inset(0 0 0 '+Math.max(0,W-44)+'px round 22px)',opacity:.4},{clipPath:'inset(0 0 0 0 round 0px)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.8,.25,1)'});}
+  try{i.focus({preventScroll:true});}catch(e){i.focus();}}
+function eotBuscaFechar(){if(S.eotQ)return;S.eotBuscaAberta=false;let ic=null;
+  document.querySelectorAll('.eot-busca').forEach(b=>{b.classList.remove('aberta');ic=b.querySelector('.eot-busca-ic')||ic;if(ic)ic.setAttribute('aria-expanded','false');});
+  if(ic)try{ic.focus({preventScroll:true});}catch(e){}}
 function focoCapturar(){
   const a=document.activeElement;if(!a||!a.closest||!a.closest('#app')||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return null;
   if(a.type==='checkbox'||a.type==='radio'||a.type==='file')return null;
@@ -9987,7 +10308,7 @@ function acordoHTML(r){
     <label class="ac-chk"><input type="checkbox" id="ac-bmw_fs" data-ac="bmw_fs"${d.bmw_fs?' checked':''}><span>Tomei conhecimento das condições, vantagens e campanhas da BMW Financial Services.</span></label>
     <div class="ac-vals" id="ac-vals">${acordoValsHTML(r)}</div>
     ${docsHTML(r,'acordo_venda')}
-    <div class="ac-acts"><button class="btn btn-orange" data-action="acordo-pdf" data-id="${esc(r.id)}"${S.acordoGerando?' disabled':''}>${S.acordoGerando?'A preparar o PDF…':'Gerar PDF'}</button><span class="ac-nome">${esc(acordoNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="acordo-fechar">Fechar</button></div>
+    <div class="ac-acts">${pdfBtnHTML('acordo-pdf',r.id)}<span class="ac-nome">${esc(acordoNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="acordo-fechar">Fechar</button></div>
   </div>`;
 }
 let _pdflibP=null;
@@ -10034,11 +10355,11 @@ async function acordoDescarregar(id){
   const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!acordoElegivel(r)){pdfJanelaFechar();return;}
   // fica guardado tal como saiu: a data do acordo e os valores por omissão não mudam numa reimpressão
   const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela){st.dados=acordoDados(r);clearTimeout(_acT);await acordoGravar(r.id);}
-  S.acordoGerando=true;render();
-  try{const bytes=await acordoBytes(r);docDescarregarBytes(bytes,acordoNomeFicheiro(r));
+  progIni('pdf','A preparar o PDF…',true);S.acordoGerando=true;render();
+  try{const bytes=await acordoBytes(r);progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,acordoNomeFicheiro(r));
     const g=await docGuardar(r.id,'acordo_venda',acordoNomeFicheiro(r),bytes,{campos:acordoCampos(r),bmw_fs:!!acordoDados(r).bmw_fs});
-    S.acordoGerando=false;render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+acordoNomeFicheiro(r)):toast(g.erro,'erro'),450);}
-  catch(e){S.acordoGerando=false;render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
+    S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+acordoNomeFicheiro(r)):toast(g.erro,'erro'),450);}
+  catch(e){S.acordoGerando=false;progAcabar('pdf',false);render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
 // ===== Documentos emitidos: cada acordo / folha descarregado fica guardado tal como saiu (PDF no Storage + registo) =====
 const DOC_BUCKET='negocio-documentos';
 const DOC_SEM_SQL='Falta correr o SQL "2026-11-04_documentos_emitidos" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
@@ -10123,9 +10444,12 @@ async function docnJpeg(im,lado,q){
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(im.src,0,0,w,h);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('Não consegui converter a imagem.');
   return{bytes:new Uint8Array(await b.arrayBuffer()),w,h};}
+// a barra do botão «Carregar» acompanha os passos reais (ler, comprimir, guardar); fora de um carregamento não faz nada
+let _docnPg=null,_docnSub=[0,1];
+function docnPg(p,m){try{if(_docnPg)_docnPg(p,m);}catch(e){}}
 async function docnComprimir(ims,lay){
-  const alvo=docnAlvo(lay,ims.length);let melhor=null;
-  for(const [lado,q] of DOCN_PASSOS){const L=[];let tot=0;for(const im of ims){const j=await docnJpeg(im,lado,q);L.push(j);tot+=j.bytes.length;}melhor=L;if(tot<=alvo)break;}
+  const alvo=docnAlvo(lay,ims.length);let melhor=null,pi=0;
+  for(const [lado,q] of DOCN_PASSOS){const L=[];let tot=0,ii=0;for(const im of ims){const j=await docnJpeg(im,lado,q);L.push(j);tot+=j.bytes.length;docnPg(.3+.4*((pi+(++ii)/ims.length)/DOCN_PASSOS.length));}pi++;melhor=L;if(tot<=alvo)break;}
   return melhor;}
 function docnCaixa(w,h,cx,cy,cw,ch){const k=Math.min(cw/w,ch/h),dw=w*k,dh=h*k;return{x:cx+(cw-dw)/2,y:cy+(ch-dh)/2,width:dw,height:dh};}
 // cartão: a frente em cima e o verso em baixo, na mesma folha (a ranhura 1 só se enche quando se junta o verso)
@@ -10156,7 +10480,7 @@ async function docnRasterPdf(bytes,lado,q,maxPag){
       const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(vp.width));c.height=Math.max(1,Math.ceil(vp.height));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
       await pg.render({canvasContext:g,viewport:vp}).promise;
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('Não consegui converter a página '+n+'.');
-      out.push({bytes:new Uint8Array(await b.arrayBuffer()),pw:v1.width,ph:v1.height});}}
+      out.push({bytes:new Uint8Array(await b.arrayBuffer()),pw:v1.width,ph:v1.height});docnPg(.12+.58*((_docnSub[0]+n/pdf.numPages)/_docnSub[1]));}}
   finally{try{await pdf.destroy();}catch(_){}}
   return out;}
 async function docnComprimirPdf(bytes,def){
@@ -10165,7 +10489,7 @@ async function docnComprimirPdf(bytes,def){
   const n=orig.getPageCount();
   if(def.raster===false||bytes.length<=DOCN_PDF_LIMIAR||n>12)return{bytes,paginas:n};
   try{let melhor=null;
-    for(const [lado,q] of [[1400,.62],[1200,.52],[1000,.44]]){
+    let _pi=0;for(const [lado,q] of [[1400,.62],[1200,.52],[1000,.44]]){_docnSub=[_pi++,3];
       const R=await docnRasterPdf(bytes,lado,q,12);const doc=await L.PDFDocument.create();docnMeta(doc,def);
       for(const j of R){const pg=doc.addPage([j.pw,j.ph]);const img=await doc.embedJpg(j.bytes);pg.drawImage(img,{x:0,y:0,width:j.pw,height:j.ph});}
       melhor=await doc.save();if(melhor.length<=bytes.length*0.35||melhor.length<=140*1024*R.length)break;}
@@ -10185,16 +10509,16 @@ async function docnPreparar(files,def,base){
   if(fs.some(f=>f.size>DOCN_ENTRADA_MAX))throw new Error('Ficheiro demasiado grande (máximo '+docnTam(DOCN_ENTRADA_MAX)+').');
   const antes=fs.reduce((a,f)=>a+f.size,0);let bytes,paginas;
   if(pdfs.length){
-    const r=await docnComprimirPdf(new Uint8Array(await pdfs[0].arrayBuffer()),def);
+    const _b=new Uint8Array(await pdfs[0].arrayBuffer());docnPg(.1);const r=await docnComprimirPdf(_b,def);docnPg(.72);
     if(base){const doc=await docnAcrescentarPdf(base,r.bytes,def);bytes=await doc.save();paginas=doc.getPageCount();}else{bytes=r.bytes;paginas=r.paginas;}
   }else{
     const ims=[];
-    try{for(const f of imgs)ims.push(await docnImagem(f));
-      const jpgs=await docnComprimir(ims,def.lay);const doc=base?await docnAcrescentar(base,jpgs,def):await docnPdfDeImagens(jpgs,def);
-      bytes=await doc.save();paginas=doc.getPageCount();}
+    try{for(let _i=0;_i<imgs.length;_i++){ims.push(await docnImagem(imgs[_i]));docnPg(.04+.26*(_i+1)/imgs.length);}
+      const jpgs=await docnComprimir(ims,def.lay);docnPg(.72);const doc=base?await docnAcrescentar(base,jpgs,def):await docnPdfDeImagens(jpgs,def);
+      docnPg(.78);bytes=await doc.save();paginas=doc.getPageCount();}
     finally{ims.forEach(i=>{try{i.fim();}catch(_){}});}}
   if(bytes.length>DOCN_MAX)throw new Error('O PDF ficou com '+docnTam(bytes.length)+' (o máximo é '+docnTam(DOCN_MAX)+').');
-  return{bytes,paginas,antes,depois:bytes.length};}
+  docnPg(.8);return{bytes,paginas,antes,depois:bytes.length};}
 // ---- dados ----
 let _docnVoo={};
 async function docnCarregar(id,forcar){
@@ -10207,15 +10531,15 @@ function docnUltimo(L,t){return (L||[]).find(x=>x.tipo===t)||null;}
 // ---- carregar / juntar / substituir ----
 async function docnEscolher(tipo,files,modo){
   const def=docnTipo(tipo),r=S.selected;if(!def||!r||S._docnAtivo)return;
-  const id=r.id,ch=id+'|'+tipo,aqui=()=>!!S.selected&&String(S.selected.id)===String(id);S._docnAtivo=ch;S.docnMsg='';S.docnEst=Object.assign({},S.docnEst||{},{[ch]:{fase:'comprimir',msg:'A comprimir…'}});render();
+  const id=r.id,ch=id+'|'+tipo,pk='docn:'+ch,aqui=()=>!!S.selected&&String(S.selected.id)===String(id);S._docnAtivo=ch;S.docnMsg='';S.docnEst=Object.assign({},S.docnEst||{},{[ch]:{fase:'comprimir',msg:'A comprimir…'}});progIni(pk,'A comprimir…',false);_docnPg=(p,m)=>progPasso(pk,p,m);render();
   try{
     const st=(S.docn||{})[String(id)]||{L:[]};const antigos=(st.L||[]).filter(x=>x.tipo===tipo);let base=null;
     if(modo==='juntar'&&antigos[0]){const resp=await storagePedido('GET',DOCN_BUCKET,antigos[0].caminho);base=new Uint8Array(await resp.arrayBuffer());}
     const p=await docnPreparar(files,def,base);
-    S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'guardar',msg:'A guardar…'}});render();
+    _docnPg=null;progPasso(pk,.82,'A guardar…');S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'guardar',msg:'A guardar…'}});render();
     const caminho=`${id}/${tipo}-${docnCarimbo()}.pdf`;
-    await storagePedido('POST',DOCN_BUCKET,caminho,new Blob([p.bytes],{type:'application/pdf'}));
-    try{await supabaseApi('POST','/documentos_carregados',{negocio_id:Number(id),tipo,caminho,nome:def.f+'.pdf',tamanho:p.bytes.length,paginas:p.paginas});}
+    await storagePedido('POST',DOCN_BUCKET,caminho,new Blob([p.bytes],{type:'application/pdf'}));progPasso(pk,.93);
+    try{await supabaseApi('POST','/documentos_carregados',{negocio_id:Number(id),tipo,caminho,nome:def.f+'.pdf',tamanho:p.bytes.length,paginas:p.paginas});progPasso(pk,.97);}
     catch(e){try{await storagePedido('DELETE',DOCN_BUCKET,caminho);}catch(_){}throw e;}
     for(const x of antigos){try{await docnRemover(x);}catch(_){}}   // o anterior sai só depois de o novo estar guardado
     const dif=base?'':(p.antes>p.depois*1.15?' (as fotografias tinham '+docnTam(p.antes)+')':'');
@@ -10223,13 +10547,13 @@ async function docnEscolher(tipo,files,modo){
     S.docnEst=Object.assign({},S.docnEst);delete S.docnEst[ch];if(aqui())S.docnMsg=msg;
     await docnCarregar(id,true);toast(msg);if(aqui())neFoco(`[data-docn="${tipo}"] [data-action="docn-abrir"]`);
   }catch(e){const m=docnErro(e);S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'erro',msg:m}});toast(def.l+': '+m,'erro');}
-  finally{S._docnAtivo=null;render();}}
+  finally{_docnPg=null;progAcabar(pk,false);S._docnAtivo=null;render();}}
 async function docnRemover(x){
   try{await storagePedido('DELETE',DOCN_BUCKET,x.caminho);}catch(e){if(!/not.?found|404/i.test(String(e&&e.message||e)))throw e;}
   await supabaseApi('DELETE','/documentos_carregados?id=eq.'+encodeURIComponent(x.id));}
 async function docnApagar(docId){
   const id=S.selected&&S.selected.id;const st=(S.docn||{})[String(id)];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x)return;
-  const ok=await confirmar('Apagar «'+docnLabel(x.tipo)+'» deste negócio?\nO ficheiro deixa de existir na plataforma.',{ok:'Apagar',perigo:true});if(!ok)return;
+  const ok=await confirmar('Apagar «'+docnLabel(x.tipo)+'» deste negócio?\nO ficheiro deixa de existir na plataforma.',{ok:'Apagar',perigo:true,segurar:true});if(!ok)return;
   try{await docnRemover(x);await docnCarregar(id,true);S.docnMsg=docnLabel(x.tipo)+' apagado.';toast(S.docnMsg);render();}
   catch(e){toast('Não consegui apagar: '+docnErro(e),'erro');}}
 // ---- descarregar ----
@@ -10247,23 +10571,26 @@ function docnGuardarFicheiro(blob,nome){const url=URL.createObjectURL(blob);cons
 // «Descarregar tudo»: um zip com a pasta «Nome do Cliente» e cada documento com o nome certo (cartao-cidadao.pdf, dua-retoma.pdf, folha-negocio.pdf…).
 // Se quem descarrega é o vendedor do negócio, começa a contar o prazo de 6 meses dos documentos carregados (o servidor é que o marca).
 async function docnTudo(){
-  const r=S.selected;if(!r||S._docnZip)return;const id=r.id;
-  S._docnZip=true;S.docnMsg='';render();
+  const r=S.selected;if(!r||S._docnZip)return;const id=r.id,pkz='docnzip:'+id;
+  S._docnZip=true;S.docnMsg='';progIni(pkz,'A juntar a pasta…',false);render();
   try{
     const pasta=docnNomeSeguro(r.id_cliente)||('negocio-'+id),agora=new Date(),itens=[];
     for(const e of DOCN_EMIT)if((S.docsEmit||{})[docChave(id,e.t)]===undefined)await docsCarregar(id,e.t);
     const st=(S.docn||{})[String(id)]||{L:[]};
-    for(const d of DOCN_TIPOS){const x=docnUltimo(st.L,d.t);if(!x)continue;const resp=await storagePedido('GET',DOCN_BUCKET,x.caminho);itens.push({nome:pasta+'/'+d.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});}
-    for(const e of DOCN_EMIT){const s=(S.docsEmit||{})[docChave(id,e.t)];const x=s&&s.L&&s.L[0];if(!x)continue;const resp=await storagePedido('GET',DOC_BUCKET,x.caminho);itens.push({nome:pasta+'/'+e.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});}
-    if(!itens.length){S.docnMsg='Ainda não há documentos para descarregar.';toast(S.docnMsg);return;}
+    const tot=Math.max(1,DOCN_TIPOS.filter(d=>docnUltimo(st.L,d.t)).length+DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];}).length);let feitos=0;
+    progPasso(pkz,.08);
+    for(const d of DOCN_TIPOS){const x=docnUltimo(st.L,d.t);if(!x)continue;const resp=await storagePedido('GET',DOCN_BUCKET,x.caminho);itens.push({nome:pasta+'/'+d.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
+    for(const e of DOCN_EMIT){const s=(S.docsEmit||{})[docChave(id,e.t)];const x=s&&s.L&&s.L[0];if(!x)continue;const resp=await storagePedido('GET',DOC_BUCKET,x.caminho);itens.push({nome:pasta+'/'+e.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
+    if(!itens.length){S.docnMsg='Ainda não há documentos para descarregar.';progAcabar(pkz,false);toast(S.docnMsg);return;}
+    progPasso(pkz,.92,'A descarregar…');
     docnGuardarFicheiro(new Blob([_zip(itens)],{type:'application/zip'}),pasta+'.zip');
     const comPrazo=(st.L||[]).some(x=>x.expira_em),eDono=!!(S.me&&r.vendedor_id===S.me.id);let aviso='';
     if(comPrazo&&eDono){try{await supabaseApi('POST','/rpc/documentos_marcar_exportado',{p_negocio:Number(id)});aviso=' Os documentos carregados apagam-se daqui a 6 meses.';}
       catch(e){toast('A pasta foi descarregada, mas não consegui marcar o início dos 6 meses: '+docnErro(e),'erro');}}
     else if(comPrazo)aviso=' Os 6 meses dos documentos só começam quando o vendedor do negócio descarregar a pasta.';
     S.docnMsg='Pasta «'+pasta+'» descarregada ('+itens.length+' documento'+(itens.length!==1?'s':'')+').'+aviso;toast(S.docnMsg);
-    await docnCarregar(id,true);
-  }catch(e){S.docnMsg='Não consegui juntar a pasta: '+docnErro(e);toast(S.docnMsg,'erro');}
+    await docnCarregar(id,true);progAcabar(pkz,true,'Pasta descarregada');
+  }catch(e){S.docnMsg='Não consegui juntar a pasta: '+docnErro(e);progAcabar(pkz,false);toast(S.docnMsg,'erro');}
   finally{S._docnZip=false;render();}}
 // ---- limpeza (o chefe): o que passou o prazo e ficheiros sem registo. O servidor não apaga ficheiros por SQL; apaga-se pela API do Storage ----
 async function docnLimpar(){
@@ -10291,7 +10618,8 @@ function docnBotaoFicheiro(d,modo,txt,cls){
 function docnLinhaUp(d,x,pode){
   const est=(S.docnEst||{})[(S.selected?S.selected.id:'')+'|'+d.t];const ocup=est&&(est.fase==='comprimir'||est.fase==='guardar');
   let sub='',acoes='',mais='';
-  if(ocup)sub=`<small class="ne-doc-busy">${esc(est.msg)}</small>`;
+  if(ocup){sub=`<small class="ne-doc-busy">${esc(est.msg)}</small>`;const pk='docn:'+(S.selected?S.selected.id:'')+'|'+d.t;
+    acoes=progBtnHTML(pk,{cls:'btn-orange btn-sm',lb:'Carregar',busy:est.msg},(S.prog||{})[pk]||{p:0,msg:est.msg,indet:true});}
   else if(x){const p=docnPrazo(x);
     sub=`<small>${esc(docnTam(x.tamanho))} · ${x.paginas} página${x.paginas!==1?'s':''} · carregado a ${esc(docnData(x.criado_em))}${p.txt&&!p.aviso?' · '+esc(p.txt):''}</small>${p.aviso?`<small class="ne-doc-av">⚠️ ${esc(p.txt)}: descarrega a pasta antes, para não perderes o documento.</small>`:''}`;
     acoes=`<button type="button" class="btn btn-outline btn-sm" data-action="docn-abrir" data-doc="${esc(x.id)}" aria-label="Abrir ${esc(d.l)}">Abrir</button><button type="button" class="btn btn-outline btn-sm" data-action="docn-baixar" data-doc="${esc(x.id)}" aria-label="Descarregar ${esc(d.l)}">Descarregar</button>`;
@@ -10325,7 +10653,7 @@ function neDocsHTML(ver){   // ver: no ecrã de ver o negócio (as fichas têm l
   const algum=L.length||DOCN_EMIT.some(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];});
   const grupo=(tit,corpo)=>corpo?`<h3 class="ne-doc-g">${esc(tit)}</h3>${corpo}`:'';
   const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${f.retoma!=='Sim'?' Os da retoma só aparecem se o negócio tiver retoma.':''}</small></div>
-    <button type="button" class="btn btn-orange btn-sm" data-action="docn-tudo"${!algum||S._docnZip?' disabled':''}${S._docnZip?' aria-busy="true"':''}>${ico('download','ic-sm')} ${S._docnZip?'A juntar a pasta…':'Descarregar tudo (zip)'}</button></div>`;
+    ${progBtnHTML('docnzip:'+id,{cls:'btn-orange btn-sm',act:'docn-tudo',ic:ico('download','ic-sm')+' ',lb:'Descarregar tudo (zip)',dis:!algum,busy:'A juntar a pasta…'},(S.prog||{})['docnzip:'+id]||(S._docnZip?{p:0,msg:'A juntar a pasta…',indet:true}:null))}</div>`;
   const aviso=st&&st.erro?`<div class="mg-aviso" role="alert">${esc(st.erro)}</div>`:'';
   const reg=`<details class="ne-docs-reg"><summary>Quando se apagam os documentos?</summary><ul>
     <li>6 meses depois de o vendedor do negócio descarregar a pasta completa («Descarregar tudo»).</li>
@@ -10392,7 +10720,7 @@ function folhaHTML(r){
     ${faltas.length?`<div class="ac-faltas"><span>Falta no negócio: <b>${esc(faltas.join(', '))}</b>.</span><button class="btn btn-outline btn-sm" data-action="open-edit">Editar negócio</button></div>`:''}
     ${FOLHA_GRUPOS.map(([g,campos])=>`<div class="ac-sec">${g}</div><div class="vd-grid${g==='Folha'?' ac-g2':''}">${campos.map(inp).join('')}</div>${g==='Venda'?fin:''}`).join('')}
     ${docsHTML(r,'folha_negocio')}
-    <div class="ac-acts"><button class="btn btn-orange" data-action="folha-pdf" data-id="${esc(r.id)}"${S.acordoGerando?' disabled':''}>${S.acordoGerando?'A preparar o PDF…':'Gerar PDF'}</button><span class="ac-nome">${esc(folhaNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="folha-fechar">Fechar</button></div>
+    <div class="ac-acts">${pdfBtnHTML('folha-pdf',r.id)}<span class="ac-nome">${esc(folhaNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="folha-fechar">Fechar</button></div>
   </div>`;
 }
 function folhaCampos(r){const d=folhaDados(r),ret=r.retoma==='Sim';
@@ -10409,12 +10737,12 @@ function folhaCaixas(r){const d=folhaDados(r);const c={rgpd_sim:d.fn_rgpd==='Sim
 async function folhaDescarregar(id){
   const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!folhaElegivel(r)){pdfJanelaFechar();return;}
   const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela){st.dados=folhaDados(r);clearTimeout(_acT);await acordoGravar(r.id);}
-  S.acordoGerando=true;render();
+  progIni('pdf','A preparar o PDF…',true);S.acordoGerando=true;render();
   try{const bytes=await docBytes(FOLHA_PDF,folhaCampos(r),folhaCaixas(r),FOLHA_DIREITA,'Folha de Negócio'+(r.id_cliente?' '+r.id_cliente:''),['valor_fatura']);
-    docDescarregarBytes(bytes,folhaNomeFicheiro(r));
+    progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,folhaNomeFicheiro(r));
     const g=await docGuardar(r.id,'folha_negocio',folhaNomeFicheiro(r),bytes,{campos:folhaCampos(r),caixas:folhaCaixas(r)});
-    S.acordoGerando=false;render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+folhaNomeFicheiro(r)):toast(g.erro,'erro'),450);}
-  catch(e){S.acordoGerando=false;render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
+    S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+folhaNomeFicheiro(r)):toast(g.erro,'erro'),450);}
+  catch(e){S.acordoGerando=false;progAcabar('pdf',false);render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
 // ===== Ficha de Avaliação Usados (só negócios com retoma): o PDF «BMW Motorrad Premium Selection» preenchido com a mota retomada =====
 // Mesma linha de acordos_venda (um por negócio), com as chaves fa_*. Modelo: docs/ficha-avaliacao.pdf (gerado por docs/fontes/ficha_avaliacao.py).
 // Só se grava o que se escreve no painel: a data, o avaliador, o valor e o resto por omissão seguem sempre o negócio.
@@ -10470,7 +10798,7 @@ function fichaAvHTML(r){
     ${FICHAAV_GRUPOS.map(([g,campos])=>`<div class="ac-sec">${g}</div><div class="vd-grid">${campos.map(inp).join('')}</div>`).join('')}
     <datalist id="fa-tipos">${FICHAAV_TIPOS.map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist>
     ${docsHTML(r,'ficha_avaliacao')}
-    <div class="ac-acts"><button class="btn btn-orange" data-action="fichaav-pdf" data-id="${esc(r.id)}"${S.acordoGerando?' disabled':''}>${S.acordoGerando?'A preparar o PDF…':'Gerar PDF'}</button><span class="ac-nome">${esc(fichaAvNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="fichaav-fechar">Fechar</button></div>
+    <div class="ac-acts">${pdfBtnHTML('fichaav-pdf',r.id)}<span class="ac-nome">${esc(fichaAvNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="fichaav-fechar">Fechar</button></div>
   </div>`;
 }
 function fichaAvCampos(r){const d=fichaAvDados(r);const marca=String(d.fa_marca||'').trim();let modelo=String(r.retoma_modelo||'').trim();
@@ -10486,13 +10814,13 @@ async function fichaAvDescarregar(id){
   const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!fichaAvElegivel(r)){pdfJanelaFechar();return;}
   // grava o que está por gravar (só o que se escreveu no painel; o resto segue sempre o negócio)
   const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela&&Object.keys(st.dados||{}).some(k=>k.startsWith('fa_'))){clearTimeout(_acT);await acordoGravar(r.id);}
-  S.acordoGerando=true;render();
+  progIni('pdf','A preparar o PDF…',true);S.acordoGerando=true;render();
   try{const campos=fichaAvCampos(r),caixas=fichaAvCaixas(r);
     const bytes=await docBytes(FICHAAV_PDF,campos,caixas,['kms','valor_avaliacao','preco_compra'],'Ficha de Avaliação Usados'+(campos.matricula?' '+campos.matricula:''),['valor_avaliacao','preco_compra']);
-    docDescarregarBytes(bytes,fichaAvNomeFicheiro(r));
+    progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,fichaAvNomeFicheiro(r));
     const g=await docGuardar(r.id,'ficha_avaliacao',fichaAvNomeFicheiro(r),bytes,{campos,caixas});
-    S.acordoGerando=false;render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+fichaAvNomeFicheiro(r)):toast(g.erro,'erro'),450);}
-  catch(e){S.acordoGerando=false;render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
+    S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+fichaAvNomeFicheiro(r)):toast(g.erro,'erro'),450);}
+  catch(e){S.acordoGerando=false;progAcabar('pdf',false);render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
 // ===== Usadas › Desempenho: o que mudou desde que o chefe ficou responsável (só o chefe vê) =====
 // Vendas de usadas a clientes, stock herdado vs entradas novas, dias até vender, margem libertada real (a que o chefe
 // lança nas comissões), stock médio e custo do stock parado (depreciação da Calculadora), mês a mês desde o início.
@@ -11199,14 +11527,13 @@ function renderDetail(){
       </div>
       ${T.map(x=>x.html).join('')}
       <div class="ne-foot ne-acoes">
-        ${S.confirmDelete?`<div class="confirm-bar"><p>Apagar este registo?</p><button class="btn btn-sm" data-action="confirm-delete" ${S.loading?'disabled':''} style="background:var(--red);color:#fff">${S.loading?'…':'Sim'}</button><button class="btn btn-outline btn-sm" data-action="cancel-delete">Não</button></div>`:''}
         <div class="copy-actions">
           <button class="btn btn-copy" data-action="copy-matricula">📋 Pedido de matrícula</button>
           <button class="btn btn-copy" data-action="copy-venda">📋 Comunicação de venda</button>
         </div>
         <div class="detail-actions">
           <button class="btn btn-dark" data-action="open-edit" style="flex:1">Editar</button>
-          ${!S.confirmDelete&&podeApagar(r)?`<button class="btn btn-danger" data-action="ask-delete">Apagar</button>`:''}
+          ${podeApagar(r)?`<button class="btn btn-danger" data-action="ask-delete">Apagar</button>`:''}
         </div>
       </div>
     </div>
@@ -11360,7 +11687,7 @@ function renderEditRapido(){
       <label class="qf-f qf-w2"><span>Observações</span><textarea class="field-input" data-field="obs" rows="3" placeholder="O que o cliente procura, retoma, prazos…">${esc(F.obs||'')}</textarea></label>
     </div>
     <button class="qf-mais" data-action="qf-completo">${ico('plus','ic-sm')} Mais detalhes — morada, CC, encomenda, chassis, Bizagi, garantia…</button>
-    <button class="btn btn-orange btn-block" data-action="save-record" ${S.loading?'disabled':''} style="margin-top:14px">${S.loading?'A guardar…':'Guardar negócio'}</button>
+    ${guardarBtnHTML('btn-orange btn-block','Guardar negócio','margin-top:14px')}
   </div>`;
 }
 // ===== Editar negócio por tópicos (dez/2026) =====
@@ -11432,13 +11759,13 @@ function renderEdit(){
     <button class="hdr-back" data-action="back-from-edit" aria-label="Voltar">←</button>
     <div class="hdr-accent"></div>
     <div class="hdr-title ne-tit"><span class="ne-tit-n">${isNew?'Novo negócio':esc(nome||'Registo')}</span>${sub?`<span class="ne-tit-s">${esc(sub)}</span>`:''}</div>
-    <button class="btn btn-orange btn-sm" data-action="save-record" ${S.loading?'disabled':''}>${S.loading?'…':'Guardar'}</button>
+    ${guardarBtnHTML('btn-orange btn-sm','Guardar')}
   </div>
   <div class="content">${rapido?renderEditRapido():`<div class="ne">
     <div class="ne-main">
       ${S.error?`<div class="error ne-erro" role="alert">${esc(S.error)}</div>`:''}
       ${T.map(x=>x.html).join('')}
-      <div class="ne-foot"><button class="btn btn-orange btn-block" data-action="save-record" ${S.loading?'disabled':''}>${S.loading?'A guardar...':'Guardar Registo'}</button></div>
+      <div class="ne-foot">${guardarBtnHTML('btn-orange btn-block','Guardar Registo')}</div>
     </div>
     <nav class="ne-idx" aria-label="Tópicos do negócio">${T.map(x=>`<button type="button" class="ne-ix" data-action="ne-ir" data-t="${x.t}">${ico(x.ic,'ic-sm')}<span>${esc(x.lb)}</span></button>`).join('')}</nav>
   </div>`}
@@ -12249,12 +12576,14 @@ function EXPORT_FOLHAS(){
 }
 async function exportarExcelTudo(){
   if(S.exportBusy)return;
+  progIni('xlsx','A carregar dados…',false);
   setState({exportBusy:true,exportMsg:'A carregar dados…'});
   const defs=EXPORT_FOLHAS();
   try{ if(!(S.eventos||[]).length){try{await loadEventos()}catch(e){}} }catch(e){}
   const folhas=[],resumo=[],erros=[];
   for(let i=0;i<defs.length;i++){
     const dfn=defs[i];
+    progPasso('xlsx',.04+.84*(i/defs.length),`A carregar ${dfn.nome} (${i+1}/${defs.length})…`);
     setState({exportBusy:true,exportMsg:`A carregar ${dfn.nome} (${i+1}/${defs.length})…`});
     let dados=null,erro=null;
     try{ dados=await apiTodos(dfn.path); }
@@ -12284,6 +12613,7 @@ async function exportarExcelTudo(){
   const indice=[['BAVIERA CONTROL — exportação completa'],['Data',agora.toLocaleString('pt-PT')],
     ['Feita por',(S.me&&S.me.nome)||''],[''],['Folha','Registos','Nota']].concat(resumo);
   folhas.unshift({nome:'Índice',linhas:indice});
+  progPasso('xlsx',.92,'A gerar Excel…');
   setState({exportBusy:true,exportMsg:'A gerar Excel…'});
   try{
     const bytes=xlsxGerar(folhas);
@@ -12293,8 +12623,10 @@ async function exportarExcelTudo(){
     a.href=url;a.download='baviera_control_'+agora.toISOString().slice(0,10)+'.xlsx';
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(()=>URL.revokeObjectURL(url),3000);
+    progAcabar('xlsx',true,'Excel descarregado');
     setState({exportBusy:false,exportMsg:erros.length?('Exportado, mas sem acesso a: '+erros.join(', ')):''});
   }catch(e){
+    progAcabar('xlsx',false);
     setState({exportBusy:false,exportMsg:'Falhou a gerar o ficheiro: '+erroTexto(e)});
   }
 }
@@ -12512,6 +12844,7 @@ function renderDashboard(){
           <button class="gpp-sheet-item" data-action="tema-toggle"><span class="gpp-sheet-ic">${ico(temaAtual()==='escuro'?'sun':'moon')}</span><span class="gpp-sheet-lb">${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}</span></button>
           <button class="gpp-sheet-item" data-action="go-password"><span class="gpp-sheet-ic">${ico('key')}</span><span class="gpp-sheet-lb">Password</span></button>
           <button class="gpp-sheet-item" data-action="logout"><span class="gpp-sheet-ic">${ico('logout')}</span><span class="gpp-sheet-lb">Sair</span></button>
+          ${celItemHTML('sheet')}
         </div>`}
       </div>
     </div>`:'';
@@ -13299,7 +13632,7 @@ function renderDashboard(){
       <div class="gpp-card ndemo-list">${norma.map(item).join('')}</div>`;
   }
   function stockView(catParam){
-    if(!S.stockLoaded)return'<div class="gpp-empty" style="margin-top:12px">A carregar stock…</div>';
+    if(!S.stockLoaded)return skTabela(8);
     const cat=catParam||'usada'; // 'usada' | 'demo'
     const st=S.stock.filter(m=>(m.categoria||'usada')===cat);
     const estadoBadge={'Disponível':'var(--green)','A negociar':'#e8a30c','Vendida':'var(--text3)'};
@@ -13861,7 +14194,7 @@ function renderDashboard(){
       <div style="font-size:13px;color:var(--text3);max-width:420px;text-align:center;line-height:1.5;margin-bottom:16px">
         Um único ficheiro <b>Excel</b> com <b>tudo o que existe na plataforma</b> — negócios, stock de usadas, stock norma, eventos, inscrições, histórico e log de status, objetivos de equipa e individuais, NPS, escala e equipa — cada conjunto na sua <b>folha</b>, com todos os campos. Os dados são lidos <b>frescos da base de dados</b>, não do que está aberto no ecrã.
       </div>
-      <button class="btn btn-orange" data-action="export-xlsx" ${S.exportBusy?'disabled':''} style="padding:12px 28px">${S.exportBusy?esc(S.exportMsg||'A preparar…'):'📊 Excel completo (todas as folhas)'}</button>
+      ${progBtnHTML('xlsx',{cls:'btn-orange',act:'export-xlsx',lb:'📊 Excel completo (todas as folhas)',busy:'A preparar…',st:'padding:12px 28px'},(S.prog&&S.prog.xlsx)||(S.exportBusy?{p:0,msg:S.exportMsg||'A preparar…',indet:true}:null))}
       ${S.exportMsg&&!S.exportBusy?`<div style="font-size:12px;color:var(--orange);margin-top:8px;max-width:420px;text-align:center">${esc(S.exportMsg)}</div>`:''}
       <div style="font-size:12px;color:var(--text3);max-width:420px;text-align:center;line-height:1.5;margin:14px 0 6px;border-top:1px solid var(--border);padding-top:14px">Ou em CSV, só os negócios:</div>
       <button class="btn btn-dark btn-sm" data-action="export-csv">⬇ CSV completo (${recs.length} registos)</button>
@@ -13945,6 +14278,7 @@ function renderDashboard(){
   <div class="rail-bd" data-action="gpp-toggle-side"></div>
   <div class="gpp-side"><button class="rail-exp" data-action="gpp-toggle-side" aria-label="Abrir menu" title="Abrir menu">${ico('menu')}</button>${renderViewSelector()}${nav}<div class="gpp-foot">
     ${pushItemHTML('fb')}
+    ${celItemHTML('fb')}
     <button class="vnav-fb" data-action="tema-toggle" title="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}" aria-label="${temaAtual()==='escuro'?'Tema claro':'Tema escuro'}">${ico(temaAtual()==='escuro'?'sun':'moon')}</button>
     <button class="vnav-fb" data-action="go-password" title="Alterar password" aria-label="Alterar password">${ico('key')}</button>
     <button class="vnav-fb gpp-sair" data-action="logout" title="Sair">${ico('logout')}<span>Sair</span></button>
@@ -13965,14 +14299,16 @@ function render(){
 }
 function render0(){
   const app=document.getElementById('app');
+  const _mh=movAntesRender(app);
   const ce=app.querySelector('.content'),st=ce?ce.scrollTop:0,ps=app.dataset.screen||'';
-  const screens={loading:'<div class="content"><div class="center-screen"><p style="color:var(--text3)">A carregar...</p>'+(S._lento?'<p style="color:var(--text2);max-width:360px;text-align:center;line-height:1.5;margin-top:10px">A ligação ao servidor está lenta. Continua a tentar sozinho; se preferires, recomeça.</p><button class="btn btn-dark" data-action="recarregar" style="margin-top:8px">Tentar outra vez</button>':'')+'</div></div>',
+  const screens={loading:()=>skPagina(S._lento),
     semrede:'<div class="content"><div class="center-screen"><p style="font-weight:700;font-size:16px">Sem resposta do servidor</p><p style="color:var(--text2);max-width:380px;text-align:center;line-height:1.5">A ligação está lenta ou falhou. A tua sessão continua guardada — não precisas de voltar a entrar.</p><button class="btn btn-dark" data-action="recarregar" style="margin-top:10px">Tentar outra vez</button></div></div>',login:renderLogin,financeiro:renderFinanceiro,notificacoes:renderNotificacoes,vnotif:renderVNotif,list:renderList,detail:renderDetail,edit:renderEdit,dashboard:renderDashboard,escala:renderEscala,password:renderPassword,ventregas:renderMinhasEntregas,vcom:renderMinhasComissoes,semacesso:renderSemAcesso,previsao:renderPrevisao,ficha:renderFichaMargem,secretaria:renderSecretaria,assessor:renderAssessor,stockvend:renderStockVend,evento:renderEventoVend,eventosext:renderEventosExt,veot:renderMinhasEot,vstockeq:renderStockEqVend,vencomendas:renderEncVend};
   if(S.screen==='ventregas'&&S.me&&!isAdmin())S.screen='list';
   if(S.screen==='financeiro'&&S.me&&!isFinanceiro())S.screen=ecraInicial();
   if(S.screen==='notificacoes'&&S.me&&!isFinanceiro())S.screen=ecraInicial();
   if(S.screen==='vnotif'&&S.me&&!isVendedor())S.screen=ecraInicial();
-  if((S.eotQ||S.eotQAnt)&&!['veot','vnotif','financeiro','notificacoes'].includes(S.screen))eotQSet('');   // a pesquisa das EOTs não passa para outros ecrãs
+  if((S.eotQ||S.eotQAnt)&&!['veot','vnotif','financeiro','notificacoes'].includes(S.screen))eotQSet('');
+  if(S.eotBuscaAberta&&!['veot','vnotif','financeiro','notificacoes'].includes(S.screen))S.eotBuscaAberta=false;   // a pesquisa das EOTs não passa para outros ecrãs
   const fn=screens[S.screen];
   const mb=app.querySelector('.eotm-body'),mst=mb?mb.scrollTop:0;
   appEscrever(app,(typeof fn==='function'?(V_SHELL[S.screen]&&S.me&&!isAdmin()?vEnvolver(fn(),V_SHELL[S.screen]):fn()):fn)+(S.eotAberto&&S.me?eotModalHTML():'')+(S.negImgVer&&S.me&&!S.eotAberto?negImgLbHTML():'')+(S.me?novaVersaoHTML():''),ps===S.screen);
@@ -13991,6 +14327,7 @@ function render0(){
   try{fmStickyAplicar();}catch(e){}
   try{neSpy();neErroVer();}catch(e){}
   try{eoSpy();}catch(e){}
+  movAposRender(app,_mh);
 }
 
 function bindEvents(){
@@ -14187,7 +14524,7 @@ function bindEvents(){
     if(S.eotAberto&&['open-detail','open-record-from-dash','logout'].includes(a)){S.eotAberto=null;S.eotEd={};}
     if(S.railAberto&&a!=='gpp-toggle-side'&&a!=='toggle-vsel'&&!(el.closest('.gpp-nav-search')))S.railAberto=false;
     switch(a){
-      case'conta-toggle':setState({contaAberto:!S.contaAberto});break;
+      case'conta-toggle':_movMenu=S.contaAberto?null:{s:'.conta-menu',t:'.conta-btn'};setState({contaAberto:!S.contaAberto});break;
       case'push-menu':pushMenu();break;
       case'conta-fechar':render();break;
       case'tema-toggle':temaMudar();render();break;
@@ -14209,7 +14546,7 @@ function bindEvents(){
         break;
       }
       case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
-      case'toggle-vsel':setState({vselOpen:!S.vselOpen});break;
+      case'toggle-vsel':_movMenu=S.vselOpen?null:{s:'.vsel-menu',t:'.vsel-head',alt:true};setState({vselOpen:!S.vselOpen});break;
       case'dash-linha':setState({dashLinha:el.dataset.linha});break;
       case'dash-periodo':setState({dashPeriodo:el.dataset.p});break;
       case'dash-section':setState({dashSection:el.dataset.s,dashAlertOpen:null});break;
@@ -14251,7 +14588,7 @@ function bindEvents(){
       case'evento-save-new':saveEventoNovo();break;
       case'evento-toggle':toggleEventoAtivo(parseInt(el.dataset.id));break;
       case'export-comissoes-pdf':exportComissoesPDF(el.dataset.quem||'vend');S.pdfMenu=false;render();break;
-      case'pdf-menu':setState({pdfMenu:!S.pdfMenu});break;
+      case'pdf-menu':_movMenu=S.pdfMenu?null:{s:'.cf-pdfmenu',t:'[data-action="pdf-menu"]'};setState({pdfMenu:!S.pdfMenu});break;
       case'com-fecho':comFechoToggle(el.dataset.ym);break;
       case'fm-conflito-carregar':fmConflitoCarregar();break;
       case'fm-conflito-manter':fmConflitoManter();break;
@@ -14348,6 +14685,8 @@ function bindEvents(){
       case'eot-q-limpar':{const n=document.getElementById('eot-q');if(n)n.value='';eotQSet('');render();
         setTimeout(()=>{const m=document.getElementById('eot-q');if(m&&window.matchMedia&&matchMedia('(pointer:fine)').matches)m.focus({preventScroll:true});},0);break;}
       // «Ver tudo» (financeiro): separador Todos e todos os contratos (também a carteira e os que saíram do mapa), sem fase nem responsável, para aparecer tudo o que a pesquisa encontra; ao acabar a pesquisa volta a vista de antes
+      case'eot-busca-abrir':eotBuscaAbrir();break;
+      case'eot-busca-fechar':eotBuscaFechar();break;
       case'eot-q-tudo':if(!S.eotQAnt)S.eotQAnt={finTab:finTabAtual(),finF:Object.assign({},S.finF||{})};setState({finTab:'todos',finF:{prazo:'tudo',fase:'',resp:'',mapa:''}});break;
       case'nt-abrir':notifAbrir(el.dataset.c);break;
       case'nt-lido':notifMarcarLido([String(el.dataset.c)]);break;
@@ -14626,11 +14965,10 @@ function bindEvents(){
       case'save-record':collectFormData();saveRecord();break;
       case'toggle-section':{const g=el.dataset.group;S.openGroups[g]=!S.openGroups[g];if(S.screen==='edit')collectFormData();render();break}
       case'toggle-flag':{collectFormData();S.form[el.dataset.field]=S.form[el.dataset.field]?false:true;render();neFoco('.toggle-btn[data-field="'+el.dataset.field+'"]');break}
-      case'ask-delete':setState({confirmDelete:true});break;
+      case'ask-delete':apagarNegocioPerguntar();break;
       case'copy-matricula':copiarTexto(textoMatricula(S.selected),el);break;
       case'copy-venda':copiarTexto(textoVenda(S.selected),el);break;
-      case'cancel-delete':setState({confirmDelete:false});break;
-      case'confirm-delete':deleteRecord();break;
+      case'cel-toggle':celToggle();break;
     }
   };
   const si=document.getElementById('f-search');

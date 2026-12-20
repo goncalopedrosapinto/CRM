@@ -68,6 +68,8 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
   await p.goto(`http://localhost:${PORTA}/`);
   await p.waitForFunction(()=>typeof S!=='undefined'&&S.me&&S.screen&&S.screen!=='loading',null,{timeout:30000}).catch(()=>{});await p.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});await p.waitForTimeout(1200);return {ctx,p};};
  // abre o ecrã de editar / de ver. O chefe e o vendedor do negócio carregam a lista de documentos: espera por ela
+ // o botão vermelho das apagações só confirma se for mantido premido (~1 s)
+ const segurar=async(p,sel,ms)=>{await p.hover(sel);await p.mouse.down();await p.waitForTimeout(ms||1350);await p.mouse.up();};
  const abrirEcra=async(p,ecra,id,dono)=>{await p.evaluate(([ecra,id])=>{const r=S.records.find(x=>x.id===id);S.fmNeg=null;S.formCompleto=false;S.docn={};S.docnEst={};S.docsEmit={};S.docnMsg='';S.confirmDelete=false;
      setState(ecra==='edit'?{selected:r,form:recordToForm(r),screen:'edit',error:''}:{selected:r,screen:'detail',error:''});},[ecra,id]);
    if(dono!==false&&await p.evaluate(()=>!!document.querySelector('#ne-t-docs [data-action="docn-tudo"]'))){await p.waitForFunction(id=>S.docn&&S.docn[String(id)]&&S.docn[String(id)].t,id,{timeout:15000}).catch(()=>{});
@@ -123,7 +125,9 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  T.fundoFalhas=falhasFundo.slice(0,6);T.fundoN=contFundo.n;
  // o mesmo com o movimento normal (o salto do índice é suave) e com o teclado
  {const C=await abrir('c1',{vp:{width:1440,height:900}});const falhas=[],cont={n:0};await percorrer(C.p,'detail',2,'suave/detail',falhas,cont);await percorrer(C.p,'edit',2,'suave/edit',falhas,cont);
-  await abrirEcra(C.p,'detail',2);await C.p.focus('#app .ne-ix[data-t="docs"]');await C.p.keyboard.press('Enter');await C.p.waitForTimeout(700);const f=await fundo(C.p);cont.n++;if(!fundoOk(f))falhas.push('teclado: '+JSON.stringify(f));
+  await abrirEcra(C.p,'detail',2);await C.p.focus('#app .ne-ix[data-t="docs"]');await C.p.keyboard.press('Enter');
+  // o salto é suave: espera-se que a página páre (300 ms sem mexer) em vez de um tempo fixo; aos 700 ms a página ficava às vezes a 6 px do destino (topo 43 em vez de 37) e o teste oscilava, também no código de antes das animações
+  await C.p.evaluate(()=>new Promise(res=>{const c=document.querySelector('#app .content');let ult=-1,n=0;const f=()=>{const t=c.scrollTop;if(Math.abs(t-ult)<0.5){if(++n>=6)return res();}else n=0;ult=t;setTimeout(f,50);};f();setTimeout(res,5000);}));await C.p.waitForTimeout(100);const f=await fundo(C.p);cont.n++;if(!fundoOk(f))falhas.push('teclado: '+JSON.stringify(f));
   T.fundoSuave={falhas,n:cont.n,alvo:await C.p.evaluate(()=>{const c=document.querySelector('#app .content').getBoundingClientRect(),s=document.getElementById('ne-t-docs').getBoundingClientRect();return {topo:Math.round(s.top-c.top),foco:(document.activeElement||{}).id||''};})};await C.ctx.close();}
  // ====================================================================================================
  // 2. ecrã de ver: chefe, computador, claro
@@ -153,10 +157,11 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  await p.click('#app .hdr [data-action="open-edit"]');await p.waitForFunction(()=>S.screen==='edit',null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);
  T.editar={ecra:await p.evaluate(()=>S.screen),ne:await p.evaluate(()=>!!document.querySelector('#app .ne:not(.ne-ver)')),nome:await p.inputValue('[data-field="id_cliente"]')};
  await p.evaluate(()=>setState({screen:'detail',selected:S.records.find(r=>r.id===1)}));await p.waitForTimeout(500);
- // apagar: pede confirmação dentro do ecrã (o chefe), «Não» desiste e nada é enviado
- est.escritas.length=0;await rolarFim(p);await p.click('#app .ne-foot [data-action="ask-delete"]');await p.waitForTimeout(300);
- T.apagar={barra:await p.evaluate(()=>{const b=document.querySelector('#app .ne-foot .confirm-bar');return b?{txt:b.textContent.replace(/\s+/g,' ').trim(),botoes:[...b.querySelectorAll('button')].map(x=>x.dataset.action)}:null;}),apagarOculto:await p.evaluate(()=>!document.querySelector('#app .ne-foot [data-action="ask-delete"]'))};
- await p.click('#app .ne-foot [data-action="cancel-delete"]');await p.waitForTimeout(250);T.apagar.saiu=await p.evaluate(()=>!document.querySelector('#app .confirm-bar')&&!!document.querySelector('#app [data-action="ask-delete"]'));T.apagar.escritas=est.escritas.length;
+ // apagar (o chefe): abre uma janela a pedir para manter o botão vermelho premido; «Cancelar» e um clique rápido desistem e nada é enviado
+ est.escritas.length=0;await rolarFim(p);await p.click('#app .ne-foot [data-action="ask-delete"]');await p.waitForSelector('#cf-box');await p.waitForTimeout(300);
+ T.apagar={janela:await p.evaluate(()=>({msg:(document.getElementById('cf-msg')||{}).textContent,botao:((document.querySelector('#cf-ok .fb-off')||{}).textContent||'').trim(),foco:document.activeElement&&document.activeElement.id,dica:!!document.getElementById('cf-dica'),barraAntiga:!!document.querySelector('#app .confirm-bar')}))};
+ await p.click('#cf-ok');await p.waitForTimeout(350);T.apagar.rapido={aberta:await p.evaluate(()=>!!document.getElementById('cf-box')),escritas:est.escritas.length};
+ await p.click('#cf-nao');await p.waitForTimeout(250);T.apagar.saiu=await p.evaluate(()=>!document.getElementById('cf-box')&&!!document.querySelector('#app [data-action="ask-delete"]'));T.apagar.escritas=est.escritas.length;
  // texto escrito pelas pessoas: nunca vira marcação (nem o do chefe, nem o do vendedor), e aparece tal e qual
  await p.evaluate(()=>{window.__xss=0;});
  const onAttrs=()=>p.evaluate(()=>[...document.querySelectorAll('#app *')].filter(e=>[...e.attributes].some(a=>/^on/i.test(a.name))).length);
@@ -184,7 +189,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-baixar"]')]);T.baixou={nome:dl.suggestedFilename(),pdf:fs.readFileSync(await dl.path()).slice(0,5).toString()};
  const [dz]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#ne-t-docs [data-action="docn-tudo"]')]);T.zip={nome:dz.suggestedFilename(),zip:fs.readFileSync(await dz.path()).slice(0,2).toString(),rpc:est.rpc.length};
  // apagar (com confirmação) a partir do ecrã de ver
- await p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await p.click('#cf-ok');for(let i=0;i<100&&est.docs.length>0;i++)await p.waitForTimeout(100);await p.waitForTimeout(500);
+ await p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await segurar(p,'#cf-ok');for(let i=0;i<100&&est.docs.length>0;i++)await p.waitForTimeout(100);await p.waitForTimeout(500);
  T.apagou={linha:await linhaDoc(p,'comprovativo_morada'),objetos:[...est.obj.keys()].length,docs:est.docs.length,ecra:await p.evaluate(()=>S.screen)};
  // a ficha de margem abre a partir do tópico Documentos do ecrã de ver (e a Folha de Negócio abre o seu painel)
  await abrirEcra(p,'detail',2);
@@ -255,7 +260,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
   'usada: a mota do stock aparece pelo nome (modelo · matrícula) e não pelo número':T.c3.valor['Mota do Stock (modelo · matrícula)']==='F 900 R · AA-11-BB'||Object.values(T.c3.valor).includes('F 900 R · AA-11-BB'),
   'contacto com ligação para telefone e WhatsApp; os comentários (com a caixa de escrever) e a comissão continuam no ecrã, cada um no seu tópico':T.cab.tel&&T.cab.whats&&T.cab.com&&T.cab.comTexto&&T.cab.comissao&&T.cab.comissaoTitulo==='Comissão',
   'a ficha de margem, o acordo, a folha e a ficha de avaliação continuam lá, agora no tópico Documentos (cada um só com a sua elegibilidade)':T.cab.fichas.includes('fm-negocio')&&T.d1.fichas===1&&T.d1.folha===1&&T.d2.fichas===1&&T.d2.folha===1,
-  'apagar: pede confirmação dentro do ecrã (Sim/Não), «Não» desiste e nada é enviado':!!T.apagar.barra&&/Apagar este registo/.test(T.apagar.barra.txt)&&T.apagar.barra.botoes.join()==='confirm-delete,cancel-delete'&&T.apagar.apagarOculto&&T.apagar.saiu&&T.apagar.escritas===0,
+  'apagar: a janela pede para manter o botão «Manter para apagar» premido (foco em «Cancelar»); um clique rápido e «Cancelar» desistem e nada é enviado':T.apagar.janela.msg.includes('Apagar o negócio de «'+NOME1+'»')&&T.apagar.janela.botao==='Manter para apagar'&&T.apagar.janela.foco==='cf-nao'&&T.apagar.janela.dica&&!T.apagar.janela.barraAntiga&&T.apagar.rapido.aberta&&T.apagar.rapido.escritas===0&&T.apagar.saiu&&T.apagar.escritas===0,
   'índice: marca o primeiro tópico no início e o último no fim; fica preso; formulário antes do índice no teclado':T.nav.inicio.join()==='status'&&T.nav.fim.join()==='docs'&&T.nav.sticky==='sticky'&&T.chefe.ordem,
   'texto escrito com marcação (nome, morada, observações, nota do chefe, retoma, modelo) aparece como texto e nunca executa nada':T.xss.disparou===0&&T.xss.img===0&&T.xss.svg===0&&T.xss.scripts===0&&T.xss.negrito===0&&T.xss.atributos<=T.xssBase&&/<b>negrito<\/b>/.test(T.xss.texto)&&/<script>window\.__xss=2<\/script>linha/.test(T.xss.texto)&&/<img src=x/.test(T.xss.titulo||''),
   'DOCUMENTOS NO ECRÃ DE VER (chefe): o tópico existe sem carregar em Editar, com a lista certa (e os da retoma só com retoma), os botões Carregar e o «Descarregar tudo»':T.d1.existe&&T.d1.titulo==='Documentos'&&T.d1.linhas.join()==='cartao_cidadao,carta_conducao,comprovativo_morada,pep,comprovativo_profissao,contrato'&&T.d1.carregar===6&&T.d1.tudo===1&&T.d1.tudoOff===true&&

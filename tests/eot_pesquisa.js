@@ -110,6 +110,7 @@ const rota=(quem,hist)=>async r=>{const u=decodeURIComponent(r.request().url());
  // ===== Vendedor (telemóvel): escrever devagar sem perder o teclado =====
  const M=await abrir('v1',HIST_V,{width:390,height:844},true);const m=M.p;
  await m.evaluate(()=>setState({screen:'veot'}));await m.waitForTimeout(500);
+ await m.tap('.eot-busca-ic');await m.waitForTimeout(350);   // no telemóvel a pesquisa é um ícone que cresce até ao campo
  await m.evaluate(()=>{const e=document.getElementById('eot-q');e._marca='original';e.focus();});
  await m.keyboard.type('ci',{delay:60});await m.waitForTimeout(400);
  await m.keyboard.type('86',{delay:400});                                 // devagar: há redesenho entre os dois algarismos
@@ -173,6 +174,7 @@ const rota=(quem,hist)=>async r=>{const u=decodeURIComponent(r.request().url());
  // ===== Financeiro (telemóvel): sem scroll lateral nem campo cortado =====
  const FM=await abrir('f1',HIST_F,{width:390,height:844},true);const fm=FM.p;
  await fm.evaluate(()=>setState({screen:'financeiro'}));await fm.waitForTimeout(500);
+ await fm.tap('.eot-busca-ic');await fm.waitForTimeout(350);
  await fm.fill('#eot-q','pacheco');await fm.waitForTimeout(300);
  R.fMovel=await fm.evaluate(()=>{const e=document.getElementById('eot-q');const r=e.getBoundingClientRect();return {largura:Math.round(r.width),esq:Math.round(r.left),dir:Math.round(r.right),fonte:parseFloat(getComputedStyle(e).fontSize),alto:Math.round(r.height),
    semScrollLateral:document.documentElement.scrollWidth<=window.innerWidth+1,linhas:document.querySelectorAll('.fin-tbl tbody tr').length,limpar:!!document.querySelector('[data-action="eot-q-limpar"]')};});

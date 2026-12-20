@@ -90,6 +90,7 @@ jobs:
       - run: npm run financeiros
       - run: npm run eotpesquisa
       - run: npm run eottopicos
+      - run: npm run movimento
       - run: npm run hoje
       - run: npm run reuniao
       - run: npm run stus
