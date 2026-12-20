@@ -22,7 +22,7 @@ const dataMes=k=>{const d=new Date(hoje.getFullYear(),hoje.getMonth()+k,15);retu
 const isoMes=k=>dataMes(k).slice(0,7);
 const nomeMes=k=>{const d=new Date(hoje.getFullYear(),hoje.getMonth()+k,1);return MESES[d.getMonth()]+(d.getFullYear()!==hoje.getFullYear()?' '+d.getFullYear():'');};
 const PERFIS={c1:{id:'c1',nome:'Chefe GPP',role:'admin',linha:'motorrad'},c2:{id:'c2',nome:'Chefe Dois',role:'admin',linha:'motorrad'},f1:{id:'f1',nome:'Filipa Financeira',role:'financeiro',linha:'motorrad'}};
-for(let i=1;i<=14;i++)PERFIS['v'+i]={id:'v'+i,nome:'Vendedor '+i,role:'vendedor',linha:'motorrad'};
+for(let i=1;i<=15;i++)PERFIS['v'+i]={id:'v'+i,nome:'Vendedor '+i,role:'vendedor',linha:'motorrad'};
 const R=(id,st,extra)=>Object.assign({id,vendedor_id:'v1',status:st,type:'MN',id_cliente:'Cliente '+id,model:'R 1300 GS',version:'Trophy',neg:dias(0),mes1:ym,pvp:21000,enc:'90000'+id,chas:'CH'+id,biz:'B'+id,obs:'',obs_gestor:'',updated_at:ha(1),created_at:ha(1),alert_date:dias(3),status_updated_at:ha(1),contacto:'912345678',origin:'Lead',fin:'PP',profile:'Particular'},extra||{});
 const STOCK=[{id:31,modelo:'F 900 R',matricula:'AA-11-BB',categoria:'usada',estado:'Disponível',kms:12000,ano:2021,valor_anunciado:8500,created_at:ha(500),updated_at:ha(500)}];
 // funil do vendedor com negócios parados há muito tempo: 75, 61, 60 (exatos: NÃO é parado), 10 e 90 dias (este sem data da fase: conta pelo updated_at); todos com o contacto atrasado, para estarem no Hoje
@@ -64,7 +64,7 @@ const RELOGIO=([vis,fake])=>{const RD=Date,real0=RD.now(),T0=fake?new RD(fake).g
   function FD(...a){if(!new.target)return new RD(agora()).toString();return a.length?new RD(...a):new RD(agora());}
   Object.setPrototypeOf(FD,RD);FD.prototype=RD.prototype;FD.now=agora;window.Date=FD;window.__avanca=ms=>{off+=ms;};window.__irPara=iso=>{off+=new RD(iso).getTime()-agora();};
   let v=vis||'visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v});Object.defineProperty(document,'hidden',{configurable:true,get:()=>v!=='visible'});
-  window.__vis=x=>{v=x;document.dispatchEvent(new Event('visibilitychange'));if(x==='visible')window.dispatchEvent(new Event('focus'));};
+  window.__vis=x=>{v=x;document.dispatchEvent(new Event('visibilitychange'));};window.__foco=()=>window.dispatchEvent(new Event('focus'));   // são dois eventos independentes: outro separador só muda a visibilidade; voltar de outra aplicação só dá o foco
   const si=window.setInterval;window.__ivs=[];window.__ticks60=[];window.setInterval=function(f,ms,...a){window.__ivs.push(ms);if(ms===60000)window.__ticks60.push(f);return si.call(window,f,ms,...a);};
   window.__tickCel=()=>{const L=window.__ticks60.filter(f=>/celObjVerificar/.test(String(f)));L.forEach(f=>f());return L.length;};};   // a sondagem de 60 s do objetivo (há outras sondagens de 60 s na plataforma)
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const erros=[],alertas=[];const X={};const falhas=[];
@@ -306,6 +306,10 @@ const SO=process.env.SEC?process.env.SEC.split(',').map(Number):null;   // SEC=6
  await S_.p.evaluate(()=>window.__tickCel());await S_.p.waitForTimeout(900);O.sonda.seguido={gets:n('v10'),cel:await S_.p.evaluate(()=>!!document.getElementById('cel'))};
  await S_.p.evaluate(()=>{__avanca(16000);window.__tickCel();});await S_.p.waitForSelector('#cel.cel-obj',{timeout:6000}).catch(()=>{});
  O.sonda.depois={gets:n('v10'),cel:await S_.p.evaluate(()=>!!document.getElementById('cel'))};await S_.ctx.close();
+ // só o foco volta à janela (não esteve escondida: estava outra aplicação à frente): também pergunta e mostra, uma só vez
+ const FO=await abrir('v15');for(let i=0;i<60&&n('v15')<1;i++)await dorme(200);est.obj.pend.v15=[{chave:CH,mes:MES}];
+ await FO.p.evaluate(()=>{__avanca(16000);__foco();});await FO.p.waitForSelector('#cel.cel-obj',{timeout:6000}).catch(()=>{});
+ O.foco={gets:n('v15'),cel:await FO.p.evaluate(()=>!!document.getElementById('cel')),posts:est.obj.posts.filter(x=>x.quem==='v15').length};await FO.ctx.close();
  // nunca por cima de uma pergunta (janela de confirmação) nem de outro festejo: espera, sem perguntar ao servidor, e aparece logo a seguir
  const W=await abrir('v11');for(let i=0;i<60&&n('v11')<1;i++)await dorme(200);est.obj.pend.v11=[{chave:CH,mes:MES}];
  await W.p.evaluate(()=>{const d=document.createElement('div');d.id='cf-bd';document.body.appendChild(d);return celObjVerificar(true);});await W.p.waitForTimeout(4200);
@@ -400,6 +404,7 @@ const SO=process.env.SEC?process.env.SEC.split(',').map(Number):null;   // SEC=6
   'objetivo: se a função ainda não existe no servidor (404) fica tudo em silêncio: uma pergunta, nenhum aviso, nenhum erro e nunca mais pergunta':()=>O2.semFuncao.gets===1&&!O2.semFuncao.cel&&!O2.semFuncao.toast&&O2.semFuncao.erro===''&&O2.semFuncao2.gets===1&&!O2.semFuncao2.cel&&!O2.semFuncao2.toast,
   'objetivo: se a janela se esconder enquanto o servidor responde, não mostra nem regista; ao voltar a ficar à vista pergunta logo outra vez e mostra':()=>O3.respondeuEscondida.gets===1&&!O3.respondeuEscondida.cel&&O3.respondeuEscondida.posts===0&&O3.voltou.cel===true&&O3.voltou.gets===2&&O3.voltou.posts===1,
   'objetivo: sondagem de 60 s (existe); duas verificações seguidas só perguntam uma vez (15 s); passados os 15 s, pergunta e mostra':()=>O3.sonda.intervalos===1&&O3.sonda.gets0===1&&O3.sonda.seguido.gets===1&&!O3.sonda.seguido.cel&&O3.sonda.depois.gets===2&&O3.sonda.depois.cel===true,
+  'objetivo: quando só o foco volta à janela (nunca esteve escondida) também pergunta e mostra, e regista o visto uma só vez':()=>O3.foco.gets===2&&O3.foco.cel===true&&O3.foco.posts===1,
   'objetivo: nunca por cima de uma pergunta (janela de confirmação) nem de outro festejo: espera sem perguntar ao servidor e só aparece quando fecham':()=>O3.pergunta.gets===1&&!O3.pergunta.cel&&O3.perguntaDepois.cel===true&&O3.outroFesto.gets===2&&/Cliente do Teste passou para Carteira/.test(O3.outroFesto.texto||'')&&O3.outroFestoDepois.gets===3&&/cel-obj/.test(O3.outroFestoDepois.cel||'')&&/Objetivo atingido! A equipa chegou ao objetivo de /.test(O3.outroFestoDepois.texto||''),
   'objetivo: quem grava o Retail vê primeiro o «Parabéns!» do negócio e só depois o do objetivo, sem esperar 15 s para perguntar, e o objetivo fica registado uma vez':()=>!!O3.registar.primeiro&&!O3.registar.primeiro.obj&&/Parabéns!/.test(O3.registar.primeiro.texto)&&O3.registar.aos25.obj===false&&O3.registar.aos25.gets===1&&O3.registar.depois.obj===true&&O3.registar.depois.gets===2&&JSON.stringify(O3.registar.depois.posts)===JSON.stringify([['objetivo:'+isoMes(0)]]),
   'objetivo: dois meses por mostrar dão um só festejo (o primeiro) e os dois ficam vistos; o mês de outro ano diz o ano':()=>!!O4.dois&&O4.dois.posts.length===1&&O4.dois.posts[0].length===2&&O4.dois.info.texto.includes('objetivo de '+nomeMes(0))&&!!O4.outroAno&&/objetivo de dezembro 2025/.test(O4.outroAno.texto),
