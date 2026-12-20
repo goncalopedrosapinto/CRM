@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-20-a">
+<meta name="app-version" content="2026-12-20-b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2948,6 +2948,37 @@ body:has(#cel) .fab{visibility:hidden}
 .cel.cel-reduz .cel-card{padding:26px 22px 20px;border-radius:22px;background:linear-gradient(160deg,var(--cel-a),var(--cel-b));box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .cel.cel-reduz .cel-ck-c,.cel.cel-reduz .cel-ck-t{stroke-dashoffset:0}
 .cel.cel-reduz .cel-ck{width:84px;height:84px}
+/* ===== Festejos raros e notas sóbrias (20/12/2026, b) ===== */
+/* objetivo da equipa: o festejo grande, em laranja Motorrad (o branco sobre #C2410C tem 5,2:1; o chip é branco com texto #C2410C) */
+.cel.cel-obj{--cel-a:#C2410C;--cel-b:#431407}
+.cel-obj .cel-t{font-size:clamp(40px,9vw,72px)}
+.cel-obj .cel-m{font-size:15px;font-weight:600}
+/* recorde pessoal e carimbo «Negócio completo» (só vão no cartão de um negócio que passou do funil para Carteira ou Retail) */
+.cel-rec{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.28);font-size:clamp(13px,2.3vw,15px);line-height:1.35;text-shadow:none}
+.cel-rec b{font-weight:800}
+.cel-selo{display:inline-block;margin-top:16px;padding:7px 16px 6px;border:3px solid #fff;border-radius:10px;text-transform:uppercase;letter-spacing:.09em;line-height:1.2;transform:rotate(-6deg);text-shadow:none}
+.cel-selo b{display:block;font-size:clamp(15px,3vw,19px);font-weight:800}
+.cel-selo small{display:block;font-size:11px;font-weight:600;letter-spacing:.14em}
+.cel:not(.cel-reduz) .cel-rec{animation:celSobe .55s 1.5s cubic-bezier(.2,.9,.25,1) both}
+.cel.cel-reduz .cel-rec{background:rgba(0,0,0,.3)}
+/* nota sóbria (perdido, funil limpo): sem cores de festa, sem som, sem movimento além de um fade; fica à vista tempo suficiente para ler */
+.bm-nota{position:fixed;left:50%;bottom:calc(var(--safe-b) + 24px);transform:translate(-50%,16px);z-index:390;display:flex;align-items:flex-start;gap:10px;max-width:min(92vw,560px);padding:12px 8px 12px 16px;border-radius:14px;background:#0F172A;color:#F8FAFC;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.bm-nota.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bm-nota-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bm-nota-t{font-size:14px;font-weight:700}
+.bm-nota-l{display:flex;gap:6px;align-items:flex-start;color:#E2E8F0}
+.bm-nota-l .ic{width:16px;height:16px;flex-shrink:0;margin-top:2px;stroke-width:2.4}
+.bm-nota-ok{color:#86EFAC}
+.bm-nota-ctx{color:#CBD5E1}
+.bm-nota-x{flex-shrink:0;width:32px;height:32px;margin:-4px 0 -4px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.bm-nota-x:hover{background:rgba(255,255,255,.12)}
+:root[data-theme="dark"] .bm-nota{background:#E2E8F0;color:#0F172A}
+:root[data-theme="dark"] .bm-nota-l{color:#1E293B}
+:root[data-theme="dark"] .bm-nota-ok{color:#166534}
+:root[data-theme="dark"] .bm-nota-ctx{color:#334155}
+:root[data-theme="dark"] .bm-nota-x:hover{background:rgba(15,23,42,.1)}
+@media(max-width:700px){.bm-nota{bottom:calc(var(--safe-b) + 84px)}}
+@media(prefers-reduced-motion:reduce){.bm-nota{transition:opacity .12s;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -3246,7 +3277,7 @@ function celToggle(){const on=!celLigada();try{localStorage.setItem('bm_cel',on?
 // chamada antes de gravar: só há celebração se um negócio já existente sai do funil para Carteira/Retail
 function celPreparar(){const a=S.selected&&S.selected.status,p=S.form&&S.form.status;
   if(!S.selected||!CEL_DE.includes(a)||!(p==='Carteira'||p==='Retail'))return null;
-  const F=S.form||{},R=S.selected;return{para:p,cli:String(F.id_cliente||R.id_cliente||'').trim(),modelo:[F.model||R.model,F.version||R.version].filter(Boolean).join(' '),org:movOrigem()};}
+  const F=S.form||{},R=S.selected;return{para:p,cli:String(F.id_cliente||R.id_cliente||'').trim(),modelo:[F.model||R.model,F.version||R.version].filter(Boolean).join(' '),org:movOrigem(),rec:celRecorde(F,R),completo:celCompleto(F,R)};}
 function celFechar(ja){const r=document.getElementById('cel');if(!r)return;clearTimeout(r._t);document.removeEventListener('keydown',r._k,true);
   if(r._fechando)return;r._fechando=true;
   if(ja||movReduzido()||!r.animate){r.remove();return;}
@@ -3258,26 +3289,36 @@ function celFechar(ja){const r=document.getElementById('cel');if(!r)return;clear
 function celebrar(c){
   if(!c||(!c.previa&&!celLigada())||!document.body)return;
   celFechar(true);
-  const red=movReduzido(),W=innerWidth,H=innerHeight,x=Math.max(0,Math.min(W,c.org&&c.org.x!=null?c.org.x:W/2)),y=Math.max(0,Math.min(H,c.org&&c.org.y!=null?c.org.y:H/2));
+  const obj=c.tipo==='obj';   // festejo do objetivo da equipa: maior, laranja, mais confettis e dois canhões
+  const red=movReduzido(),W=innerWidth,H=innerHeight,x=Math.max(0,Math.min(W,c.org&&c.org.x!=null?c.org.x:W/2)),y=Math.max(0,Math.min(H,c.org&&c.org.y!=null?c.org.y:(obj?H*.44:H/2)));
   const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+24;
-  const r=document.createElement('div');r.id='cel';r.className='cel'+(c.para==='Retail'?' cel-retail':'')+(red?' cel-reduz':'');r.setAttribute('role','status');r.setAttribute('aria-live','polite');
+  const r=document.createElement('div');r.id='cel';r.className='cel'+(obj?' cel-obj':(c.para==='Retail'?' cel-retail':''))+(red?' cel-reduz':'');r.setAttribute('role','status');r.setAttribute('aria-live','polite');
   r.style.setProperty('--cx',x+'px');r.style.setProperty('--cy',y+'px');r._raio=R;r._x=x;r._y=y;
   const quem=String(c.cli||'').trim();
   r.innerHTML='<div class="cel-tinta"></div><div class="cel-conf" aria-hidden="true"></div><div class="cel-bal" aria-hidden="true"></div>'
     +'<div class="cel-card"><svg class="cel-ck" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="cel-ck-c" cx="50" cy="50" r="42"/><path class="cel-ck-t" d="M30 52l14 14 27-30"/></svg>'
-    +'<div class="cel-t">Parabéns!</div><div class="cel-s">'+(quem?'<b>'+esc(quem)+'</b> passou para ':'Negócio passou para ')+'<span class="cel-chip">'+esc(c.para)+'</span></div>'
-    +(c.modelo?'<div class="cel-m">'+esc(c.modelo)+'</div>':'')+'<div class="cel-x" aria-hidden="true">'+(matchMedia('(pointer:coarse)').matches?'Toca para fechar':'Clica ou prime Esc para fechar')+'</div></div>';
+    +'<div class="cel-t">'+(obj?'Objetivo atingido!':'Parabéns!')+'</div><div class="cel-s">'+(obj?'A equipa chegou ao objetivo de <span class="cel-chip">'+esc(c.mesTxt||'')+'</span>':(quem?'<b>'+esc(quem)+'</b> passou para ':'Negócio passou para ')+'<span class="cel-chip">'+esc(c.para)+'</span>')+'</div>'
+    +(obj?'<div class="cel-m">Obrigado a todos pelo trabalho do mês.</div>':(c.modelo?'<div class="cel-m">'+esc(c.modelo)+'</div>':''))
+    +(c.rec?'<div class="cel-rec">★ Recorde pessoal: <b>'+(+c.rec.n)+'</b> negócios fechados em '+esc(String(c.rec.mesTxt||''))+' <span>(o melhor até agora: '+(+c.rec.antes)+')</span></div>':'')
+    +(c.completo?'<div class="cel-selo" role="img" aria-label="Negócio completo: venda e retoma"><b>Negócio completo</b><small>venda + retoma</small></div>':'')
+    +'<div class="cel-x" aria-hidden="true">'+(matchMedia('(pointer:coarse)').matches?'Toca para fechar':'Clica ou prime Esc para fechar')+'</div></div>';
   r.addEventListener('click',()=>celFechar());
   r._k=e=>{if(e.key==='Escape')celFechar();};document.addEventListener('keydown',r._k,true);
   document.body.appendChild(r);
   if(!red&&r.animate){
     r.querySelector('.cel-tinta').animate([{clipPath:'circle(0px at '+x+'px '+y+'px)'},{clipPath:'circle('+R+'px at '+x+'px '+y+'px)'}],{duration:760,easing:'cubic-bezier(.22,.8,.2,1)',fill:'both'});
-    celFesta(r,x,y,W,H);}
-  r._t=setTimeout(()=>celFechar(),red?3200:4300);}
-function celFesta(r,x,y,W,H){
+    celFesta(r,x,y,W,H,obj);const _s=r.querySelector('.cel-selo');if(_s)celSelo(_s,r);}
+  r._t=setTimeout(()=>celFechar(),red?(obj?5200:(c.rec||c.completo?4200:3200)):(obj?7600:(c.rec||c.completo?5800:4300)));}
+// o carimbo «Negócio completo» cai no cartão (com um pequeno tremor) quando já se leu o resto
+function celSelo(s,r){
+  s.animate([{opacity:0,transform:'rotate(-20deg) scale(2.4)'},{opacity:1,transform:'rotate(-5deg) scale(.93)',offset:.62},{opacity:1,transform:'rotate(-6deg) scale(1)'}],{duration:460,delay:1900,easing:'cubic-bezier(.3,.9,.3,1)',fill:'both'});
+  const card=r.querySelector('.cel-card');
+  if(card)card.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + 3px),calc(-50% + 4px))',offset:.3},{transform:'translate(calc(-50% - 2px),calc(-50% - 2px))',offset:.55},{transform:'translate(-50%,-50%)'}],{duration:260,delay:2180});
+}
+function celFesta(r,x,y,W,H,grande){
   const fraco=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2,pequeno=W<700;
   const cores=['#FB923C','#60A5FA','#4ADE80','#FACC15','#F472B6','#A78BFA','#FFFFFF'];
-  const nb=fraco?6:(pequeno?9:15),nc=fraco?10:(pequeno?18:30),rnd=(a,b)=>a+Math.random()*(b-a);
+  const k=grande?1.8:1,nb=Math.round((fraco?6:(pequeno?9:15))*k),nc=Math.round((fraco?10:(pequeno?18:30))*k),rnd=(a,b)=>a+Math.random()*(b-a);
   const bal=r.querySelector('.cel-bal'),conf=r.querySelector('.cel-conf');
   for(let i=0;i<nb;i++){
     const w=rnd(pequeno?34:40,pequeno?58:74),px=rnd(-w*.2,W-w*.8),dur=rnd(3300,5000),atraso=rnd(250,1300),dx=rnd(-60,60),c=cores[i%cores.length];
@@ -3289,7 +3330,110 @@ function celFesta(r,x,y,W,H){
   for(let i=0;i<nc;i++){
     const p=document.createElement('div');p.className='cel-p';const lado=rnd(6,11);p.style.cssText='width:'+lado+'px;height:'+(lado*rnd(.9,1.8))+'px;background:'+cores[(i+2)%cores.length]+(i%3?';border-radius:2px':';border-radius:50%');
     conf.appendChild(p);const ang=rnd(0,Math.PI*2),v=rnd(120,340),dx=Math.cos(ang)*v,dy=Math.sin(ang)*v*.7-rnd(80,200),rot=rnd(-540,540);
-    p.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0deg)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy)+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.42},{transform:'translate('+(x+dx*1.2)+'px,'+(y+dy+rnd(380,620))+'px) rotate('+rot+'deg)',opacity:0}],{duration:rnd(1500,2300),delay:rnd(200,420),easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'});}}
+    p.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0deg)',opacity:1},{transform:'translate('+(x+dx)+'px,'+(y+dy)+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.42},{transform:'translate('+(x+dx*1.2)+'px,'+(y+dy+rnd(380,620))+'px) rotate('+rot+'deg)',opacity:0}],{duration:rnd(1500,2300),delay:rnd(200,420),easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'});}
+  if(grande){   // dois canhões de confettis, um de cada lado, depois do primeiro estoiro
+    [[W*.06,1],[W*.94,-1]].forEach(([cx,lado])=>{const n=fraco?8:(pequeno?14:24);
+      for(let i=0;i<n;i++){const p=document.createElement('div');p.className='cel-p';const lh=rnd(6,11);p.style.cssText='width:'+lh+'px;height:'+(lh*rnd(.9,1.8))+'px;background:'+cores[(i+lado+3+cores.length)%cores.length]+(i%3?';border-radius:2px':';border-radius:50%');
+        conf.appendChild(p);const t=rnd(.12,.62),v=rnd(.55,.95)*H,dx=Math.sin(t)*v*lado*.9,dy=Math.cos(t)*v*.85,rot=rnd(-540,540);
+        p.animate([{transform:'translate('+cx+'px,'+(H+10)+'px) rotate(0deg)',opacity:1},{transform:'translate('+(cx+dx)+'px,'+(H-dy)+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.46},{transform:'translate('+(cx+dx*1.15)+'px,'+(H-dy+rnd(380,640))+'px) rotate('+rot+'deg)',opacity:0}],{duration:rnd(1700,2500),delay:1100+rnd(0,350),easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'});}});}}
+// ===== Festejos raros e notas sóbrias (20/12/2026, b) =====
+// 1) Objetivo da equipa: quem conta é o servidor (celebracao_objetivo) e só diz «o objetivo de <mês> já foi atingido», nunca os números (os vendedores não os veem).
+//    Cada pessoa vê o festejo uma só vez por mês, na primeira vez que a plataforma estiver À VISTA depois disso: se estava minimizada, noutro separador ou o
+//    computador desligado, espera. Quem já viu fica registado no servidor (celebracao_visto), por pessoa e não por dispositivo.
+// 2) Recorde pessoal (melhor mês de negócios fechados) e carimbo «Negócio completo» (venda com retoma): vão no cartão do «Parabéns!», que só aparece quando um
+//    negócio passa do funil para Carteira ou Retail (como antes).
+// 3) Perdido: sem festa. Uma nota sóbria («Perdido, mas registado»); «Funil limpo» se o negócio estava parado há mais de 60 dias; e o ponto da situação do funil.
+const CEL_REC_MESES_MIN=4,CEL_REC_MIN=3,FUNIL_PARADO_DIAS=60;   // recorde só com 4+ meses de histórico e um melhor mês anterior de 3+ (senão qualquer mês é «recorde»)
+// recorde pessoal: este negócio é o que faz o mês corrente passar o melhor mês de sempre (pelo mês da Data Negócio, Carteira + Retail; sem comércio nem remarketing)
+function celRecorde(F,R){
+  try{
+    if(!S.me||!R||!R.vendedor_id||R.vendedor_id!==S.me.id||R.venda_direta||R.automatricula)return null;   // só o próprio vendedor, em negócios dele
+    const ym=curYM(),neg=String((F&&F.neg)||R.neg||'').slice(0,7).replace('-','/');
+    if(neg!==ym)return null;                                                                              // só festeja o mês corrente
+    const por={};(S.records||[]).forEach(x=>{if(x.vendedor_id!==R.vendedor_id||String(x.id)===String(R.id)||x.venda_direta||x.automatricula||!(x.status==='Retail'||x.status==='Carteira'))return;
+      const m=negYM(x);if(m)por[m]=(por[m]||0)+1;});
+    const outros=Object.keys(por).filter(m=>m!==ym),melhor=outros.reduce((a,m)=>Math.max(a,por[m]),0),antes=por[ym]||0;
+    if(outros.length<CEL_REC_MESES_MIN||melhor<CEL_REC_MIN||antes!==melhor)return null;                    // só quando passa o melhor mês (uma vez por recorde)
+    return{n:antes+1,antes:melhor,mesTxt:ymLongo(ym).toLowerCase()};
+  }catch(e){return null;}
+}
+// «Negócio completo»: venda e retoma no mesmo negócio, com o valor dado ao cliente e a mota da retoma identificada (modelo e matrícula)
+function celCompleto(F,R){
+  const g=k=>String((F&&F[k]!=null&&F[k]!=='')?F[k]:(R&&R[k]!=null?R[k]:'')).trim();
+  return g('retoma')==='Sim'&&(numPT(g('retoma_valor'))||0)>0&&!!g('retoma_modelo')&&!!g('retoma_mat');
+}
+// objetivo da equipa: o servidor diz se já foi atingido e se esta pessoa ainda não o viu
+let _celObjT=null,_celObjBusy=false,_celObjUlt=0,_celObjOff=false,_celObjTent=0,_celObjForca=false;const _celObjVistos=new Set();
+function celObjAgendar(ms,forcar){if(forcar)_celObjForca=true;clearTimeout(_celObjT);_celObjT=setTimeout(()=>{const f=_celObjForca;_celObjForca=false;celObjVerificar(f);},ms==null?1200:ms);}   // «forçar» (depois de gravar) não se perde se outro evento reagendar
+async function celObjVerificar(forcar){
+  try{
+    if(_celObjOff||_celObjBusy||typeof S==='undefined'||!S.me||!S.token||!celPode()||!celLigada())return;
+    if(['loading','login','password','semrede','semacesso'].includes(S.screen))return;
+    if(document.visibilityState!=='visible')return;                                   // minimizada ou noutro separador: espera até estar à vista (o evento volta a chamar-nos)
+    if(!forcar&&Date.now()-_celObjUlt<15000)return;
+    if(document.getElementById('cel')||document.getElementById('cf-bd')){if(++_celObjTent<=12)celObjAgendar(1500,forcar);return;}   // nunca por cima de outro festejo ou de uma pergunta
+    _celObjTent=0;_celObjBusy=true;_celObjUlt=Date.now();
+    const L=await supabaseApi('GET','/rpc/celebracao_objetivo');
+    const novos=(Array.isArray(L)?L:[]).filter(x=>x&&typeof x.chave==='string'&&/^\d{4}-\d{2}$/.test(String(x.mes))&&!_celObjVistos.has(x.chave));
+    if(!novos.length||document.visibilityState!=='visible'||!celLigada()){if(novos.length)_celObjUlt=0;return;}   // escondeu-se enquanto o servidor respondia: volta a perguntar logo que estiver à vista
+    novos.forEach(x=>_celObjVistos.add(x.chave));
+    celebrar({tipo:'obj',mesTxt:ymLongo(novos[0].mes.replace('-','/')).toLowerCase(),org:null});
+    supabaseApi('POST','/rpc/celebracao_visto',{p_chaves:novos.map(x=>x.chave)}).catch(()=>{});
+  }catch(e){if(/PGRST202|42883|Could not find the function|does not exist|404/i.test(String(e&&e.message||e)))_celObjOff=true;}   // antes de o SQL correr: em silêncio
+  finally{_celObjBusy=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')celObjAgendar(700);});
+window.addEventListener('focus',()=>celObjAgendar(700));
+window.addEventListener('online',()=>celObjAgendar(1500));
+setInterval(()=>celObjVerificar(),60000);
+// ---- funil: parado há muito tempo, e o ponto da situação ----
+function funilParadoDias(r){const t=r&&(r.status_updated_at||r.updated_at||r.created_at);if(!t)return null;const d=Math.floor((Date.now()-new Date(t).getTime())/864e5);return isFinite(d)&&d>=0?d:null;}
+function funilParado(r){return !!r&&FUNIL.includes(r.status)&&(funilParadoDias(r)||0)>FUNIL_PARADO_DIAS;}
+// «Tens ainda X negócios ativos, Y com próximo passo esta semana» (ativos = Quente, Morno e Frio; próximo passo = a data de alerta; ao fim de semana, a semana que vem)
+function funilCtxTxt(){
+  const rs=recsInContext().filter(r=>FUNIL.includes(r.status)),n=rs.length,adm=isAdmin();
+  if(!n)return adm?'O funil já não tem negócios ativos.':'Já não tens negócios ativos no funil. Regista novos contactos.';
+  const h=new Date();h.setHours(0,0,0,0);const dia=h.getDay(),ini=new Date(h),fim=new Date(h);let quando='esta semana';
+  if(dia===6||dia===0){ini.setDate(h.getDate()+(dia===6?2:1));fim.setTime(ini.getTime());fim.setDate(ini.getDate()+6);quando='na próxima semana';}
+  else fim.setDate(h.getDate()+(7-dia));
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,a=iso(ini),b=iso(fim);
+  const p=rs.filter(r=>r.alert_date&&String(r.alert_date).slice(0,10)>=a&&String(r.alert_date).slice(0,10)<=b).length;
+  return`${adm?'O funil tem ainda':'Tens ainda'} ${n} negócio${n!==1?'s':''} ativo${n!==1?'s':''}, ${p} com próximo passo ${quando}.`;
+}
+// ---- nota sóbria: um cartão pequeno em baixo, sem festa; fecha sozinho ao fim de 9 s (pára com o rato ou o teclado em cima) ou no ×
+let _notaT=null;
+function notaParar(){clearTimeout(_notaT);}
+function notaSeguir(){clearTimeout(_notaT);_notaT=setTimeout(notaFechar,4500);}
+function notaFechar(){const n=document.getElementById('bm-nota');clearTimeout(_notaT);if(!n)return;n.classList.remove('show');setTimeout(()=>{if(n.isConnected&&!n.classList.contains('show'))n.remove();},300);}
+function notaSobria(titulo,linhas){
+  if(!document.body)return;
+  let n=document.getElementById('bm-nota');
+  if(!n){n=document.createElement('div');n.id='bm-nota';n.className='bm-nota';n.setAttribute('role','status');n.setAttribute('aria-live','polite');
+    ['mouseenter','focusin'].forEach(e=>n.addEventListener(e,notaParar));['mouseleave','focusout'].forEach(e=>n.addEventListener(e,notaSeguir));   // «focusin» não tem propriedade «onfocusin» no Chromium
+    document.body.appendChild(n);}
+  const tt=document.getElementById('bm-toast');if(tt&&tt.classList.contains('show')&&!tt.classList.contains('erro')&&!tt.classList.contains('acao'))tt.classList.remove('show');   // o «Gravado» sai: a nota diz tudo
+  n.innerHTML='<div class="bm-nota-c"><b class="bm-nota-t">'+esc(titulo)+'</b>'+(linhas||[]).filter(Boolean).map(l=>'<span class="bm-nota-l'+(l.tipo?' bm-nota-'+l.tipo:'')+'">'+(l.tipo==='ok'?ico('checkSm'):'')+'<span>'+esc(l.txt)+'</span></span>').join('')+'</div><button type="button" class="bm-nota-x" aria-label="Fechar nota">×</button>';
+  n.querySelector('.bm-nota-x').onclick=notaFechar;
+  clearTimeout(_notaT);requestAnimationFrame(()=>n.classList.add('show'));_notaT=setTimeout(notaFechar,9000);
+}
+function notaFunilLimpo(dias){
+  if(dias==null)return null;
+  const resta=recsInContext().some(funilParado);
+  return{tipo:'ok',txt:`Funil limpo: este negócio estava parado há ${dias} dias.`+(resta?'':(isAdmin()?` Já não há nenhum parado há mais de ${FUNIL_PARADO_DIAS} dias.`:` Já não tens nenhum parado há mais de ${FUNIL_PARADO_DIAS} dias.`))};
+}
+// o motivo da perda já é obrigatório (no ecrã Hoje e no editar): aqui só se confirma, sem festa
+function notaPerdido(o){notaSobria('Perdido, mas registado.',[{txt:(o.cli?o.cli+' · ':'')+'motivo: '+(o.motivo||'—')+'. Para re-contactar daqui a 6 meses.'},notaFunilLimpo(o.dias),{tipo:'ctx',txt:funilCtxTxt()}]);}
+function notaAdiado(o){notaSobria('Adiado.',[{txt:(o.cli?o.cli+' volta':'Volta')+' a aparecer a '+fmtDate(o.data)+' (muda a data no negócio se o cliente disse outra).'},notaFunilLimpo(o.dias),{tipo:'ctx',txt:funilCtxTxt()}]);}
+function notaDeNegocio(n){if(n.status==='Perdido')notaPerdido(n);else notaAdiado(n);}
+// chamada antes de gravar no editar: Perdido (sempre) e Adiado (só se estava parado há muito tempo) têm nota
+function celNotaPreparar(){
+  const F=S.form||{},R=S.selected,antes=R&&R.status,novo=F.status;
+  if(novo!=='Perdido'&&novo!=='Adiado')return null;
+  if(R&&antes===novo)return null;
+  const par=R?funilParadoDias(R):null,parado=!!R&&FUNIL.includes(antes)&&par!=null&&par>FUNIL_PARADO_DIAS;
+  if(novo==='Adiado'&&!parado)return null;
+  return{status:novo,cli:String(F.id_cliente||(R&&R.id_cliente)||'').trim(),motivo:F.motivo_perda||'',data:F.recontactar_em||'',dias:parado?par:null};
+}
 // ---- Datas curtas "Out 26" ----
 const MES_CURTO_T=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function ymCurto(ym){const m=String(ym||'').match(/^(\d{4})[\/-](\d{2})/);return m?MES_CURTO_T[+m[2]-1]+' '+m[1].slice(2):String(ym||'');}
@@ -3429,7 +3573,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-20-a';
+const APP_VERSION='2026-12-20-b';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3486,7 +3630,7 @@ async function atualizarDadosSilencioso(){
     await Promise.all(L.map(p=>p&&p.catch?p.catch(()=>{}):p));
     if(rec){S.records=rec;if(S.selected){const n=rec.find(x=>String(x.id)===String(S.selected.id));if(n)S.selected=n;}}
   }catch(e){return;}
-  S._ultimaAtualizacao=new Date();
+  S._ultimaAtualizacao=new Date();celObjAgendar(1500);
   if(isAdmin())docnLimpar();   // o chefe apaga os documentos que passaram o prazo (no máximo de hora a hora)
   if(aEscrever()){S._renderPend=true;}else renderSeguro();
 }
@@ -3685,7 +3829,7 @@ window.addEventListener('unhandledrejection',function(ev){const r=ev&&ev.reason;
 document.addEventListener('securitypolicyviolation',function(ev){erroRegistar('csp','Bloqueado pela política de segurança: '+(ev.violatedDirective||'')+' '+(function(u){try{return new URL(u).origin}catch(e){return String(u||'').slice(0,40)}})(ev.blockedURI),'',(ev.sourceFile||'').split('?')[0]);});
 async function supabaseApi0(m,path,body,_retry){const h={'apikey':S.config.key,'Authorization':`Bearer ${S.token}`,'Content-Type':'application/json'};if(m==='POST'||m==='PATCH')h['Prefer']='return=representation';const o={method:m,headers:h};if(body)o.body=JSON.stringify(body);let r;try{r=await fetchT(`${S.config.url}/rest/v1${path}`,o,m==='GET'?20000:45000);}catch(e){if(m==='GET'&&!o._rep){o._rep=1;r=await fetchT(`${S.config.url}/rest/v1${path}`,o,25000).catch(()=>{throw new Error('Failed to fetch: o servidor demorou demasiado a responder')});}else throw new Error(e&&e.name==='AbortError'?'Failed to fetch: o servidor demorou demasiado a responder':String(e&&e.message||e));}if(r.status===401&&!_retry){const nt=await refreshSession();if(nt){S.token=nt;return supabaseApi(m,path,body,true)}}if(!r.ok){const e=await r.text();throw new Error(e)}const t=await r.text();if(m!=='GET'&&!_retry_silencio(path))toastGravado(m);return t?JSON.parse(t):null}
 // sem o aviso «Gravado»: leituras feitas por RPC (POST) e gravações com estado próprio no ecrã
-function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_|rpc\/push_)/.test(String(p||''));}
+function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_|rpc\/push_|rpc\/celebracao_)/.test(String(p||''));}
 let _tgT=null;function toastGravado(m){clearTimeout(_tgT);_tgT=setTimeout(()=>{try{toast(m==='DELETE'?'Apagado':'Gravado')}catch(e){}},250);}
 const LINHA_LABELS={motorrad:'Motorrad',auto:'Equipa Teste'};
 const LINHA_ICONS={motorrad:'\u{1F3CD}',auto:'\u{1F697}'};
@@ -6135,7 +6279,7 @@ async function fichaMarcarVendidaAuto(fid,negId){
   try{await supabaseApi('POST','/rpc/ficha_marcar_vendida',{p_id:Number(fid)});if(negId!=null){S.fichasVend=Object.assign({},S.fichasVend||{},{[String(negId)]:true});S.fichasAtivasN=Object.assign({},S.fichasAtivasN||{},{[String(negId)]:1});}}
   catch(e){toast('O negócio ficou gravado, mas não consegui marcar a ficha da mota vendida: '+erroTexto(e),'erro');}}
 async function saveRecord(){
-  const _cel=celPreparar();   // só há festa se um negócio que já existia passa do funil para Carteira ou Retail (a origem é o botão carregado)
+  const _cel=celPreparar(),_nota=celNotaPreparar();   // só há festa se um negócio que já existia passa do funil para Carteira ou Retail (a origem é o botão carregado)
   if(!S.selected){
     if(!S.form.status){setState({error:'Escolhe em que fase está o negócio (Quente, Morno, Frio, Carteira ou Retail).',loading:false});return;}
     if(!String(S.form.id_cliente||'').trim()){setState({error:'Escreve o nome do cliente.',loading:false});return;}
@@ -6154,7 +6298,7 @@ async function saveRecord(){
   }
   // Ficha de margem: mota nova ou demo só passa a Carteira com ficha; ao fechar fica marcada a ficha da mota vendida
   const _fv=await fichaAoFechar();if(_fv===false)return;
-  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState({screen:'list',selected:null,loading:false});if(_cel)celebrar(_cel);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
+  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState({screen:'list',selected:null,loading:false});if(_cel)celebrar(_cel);if(_nota)setTimeout(()=>notaDeNegocio(_nota),450);celObjAgendar(1500,true);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
 async function syncStockComNegocio(stockId,status){
   // Estado da mota acompanha o negocio: funil=A negociar; carteira/retail=Vendida; perdido=Disponivel
   if(!stockId)return;
@@ -7861,7 +8005,7 @@ async function vhGravar(id,patch,msg){
     const res=await supabaseApi('PATCH','/baviera_control?id=eq.'+encodeURIComponent(k),patch);
     if(Array.isArray(res)&&!res.length)throw new Error('sem permissão para alterar este negócio');
     const j=S.records.findIndex(x=>String(x.id)===k);if(j>=0&&Array.isArray(res)&&res[0]){S.records=S.records.slice();S.records[j]=Object.assign({},S.records[j],res[0]);}
-    render();setTimeout(()=>toast(msg),450);return true;
+    render();setTimeout(()=>{if(typeof msg==='function')msg();else toast(msg);},450);return true;
   }catch(e){
     const j=S.records.findIndex(x=>String(x.id)===k);if(j>=0){S.records=S.records.slice();S.records[j]=antes;}
     render();toast('Não gravei: '+erroTexto(e),'erro');return false;
@@ -7871,11 +8015,12 @@ async function vhContactei(id){const r=(S.records||[]).find(x=>String(x.id)===St
   const d=vhDataMais(DIAS_ALERTA[r.status]||7);await vhGravar(id,{alert_date:d},`Contacto registado · próximo a ${vhDataPT(d)}`);}
 async function vhAdiar(id,dias){const d=vhDataMais(Number(dias)||7);await vhGravar(id,{alert_date:d},`Adiado · volta a lembrar a ${vhDataPT(d)}`);}
 async function vhAdiado(id,meses){const r=(S.records||[]).find(x=>String(x.id)===String(id));meses=Number(meses);if(!r||!ADIADO_MESES.some(a=>a[0]===meses))return;
-  const d=maisMeses(meses);
-  const ok=await vhGravar(id,{status:'Adiado',motivo_perda:null,recontactar_em:d,status_updated_at:new Date().toISOString()},`${r.id_cliente||'Negócio'} passou a Adiado · volta a aparecer a ${fmtDate(d)} (se o cliente disse outra data, muda-a no negócio)`);
+  const d=maisMeses(meses),par=funilParadoDias(r),dias=FUNIL.includes(r.status)&&par!=null&&par>FUNIL_PARADO_DIAS?par:null;   // parado há mais de 60 dias: «Funil limpo»
+  const ok=await vhGravar(id,{status:'Adiado',motivo_perda:null,recontactar_em:d,status_updated_at:new Date().toISOString()},dias!=null?()=>notaAdiado({cli:r.id_cliente||'',data:d,dias}):`${r.id_cliente||'Negócio'} passou a Adiado · volta a aparecer a ${fmtDate(d)} (se o cliente disse outra data, muda-a no negócio)`);
   if(ok&&r.stock_id)await syncStockComNegocio(r.stock_id,'Adiado');}
 async function vhPerdido(id,motivo){const r=(S.records||[]).find(x=>String(x.id)===String(id));if(!r||!MOTIVOS_PERDA.includes(motivo))return;
-  const ok=await vhGravar(id,{status:'Perdido',motivo_perda:motivo,status_updated_at:new Date().toISOString()},`${r.id_cliente||'Negócio'} passou a Perdido (${motivo}) · re-contactar daqui a 6 meses`);
+  const par=funilParadoDias(r),dias=FUNIL.includes(r.status)&&par!=null&&par>FUNIL_PARADO_DIAS?par:null;   // parado há mais de 60 dias: «Funil limpo»
+  const ok=await vhGravar(id,{status:'Perdido',motivo_perda:motivo,status_updated_at:new Date().toISOString()},()=>notaPerdido({cli:r.id_cliente||'',motivo,dias}));
   if(ok&&r.stock_id)await syncStockComNegocio(r.stock_id,'Perdido');}
 function vHoje(){
   const recs=recsInContext();const ym=curYM();
@@ -14979,7 +15124,7 @@ function bindEvents(){
 
 function collectFormData(){document.querySelectorAll('input[data-field],select[data-field],textarea[data-field]').forEach(el=>{const k=el.dataset.field;let v=el.value;if(el.dataset.fmt==='month'&&v)v=v.replace('-','/');S.form[k]=v})}
 
-function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();pushSincronizar();})}
+function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();pushSincronizar();celObjAgendar(2200);})}
 (function(){
   S.screen='loading';render();
   // Link de recuperacao do Supabase: #access_token=...&type=recovery

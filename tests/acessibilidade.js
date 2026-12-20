@@ -66,6 +66,8 @@ async function contexto(b,uid,vp,tema){
     if(t==='fichas_margem'){const ng=(u.match(/negocio_id=eq\.(\d+)/)||[])[1];const mine=uid==='c1'?fichas:fichas.filter(f=>recs.some(r=>r.id===f.negocio_id&&r.vendedor_id===uid));return json(mine.filter(f=>!ng||f.negocio_id===+ng));}
     return json([]);});
   return ctx;}
+// festejos e notas ficam FORA do #app (sobrevivem aos render): cada estado limpa o anterior
+const LIMPA='document.querySelectorAll("#cel,#bm-nota,#cf-bd").forEach(e=>e.remove());';
 const ECRAS={
   c1:[['Home','()=>{S.screen="dashboard";S.gppSec="home";render();}'],['A tratar','()=>{S.screen="dashboard";S.gppSec="pendentes";render();}'],['Notificações EOT','()=>{S.screen="dashboard";S.gppSec="notificacoes";render();}'],
       ['Funil','()=>{S.screen="dashboard";S.gppSec="funil";render();}'],['Carteira','()=>{S.screen="dashboard";S.gppSec="carteira";render();}'],['Retail','()=>{S.screen="dashboard";S.gppSec="retail";render();}'],
@@ -119,7 +121,11 @@ const ECRAS={
       ['Negócio: editar com «Descarregar tudo» concluído','()=>{const r=S.records.find(x=>x.id===1);S.docn={};S.docnEst={};S._docnAtivo=null;S.prog={};setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{S.prog={"docnzip:1":{p:1,msg:"Pasta descarregada",ok:true}};render();},350);}'],
       ['Exportar: Excel a correr','()=>{S.prog={xlsx:{p:.4,msg:"A carregar Negócios (1/38)…"}};S.docnEst={};S.screen="dashboard";S.gppSec="exportar";render();}'],
       ['Exportar: Excel descarregado','()=>{S.prog={xlsx:{p:1,msg:"Excel descarregado",ok:true}};S.screen="dashboard";S.gppSec="exportar";render();}'],
-      ['Esqueleto da página a carregar','()=>{S.prog={};setState({screen:"loading"});}']],
+      ['Nota sóbria: Perdido (com «Funil limpo»)','()=>{'+LIMPA+'S.prog={};S.screen="dashboard";S.gppSec="home";render();notaPerdido({cli:"Cliente Um",motivo:"Preço",dias:75});}'],
+      ['Nota sóbria: Adiado','()=>{'+LIMPA+'S.prog={};S.screen="dashboard";S.gppSec="home";render();notaAdiado({cli:"Cliente Um",data:"2027-06-20",dias:null});}'],
+      ['Festejo: objetivo da equipa','()=>{'+LIMPA+'S.prog={};S.screen="dashboard";S.gppSec="home";render();celebrar({tipo:"obj",mesTxt:"dezembro",org:null});}'],
+      ['Festejo: Parabéns com o carimbo «Negócio completo»','()=>{'+LIMPA+'S.prog={};S.screen="dashboard";S.gppSec="home";render();celebrar({para:"Retail",cli:"Cliente Um",modelo:"R 1300 GS Trophy",org:null,completo:true});}'],
+      ['Esqueleto da página a carregar','()=>{'+LIMPA+'S.prog={};setState({screen:"loading"});}']],
   v1:[['Hoje','()=>{S.screen="list";S.statusFilter="_hoje";S.alertFilter=null;render();}'],['Funil','()=>{S.screen="list";S.statusFilter="Funil";render();}'],['Carteira','()=>{S.screen="list";S.statusFilter="Carteira";render();}'],
       ['Negócio (detalhe)','()=>{setState({screen:"detail",selected:S.records.find(r=>r.id===5),openGroups:{INFO:true}});}'],['Negócio (editar)','()=>{const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",openGroups:{INFO:true,"Identificação":true}});}'],
       ['Negócio (editar, documentos carregados)','()=>{S.docn={};S.docnEst={};S._docnAtivo=null;const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{const e=document.getElementById("ne-t-docs");if(e)e.scrollIntoView({block:"start"});},120);}'],
@@ -137,7 +143,10 @@ const ECRAS={
       ['Ficha de Avaliação (retoma)','async()=>{if(typeof fmSairDoNegocio==="function")fmSairDoNegocio();S.acordoAberto=null;S.folhaAberta=null;const r=S.records.find(x=>x.id===1);r.retoma="Sim";r.retoma_modelo="F 800 GS";r.retoma_mat="11-ZZ-22";r.retoma_kms=48000;r.retoma_valor=6000;S.fichaAvAberta=1;await acordoCarregar(1);setState({screen:"detail",selected:r,openGroups:{INFO:true}});setTimeout(()=>{const e=document.getElementById("fa-box");if(e)e.scrollIntoView();},50);}'],
       ['EOTs com a pesquisa aberta (o ícone só existe no telemóvel)','()=>{document.querySelectorAll("#cf-bd").forEach(e=>e.remove());S.acordoAberto=null;S.folhaAberta=null;S.fichaAvAberta=null;setState({screen:"veot"});setTimeout(()=>{const i=document.querySelector(".eot-busca-ic");if(i&&getComputedStyle(i).display!=="none")i.click();},250);}'],
       ['Negócio: editar a guardar (botão com barra)','()=>{S.acordoAberto=null;S.folhaAberta=null;S.fichaAvAberta=null;const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",error:""});setTimeout(()=>{S.prog={guardar:{p:0,msg:"A guardar…",indet:true}};render();},250);}'],
-      ['Lista de negócios a carregar (esqueleto)','()=>{S.prog={};S.records=[];S.statusFilter="Funil";S.loading=true;setState({screen:"list"});}']],
+      ['Nota sóbria: Perdido (com «Funil limpo»)','()=>{'+LIMPA+'S.prog={};S.statusFilter="_hoje";setState({screen:"list"});notaPerdido({cli:"Cliente Um",motivo:"Preço",dias:75});}'],
+      ['Festejo: objetivo da equipa','()=>{'+LIMPA+'S.prog={};S.statusFilter="_hoje";setState({screen:"list"});celebrar({tipo:"obj",mesTxt:"dezembro",org:null});}'],
+      ['Festejo: Parabéns com recorde pessoal e «Negócio completo»','()=>{'+LIMPA+'S.prog={};S.statusFilter="_hoje";setState({screen:"list"});celebrar({para:"Carteira",cli:"Cliente Um",modelo:"R 1300 GS Trophy",org:null,rec:{n:5,antes:4,mesTxt:"dezembro"},completo:true});}'],
+      ['Lista de negócios a carregar (esqueleto)','()=>{'+LIMPA+'S.prog={};S.records=[];S.statusFilter="Funil";S.loading=true;setState({screen:"list"});}']],
   s1:[['Secretaria','()=>{setState({screen:"secretaria"});}']],
   f1:[['EOTs','()=>{setState({screen:"financeiro",finTab:"todos"});}'],['Notificações','()=>{setState({screen:"notificacoes"});}'],['Janela EOT','()=>{setState({screen:"financeiro"});eotAbrir("E1");}'],
       ['EOTs com pesquisa','()=>{setState({screen:"financeiro",finTab:"todos",eotQ:"cliente"});}'],['EOTs: pesquisa sem resultado','()=>{setState({screen:"financeiro",finTab:"precisa",eotQ:"zzzz"});}'],
@@ -154,6 +163,7 @@ const PERFIL={c1:'Chefe',v1:'Vendedor',s1:'Secretário',f1:'Financeiro',a1:'Asse
   const ctx=await contexto(b,uid,vp,tema);const p=await ctx.newPage();const erros=[];p.on('pageerror',e=>erros.push(e.message));
   await p.goto(`http://localhost:${PORTA}/`);await p.waitForTimeout(uid?1600:900);
   for(const [nome,fn] of ECRAS[uid]){
+    if(process.env.SO&&!process.env.SO.split(',').some(x=>nome.includes(x)))continue;   // SO="Festejo,Nota sóbria" mede só os estados cujo nome contém um destes textos
     try{await p.evaluate(`(${fn})()`);}catch(e){erros.push(nome+': '+e.message);}
     await p.waitForTimeout(500);
     if(await p.evaluate(()=>typeof axe==='undefined'))await p.evaluate(AXE);
@@ -169,7 +179,8 @@ const PERFIL={c1:'Chefe',v1:'Vendedor',s1:'Secretário',f1:'Financeiro',a1:'Asse
         for(let i=L.length-1;i>=0;i--)base=mix(L[i],base);return base;};
       const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
       const out=[];
-      const testar=(el,fgCss,rotulo)=>{const cs=getComputedStyle(el);let fg=parse(fgCss||cs.color);if(!fg)return;const bg=bgDe(el);if(fg.a<1)fg=mix(fg,bg);
+      const testar=(el,fgCss,rotulo)=>{if(el.closest&&el.closest('#cel'))return;   /* o texto da festa assenta num degradê que o fundo não mostra: mede-se no pior ponto do degradê em festejos.js e movimento.js */
+        const cs=getComputedStyle(el);let fg=parse(fgCss||cs.color);if(!fg)return;const bg=bgDe(el);if(fg.a<1)fg=mix(fg,bg);
         const px=parseFloat(cs.fontSize),w=parseInt(cs.fontWeight)||400;const grande=px>=24||(px>=18.66&&w>=700);const r=ratio(fg,bg);const min=grande?3:4.5;
         if(r<min-0.01&&el.getClientRects().length&&cs.visibility!=='hidden'&&parseFloat(cs.opacity)>0)out.push({t:rotulo,r:Math.round(r*100)/100,min,fg:fgCss||cs.color,bg:'rgb('+[bg.r,bg.g,bg.b].map(Math.round).join(',')+')',px,w,txt:(el.textContent||el.placeholder||'').trim().slice(0,30),cls:el.className&&el.className.baseVal===undefined?String(el.className).slice(0,40):''});};
       sels.forEach(s=>{try{document.querySelectorAll(s).forEach(el=>{if(el.namespaceURI==='http://www.w3.org/2000/svg')return;testar(el,null,s);});}catch(e){}});

@@ -27,6 +27,8 @@ jobs:
         run: npm run pushregras
       - name: Alertas push, função de envio (cifra Web Push e VAPID, sem rede)
         run: npm run pushfuncao
+      - name: Festejo do objetivo da equipa (função SQL, quem vê o quê e uma só vez por pessoa)
+        run: npm run celobjetivo
 
   pagina:
     name: Página (segurança, erros, integridade)
@@ -91,6 +93,7 @@ jobs:
       - run: npm run eotpesquisa
       - run: npm run eottopicos
       - run: npm run movimento
+      - run: npm run festejos
       - run: npm run hoje
       - run: npm run reuniao
       - run: npm run stus

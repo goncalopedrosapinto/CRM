@@ -50,6 +50,7 @@ const db={seq:900,patches:[],posts:[],rpc:[],falhar:null,fichas:[],
  const hoje=async()=>{await p.evaluate(()=>{S.screen='list';S.statusFilter='_hoje';S.sidebarOpen=true;render();});await p.waitForTimeout(300);};
  const lista=()=>p.evaluate(()=>[...document.querySelectorAll('.vh-crow .vh-cnome b')].map(x=>x.textContent));
  const toastTxt=async()=>{await p.waitForTimeout(700);return p.evaluate(()=>((document.getElementById('bm-toast')||{}).textContent||'').trim());};
+ const notaTxt=()=>p.evaluate(()=>((document.getElementById('bm-nota')||{}).textContent||'').trim());   // Perdido já não tem festa nem aviso: tem uma nota sóbria (ver festejos.js)
  const kpiFunil=()=>p.evaluate(()=>{const k=[...document.querySelectorAll('.vh-kpi')].find(x=>/Funil/i.test(x.textContent));return k?k.querySelector('.vh-v').textContent.trim():'';});
  await hoje();
  R2.inicio={lista:await lista(),funil:await kpiFunil(),resumo:await p.evaluate(()=>((document.querySelector('.vh-resumo')||{}).textContent||'').trim())};
@@ -75,7 +76,7 @@ const db={seq:900,patches:[],posts:[],rpc:[],falhar:null,fichas:[],
  R2.adiar={patch:db.patches.slice(-1)[0],lista:await lista()};
  await p.click('.vh-crow:has-text("Carla Nunes") [data-action="vh-acao"][data-t="perdido"]');await p.waitForTimeout(250);
  R2.painelPerdido=await p.evaluate(()=>[...document.querySelectorAll('.vh-painel [data-action="vh-perdido"]')].map(x=>x.textContent));
- await p.click('.vh-painel [data-action="vh-perdido"][data-m="Preço"]');R2.perdidoToast=await toastTxt();await p.waitForTimeout(300);
+ await p.click('.vh-painel [data-action="vh-perdido"][data-m="Preço"]');R2.perdidoToast=await toastTxt();R2.perdidoNota=await notaTxt();await p.waitForTimeout(300);
  R2.perdido={patch:db.patches.slice(-1)[0],rpc:db.rpc.slice(-1)[0],lista:await lista(),
    perdidos:await p.evaluate(()=>String(statusCounts()['Perdido']||0))};
  // servidor recusa: a linha volta e aparece o erro
@@ -172,7 +173,7 @@ const db={seq:900,patches:[],posts:[],rpc:[],falhar:null,fichas:[],
   'Contactei: próximo contacto pela fase (Morno = 7 dias) e sai da lista':R2.contactei.patch[0]==='7'&&R2.contactei.patch[1].alert_date===loc(7)&&Object.keys(R2.contactei.patch[1]).length===1&&!R2.contactei.lista.includes('Tiago Fernandes')&&/próximo a/.test(R2.contacteiToast),
   'Adiar: 1 semana / 2 semanas / 1 mês':JSON.stringify(R2.painelAdiar)==='["1 semana","2 semanas","1 mês"]'&&R2.adiar.patch[0]==='8'&&R2.adiar.patch[1].alert_date===loc(14)&&!R2.adiar.lista.includes('Sofia Lopes'),
   'Perdido: motivo num toque, mota volta ao stock':R2.painelPerdido.length===7&&R2.perdido.patch[0]==='6'&&R2.perdido.patch[1].status==='Perdido'&&R2.perdido.patch[1].motivo_perda==='Preço'&&!!R2.perdido.patch[1].status_updated_at&&
-    R2.perdido.rpc&&R2.perdido.rpc.p_id===77&&R2.perdido.rpc.p_estado==='Disponível'&&!R2.perdido.lista.includes('Carla Nunes')&&R2.perdido.perdidos==='2'&&/re-contactar daqui a 6 meses/.test(R2.perdidoToast),
+    R2.perdido.rpc&&R2.perdido.rpc.p_id===77&&R2.perdido.rpc.p_estado==='Disponível'&&!R2.perdido.lista.includes('Carla Nunes')&&R2.perdido.perdidos==='2'&&/^Perdido, mas registado\.Carla Nunes · motivo: Preço\. Para re-contactar daqui a 6 meses\./.test(R2.perdidoNota)&&!/passou a Perdido/.test(R2.perdidoToast),
   'servidor recusa: a linha volta e aparece o erro':R2.falha.lista.includes('Pedro Almeida')&&R2.falha.alerta===loc(-4)&&/Não gravei/.test(R2.falha.toast),
   'teclado: Enter abre, Esc fecha, o mesmo botão alterna':R2.teclado.abertoTecl&&R2.teclado.fechadoEsc&&R2.teclado.toggle,
   'ficha solta: candidatos do funil e Carteira, com o mesmo nome primeiro (só nome completo conta)':R2.fichaBotao&&R2.candidatos[0]==='Pedro Almeida * [Quente]'&&R2.candidatos.includes('Pedro Gomes [Frio]')&&R2.candidatos.includes('Marta Silva [Carteira]')&&
