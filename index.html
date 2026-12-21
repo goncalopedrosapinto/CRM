@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-20-b">
+<meta name="app-version" content="2026-12-21-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2371,6 +2371,11 @@ a{color:var(--blue)}
 .ne-ver .cm-ficha{margin:0;padding:0;border:0;background:none}
 .ne-ver .cm-ficha-h{display:none}
 .ne-ver .fm-btn-neg{margin:0;width:100%}
+/* um documento emitido (acordo, folha, avaliação) numa só zona: o botão que abre o painel e, com PDF guardado, o seu Abrir e Descarregar na mesma linha */
+.ne-emit{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;border:1px dashed var(--orange);border-radius:var(--r);background:var(--surface)}
+.ne-emit.tem{border-style:solid;background:var(--orange-bg)}
+.ne-ver .ne-emit .fm-btn-neg{flex:1 1 260px;min-width:0;width:auto;margin:0;border:0;background:none}
+.ne-emit-ac{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;padding:6px 10px 6px 0}
 .ne-ver .ac-box{margin:10px 0 0}
 .ne-ver .neg-chips{flex-wrap:wrap;overflow:visible}   /* numa coluna mais estreita as respostas rápidas escondiam-se à direita sem sinal */
 .ne-ver .cm-ficha .stock-eurwrap{max-width:140px}
@@ -2391,6 +2396,7 @@ a{color:var(--blue)}
   .ne-f,.ne-w3,.ne-w4,.ne-w6,.ne-w8{grid-column:1/-1}
   .ne-ver .ne-f,.ne-ver .ne-w3,.ne-ver .ne-w4,.ne-ver .ne-w6{grid-column:span 6}.ne-ver .ne-w8,.ne-ver .ne-w12{grid-column:1/-1}
   .ne-ver .neg-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
+  .ne-ver .ne-emit .fm-btn-neg{flex:1 1 100%}.ne-emit-ac{justify-content:flex-start;padding:0 12px 10px}
   .ne-tg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ne-top-h{padding:11px 14px}.ne-top-b{padding:14px 14px 16px}
   .ne-doc-t{flex:1 1 calc(100% - 32px)}
@@ -3573,7 +3579,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-20-b';
+const APP_VERSION='2026-12-21-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -10772,12 +10778,26 @@ function docnLinhaUp(d,x,pode){
   else{sub=`<small>${esc(d.dica||'Por juntar')}</small>`;if(pode)acoes=docnBotaoFicheiro(d,'novo','Carregar','btn-orange');}
   const erro=est&&est.fase==='erro'?`<small class="ne-doc-erro" role="alert">${esc(est.msg)}</small>`:'';
   return`<div class="ne-doc${x?' tem':''}" data-docn="${esc(d.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(d.l)}</b>${sub}${erro}</div><div class="ne-doc-ac">${acoes}</div>${mais}</div>`;}
-function docnLinhaEmit(e,r){
+// o PDF mais recente de um documento emitido (acordo, folha, avaliação): quando e por quem, e os botões Abrir e Descarregar.
+// Serve a linha do editar e a zona do ver, para o mesmo documento nunca aparecer escrito de duas maneiras
+function docnEmitGuardado(e,r){
   const k=docChave(r.id,e.t),s=(S.docsEmit||{})[k],x=s&&s.L&&s.L[0];
-  const quando=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});};
-  const sub=!s?'A carregar…':(s.erro&&!x?s.erro:(x?'Guardado a '+quando(x.criado_em)+(nomePerfil(x.criado_por)?' · '+nomePerfil(x.criado_por):''):'Ainda não gerado: faz-se no ecrã do negócio, no botão «'+e.btn+'».'));
-  const acoes=x?`<button type="button" class="btn btn-outline btn-sm" data-action="doc-abrir" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Abrir ${esc(e.l)}">Abrir</button><button type="button" class="btn btn-outline btn-sm" data-action="docn-emit-baixar" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Descarregar ${esc(e.l)}">Descarregar</button>`:'';
-  return`<div class="ne-doc${x?' tem':''}" data-docn-emit="${esc(e.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(e.l)}</b><small>${esc(sub)}</small></div><div class="ne-doc-ac">${acoes}</div></div>`;}
+  if(!x)return{s,x:null,k,quando:'',acoes:''};
+  const d=new Date(x.criado_em),quem=nomePerfil(x.criado_por);
+  const quando=(isNaN(d)?'':d.toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+(quem?' · '+quem:'');
+  const acoes=`<button type="button" class="btn btn-outline btn-sm" data-action="doc-abrir" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Abrir ${esc(e.l)}">Abrir</button><button type="button" class="btn btn-outline btn-sm" data-action="docn-emit-baixar" data-doc="${esc(x.id)}" data-k="${esc(k)}" aria-label="Descarregar ${esc(e.l)}">Descarregar</button>`;
+  return{s,x,k,quando,acoes};}
+function docnLinhaEmit(e,r){
+  const g=docnEmitGuardado(e,r);
+  const sub=!g.s?'A carregar…':(g.s.erro&&!g.x?g.s.erro:(g.x?'Guardado a '+g.quando:'Ainda não gerado: faz-se no ecrã do negócio, no botão «'+e.btn+'».'));
+  return`<div class="ne-doc${g.x?' tem':''}" data-docn-emit="${esc(e.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(e.l)}</b><small>${esc(sub)}</small></div><div class="ne-doc-ac">${g.acoes}</div></div>`;}
+// ver o negócio: cada documento emitido é UMA só zona, o botão que abre o painel para gerar o PDF e, se já há PDF guardado,
+// o seu Abrir e Descarregar na mesma linha (e não numa linha à parte, repetindo o nome do documento)
+function negEmitLinhaHTML(r,tipo,acao,aberto,dica){
+  const e=DOCN_EMIT.find(z=>z.t===tipo);if(!e)return'';
+  if((S.docsEmit||{})[docChave(r.id,tipo)]===undefined)docsCarregar(r.id,tipo);
+  const g=docnEmitGuardado(e,r);
+  return`<div class="ne-emit${g.x?' tem':''}" data-docn-emit="${esc(tipo)}"><button type="button" class="btn fm-btn-neg ac-btn" data-action="${acao}" data-id="${r.id}" aria-expanded="${aberto}">${e.btn} <span>· ${esc(g.x?'PDF guardado a '+g.quando:dica)}</span></button>${g.x?`<span class="ne-emit-ac">${g.acoes}</span>`:''}</div>`;}
 function docnFichaMargemHTML(novo,id){
   const tem=novo?!!S.fmRascunho:!!(S.fichasIdx||{})[String(id)];
   const est=novo?(tem?'Preenchida: liga-se ao negócio quando gravares':'Ainda por preencher'):(tem?'Guardada · imprime-se à parte (não entra no zip)':'Ainda não criada');
@@ -10794,7 +10814,7 @@ function neDocsHTML(ver){   // ver: no ecrã de ver o negócio (as fichas têm l
   const pedidos=DOCN_TIPOS.filter(d=>!d.quando||d.quando(f));
   const visiveis=DOCN_TIPOS.filter(d=>pedidos.includes(d)||docnUltimo(L,d.t));
   const contam=pedidos.filter(d=>!d.semPrazo),tem=contam.filter(d=>docnUltimo(L,d.t)),faltam=contam.filter(d=>!docnUltimo(L,d.t));
-  const emitidos=DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||(!ver&&e.principal(r)));});   // no ver, as por gerar não aparecem em linha (têm o botão de gerar logo acima)
+  const emitidos=ver?[]:DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||e.principal(r));});   // no ver não há linhas à parte: cada documento emitido é uma só zona, com o botão de gerar e, se já há PDF guardado, o Abrir e o Descarregar (negEmitLinhaHTML)
   const algum=L.length||DOCN_EMIT.some(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];});
   const grupo=(tit,corpo)=>corpo?`<h3 class="ne-doc-g">${esc(tit)}</h3>${corpo}`:'';
   const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${f.retoma!=='Sim'?' Os da retoma só aparecem se o negócio tiver retoma.':''}</small></div>
@@ -11630,9 +11650,9 @@ if(!comElegivel(r)&&r.type!=='MD')return'';const c=comissaoDe(r);const m=margemD
   </div>${isAdmin()?'':'<div class="cm-ficha-n">Valor definido pelo chefe de vendas.</div>'}</div>`;}
 function negFichasHTML(r){
   return`<button class="btn fm-btn-neg ${(S.fichasIdx||{})[String(r.id)]?'tem':''}" data-action="fm-negocio" data-id="${r.id}">🧮 Ficha de margem ${(S.fichasIdx||{})[String(r.id)]?`<span>· ${((S.fichasN||{})[String(r.id)]||1)>1?((S.fichasN||{})[String(r.id)])+' fichas'+((S.fichasVend||{})[String(r.id)]?' · vendida escolhida':''):'guardada'}</span>`:'<span>· criar</span>'}</button>
-    ${acordoElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="acordo-abrir" data-id="${r.id}" aria-expanded="${String(S.acordoAberto)===String(r.id)}">📄 Acordo de venda <span>· PDF preenchido com este negócio</span></button>${acordoHTML(r)}`:''}
-    ${folhaElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="folha-abrir" data-id="${r.id}" aria-expanded="${String(S.folhaAberta)===String(r.id)}">📋 Folha de Negócio <span>· PDF preenchido com este negócio</span></button>${folhaHTML(r)}`:''}
-    ${fichaAvElegivel(r)?`<button class="btn fm-btn-neg ac-btn" data-action="fichaav-abrir" data-id="${r.id}" aria-expanded="${String(S.fichaAvAberta)===String(r.id)}">🏍️ Ficha de Avaliação <span>· retoma · PDF preenchido com este negócio</span></button>${fichaAvHTML(r)}`:''}`;}
+    ${acordoElegivel(r)?`${negEmitLinhaHTML(r,'acordo_venda','acordo-abrir',String(S.acordoAberto)===String(r.id),'PDF preenchido com este negócio')}${acordoHTML(r)}`:''}
+    ${folhaElegivel(r)?`${negEmitLinhaHTML(r,'folha_negocio','folha-abrir',String(S.folhaAberta)===String(r.id),'PDF preenchido com este negócio')}${folhaHTML(r)}`:''}
+    ${fichaAvElegivel(r)?`${negEmitLinhaHTML(r,'ficha_avaliacao','fichaav-abrir',String(S.fichaAvAberta)===String(r.id),'retoma · PDF preenchido com este negócio')}${fichaAvHTML(r)}`:''}`;}
 // quem vê e carrega documentos: o chefe e o vendedor do negócio (o resto nem os vê: a base não os mostra)
 function neVerDocs(r){return isAdmin()||(!!S.me&&r.vendedor_id===S.me.id);}
 function neVerTopicos(r){

@@ -33,7 +33,7 @@ const base=()=>[
   R(8,'Adiado',{id_cliente:'Nuno Adiado Teste',recontactar_em:dias(60),alert_date:null}),
   R(7,'Quente',{id_cliente:MAU+'Cliente Mau',contacto:'912 000 111',email:'a"b@exemplo.pt',morada:'<b>negrito</b> & <i>itálico</i>',obs:'<script>window.__xss=2</script>linha',obs_gestor:'<svg onload="window.__xss=3">',retoma:'Sim',retoma_modelo:'"><svg onload="window.__xss=4">',model:'R 1300 GS<img src=x onerror="window.__xss=5">',version:'Trophy'})];
 const est={};
-const zerar=()=>{Object.assign(est,{recs:base(),docs:[],emit:[],obj:new Map(),emitObj:new Map(),rpc:[],escritas:[],nextId:1,falhas:{}});};zerar();
+const zerar=()=>{Object.assign(est,{recs:base(),docs:[],emit:[],obj:new Map(),emitObj:new Map(),rpc:[],escritas:[],nextId:1,nextEmit:100,falhas:{}});};zerar();
 const maisMeses=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x;};
 const VEEM_TUDO=['c1'];
 const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m=r.request().method();if(u.startsWith('http://localhost'))return r.continue();
@@ -49,7 +49,8 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
   if(t==='profiles')return json([PERFIS[quem]].concat(Object.values(PERFIS).filter(p=>p.id!==quem)));
   if(t==='baviera_control'){if(m==='GET')return json(VEEM_TUDO.includes(quem)?est.recs:est.recs.filter(x=>x.vendedor_id===quem));
     const b=corpo();est.escritas.push([m,u,b]);return json([b]);}
-  if(t==='documentos_emitidos'&&m==='GET'){const nid=(u.match(/negocio_id=eq\.(\d+)/)||[])[1],tp=(u.match(/tipo=eq\.([a-z_]+)/)||[])[1];return json(est.emit.filter(x=>String(x.negocio_id)===nid&&(!tp||x.tipo===tp)));}
+  if(t==='documentos_emitidos'&&m==='GET'){const nid=(u.match(/negocio_id=eq\.(\d+)/)||[])[1],tp=(u.match(/tipo=eq\.([a-z_]+)/)||[])[1];return json(est.emit.filter(x=>String(x.negocio_id)===nid&&(!tp||x.tipo===tp)).sort((a,c)=>c.criado_em.localeCompare(a.criado_em)||c.id-a.id));}   // o pedido real vem do mais recente para o mais antigo (order=criado_em.desc)
+  if(t==='documentos_emitidos'&&m==='POST'){const b=corpo();const row={id:est.nextEmit++,negocio_id:b.negocio_id,tipo:b.tipo,caminho:b.caminho,nome:b.nome,criado_em:new Date().toISOString(),criado_por:quem};est.emit.push(row);return json([row],201);}
   if(t==='documentos_carregados'){
     if(m==='GET'){const nid=(u.match(/negocio_id=eq\.(\d+)/)||[])[1];return json(est.docs.filter(x=>String(x.negocio_id)===nid).sort((a,c)=>c.criado_em.localeCompare(a.criado_em)||c.id-a.id));}
     if(m==='POST'){const b=corpo(),agora=new Date();const row={id:est.nextId++,negocio_id:b.negocio_id,tipo:b.tipo,caminho:b.caminho,nome:b.nome,tamanho:b.tamanho,paginas:b.paginas,criado_em:agora.toISOString(),criado_por:quem,exportado_em:null,expira_em:b.tipo==='contrato'?null:maisMeses(agora,12).toISOString()};
@@ -64,6 +65,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  const abrir=async(quem,o)=>{o=o||{};const ctx=await b.newContext(Object.assign({viewport:o.vp||{width:1440,height:900},colorScheme:o.tema==='escuro'?'dark':'light',acceptDownloads:true},o.movel?{isMobile:true,hasTouch:true,deviceScaleFactor:2}:{},o.reduzir?{reducedMotion:'reduce'}:{}));
   await ctx.addInitScript(([t,tm])=>{try{localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);}catch(e){}},[jwt(quem),o.tema||'claro']);
   await ctx.addInitScript(()=>{const o=URL.createObjectURL.bind(URL);URL.createObjectURL=bl=>{if(bl&&bl.type==='application/pdf')window.__ultimoPdf=bl;return o(bl);};});   // guarda o último PDF entregue à janela (o Chromium da CI não tem leitor de PDF e descarrega-o em vez de o mostrar)
+  await ctx.addInitScript(()=>{const c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__ultimoNome=this.download;return c.apply(this,arguments);};});   // o nome com que se descarrega: o Chromium de Linux (locale POSIX) troca nomes com acentos por «download» no ficheiro, no Windows não, por isso mede-se o nome pedido à ligação
   await ctx.route('**/*',rota(quem));const p=await ctx.newPage();p.on('pageerror',e=>erros.push(quem+': '+e.message));p.on('dialog',d=>{dialogos.push(d.message());d.dismiss().catch(()=>{});});
   await p.goto(`http://localhost:${PORTA}/`);
   await p.waitForFunction(()=>typeof S!=='undefined'&&S.me&&S.screen&&S.screen!=='loading',null,{timeout:30000}).catch(()=>{});await p.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{});await p.waitForTimeout(1200);return {ctx,p};};
@@ -73,7 +75,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  const abrirEcra=async(p,ecra,id,dono)=>{await p.evaluate(([ecra,id])=>{const r=S.records.find(x=>x.id===id);S.fmNeg=null;S.formCompleto=false;S.docn={};S.docnEst={};S.docsEmit={};S.docnMsg='';S.confirmDelete=false;
      setState(ecra==='edit'?{selected:r,form:recordToForm(r),screen:'edit',error:''}:{selected:r,screen:'detail',error:''});},[ecra,id]);
    if(dono!==false&&await p.evaluate(()=>!!document.querySelector('#ne-t-docs [data-action="docn-tudo"]'))){await p.waitForFunction(id=>S.docn&&S.docn[String(id)]&&S.docn[String(id)].t,id,{timeout:15000}).catch(()=>{});
-     await p.waitForFunction(id=>{const r=S.selected;return !r||DOCN_EMIT.every(e=>!e.ok(r)||(S.docsEmit||{})[docChave(id,e.t)]!==undefined);},id,{timeout:15000}).catch(()=>{});}
+     await p.waitForFunction(id=>{const r=S.selected;return !r||DOCN_EMIT.every(e=>!e.ok(r)||!!(S.docsEmit||{})[docChave(id,e.t)]);},id,{timeout:15000}).catch(()=>{});}   // null = a carregar; só conta quando a lista veio
    await p.waitForTimeout(450);};
  const rolarFim=async p=>{await p.evaluate(()=>{document.querySelector('#app .content').scrollTop=1e6;});await p.waitForTimeout(250);};
  // «a página nunca se mexe»: nada rola fora da zona de conteúdo, o cabeçalho fica no sítio e o documento não é mais alto do que o ecrã
@@ -107,13 +109,27 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
    const mix=(t,bt)=>({r:t.r*t.a+bt.r*(1-t.a),g:t.g*t.a+bt.g*(1-t.a),b:t.b*t.a+bt.b*(1-t.a),a:1});
    const bgDe=el=>{const L=[];let e=el;while(e&&e.nodeType===1){const c=parse(getComputedStyle(e).backgroundColor);if(c&&c.a>0)L.push(c);if(c&&c.a>=1)break;e=e.parentElement;}let base={r:255,g:255,b:255,a:1};const root=parse(getComputedStyle(document.body).backgroundColor);if(root&&root.a>=1)base=root;for(let i=L.length-1;i>=0;i--)base=mix(L[i],base);return base;};
    const ratio=(a,bb)=>{const x=lum(a),y=lum(bb);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
-   return [...document.querySelectorAll('#app .field-label,#app .ne-val,#app .ne-rt li,#app .ne-ix,#app .ne-top-t,#app .ne-hint,#app .ne-doc-t b,#app .ne-doc-t small,#app .fm-btn-neg,#app .btn-copy,#app .ne-resumo .tag,#app .ne-tel .eot-tel,#app .ne-tel .wa-btn,#app .ne-resumo .eot-tel')].filter(e=>e.getClientRects().length).map(e=>{
+   return [...document.querySelectorAll('#app .field-label,#app .ne-val,#app .ne-rt li,#app .ne-ix,#app .ne-top-t,#app .ne-hint,#app .ne-doc-t b,#app .ne-doc-t small,#app .fm-btn-neg,#app .ne-emit-ac .btn,#app .btn-copy,#app .ne-resumo .tag,#app .ne-tel .eot-tel,#app .ne-tel .wa-btn,#app .ne-resumo .eot-tel')].filter(e=>e.getClientRects().length).map(e=>{
      const cs=getComputedStyle(e);const bg=bgDe(e);let fg=parse(cs.color);if(fg.a<1)fg=mix(fg,bg);return {t:(e.className||e.tagName)+': '+(e.textContent||'').trim().slice(0,22),r:Math.round(ratio(fg,bg)*100)/100};});});
  const linhaDoc=(p,tipo)=>p.evaluate(tipo=>{const e=document.querySelector('#ne-t-docs [data-docn="'+tipo+'"]');if(!e)return null;return {tem:e.classList.contains('tem'),botoes:[...e.querySelectorAll('button')].map(x=>x.dataset.action),sub:[...e.querySelectorAll('.ne-doc-t small')].map(x=>x.textContent.replace(/\s+/g,' ').trim())};},tipo);
  const docsDoTopico=p=>p.evaluate(()=>{const q=s=>[...document.querySelectorAll('#ne-t-docs '+s)];const d=document.getElementById('ne-t-docs');
    return {existe:!!d,titulo:d?d.querySelector('h2').textContent.trim():null,linhas:q('[data-docn]').map(e=>e.dataset.docn),carregar:q('button[data-action="docn-escolher"]').length,
      emit:q('[data-docn-emit]').map(e=>e.dataset.docnEmit),fichas:q('[data-action="fm-negocio"]').length,folha:q('[data-action="folha-abrir"]').length,acordo:q('[data-action="acordo-abrir"]').length,avaliacao:q('[data-action="fichaav-abrir"]').length,
      tudo:q('[data-action="docn-tudo"]').length,tudoOff:q('[data-action="docn-tudo"]').length?q('[data-action="docn-tudo"]')[0].disabled:null,res:(q('.ne-docs-res b')[0]||{}).textContent||''};});
+ // cada documento emitido (acordo, folha, avaliação) é UMA só zona no tópico Documentos: o botão que abre o painel e, havendo PDF guardado, o Abrir e o Descarregar na mesma caixa.
+ // `titulos` junta o nome de cada linha do tópico (fichas, emitidos, carregados) para provar que nenhum documento aparece escrito duas vezes; `linhasEmit` são as linhas à parte do editar (no ver não há)
+ const zonas=p=>p.evaluate(()=>{const d=document.getElementById('ne-t-docs');if(!d)return null;const limpa=s=>(s||'').replace(/\s+/g,' ').trim();
+   const acao={acordo_venda:'acordo-abrir',folha_negocio:'folha-abrir',ficha_avaliacao:'fichaav-abrir'};const out={};
+   Object.keys(acao).forEach(t=>{const L=[...d.querySelectorAll('[data-docn-emit="'+t+'"]')];const z=L[0];if(!z){out[t]=null;return;}const gerar=[...d.querySelectorAll('[data-action="'+acao[t]+'"]')];
+     const ab=[...z.querySelectorAll('[data-action="doc-abrir"]')],bx=[...z.querySelectorAll('[data-action="docn-emit-baixar"]')];
+     out[t]={n:L.length,tem:z.classList.contains('tem'),gerar:gerar.length,gerarDentro:gerar.length===1&&z.contains(gerar[0]),abrir:ab.length,baixar:bx.length,abrirDoc:ab[0]?ab[0].dataset.doc:'',baixarDoc:bx[0]?bx[0].dataset.doc:'',
+       texto:limpa(z.querySelector('button').textContent),expandido:z.querySelector('button').getAttribute('aria-expanded'),nomes:[...z.querySelectorAll('.ne-emit-ac button')].map(b=>b.getAttribute('aria-label')),
+       painelDepois:!!(z.nextElementSibling&&/^(ac|fn|fa)-box$/.test(z.nextElementSibling.id))};});
+   const linhas=[...d.querySelectorAll('.ne-docs > .ne-emit, .ne-docs > .ne-doc, .ne-docs > .fm-btn-neg')];
+   const titulos=linhas.map(x=>x.matches('.ne-doc')?limpa(x.querySelector('.ne-doc-t b').textContent):limpa((x.matches('.ne-emit')?x.querySelector('button'):x).textContent).replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').split(' · ')[0]);
+   return {zonas:out,titulos,repetidos:titulos.filter((t,i)=>titulos.indexOf(t)!==i),linhasEmit:d.querySelectorAll('.ne-doc[data-docn-emit]').length,
+     foraDaZona:[...d.querySelectorAll('[data-action="doc-abrir"],[data-action="docn-emit-baixar"]')].filter(b=>!b.closest('.ne-emit')&&!b.closest('.ac-box')).length,
+     abrirTodos:d.querySelectorAll('.ne-emit [data-action="doc-abrir"]').length};});
  // ====================================================================================================
  // 1. o erro do fundo, no editar e no ver, a vários tamanhos de ecrã (o do chefe: 1759×1155) e no telemóvel
  // ====================================================================================================
@@ -172,7 +188,11 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  // ====================================================================================================
  // 3. Documentos no ecrã de ver (o pedido principal): o chefe carrega sem carregar em Editar
  // ====================================================================================================
- est.emit.push({id:1,negocio_id:2,tipo:'folha_negocio',caminho:'2/folha_negocio-20261218-100000-abcd.pdf',nome:'Folha de Negócio.pdf',criado_em:new Date().toISOString(),criado_por:'c1'});est.emitObj.set('2/folha_negocio-20261218-100000-abcd.pdf',await pdfTexto(1,'Folha'));
+ // documentos emitidos já guardados: o negócio 2 tem duas folhas (só a mais recente, a de 3 páginas, fica na zona) e uma ficha de avaliação; o 3 (usada) tem o acordo de venda; o 1 não tem nenhum.
+ // Páginas diferentes em cada PDF para se saber qual deles abriu
+ const hAtras=n=>new Date(Date.now()-n*3600e3).toISOString();
+ const semear=async(id,neg,tipo,nome,horas,quem,pags)=>{const cam=neg+'/'+tipo+'-20261219-1'+id+'-abcd.pdf';est.emit.push({id,negocio_id:neg,tipo,caminho:cam,nome,criado_em:hAtras(horas),criado_por:quem});const by=await pdfTexto(pags,nome);est.emitObj.set(cam,by);return by.length;};
+ const TAM={folhaAntiga:await semear(1,2,'folha_negocio','Folha de Negócio.pdf',48,'c1',1),folha:await semear(5,2,'folha_negocio','Folha de Negócio.pdf',2,'v1',3),ficha:await semear(2,2,'ficha_avaliacao','Ficha de Avaliação.pdf',1,'c1',2),acordo:await semear(3,3,'acordo_venda','Acordo de venda.pdf',3,'c1',4)};
  await abrirEcra(p,'detail',1);T.d1=await docsDoTopico(p);
  await abrirEcra(p,'detail',2);T.d2=await docsDoTopico(p);
  // carrega um PDF a partir do ecrã de ver (sem Editar)
@@ -191,6 +211,36 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  // apagar (com confirmação) a partir do ecrã de ver
  await p.click('#ne-t-docs [data-docn="comprovativo_morada"] [data-action="docn-apagar"]');await p.waitForSelector('#cf-box');await segurar(p,'#cf-ok');for(let i=0;i<100&&est.docs.length>0;i++)await p.waitForTimeout(100);await p.waitForTimeout(500);
  T.apagou={linha:await linhaDoc(p,'comprovativo_morada'),objetos:[...est.obj.keys()].length,docs:est.docs.length,ecra:await p.evaluate(()=>S.screen)};
+ // ----------------------------------------------------------------------------------------------------
+ // cada documento emitido é UMA só zona (pedido do chefe, 21/12/2026: «a folha de negócio pode e deve estar compactada na zona da folha de negócio e não aparecer outra, senão visualmente é demasiado; o mesmo para os outros documentos»)
+ // ----------------------------------------------------------------------------------------------------
+ await abrirEcra(p,'detail',1);T.z1=await zonas(p);
+ await abrirEcra(p,'detail',3);T.z3=await zonas(p);
+ await abrirEcra(p,'detail',2);T.z2=await zonas(p);
+ // abrir a partir da zona: abre o PDF mais recente (a folha de 3 páginas e não a antiga)
+ await p.evaluate(()=>{window.__ultimoPdf=null;S.pdfModo='';});
+ const [pf]=await Promise.all([p.context().waitForEvent('page',{timeout:15000}),p.click('#ne-t-docs [data-docn-emit="folha_negocio"] [data-action="doc-abrir"]')]);
+ for(let i=0;i<150;i++){if(await p.evaluate(()=>!!window.__ultimoPdf))break;await p.waitForTimeout(100);}
+ T.zAbriu=await p.evaluate(async()=>({modo:S.pdfModo,pdf:window.__ultimoPdf?new TextDecoder().decode(new Uint8Array(await window.__ultimoPdf.arrayBuffer()).slice(0,5)):'',tam:window.__ultimoPdf?window.__ultimoPdf.size:0}));await pf.close().catch(()=>{});
+ // descarregar a partir da zona da ficha de avaliação: o ficheiro leva o nome com que ficou guardado
+ await p.evaluate(()=>{window.__ultimoNome='';});
+ const [dzf]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.click('#ne-t-docs [data-docn-emit="ficha_avaliacao"] [data-action="docn-emit-baixar"]')]);
+ T.zBaixou={nome:await p.evaluate(()=>window.__ultimoNome),pdf:fs.readFileSync(await dzf.path()).slice(0,5).toString(),tam:fs.statSync(await dzf.path()).size};
+ // teclado: Tab percorre cada zona pela ordem (gerar, Abrir, Descarregar) e passa à zona seguinte
+ await p.focus('#ne-t-docs [data-action="folha-abrir"]');T.zTab=[];
+ for(let i=0;i<5;i++){await p.keyboard.press('Tab');T.zTab.push(await p.evaluate(()=>{const a=document.activeElement||{};const z=a.closest&&a.closest('[data-docn-emit]');return ((a.dataset&&a.dataset.action)||a.tagName)+'@'+(z?z.dataset.docnEmit:'-');}));}
+ // Enter no botão de gerar abre o painel logo por baixo da sua zona (com o histórico dos dois PDFs) e a zona continua a ter um só Abrir
+ await p.focus('#ne-t-docs [data-action="folha-abrir"]');await p.keyboard.press('Enter');await p.waitForSelector('#fn-box',{timeout:10000});
+ await p.waitForFunction(()=>{const b=document.getElementById('fn-box');return !!b&&!!b.querySelector('[data-action="folha-pdf"]');},null,{timeout:15000}).catch(()=>{});
+ T.zPainel=await p.evaluate(()=>{const z=document.querySelector('#ne-t-docs [data-docn-emit="folha_negocio"]'),b=document.getElementById('fn-box');return {expandido:z.querySelector('button').getAttribute('aria-expanded'),logoDepois:!!b&&z.nextElementSibling===b,historico:b?b.querySelectorAll('.doc-lista li').length:-1,abrirNaZona:z.querySelectorAll('[data-action="doc-abrir"]').length,aberta:String(S.folhaAberta)};});
+ // gerar um PDF novo no painel: a zona passa a ter o novo (continua uma só, com um só Abrir e um só Descarregar, os do mais recente) e o histórico do painel cresce
+ const antes=await p.evaluate(()=>S.docsEmit[docChave(2,'folha_negocio')].L.length);
+ const [pg]=await Promise.all([p.context().waitForEvent('page',{timeout:15000}),p.click('#fn-box [data-action="folha-pdf"]')]);
+ await p.waitForFunction(n=>{const s=(S.docsEmit||{})[docChave(2,'folha_negocio')];return !!s&&!!s.L&&s.L.length>n&&!S.acordoGerando;},antes,{timeout:60000});await p.waitForTimeout(400);await pg.close().catch(()=>{});
+ T.zGerou=await p.evaluate(()=>{const Z=document.querySelectorAll('#ne-t-docs [data-docn-emit="folha_negocio"]'),z=Z[0],b=document.getElementById('fn-box');return {zonas:Z.length,abrir:z.querySelectorAll('[data-action="doc-abrir"]').length,baixar:z.querySelectorAll('[data-action="docn-emit-baixar"]').length,abrirDoc:(z.querySelector('[data-action="doc-abrir"]')||{dataset:{}}).dataset.doc,baixarDoc:(z.querySelector('[data-action="docn-emit-baixar"]')||{dataset:{}}).dataset.doc,
+   historico:b?b.querySelectorAll('.doc-lista li').length:-1,texto:z.querySelector('button').textContent.replace(/\s+/g,' ').trim(),painelAberto:!!b,linhasEmit:document.querySelectorAll('#ne-t-docs .ne-doc[data-docn-emit]').length};});
+ T.zGerou.novo=String(Math.max(...est.emit.filter(x=>x.negocio_id===2&&x.tipo==='folha_negocio').map(x=>x.id)));   // o do «servidor»
+ await p.evaluate(()=>{S.folhaAberta=null;});
  // a ficha de margem abre a partir do tópico Documentos do ecrã de ver (e a Folha de Negócio abre o seu painel)
  await abrirEcra(p,'detail',2);
  await p.click('#ne-t-docs [data-action="folha-abrir"]');await p.waitForTimeout(500);T.folha={aberta:await p.evaluate(()=>String(S.folhaAberta)),expandido:await p.getAttribute('#ne-t-docs [data-action="folha-abrir"]','aria-expanded'),painel:await p.evaluate(()=>!!document.querySelector('#ne-t-docs .ac-box'))};
@@ -223,7 +273,9 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
        const cam=[...document.querySelectorAll('#app .ne-f')].filter(e=>e.getClientRects().length);const ult=document.querySelector('#app .ne-top:last-of-type, #app .ne-main > .ne-top:last-of-type');
        return {larg:document.documentElement.scrollWidth<=innerWidth,contLarg:c.scrollWidth<=c.clientWidth+1,pos:getComputedStyle(document.querySelector('#app .ne-idx')).position,barraTopo:Math.round(i.top-ct.top),titulo:t.right<=innerWidth+1,
          duas:cam.length?new Set(cam.map(e=>Math.round(e.getBoundingClientRect().top))).size<cam.length:true,
-         fimVisivel:(()=>{const u=[...document.querySelectorAll('#app .ne-top')].pop().getBoundingClientRect();return u.bottom<=ct.bottom+1&&u.height>0;})()};});
+         fimVisivel:(()=>{const u=[...document.querySelectorAll('#app .ne-top')].pop().getBoundingClientRect();return u.bottom<=ct.bottom+1&&u.height>0;})(),
+         // cada zona de documento emitido cabe na largura e os seus botões ficam dentro dela (nada cortado nem a sair para o lado)
+         emit:[...document.querySelectorAll('#app .ne-emit')].map(z=>{const Q=z.getBoundingClientRect();return z.scrollWidth<=z.clientWidth+1&&Q.right<=innerWidth+1&&Q.left>=-1&&[...z.querySelectorAll('button')].every(b=>{const q=b.getBoundingClientRect();return q.left>=Q.left-1&&q.right<=Q.right+1&&q.top>=Q.top-1&&q.bottom<=Q.bottom+1&&q.height>=24;});})};});
      T.movel[quem+'-'+tema][id].letra=await letraMin(M.p);}
    if(tema==='escuro'||quem==='c1'){await abrirEcra(M.p,'detail',2);T.movel[quem+'-'+tema].contraste=await contraste(M.p);}
    if(quem==='c1'&&tema==='claro'){await M.p.setViewportSize({width:390,height:2600});await M.p.waitForTimeout(300);await M.p.evaluate(()=>{document.querySelector('#app .content').scrollTop=0;});await M.p.screenshot({path:path.join(__dirname,'negocio_ver_telemovel.png')});}
@@ -243,7 +295,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
  console.log(JSON.stringify(Object.assign(T,{erros,dialogos}),null,1));
  const TOP_BASE=['status','cliente','mota','negocio','retoma','entrega','extras','obs'];
  const ctr=(L,min)=>L.length>20&&L.every(x=>x.r>=min);
- const perfeitoMovel=r=>r.larg&&r.contLarg&&r.pos==='sticky'&&r.barraTopo>=0&&r.barraTopo<=4&&r.titulo&&r.fimVisivel&&r.letra.min>=11;
+ const perfeitoMovel=r=>r.larg&&r.contLarg&&r.pos==='sticky'&&r.barraTopo>=0&&r.barraTopo<=4&&r.titulo&&r.fimVisivel&&r.letra.min>=11&&r.emit.every(Boolean);
  const ok={
   'o erro do fundo: no editar e no ver, a 4 tamanhos de ecrã (1759×1155 do chefe, 1440×900, 1440×720 e telemóvel), com cada salto do índice, o fim, a roda e a tecla End, a página nunca se mexe, o cabeçalho fica no sítio e o documento não é mais alto do que o ecrã':T.fundoN>=5*2*13&&falhasFundo.length===0,
   'o mesmo com o movimento normal (salto suave) e com o teclado (Enter no índice)':T.fundoSuave.falhas.length===0&&T.fundoSuave.n>=30&&T.fundoSuave.alvo.topo>=0&&T.fundoSuave.alvo.topo<=40,
@@ -265,7 +317,22 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
   'texto escrito com marcação (nome, morada, observações, nota do chefe, retoma, modelo) aparece como texto e nunca executa nada':T.xss.disparou===0&&T.xss.img===0&&T.xss.svg===0&&T.xss.scripts===0&&T.xss.negrito===0&&T.xss.atributos<=T.xssBase&&/<b>negrito<\/b>/.test(T.xss.texto)&&/<script>window\.__xss=2<\/script>linha/.test(T.xss.texto)&&/<img src=x/.test(T.xss.titulo||''),
   'DOCUMENTOS NO ECRÃ DE VER (chefe): o tópico existe sem carregar em Editar, com a lista certa (e os da retoma só com retoma), os botões Carregar e o «Descarregar tudo»':T.d1.existe&&T.d1.titulo==='Documentos'&&T.d1.linhas.join()==='cartao_cidadao,carta_conducao,comprovativo_morada,pep,comprovativo_profissao,contrato'&&T.d1.carregar===6&&T.d1.tudo===1&&T.d1.tudoOff===true&&
      T.d2.linhas.join()==='cartao_cidadao,carta_conducao,comprovativo_morada,pep,comprovativo_profissao,dua_retoma,iuc_retoma,contrato',
-  'ecrã de ver: o documento emitido (folha de negócio) aparece com o seu PDF; os ainda por gerar não repetem os botões de gerar':T.d2.emit.join()==='folha_negocio'&&T.d1.emit.length===0,
+  'ecrã de ver (chefe): cada documento emitido (acordo de venda, folha de negócio, ficha de avaliação) é UMA só zona com o seu botão de gerar, só nos negócios onde existe (folha sempre; acordo só em usadas; avaliação só com retoma)':
+     !!T.z1.zonas.folha_negocio&&!T.z1.zonas.acordo_venda&&!T.z1.zonas.ficha_avaliacao&&!!T.z2.zonas.folha_negocio&&!!T.z2.zonas.ficha_avaliacao&&!T.z2.zonas.acordo_venda&&!!T.z3.zonas.acordo_venda&&!!T.z3.zonas.folha_negocio&&!T.z3.zonas.ficha_avaliacao&&
+     [T.z1,T.z2,T.z3].every(z=>Object.values(z.zonas).filter(Boolean).every(x=>x.n===1&&x.gerar===1&&x.gerarDentro))&&T.d2.emit.join()==='folha_negocio,ficha_avaliacao'&&T.d1.emit.join()==='folha_negocio',
+  'por gerar: a zona só tem o botão de gerar (sem Abrir nem Descarregar); com PDF guardado fica marcada e leva dentro o Abrir e o Descarregar do PDF mais recente (quando e por quem), com nome acessível':
+     T.z1.zonas.folha_negocio.tem===false&&T.z1.zonas.folha_negocio.abrir===0&&T.z1.zonas.folha_negocio.baixar===0&&T.z3.zonas.folha_negocio.tem===false&&T.z3.zonas.folha_negocio.abrir===0&&T.z3.zonas.folha_negocio.baixar===0&&
+     [T.z2.zonas.folha_negocio,T.z2.zonas.ficha_avaliacao,T.z3.zonas.acordo_venda].every(x=>x.tem&&x.abrir===1&&x.baixar===1&&x.abrirDoc===x.baixarDoc&&/PDF guardado a \d\d\/\d\d\/\d{4}/.test(x.texto))&&
+     T.z2.zonas.folha_negocio.abrirDoc==='5'&&/Vendedor Um/.test(T.z2.zonas.folha_negocio.texto)&&/Chefe GPP/.test(T.z2.zonas.ficha_avaliacao.texto)&&T.z2.zonas.folha_negocio.nomes.join()==='Abrir Folha de Negócio,Descarregar Folha de Negócio'&&T.z3.zonas.acordo_venda.nomes.join()==='Abrir Acordo de venda,Descarregar Acordo de venda',
+  'nenhum documento aparece duas vezes: sem linhas à parte (o Abrir e o Descarregar nunca fora da zona), nenhum título repetido no tópico (fichas, emitidos e carregados), por esta ordem: ficha de margem, acordo, folha, avaliação':
+     [T.z1,T.z2,T.z3].every(z=>z.linhasEmit===0&&z.foraDaZona===0&&z.repetidos.length===0)&&T.z1.abrirTodos===0&&T.z2.abrirTodos===2&&T.z3.abrirTodos===1&&
+     T.z1.titulos.slice(0,2).join()==='Ficha de margem,Folha de Negócio'&&T.z2.titulos.slice(0,3).join()==='Ficha de margem,Folha de Negócio,Ficha de Avaliação'&&T.z3.titulos.slice(0,3).join()==='Ficha de margem,Acordo de venda,Folha de Negócio',
+  'abrir a partir da zona abre o PDF mais recente (a folha de 3 páginas, não a antiga) noutro separador; descarregar a partir da zona dá o ficheiro com o nome com que ficou guardado':
+     new Set(Object.values(TAM)).size===4&&T.zAbriu.modo==='aberto'&&T.zAbriu.pdf==='%PDF-'&&T.zAbriu.tam===TAM.folha&&T.zAbriu.tam!==TAM.folhaAntiga&&T.zBaixou.nome==='Ficha de Avaliação.pdf'&&T.zBaixou.pdf==='%PDF-'&&T.zBaixou.tam===TAM.ficha,
+  'teclado: Tab passa pela zona (gerar, Abrir, Descarregar) e segue para a zona seguinte; Enter em «gerar» abre o painel logo por baixo da sua zona, com o histórico dos dois PDFs, e a zona continua com um só Abrir':
+     T.zTab.join()==='doc-abrir@folha_negocio,docn-emit-baixar@folha_negocio,fichaav-abrir@ficha_avaliacao,doc-abrir@ficha_avaliacao,docn-emit-baixar@ficha_avaliacao'&&T.zPainel.expandido==='true'&&T.zPainel.logoDepois&&T.zPainel.historico===2&&T.zPainel.abrirNaZona===1&&T.zPainel.aberta==='2',
+  'gerar um PDF novo no painel: a zona passa a ter o novo, continua uma só (um só Abrir e um só Descarregar, os do mais recente) e o histórico do painel cresce para três':
+     T.zGerou.zonas===1&&T.zGerou.linhasEmit===0&&T.zGerou.abrir===1&&T.zGerou.baixar===1&&T.zGerou.abrirDoc===T.zGerou.novo&&T.zGerou.baixarDoc===T.zGerou.novo&&T.zGerou.historico===3&&T.zGerou.painelAberto&&/PDF guardado a/.test(T.zGerou.texto),
   'carregar um PDF a partir do ecrã de ver: fica no ecrã de ver, o ficheiro vai para o Storage, a linha fica «carregada» com abrir, descarregar e apagar, e o resumo e o «Descarregar tudo» acompanham':T.carregou.ecra==='detail'&&T.carregou.objetos.length===1&&T.carregou.docs.join()==='comprovativo_morada:1:c1'&&!!T.carregou.linha&&T.carregou.linha.tem&&
      ['docn-abrir','docn-baixar','docn-apagar'].every(a=>T.carregou.linha.botoes.includes(a))&&/1 de 5/.test(T.carregou.resumo)&&T.carregou.tudoOff===false,
   'abrir e descarregar a partir do ecrã de ver: o PDF abre noutro separador, o ficheiro tem o nome certo e é PDF, e a pasta toda vem num zip (o chefe não começa os 6 meses)':T.abriu.modo==='aberto'&&T.abriu.pdf==='%PDF-'&&T.baixou.nome==='comprovativo-morada - '+NOME1+'.pdf'&&T.baixou.pdf==='%PDF-'&&T.zip.nome===NOME1+'.zip'&&T.zip.zip==='PK'&&T.zip.rpc===0,
@@ -275,6 +342,7 @@ const pdfTexto=async(n,titulo)=>{const d=await PDFLib.PDFDocument.create();const
   'apagar: o vendedor só vê «Apagar» onde a regra deixa (negócio Quente sim; Carteira e Retail não) e o chefe vê sempre':T.v1Apagar[1]===1&&T.v1Apagar[2]===0&&T.v1Apagar[3]===0&&T.cab.apagar===1,
   'vendedor que não é o do negócio: não vê nem pede os documentos, mas fica com a ficha de margem (tópico «Fichas»)':T.v1Alheio.ver&&T.v1Alheio.docs.linhas.length===0&&T.v1Alheio.docs.carregar===0&&T.v1Alheio.docs.tudo===0&&T.v1Alheio.docs.fichas===1&&T.v1Alheio.docs.titulo==='Fichas'&&T.v1Alheio.topicos.includes('docs'),
   'telemóvel (chefe e vendedor, claro e escuro): sem scroll de lado, índice preso em barra por cima, nomes e modelos compridos não partem o cabeçalho, o último tópico fica à vista, letra mínima de 11 px':Object.values(T.movel).every(g=>[1,2,6].every(i=>perfeitoMovel(g[i]))),
+  'telemóvel: as zonas dos documentos emitidos (duas no negócio 2, uma no 1 e no 6) cabem na largura com o Abrir e o Descarregar dentro delas':Object.values(T.movel).every(g=>g[1].emit.length===1&&g[2].emit.length===2&&g[6].emit.length===1),
   'telemóvel: os campos do cartão em duas colunas (não uma lista interminável)':Object.values(T.movel).every(g=>[1,2].every(i=>g[i].duas)),
   'ecrã de ver legível (4,5:1) no claro e no escuro, no computador e no telemóvel, com a fase Perdido também':ctr(T.contraste.claro,4.5)&&ctr(T.contraste.escuro,4.5)&&ctr(T.contraste.claroPerdido,4.5)&&ctr(T.contraste.escuroPerdido,4.5)&&ctr(T.movel['c1-escuro'].contraste,4.5)&&ctr(T.movel['c1-claro'].contraste,4.5),
   'teclado: Enter num item do índice leva ao tópico (foco no título, marcado) sem mexer na página; tudo o que se carrega tem nome acessível':T.teclado.foco==='ne-h-obs'&&T.teclado.on.join()==='obs'&&fundoOk(T.teclado.fundo)&&T.teclado.semNome.length===0&&T.teclado.paragens,
