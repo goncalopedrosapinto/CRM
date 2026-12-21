@@ -76,6 +76,9 @@ const entre=(col,d1,d2)=>`${col} between now() + interval '${d1} days' and now()
 const PEP='https://fcm.googleapis.com/fcm/send/';
 const pReg=ep=>`select public.push_registar('${ep}','${'B'.repeat(87)}','${'a'.repeat(22)}','Chrome de ensaio')`;
 const pSubs=async w=>{await db.exec('reset role');return n(`select count(*) n from public.push_subscriptions ${w||''}`);};
+// liga os alertas a uma pessoa (como servidor) e esvazia o registo dos pedidos; volta ao perfil da célula
+const pDisp=async(k,nome)=>{await db.exec('reset role');await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values('${U[k]}','${PEP}${nome}','${'B'.repeat(87)}','${'a'.repeat(22)}')`);await db.exec('delete from net._chamadas');await db.exec('set local role authenticated');};
+const pChamadas=async()=>{await db.exec('reset role');const r=await n('select count(*) n from net._chamadas');await db.exec('set local role authenticated');return r;};
 const C=[ // [área, perfil, descrição, função, esperado]
   ['anónimo','anon','lê negócios',conta('baviera_control'),'recusado'],
   ['vendedor','vend','fixa a própria comissão',()=>n(`with u as (update public.margens set comissao_fixa=999 where negocio_id=${N.retail} returning 1) select count(*) n from u`),0],
@@ -547,6 +550,34 @@ const C=[ // [área, perfil, descrição, função, esperado]
     const s=(await db.query(`select public.push_segredos() s`)).rows[0].s;return [a===b,a.length,s.vapid_publica===a,s.vapid_privada.length].join('/');},'true/87/true/43'],
   ['alertas','chefe','servidor: lê e apaga dispositivos, mas não os cria à mão (só a função)',async()=>{await db.exec('reset role');await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values('${U.vend}','${PEP}srv','${'B'.repeat(87)}','${'a'.repeat(22)}')`);await db.exec('set local role service_role');
     const l=await n(`select count(*) n from public.push_subscriptions where endpoint like '%srv'`);const d=await n(`with x as (delete from public.push_subscriptions where endpoint like '%srv' returning 1) select count(*) n from x`);return l+'/'+d;},'1/1'],
+  // alertas para os vendedores (2026-12-21): o resumo, a agenda e os gatilhos novos só correm no servidor; as gravações de sempre continuam a passar
+  ...['chefe','vend','sec','anon'].map(k=>['alertas',k,'lê o registo dos resumos do dia',conta('push_resumos'),'recusado']),
+  ['alertas','chefe','escreve no registo dos resumos do dia',()=>nega(`insert into public.push_resumos(dia) values ('2026-12-22')`),'recusado'],
+  ['alertas','vend','apaga o registo dos resumos do dia',()=>nega(`delete from public.push_resumos`),'recusado'],
+  ...['chefe','vend','anon'].map(k=>['alertas',k,'corre o resumo do dia à mão',()=>ok(`select public.push_resumo_diario(now(), true)`),'recusado']),
+  ['alertas','chefe','manda o resumo a quem quiser (o «só para»)',()=>ok(`select public.push_resumo_diario(now(), true, array['${U.vend}']::uuid[])`),'recusado'],
+  ['alertas','chefe','lê a configuração do resumo por função',()=>ok(`select public.push_conf('resumo_hora', '9')`),'recusado'],
+  ['alertas','vend','lê a configuração do resumo por função (número)',()=>ok(`select public.push_conf_int('resumo_hora', 9, 0, 20)`),'recusado'],
+  ...['push_comentario_negocio','push_ficha_aprovada','push_retoma_registo','push_retoma_valor','push_nota_chefe'].map(f=>['alertas','vend',`chama o gatilho ${f} à mão`,()=>ok(`select public.${f}()`),'recusado']),
+  ['alertas','chefe','lê os agendamentos da base (cron)',()=>ok(`select count(*) from cron.job`),'recusado'],
+  ['alertas','vend','lê os agendamentos da base (cron)',()=>ok(`select count(*) from cron.job`),'recusado'],
+  ['alertas','vend','as regras novas começam ligadas e o resumo tem os valores de origem',async()=>{await db.exec('reset role');
+    const r=(await db.query(`select string_agg(chave||'='||valor, ',' order by chave) s from public.push_config where chave in ('regra_ficha','regra_comentario','regra_retoma','regra_resumo','resumo_hora','resumo_dias_semana','resumo_dias_entrega','resumo_dias_quente')`)).rows[0].s;
+    await db.exec('set local role authenticated');return r;},'regra_comentario=sim,regra_ficha=sim,regra_resumo=sim,regra_retoma=sim,resumo_dias_entrega=7,resumo_dias_quente=7,resumo_dias_semana=1,2,3,4,5,6,resumo_hora=9'],
+  ['alertas','chefe','comenta num negócio do vendedor com alertas ligados → sai um pedido ao servidor, e o comentário fica gravado',async()=>{await pDisp('vend','com');
+    await db.query(`insert into public.negocio_historico(negocio_id,tipo,texto) values (${N.carteira},'comentario','Fala comigo')`);return (await pChamadas())+'/'+await n(`select count(*) n from public.negocio_historico where negocio_id=${N.carteira} and tipo='comentario'`);},'1/1'],
+  ['alertas','vend','comenta no seu negócio com o chefe com alertas ligados → ninguém é avisado',async()=>{await pDisp('chefe','com2');
+    await db.query(`insert into public.negocio_historico(negocio_id,tipo,texto) values (${N.carteira},'comentario','Já liguei ao cliente')`);return pChamadas();},0],
+  ['alertas','chefe','aprova a ficha de um negócio do vendedor → sai um pedido ao servidor',async()=>{await pDisp('vend','fic');const f=await n(`select id n from public.fichas_margem where negocio_id=${N.comFicha}`);
+    await db.query(`select public.ficha_aprovar(${f}, true)`);return pChamadas();},1],
+  ['alertas','chefe','não aprova a ficha com motivo → sai um só pedido ao servidor (e o motivo fica como comentário)',async()=>{await pDisp('vend','fic2');const f=await n(`select id n from public.fichas_margem where negocio_id=${N.comFicha}`);
+    await db.query(`select public.ficha_recusar(${f}, 'Desconto acima do permitido')`);return (await pChamadas())+'/'+await n(`select count(*) n from public.negocio_historico where negocio_id=${N.comFicha} and texto like 'Ficha de margem%'`);},'1/1'],
+  ['alertas','chefe','põe a nota do chefe e o valor da retoma num negócio do vendedor → um pedido por cada',async()=>{await pDisp('vend','nr');
+    await db.query(`update public.baviera_control set obs_gestor='Pede os papéis', retoma_valor=4000 where id=${N.carteira}`);return pChamadas();},2],
+  ['alertas','vend','tenta pôr a nota do chefe no seu negócio → fica como estava e ninguém é avisado',async()=>{await pDisp('chefe','nv');
+    await db.query(`update public.baviera_control set obs_gestor='Nota minha' where id=${N.carteira}`);return (await pChamadas())+'/'+await n(`select count(*) n from public.baviera_control where id=${N.carteira} and obs_gestor='nota do chefe'`);},'0/1'],
+  ['alertas','chefe','regista o valor de uma retoma pedida pelo vendedor → sai um pedido ao servidor',async()=>{await pDisp('vend','rr');
+    await db.query(`insert into public.retomas_valores(modelo,valor_retoma,vendedor_id) values ('R 1250 GS',9000,'${U.vend}')`);return pChamadas();},1],
 ];
 
 let falhas=0;const linhas=[];

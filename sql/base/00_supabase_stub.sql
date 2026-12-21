@@ -39,3 +39,12 @@ create table if not exists net._chamadas(id bigint generated always as identity 
 create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
   headers jsonb default '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds integer default 5000)
 returns bigint language plpgsql as $$ declare v bigint; begin insert into net._chamadas(url, headers, body) values (url, headers, body) returning id into v; return v; end $$;
+-- pg_cron (agendamentos da base): só o que os testes precisam para ver o que ficaria agendado; na base de ensaio nada corre sozinho.
+-- Como no pg_cron verdadeiro, agendar duas vezes com o mesmo nome atualiza o agendamento em vez de o duplicar.
+create schema if not exists cron;
+create table if not exists cron.job(jobid bigint generated always as identity primary key, jobname text unique, schedule text not null, command text not null);
+create or replace function cron.schedule(job_name text, schedule text, command text) returns bigint language plpgsql as $$
+declare v bigint; begin
+  insert into cron.job(jobname, schedule, command) values (job_name, schedule, command)
+    on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command returning jobid into v;
+  return v; end $$;
