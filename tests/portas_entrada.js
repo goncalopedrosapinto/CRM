@@ -57,7 +57,8 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      return {t:tx(t),tag:tag?parseInt(tx(tag),10):null,n,ico:!!e.querySelector('.eo-top-h svg'),desc:desc?Object.assign({txt:tx(desc)},bx(desc)):null,tit:bx(t),box:bx(e),cls:e.className,tabela:e.matches('.eo-tabela'),
        sombra:getComputedStyle(e).boxShadow,transbordo:[...e.querySelectorAll('.mr-row,.lemb-row')].filter(r=>r.scrollWidth>r.clientWidth+1).length};});
    const sub=pg.querySelector(':scope > .tr-sub');
-   return {pg:true,box:bx(pg),cards,sub:tx(sub),subIdx:sub?kids.indexOf(sub):-1,nKids:kids.length,sw:pg.scrollWidth,cw:pg.clientWidth};})()`);
+   const par=pg.parentElement,cs=getComputedStyle(par);
+   return {pg:true,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),cards,sub:tx(sub),subIdx:sub?kids.indexOf(sub):-1,nKids:kids.length,sw:pg.scrollWidth,cw:pg.clientWidth};})()`);
  const ORDEM_RICA=['Lembretes','Escala por validar','Fichas à espera da tua aprovação','Mudar de ST para US','Mês de referência a validar','Usadas paradas há mais de 90 dias','Carteiras com dados em falta','Tirar do Maxterauto','A tratar hoje','Comentários da equipa'];
 
  try{
@@ -73,7 +74,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('A tratar hoje: contagens certas (2 lembretes, 1 escala, 2 fichas por aprovar, 1 ST→US, 2 meses, 2 usadas paradas, 2 comentários)',M.pg&&[['Lembretes',2],['Escala por validar',1],['Fichas à espera da tua aprovação',2],['Mudar de ST para US',1],['Mês de referência a validar',2],['Usadas paradas há mais de 90 dias',2],['Comentários da equipa',2]].every(([t,n])=>{const c=M.cards.find(x=>x.t===t);return c&&c.tag===n;}));
  const comDesc=emCima.filter(c=>/Fichas|ST para US|Mês de referência|Usadas paradas|dados em falta|Escala por/.test(c.t));
  T('A tratar hoje: a explicação de cada bloco está sempre à vista, por baixo do título (não recolhida)',comDesc.length===6&&comDesc.every(c=>c.desc&&c.desc.txt.length>30&&c.desc.h>8&&c.desc.y>=c.tit.b-3));
- T('A tratar hoje: os cartões têm todos a mesma largura, dentro da página, e a página tem no máximo 1000 px (a mesma largura das Notificações EOT)',M.pg&&M.box.w<=1000&&M.box.w>=900&&M.cards.every(c=>Math.abs(c.box.w-M.cards[0].box.w)<=1&&Math.abs(c.box.x-M.cards[0].box.x)<=1&&c.box.x>=M.box.x&&c.box.r<=M.box.r)&&M.cards[0].box.w>=M.box.w-60);
+ T('A tratar hoje: a página ocupa a largura disponível (até 1480 px, como as listas e a faixa «A tratar» da Home), sem margens vazias dos lados, e os cartões têm todos a mesma largura, dentro dela',M.pg&&Math.abs(M.box.w-Math.min(1480,M.disp))<=2&&M.cards.every(c=>Math.abs(c.box.w-M.cards[0].box.w)<=1&&Math.abs(c.box.x-M.cards[0].box.x)<=1&&c.box.x>=M.box.x&&c.box.r<=M.box.r)&&M.cards[0].box.w>=M.box.w-60);
  T('A tratar hoje: nenhuma linha dos blocos transborda',M.cards.every(c=>c.transbordo===0)&&M.sw<=M.cw+1);
  // os pendentes por baixo
  const pend=M.cards.slice(10);const somaPend=pend.reduce((a,c)=>a+(c.tag||0),0);
@@ -82,10 +83,8 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  dep('pendentes',pend.map(c=>[c.t,c.tag,c.n]));
  const pt=await p.evaluate(()=>({scroll:document.querySelectorAll('.tr-card.eo-tabela .eo-scroll').length,tabelas:document.querySelectorAll('.tr-card.eo-tabela table.gpp-ltable').length,linhaClicavel:document.querySelectorAll('.tr-card.eo-tabela tbody tr[data-action="open-record-from-dash"]').length}));
  T('Pendentes: as tabelas ficam dentro de cartões com deslize e as linhas continuam clicáveis',pt.tabelas>=4&&pt.scroll===pt.tabelas&&pt.linhaClicavel>=4);
- // largura igual à das Notificações EOT
- const larA=M.box;await ir(p,sec('notificacoes'));const nt=await p.evaluate(`(()=>{${bx}return bx(document.querySelector('#app .nt-wrap'));})()`);
- T('A tratar hoje: tem a mesma largura e posição do separador vizinho «Notificações EOT»',nt&&Math.abs(nt.w-larA.w)<=2&&Math.abs(nt.x-larA.x)<=2);
- await ir(p,sec('pendentes'));
+ // a largura serve de referência para as Entregas (o outro separador do mesmo grupo)
+ const larA=M.box;
  // fichas: botões de sempre, não aprovadas no mesmo cartão, painel «Não aprovar» dentro do cartão
  const fa=await p.evaluate(`(()=>{${bx}const c=document.querySelector('.fa-box');if(!c)return null;const rows=[...c.querySelectorAll(':scope > .mr-row')];
    return {rows:rows.length,fechada:rows.filter(r=>r.classList.contains('fa-fechado')).length,primeiraFechada:rows[0]&&rows[0].classList.contains('fa-fechado'),
@@ -140,7 +139,8 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
    const tiles=[...pg.querySelectorAll(':scope > .lc-cards .mg-card')].map(c=>[tx(c.querySelector('.mg-k')),parseInt(tx(c.querySelector('.mg-v')),10)]);
    const grupos=[...pg.querySelectorAll(':scope > section.eo-top')].map(c=>({t:tx(c.querySelector('.eo-top-t')),tag:tx(c.querySelector('.eo-top-d .eo-tag')),sub:tx(c.querySelector('.en-grp-s')),cards:c.querySelectorAll('.en-card').length,ok:c.querySelectorAll('.en-card.en-ok').length,cls:c.className,box:bx(c)}));
    const nota=pg.querySelector(':scope > details.eo-nota[data-nota="entregas"]');
-   return {pg:true,box:bx(pg),cabeca:tx(pg.querySelector('.eo-h')),sub:tx(pg.querySelector('.eo-h-s')),barra:!!pg.querySelector(':scope > .eo-bar .per-m, :scope > .eo-bar .per-bar'),meses:pg.querySelectorAll(':scope > .eo-bar .per-m').length,tiles,grupos,
+   const par=pg.parentElement,cs=getComputedStyle(par);
+   return {pg:true,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),cabeca:tx(pg.querySelector('.eo-h')),sub:tx(pg.querySelector('.eo-h-s')),barra:!!pg.querySelector(':scope > .eo-bar .per-m, :scope > .eo-bar .per-bar'),meses:pg.querySelectorAll(':scope > .eo-bar .per-m').length,tiles,grupos,
      nota:nota?{aberta:nota.open,sum:tx(nota.querySelector('summary')),txt:tx(nota.querySelector('.eo-nota-b'))}:null,
      ordem:[...pg.children].map(e=>e.className.toString().split(' ')[0]||e.tagName.toLowerCase()),inputs:pg.querySelectorAll('input[data-ent-f]').length,chips:pg.querySelectorAll('.en-chip[data-action="ent-toggle"]').length,aviso:!!pg.querySelector('.mg-aviso')};})()`);
  const PE=await pag(p);dep('entregas',en);
@@ -149,7 +149,8 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('Entregas: o cartão do grupo tem a etiqueta com o nº de negócios e «N prontas» no cabeçalho',en&&en.grupos[0].tag==='4'&&en.grupos[0].sub==='0 prontas'&&en.grupos[0].cards===4);
  T('Entregas: cada negócio mantém as caixas, os documentos e os campos de sempre',en&&en.chips>=8&&en.inputs>=6);
  T('Entregas: a explicação «Como funciona» fica recolhida e traz o texto de sempre',en&&en.nota&&en.nota.aberta===false&&en.nota.sum==='Como funciona'&&/Os vendedores marcam estes itens nos seus negócios/.test(en.nota.txt)&&/O Bizagi lê-se do próprio negócio/.test(en.nota.txt));
- T('Entregas: a página não estica nem sai pelo lado',PE.sh<=PE.ih+1&&PE.sw<=PE.iw&&en.box.w<=1000);
+ T('Entregas: a página não estica nem sai pelo lado',PE.sh<=PE.ih+1&&PE.sw<=PE.iw);
+ T('Entregas: ocupa a largura disponível (até 1480 px), sem margens vazias dos lados, e tem a mesma largura e posição do separador vizinho «A tratar hoje»',en&&Math.abs(en.box.w-Math.min(1480,en.disp))<=2&&Math.abs(en.box.w-larA.w)<=2&&Math.abs(en.box.x-larA.x)<=2&&en.grupos.every(g=>Math.abs(g.box.w-en.box.w+40)<=2));
  const prog0=await p.evaluate(()=>{const c=document.querySelector('.en-card');return {pago:c.querySelector('[data-k="pago"]').getAttribute('aria-pressed'),prog:c.querySelector('.en-prog span').textContent};});
  await ir(p,`()=>{document.querySelector('.en-card [data-action="ent-toggle"][data-k="pago"]')?.click();}`);
  const prog1=await p.evaluate(()=>{const c=document.querySelector('.en-card');return {pago:c.querySelector('[data-k="pago"]').getAttribute('aria-pressed'),prog:c.querySelector('.en-prog span').textContent};});

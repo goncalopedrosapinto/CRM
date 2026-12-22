@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-22-c">
+<meta name="app-version" content="2026-12-22-d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3704,7 +3704,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-22-c';
+const APP_VERSION='2026-12-22-d';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -13719,7 +13719,7 @@ function renderDashboard(){
     const grpEnt=[['Novas · MN + MD',x=>x.r.type!=='MU','novas'],['Usadas · MU',x=>x.r.type==='MU','usadas']];
     const completos=arr.filter(x=>x.p.pct===100).length;
     const cartao=({r})=>entCartaoHTML(r,false);
-    return`<div class="eo-page en-pg">
+    return`<div class="eo-page eo-wide en-pg">
       ${eoHead('Entregas',esc(perLbl))}
       <div class="eo-bar">${mesBar}</div>
       ${eoStats([['Em carteira',arr.length]].concat(arr.length?[['Prontas',completos,'','var(--green)'],['Com pendentes',arr.length-completos,'','var(--amber)']]:[]))}
@@ -14656,7 +14656,7 @@ function renderDashboard(){
   else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{pre:carteiraChart()});
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
-  else if(sec==='pendentes')body=`<div class="eo-page tr-pg">${lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
+  else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
   else if(sec==='notificacoes')body=notifView();
   else if(sec==='stock')body=stockView('usada');
   else if(sec==='depreciacao')body=depreciacaoView();
