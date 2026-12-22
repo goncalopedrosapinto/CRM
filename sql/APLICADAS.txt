@@ -38,3 +38,4 @@
 2026-12-19_alertas_push.sql
 2026-12-20_celebracao_objetivo.sql
 2026-12-21_alertas_vendedores.sql
+2026-12-21_declaracao_pep.sql
