@@ -28,7 +28,7 @@ const cheg=[{production_number:'8000006',data_193:ha(100),data_198:ha(60)}];
  const R={};
  await p.evaluate(()=>{S.screen='dashboard';S.gppSec='home';S.homeTratar=true;render();});await p.waitForTimeout(300);
  const linhas=()=>p.$$eval('.us-box .mr-row',x=>x.map(e=>e.textContent.replace(/\s+/g,' ').trim()));
- R.home=await linhas();R.titulo=await p.evaluate(()=>(document.querySelector('.us-box .mr-h')||{}).textContent||'');
+ R.home=await linhas();R.titulo=await p.evaluate(()=>{const b=document.querySelector('.us-box');return b?b.querySelector('.eo-top-t').textContent+' · '+b.querySelector('.eo-tag').textContent:'';});
  R.pend=await p.evaluate(()=>{const b=[...document.querySelectorAll('.gpp-nav-item,.gpp-tab')].find(x=>/A tratar/.test(x.textContent));return b?b.textContent.replace(/\s+/g,' ').trim():'';});
  await p.evaluate(()=>{S.gppSec='pendentes';render();});await p.waitForTimeout(200);R.pendentes=(await linhas()).length;
  // tabela do Stock Aveiro

@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-22-b">
+<meta name="app-version" content="2026-12-22-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1028,9 +1028,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 .en-bar{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}.en-fill{height:100%;border-radius:4px}
 .en-chips,.en-docs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .en-chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;font-family:inherit;white-space:nowrap}
-.en-chip.on{background:var(--green-bg);border-color:var(--green);color:#15803d}
+.en-chip.on{background:var(--green-bg);border-color:var(--green);color:var(--green)}
 .en-chip.en-auto{cursor:default}.en-chip.en-auto.falta{background:#fee2e2;border-color:var(--red);color:#b91c1c}
-.en-chip.en-na{cursor:default;opacity:.55}
+.en-chip.en-na{cursor:default;color:var(--text3);border-style:dashed;background:transparent}
 .en-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--red);margin-right:4px}.en-lbl.ok{color:var(--green)}
 .en-inputs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .en-inputs .norma-inp{flex:1;min-width:160px}.en-inputs .en-obs{flex:2}
@@ -1538,9 +1538,7 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .vnav-fb{flex:1;background:rgba(255,255,255,.06);color:rgba(255,255,255,.72);border:0;border-radius:8px;padding:8px;font-size:12px;font-weight:600;cursor:pointer}
 .vnav-fb:hover{background:rgba(255,255,255,.12);color:#fff}
 .vnav-close{flex:0 0 36px}
-.vh{padding:4px 16px 24px;max-width:1040px}
-.vh-hello{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:12px 0 14px}
-.vh-hello span{display:block;font-size:12px;color:var(--text3);font-weight:500;letter-spacing:0;margin-top:2px}
+.vh{display:flex;flex-direction:column;gap:14px;min-width:0}
 .vh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .vh-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;box-shadow:var(--elev1);cursor:pointer;transition:transform .12s,box-shadow .12s}
 .vh-kpi:hover{box-shadow:var(--elev2);transform:translateY(-1px)}
@@ -1569,11 +1567,10 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .vh-falta-l{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;font-weight:700;color:var(--text3)}
 .vh-falta-l .ve-chip{background:var(--amber-bg);color:var(--amber)}
 .vh-falta-l .ve-chip.ve-chip-red{background:var(--red-bg);color:var(--red)}
-.vh-box.vh-ent{background:transparent;border:0;box-shadow:none;overflow:visible}
 .vh-ent .en-list{margin:0}
 .nif-dica{font-size:12px;color:var(--text3);margin-top:4px}.nif-dica.erro{color:var(--red);font-weight:600}
 .en-mes{font-size:11px;font-weight:700;color:var(--text3);margin-left:6px;white-space:nowrap}
-.vh-novo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) auto auto;gap:8px;align-items:center;padding:10px;overflow:visible}
+.vh-novo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) auto auto;gap:8px;align-items:center;overflow:visible}
 .vh-novo .field-input{padding:8px 11px;font-size:13.5px;min-height:38px}
 .vh-n-chips{display:flex;gap:6px}
 .vh-novo .qf-chip{min-height:38px;padding:0 12px;font-size:12.5px}
@@ -1615,7 +1612,7 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .fm-g-vazio,.fm-g-mais{padding:10px;font-size:12px;color:var(--text3)}
 @media(max-width:700px){
   .vh{padding-bottom:84px}
-  .vh-novo{grid-template-columns:1fr;padding:12px}
+  .vh-novo{grid-template-columns:1fr}
   .vh-n-chips .qf-chip{flex:1}
   .vh-acts{width:100%;padding-left:66px}
   .vh-act{flex:1;justify-content:center;min-height:36px}
@@ -2419,7 +2416,7 @@ a{color:var(--blue)}
 .neg-chips .vchip{flex-shrink:0}
 .vh-sec .btn-ghost{font-size:12px}
 .coms-chefe{margin:0 16px 8px}
-.en-grp{border-left:3px solid var(--blue)}.en-grp-usadas{border-left-color:var(--amber)}.en-grp-s{font-weight:500;color:var(--text3);font-size:12px;margin-left:6px}
+.en-grp-s{font-weight:500;color:var(--text3);font-size:12px;margin-left:6px}
 
 .nv-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 20px);z-index:350;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 14px;border-radius:var(--r2);background:var(--text);color:var(--surface);font-size:13px;font-weight:600;box-shadow:var(--elev2)}
 .nv-bar .ic{flex-shrink:0}
@@ -2551,9 +2548,9 @@ body.a-gravar [data-action]{cursor:progress}
 .neg-aviso a{color:inherit;font-weight:700}.neg-aviso-sub{flex-basis:100%;font-size:12px;color:var(--text3)}
 .neg-aviso.aniv{border-color:var(--green);background:var(--green-bg)}
 .neg-aviso.decl{border-color:var(--amber)}.neg-aviso.decl.por{border-color:var(--red)}.neg-aviso.decl>span{flex:1;min-width:220px}
-.mr-box{margin:12px 16px 4px;border:1px solid var(--border2);border-left:4px solid var(--orange);border-radius:12px;background:var(--surface);overflow:hidden}
-.mr-h{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px}.mr-h small{color:var(--text3);font-size:12px}
-.mr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--border)}.mr-row:last-child{border-bottom:0}
+.mr-box{overflow:hidden}   /* o cartão em si (borda, sombra, cantos) vem do .eo-top: ver «Portas de entrada» */
+.mr-h.eo-top-h{flex-wrap:wrap;row-gap:4px}.mr-h .tr-desc{flex:1 1 100%;margin:0;font-size:12.5px;font-weight:400;line-height:1.45;letter-spacing:0;text-transform:none;color:var(--text2)}
+.mr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}.mr-row:last-child{border-bottom:0}
 .mr-txt{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;font-size:13px}.mr-sub{color:var(--text2);font-size:12px}
 .mr-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mr-inp{width:150px;min-height:36px}
 .atag-red{background:var(--red);color:#fff}:root[data-theme="dark"] .atag-red{color:#0B1220}
@@ -2623,11 +2620,11 @@ body.a-gravar [data-action]{cursor:progress}
 .fa-rec-l{font-size:12.5px;color:var(--text2)}
 .fa-rec-chips{display:flex;gap:6px;flex-wrap:wrap}.fa-rec-chips .qf-chip{min-height:36px;padding:0 12px;font-size:12.5px}
 .fa-rec-in{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.fa-rec-in .field-input{flex:1;min-width:220px;min-height:38px}
-.fa-recs{border-top:1px solid var(--border)}.fa-so-recs .fa-recs{border-top:0}.fa-so-recs{border-left-color:var(--border2)}
+.fa-recs{border-top:1px solid var(--border)}.fa-so-recs .fa-recs{border-top:0}
 .fa-recs>summary{cursor:pointer;padding:10px 14px;font-size:13px;color:var(--text2)}.fa-recs[open]>summary{border-bottom:1px solid var(--border)}
 @media (max-width:760px){.fa-rec-in .field-input{min-width:0;flex-basis:100%}.fa-rec-in .btn{flex:1}}
-.lemb-box{margin:12px 16px 4px;display:flex;flex-direction:column;gap:8px}
-.lemb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:var(--r2);box-shadow:var(--elev1)}
+.lemb-box{overflow:hidden}
+.lemb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}.lemb-row:last-child{border-bottom:0}
 .lemb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lemb-txt b{font-size:14px}.lemb-txt span{font-size:12.5px;color:var(--text2)}
 @media(max-width:700px){.lemb-row{flex-wrap:wrap}.lemb-txt{flex:1 1 100%;order:-1}.lemb-row .atag{order:-2}}
 
@@ -2643,7 +2640,7 @@ body.a-gravar [data-action]{cursor:progress}
 .vh .card-status,.vh .atag,.vcard .card-status,.vcard .tag{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:var(--rp);font-size:11px;font-weight:700;line-height:1;letter-spacing:.2px;white-space:nowrap}
 .vh-novo .field-input,.vh-novo-abrir{font-size:13px}
 .vh-novo .qf-chip{font-size:12px}
-.vh-resumo{margin:-6px 0 14px;font-size:13px;line-height:1.5;color:var(--text2)}
+.vh-resumo{line-height:1.5}
 .vh-resumo b{font-weight:600;color:var(--text)}
 .gpp-delta{margin-top:3px;font-size:11px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
 .gpp-delta span{font-weight:500;color:var(--text3)}
@@ -2901,6 +2898,71 @@ body.a-gravar [data-action]{cursor:progress}
   .eo-tabela.t-cards-wrap>.eo-top-h{padding:2px 2px 8px;border-bottom:0}
   .eo-tabela.t-cards-wrap .eo-top-b>.tbl-tools{padding:0 0 10px;border-bottom:0}
   .eo-tabela.t-cards-wrap .eo-scroll{overflow:visible;background:none}
+}
+/* ===== Portas de entrada no desenho por tópicos (22/12/2026): Hoje do vendedor, A tratar hoje, Entregas e Novo negócio. O kit é o das listas (eo-*): cartões com ícone
+   e título em maiúsculas, contagens em etiquetas, linhas separadas por um traço. Só muda o aspeto: os dados, os botões e os campos são os de sempre. ===== */
+.eo-tag-urg{color:var(--red);background:var(--red-bg);border-color:transparent}
+/* A tratar hoje e a faixa «A tratar» da Home: os blocos (trBloco, lembretes, alertas, comentários, pendentes) são cartões de largura toda */
+.tr-pg .coms-chefe{margin:0}
+.tr-pg .eo-sub{margin:10px 0 -4px}
+.tr-card .tr-desc-b{margin:0;padding:12px 16px 4px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.tr-card .home-acts{margin:0;gap:0}
+.tr-card .home-act{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent}
+.tr-card .home-act:last-child{border-bottom:0}
+.tr-card .home-act-h{padding:11px 16px}
+.tr-card .home-act-more{padding:11px 16px;border-top:1px solid var(--border);text-align:left}
+.tr-card .gpp-alerta-lista{padding:4px 8px 8px}
+.ht-b{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+.ht-b>*{margin:0}
+.ht-b .eo-top{box-shadow:none}
+.ht-b .ht-ir{align-self:flex-start}
+.eo-top .inc-vends{padding:12px 16px}
+.eo-top .up-acts{padding:12px 16px}
+.fa-recs>summary{padding:12px 16px}
+.fa-so-recs .fa-recs>summary{border-bottom:0}
+.eo-top .fa-rec{margin:0}
+.lemb-box .eo-top-h{border-bottom:1px solid var(--border)}
+/* Entregas (chefe e Hoje do vendedor): cada mota é uma linha do cartão do grupo, com uma barra à esquerda (âmbar a meio, verde quando está pronta) */
+.eo-top .en-list{margin:0;gap:0}
+.eo-top .en-card{border:0;border-bottom:1px solid var(--border);border-left:4px solid var(--amber);border-radius:0;padding:14px 16px 14px 14px;background:transparent}
+.eo-top .en-card.en-ok{border-left-color:var(--green)}
+.eo-top .en-card:last-child{border-bottom:0}
+.en-grp,.vh-ent{overflow:hidden}
+.en-grp .eo-top-d{gap:10px}
+.en-grp-s{margin-left:0;color:var(--text2)}
+.en-pg .gpp-empty{margin:16px}
+/* Hoje do vendedor: cabeçalho, mosaicos clicáveis e cartões */
+.vh-pg .eo-bar .search-wrap{flex:1 1 220px;min-width:0}
+.vh-head{align-items:flex-start}
+.vh-data{margin-top:2px}
+.eo-page .vh-kpi{padding:12px 14px;border-radius:var(--r2)}
+.eo-page .vh-k{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2)}
+.eo-page .vh-v{margin:2px 0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.vh>.vh-novo-abrir,.vh>.vh-ev{margin:0}
+.vh-box .vh-row,.vh-box .vh-crow{padding-left:16px;padding-right:16px}
+.vh-box .vh-ok{padding:14px 16px}
+.vh-box .vh-mais{padding:12px 16px}
+.vh-novo-c .eo-card-s{margin:0 0 10px}
+.vh-coms .eo-top-d .btn{margin-left:4px}
+.vh-pg .eo-top-d{gap:8px}
+/* Novo negócio: uma coluna de cartões (Fase) e duas (Cliente e Mota | Negócio, Retoma e Observações) */
+.qf.qf-eo{max-width:1000px;margin:0 auto;padding:16px 20px 32px;display:flex;flex-direction:column;gap:14px}
+.qf-eo>*{margin:0}
+.qf-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.qf-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qf-top .qf-g{margin-top:0}
+.qf-top .qf-hint+.qf-g,.qf-top .qf-chips+.qf-g{margin-top:14px}
+.qf-top .qf-hint{margin:10px 0 0}
+.qf-top .qf-sec{margin:0 0 8px}
+.qf-top .qf-chips+.qf-hint{margin-top:10px}
+.qf-eo>.qf-mais{margin-top:0}
+.qf-erro{margin:0}
+@media(max-width:900px){.qf-duo{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .qf.qf-eo{padding:12px 12px 28px}
+  .eo-top .en-card{padding:12px 12px 12px 10px}
+  .mr-row{padding:12px}
+  .ht-b{padding:12px}
 }
 /* ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração ===== */
 /* O ecrã redesenha-se por inteiro a cada render: as entradas animam-se uma vez, depois do render (JS, Web Animations). «Reduzir movimento»: sem deslocações,
@@ -3642,7 +3704,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-22-b';
+const APP_VERSION='2026-12-22-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4430,13 +4492,13 @@ function fichasAprovarHTML(){
     ${R.map(({f,r})=>`<div class="mr-row"><span class="atag atag-mut">Não aprovada</span>
       <div class="mr-txt"><div>${nome(f,r)}</div><span class="mr-sub">«${esc(f.recusa_motivo||'')}» · ${esc(faQuando(f.recusada_em))}. Volta para aprovar quando o vendedor mudar a ficha.</span></div>
       <div class="mr-acts">${abrir(f,r)}<button class="btn btn-ghost btn-sm" data-action="fa-aprovar" data-id="${esc(f.id)}">Aprovar mesmo assim</button></div></div>`).join('')}</details>`:'';
-  if(!L.length)return`<div class="mr-box fa-box fa-so-recs">${rec}</div>`;
-  return`<div class="mr-box fa-box"><div class="mr-h"><span>Fichas à espera da tua aprovação · <b>${L.length}</b></span><small>Margem abaixo de 0,50 % ou esforço acima da margem variável. Só a ficha da mota vendida ou a ficha única do negócio; as simulações de quem tem várias fichas não vêm cá. Se não aprovares, o vendedor recebe o motivo; quando mudar a ficha (ou mudar uma já aprovada), volta a aparecer aqui.</small></div>
-  ${L.map(({f,r,c})=>{const ab=String(S.faRecusar)===String(f.id);const fe=fichaJaFechada(r);return`<div class="mr-row${ab?' fa-row-rec':''}${fe?' fa-fechado':''}"><span class="atag ${fe?'atag-red':'atag-al'}">${fe?'Já em '+esc(r.status):'Aprovar'}</span>
+  if(!L.length)return`<section class="mr-box eo-top fa-box fa-so-recs">${rec}</section>`;
+  return trBloco('fa-box','file','Fichas à espera da tua aprovação',L.length,'Margem abaixo de 0,50 % ou esforço acima da margem variável. Só a ficha da mota vendida ou a ficha única do negócio; as simulações de quem tem várias fichas não vêm cá. Se não aprovares, o vendedor recebe o motivo; quando mudar a ficha (ou mudar uma já aprovada), volta a aparecer aqui.',
+  `${L.map(({f,r,c})=>{const ab=String(S.faRecusar)===String(f.id);const fe=fichaJaFechada(r);return`<div class="mr-row${ab?' fa-row-rec':''}${fe?' fa-fechado':''}"><span class="atag ${fe?'atag-red':'atag-al'}">${fe?'Já em '+esc(r.status):'Aprovar'}</span>
     <div class="mr-txt"><div>${nome(f,r)}</div>
     <span class="mr-sub">${esc(fmAprovTxt(c,pc))}${c.venda?' · proposto '+esc(fE0(c.venda))+' · margem '+esc(fE0(c.margem)):''}</span></div>
     <div class="mr-acts">${abrir(f,r)}<button class="btn btn-outline btn-sm" data-action="fa-recusar" data-id="${esc(f.id)}" aria-expanded="${ab}">Não aprovar</button><button class="btn btn-green btn-sm" data-action="fa-aprovar" data-id="${esc(f.id)}">Aprovar</button></div>
-    ${ab?faRecusarHTML(f,c):''}</div>`;}).join('')}${rec}</div>`;
+    ${ab?faRecusarHTML(f,c):''}</div>`;}).join('')}${rec}`);
 }
 async function fichaAprovar(fid,aprovar){
   if(!isAdmin()||fid==null)return;
@@ -5522,19 +5584,19 @@ function mesRefLista(){if(!isAdmin())return[];
     .sort((a,b)=>(b.mes1_pedido?1:0)-(a.mes1_pedido?1:0)||String(a.mes1||'').localeCompare(String(b.mes1||''))||String(a.id_cliente||'').localeCompare(String(b.id_cliente||''),'pt'));}
 function mesRefHTML(){const L=mesRefLista();if(!L.length)return'';
   const dt=v=>{try{return new Date(v).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'});}catch(e){return'';}};
-  return`<div class="mr-box"><div class="mr-h"><span>Mês de referência a validar · <b>${L.length}</b></span><small>A tua previsão só muda quando confirmas. Podes acertar o mês antes de confirmar.</small></div>
-  ${L.map(r=>{const ped=!!r.mes1_pedido;const prop=ped?(/^\d{4}\/\d{2}$/.test(r.mes1_pedido)?r.mes1_pedido:''):(r.mes1||'');
+  return trBloco('','calendar','Mês de referência a validar',L.length,'A tua previsão só muda quando confirmas. Podes acertar o mês antes de confirmar.',
+  `${L.map(r=>{const ped=!!r.mes1_pedido;const prop=ped?(/^\d{4}\/\d{2}$/.test(r.mes1_pedido)?r.mes1_pedido:''):(r.mes1||'');
     return`<div class="mr-row"><span class="atag ${ped?'atag-al':''}">${ped?'Pedido':'Novo'}</span>
       <div class="mr-txt"><div><b class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${esc(r.id_cliente||'—')}</b> · ${esc([r.model,r.version].filter(Boolean).join(' '))} <span class="gpp-tipo-badge">${esc(r.type||'?')}</span> · ${vendTag(r.vendedor_id)}</div>
       <span class="mr-sub">${ped?`Pede mudar <b>${esc(mrTxt(r.mes1))}</b> → <b>${esc(mrTxt(r.mes1_pedido))}</b>${r.mes1_pedido_em?' · '+esc(dt(r.mes1_pedido_em)):''}`:(r.mes1?`Definiu <b>${esc(mrTxt(r.mes1))}</b> ao pôr em carteira`:'Está em carteira sem mês definido')}</span></div>
       <div class="mr-acts"><input type="month" class="norma-inp mr-inp" id="mr-${r.id}" value="${esc(prop.replace('/','-'))}" aria-label="Mês de referência de ${esc(r.id_cliente||'')}">
       <button class="btn btn-green btn-sm" data-action="mr-ok" data-id="${r.id}">${ped?'Aprovar':'Confirmar'}</button>
-      ${ped?`<button class="btn btn-outline btn-sm" data-action="mr-nao" data-id="${r.id}">Recusar</button>`:''}</div></div>`;}).join('')}</div>`;}
+      ${ped?`<button class="btn btn-outline btn-sm" data-action="mr-nao" data-id="${r.id}">Recusar</button>`:''}</div></div>`;}).join('')}`);}
 // ---- Carteiras com dados em falta: contador por vendedor para o chefe (quem trata são os vendedores, no Hoje) ----
 function incompletosEquipaHTML(){if(!isAdmin())return'';const L=negIncompletos(S.records||[]);if(!L.length)return'';
   const por={};L.forEach(x=>{const k=x.r.vendedor_id||'';por[k]=(por[k]||0)+1;});
-  return`<div class="mr-box inc-box"><div class="mr-h"><span>Carteiras com dados em falta · <b>${L.length}</b></span><small>Para os vendedores tratarem: veem a lista no ecrã Hoje (telefone, NIF, email, morada, código postal e valor da retoma).</small></div>
-    <div class="inc-vends">${Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="inc-v">${v?vendTag(v):'sem vendedor'} <b>${n}</b></span>`).join('')}</div></div>`;}
+  return trBloco('inc-box','user','Carteiras com dados em falta',L.length,'Para os vendedores tratarem: veem a lista no ecrã Hoje (telefone, NIF, email, morada, código postal e valor da retoma).',
+    `<div class="inc-vends">${Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="inc-v">${v?vendTag(v):'sem vendedor'} <b>${n}</b></span>`).join('')}</div>`);}
 // ---- Usadas paradas há mais de 90 dias: aviso semanal para o chefe, com preço sugerido ----
 const USADA_PARADA_DIAS=90;
 function semanaChave(d){d=d||new Date();return d.getFullYear()+'-S'+String(isoWeek(d)).padStart(2,'0');}
@@ -5549,11 +5611,11 @@ function usadasParadasLista(){if(!isAdmin())return[];
 function usadasParadasPend(){let v='';try{v=localStorage.getItem('bm_usadas_visto')||'';}catch(e){}return v===semanaChave()?[]:usadasParadasLista();}
 function usadasParadasHTML(){const L=usadasParadasPend();if(!L.length)return'';const taxa=Number(S.depTaxa)||0;
   const eur=n=>n>0?acordoMil(Math.round(n))+' €':'—';
-  return`<div class="mr-box up-box"><div class="mr-h"><span>Usadas paradas há mais de ${USADA_PARADA_DIAS} dias · <b>${L.length}</b></span><small>${taxa>0?`Preço sugerido: menos ${String(taxa).replace('.',',')} % por mês acima dos 3 meses, nunca abaixo do valor mínimo. É uma proposta: decides tu.`:'Para ver um preço sugerido, define a taxa de depreciação mensal em Stock › Depreciação.'} Aparece uma vez por semana.</small></div>
-  ${L.map(({m,dias,sug})=>`<div class="mr-row"><span class="atag atag-al">${dias} dias</span>
+  return trBloco('up-box','bike',`Usadas paradas há mais de ${USADA_PARADA_DIAS} dias`,L.length,`${taxa>0?`Preço sugerido: menos ${String(taxa).replace('.',',')} % por mês acima dos 3 meses, nunca abaixo do valor mínimo. É uma proposta: decides tu.`:'Para ver um preço sugerido, define a taxa de depreciação mensal em Stock › Depreciação.'} Aparece uma vez por semana.`,
+  `${L.map(({m,dias,sug})=>`<div class="mr-row"><span class="atag atag-al">${dias} dias</span>
     <div class="mr-txt"><div><b>${esc(m.modelo||'—')}</b>${m.matricula?` <span class="en-mat">${esc(m.matricula)}</span>`:''}${m.kms?` · ${esc(Number(m.kms).toLocaleString('pt-PT'))} km`:''}</div>
     <span class="mr-sub">Anunciada a ${esc(eur(Number(m.valor_anunciado)))}${sug?` · sugerido <b>${esc(eur(sug))}</b>`:''}${Number(m.valor_min)>0?` · mínimo ${esc(eur(Number(m.valor_min)))}`:''}</span></div></div>`).join('')}
-  <div class="up-acts"><button type="button" class="btn btn-outline btn-sm" data-action="gpp-sec" data-s="stock">Abrir o stock de usadas</button><button type="button" class="btn btn-dark btn-sm" data-action="usadas-visto">Visto esta semana</button></div></div>`;}
+  <div class="up-acts"><button type="button" class="btn btn-outline btn-sm" data-action="gpp-sec" data-s="stock">Abrir o stock de usadas</button><button type="button" class="btn btn-dark btn-sm" data-action="usadas-visto">Visto esta semana</button></div>`);}
 // ---- Escala: os vendedores preenchem e submetem o mês; o chefe valida ou devolve ----
 function escalaMesRow(linha,mes){const M=S.escalaMeses;if(!M)return null;return M[linha+'|'+mes]||null;}
 function escalaLinhaAtiva(){if(isAdmin()){const L=[...new Set((S.team||[]).map(p=>p.linha))].sort();return S.escalaLinha||L[0]||'auto';}return (S.me&&S.me.linha)||'auto';}
@@ -5567,10 +5629,10 @@ function escalaPorValidar(){if(!isAdmin()||!S.escalaMeses)return[];return Object
 function escalaMesNome(mes){const[y,m]=String(mes).split('-').map(Number);return (MES_LONGO[m-1]||mes)+' '+y;}
 function escalaQuando(v){try{const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'});}catch(e){return'';}}
 function escalaPorValidarHTML(){const L=escalaPorValidar();if(!L.length)return'';
-  return`<div class="mr-box"><div class="mr-h"><span>Escala por validar · <b>${L.length}</b></span><small>Os vendedores fizeram e submeteram a escala. Valida, ou abre-a para devolver com um comentário.</small></div>
-  ${L.map(x=>`<div class="mr-row"><span class="atag atag-al">Escala</span>
+  return trBloco('','calendar','Escala por validar',L.length,'Os vendedores fizeram e submeteram a escala. Valida, ou abre-a para devolver com um comentário.',
+  `${L.map(x=>`<div class="mr-row"><span class="atag atag-al">Escala</span>
     <div class="mr-txt"><div><b>${esc(escalaMesNome(x.mes))}</b> · ${esc(linhaLabel(x.linha))}</div><span class="mr-sub">Submetida${x.submetido_por?' por '+esc(nomePerfil(x.submetido_por)||'vendedor'):''}${x.submetido_em?' a '+esc(escalaQuando(x.submetido_em)):''}</span></div>
-    <div class="mr-acts"><button type="button" class="btn btn-outline btn-sm" data-action="escala-abrir" data-linha="${esc(x.linha)}" data-mes="${esc(x.mes)}">Abrir escala</button><button type="button" class="btn btn-green btn-sm" data-action="escala-validar" data-linha="${esc(x.linha)}" data-mes="${esc(x.mes)}">Validar</button></div></div>`).join('')}</div>`;}
+    <div class="mr-acts"><button type="button" class="btn btn-outline btn-sm" data-action="escala-abrir" data-linha="${esc(x.linha)}" data-mes="${esc(x.mes)}">Abrir escala</button><button type="button" class="btn btn-green btn-sm" data-action="escala-validar" data-linha="${esc(x.linha)}" data-mes="${esc(x.mes)}">Validar</button></div></div>`).join('')}`);}
 // barra de estado do mês no ecrã da escala
 function escalaEstadoHTML(linha,mes){
   if(S.escalaMeses==null)return isAdmin()?`<div class="esc-note esc-st">Para os vendedores fazerem a escala e tu validares, falta correr o SQL "2026-11-26_entregas_vendedor_escala" no Supabase. Até lá, só tu mexes.</div>`:'';
@@ -5635,8 +5697,8 @@ function mes1Nota(){const r=S.selected;
   if(r.mes1_validado===true)return`<div class="mr-nota ok">✓ Validado pelo chefe. Se mudares, segue como <b>pedido de autorização</b>.</div>`;
   return'';}
 function lembretesHTML(){const L=lembretesChefe();if(!L.length)return'';
-  return`<div class="lemb-box">${L.map(l=>`<div class="lemb-row"><span class="atag atag-al">${esc(l.tag)}</span><div class="lemb-txt"><b>${esc(l.tit)}</b><span>${esc(l.sub)}</span></div>
-    <button class="btn btn-orange btn-sm" data-action="lemb-abrir" data-k="${l.k}" data-alvo="${l.alvo}">Abrir</button><button class="btn btn-outline btn-sm" data-action="lemb-feito" data-k="${l.k}" data-ym="${l.ym}" title="Já tratei — não voltar a mostrar este mês">Feito</button></div>`).join('')}</div>`;}
+  return`<section class="lemb-box eo-top"><div class="eo-top-h">${ico('bell')}<h2 class="eo-top-t">Lembretes</h2><div class="eo-top-d">${eoTag(L.length)}</div></div>${L.map(l=>`<div class="lemb-row"><span class="atag atag-al">${esc(l.tag)}</span><div class="lemb-txt"><b>${esc(l.tit)}</b><span>${esc(l.sub)}</span></div>
+    <button class="btn btn-orange btn-sm" data-action="lemb-abrir" data-k="${l.k}" data-alvo="${l.alvo}">Abrir</button><button class="btn btn-outline btn-sm" data-action="lemb-feito" data-k="${l.k}" data-ym="${l.ym}" title="Já tratei — não voltar a mostrar este mês">Feito</button></div>`).join('')}</section>`;}
 // ---- Escala ----
 function escalaMesRef(){
   // 'YYYY-MM' do mes a mostrar; default = mes atual
@@ -7446,11 +7508,11 @@ function encStParaUs(){if(!isAdmin())return[];const f=encUsFeitos();
   return (S.enc||[]).filter(x=>encStUsAplica(x)&&f[String(x.production_number)]!==String(x.importado_em||''))
     .sort((a,b)=>(encDiasStock(b)||0)-(encDiasStock(a)||0));}
 function encStParaUsHTML(){const L=encStParaUs();if(!L.length)return'';const M=encResMapa();
-  return`<div class="mr-box us-box"><div class="mr-h"><span>Mudar de ST para US · <b>${L.length}</b></span><small>Motas de stock (ST) de Aveiro com ${ENC_ST_US_DIAS} dias ou mais no stand. Quando o ficheiro as trouxer em US, saem daqui sozinhas.</small></div>
-  ${L.map(x=>{const n=encDiasStock(x);const ne=encNegEstado(x,M);return`<div class="mr-row"><span class="atag atag-al">ST → US</span>
+  return trBloco('us-box','repeat','Mudar de ST para US',L.length,`Motas de stock (ST) de Aveiro com ${ENC_ST_US_DIAS} dias ou mais no stand. Quando o ficheiro as trouxer em US, saem daqui sozinhas.`,
+  `${L.map(x=>{const n=encDiasStock(x);const ne=encNegEstado(x,M);return`<div class="mr-row"><span class="atag atag-al">ST → US</span>
     <div class="mr-txt"><div><b>${esc(x.model_desc||x.model_code||'—')}</b> · cor ${esc(x.color_code||'—')} · prod. <span class="sec-mono">${esc(x.production_number)}</span>${ne!=='Livre'?` <span class="gpp-tipo-badge">${esc(ne)}</span>`:''}</div>
     <span class="mr-sub"><b class="${encDiasCls(n)}">${n} dias</b> em stock · estado ${esc(x.order_status||'')} desde ${esc(encDataPT(x.ts_order_status))}</span></div>
-    <div class="mr-acts"><button class="btn btn-outline btn-sm" data-action="us-ver" data-pn="${esc(x.production_number)}">Ver no stock</button><button class="btn btn-green btn-sm" data-action="us-feito" data-pn="${esc(x.production_number)}" title="Esconde até ao próximo ficheiro; se ainda vier em ST, volta a aparecer">Já pedi a mudança</button></div></div>`;}).join('')}</div>`;}
+    <div class="mr-acts"><button class="btn btn-outline btn-sm" data-action="us-ver" data-pn="${esc(x.production_number)}">Ver no stock</button><button class="btn btn-green btn-sm" data-action="us-feito" data-pn="${esc(x.production_number)}" title="Esconde até ao próximo ficheiro; se ainda vier em ST, volta a aparecer">Já pedi a mudança</button></div></div>`;}).join('')}`);}
 function encUsMarcar(pn){const x=(S.enc||[]).find(e=>String(e.production_number)===String(pn));if(!x)return;const f=encUsFeitos();f[String(pn)]=String(x.importado_em||'');
   try{localStorage.setItem('bm_enc_us_feito',JSON.stringify(f));}catch(e){}toast('Fica escondida até ao próximo ficheiro de Aveiro');render();}
 function encDiasCls(n){return n==null?'':(n>=180?'enc-ds-v':(n>=90?'enc-ds-m':''));}
@@ -7994,20 +8056,18 @@ const VH_ADIAR=[[7,'1 semana'],[14,'2 semanas'],[30,'1 mês']];
 function vhResumoHTML(nC,nEot,nE){
   const pl=(n,s,p)=>`<b>${n}</b> ${n===1?s:p}`;
   const partes=[nC?pl(nC,'cliente para contactar','clientes para contactar'):'',nEot?pl(nEot,'EOT à tua espera','EOTs à tua espera'):'',nE?pl(nE,'entrega esta semana','entregas esta semana'):''].filter(Boolean);
-  if(!partes.length)return'<div class="vh-resumo">Hoje não há clientes por contactar nem EOTs à tua espera.</div>';
-  return`<div class="vh-resumo">Hoje: ${partes.length===1?partes[0]:partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1]}.</div>`;
+  if(!partes.length)return'<p class="eo-h-s vh-resumo">Hoje não há clientes por contactar nem EOTs à tua espera.</p>';
+  return`<p class="eo-h-s vh-resumo">Hoje: ${partes.length===1?partes[0]:partes.slice(0,-1).join(', ')+' e '+partes[partes.length-1]}.</p>`;
 }
 // Hoje: Carteiras com dados de cliente em falta (o acordo e a folha precisam deles)
 function vhIncompletosHTML(recs){const L=negIncompletos(recs);
   const row=({r,f})=>`<div class="vh-row vh-falta" data-action="open-detail" data-id="${r.id}" role="button" tabindex="0">
     <span class="vh-txt"><b>${esc(r.id_cliente||'—')}</b> <small>${esc([r.model,r.version].filter(Boolean).join(' '))}</small>
     <span class="vh-falta-l">Falta: ${f.map(x=>`<span class="ve-chip${/inválido/.test(x)?' ve-chip-red':''}">${esc(x)}</span>`).join('')}</span></span><span class="vh-chev">${ico('chevr','ic-sm')}</span></div>`;
-  return`<div class="vh-sec"><span>Dados em falta</span>${L.length?`<span class="vh-cnt">${L.length}</span>`:''}</div>
-    <div class="vh-box">${L.length?L.map(row).join(''):'<div class="vh-ok">✓ As tuas Carteiras têm os dados do cliente completos.</div>'}</div>`;}
+  return eoCard('alert','Dados em falta',L.length?L.map(row).join(''):'<div class="vh-ok">✓ As tuas Carteiras têm os dados do cliente completos.</div>',{b0:true,cls:'vh-box',dir:L.length?eoTag(L.length):''});}
 // Hoje: checklist das entregas deste mês, do próximo e das atrasadas (o vendedor é o responsável)
 function vhEntregasHTML(recs){const L=vEntregasPendentes(recs);const falta=L.filter(r=>entFaltas(r).length);
-  return`<div class="vh-sec"><span>Entregas</span>${falta.length?`<span class="vh-cnt">${falta.length}</span>`:''}</div>
-    <div class="vh-box vh-ent">${L.length?`<div class="en-list">${L.map(r=>entCartaoHTML(r,true)).join('')}</div>`:'<div class="vh-ok">✓ Sem entregas previstas para este mês nem para o próximo.</div>'}</div>`;}
+  return eoCard('truck','Entregas',L.length?`<div class="en-list">${L.map(r=>entCartaoHTML(r,true)).join('')}</div>`:'<div class="vh-ok">✓ Sem entregas previstas para este mês nem para o próximo.</div>',{b0:true,cls:'vh-box vh-ent',dir:falta.length?eoTag(falta.length):''});}
 function vhNovoVals(){const N=Object.assign({nome:'',tel:'',modelo:'',fase:'Morno'},S.vhNovo||{});
   ['nome','tel','modelo'].forEach(k=>{const el=document.querySelector('[data-vhnovo="'+k+'"]');if(el)N[k]=el.value;});return N;}
 function vhNovoHTML(){
@@ -8016,8 +8076,8 @@ function vhNovoHTML(){
   const aberto=S.vhNovoAberto||(typeof window!=='undefined'&&window.innerWidth>700)||N.nome||N.tel||N.modelo;
   if(!aberto)return`<button type="button" class="vh-novo-abrir" data-action="vh-novo-abrir">${ico('plus','ic-sm')}<span>Registar contacto</span></button>`;
   const chip=f=>`<button type="button" class="qf-chip vh-n-chip qf-st-${f}${N.fase===f?' on':''}" data-action="vh-novo-fase" data-f="${f}" aria-pressed="${N.fase===f}" title="${esc(FUNIL_DEF[f])}">${f}</button>`;
-  return`<div class="vh-sec"><span>Registar contacto</span><span class="vh-sec-sub">fica no funil, com o lembrete de contacto marcado</span></div>
-    <div class="vh-box vh-novo">
+  return eoCard('plus','Registar contacto',`<p class="eo-card-s vh-sec-sub">fica no funil, com o lembrete de contacto marcado</p>
+    <div class="vh-novo">
       <input class="field-input" id="vh-novo-nome" data-vhnovo="nome" value="${esc(N.nome)}" placeholder="Nome do cliente" aria-label="Nome do cliente" autocomplete="off">
       <input class="field-input" id="vh-novo-tel" data-vhnovo="tel" value="${esc(N.tel)}" placeholder="Telemóvel" aria-label="Telemóvel" inputmode="tel" autocomplete="off">
       <input class="field-input" id="vh-novo-mod" data-vhnovo="modelo" value="${esc(N.modelo)}" placeholder="Modelo (ex: R 1300 GS)" aria-label="Modelo" autocomplete="off">
@@ -8025,7 +8085,7 @@ function vhNovoHTML(){
       <div class="vh-n-def">${esc(N.fase)}: ${esc(FUNIL_DEF[N.fase]||'')}</div>
       <button type="button" class="btn btn-orange vh-n-ok" data-action="vh-novo-registar">Registar</button>
     </div>
-    ${S.vhNovoErr?`<div class="vh-n-err" role="alert">${esc(S.vhNovoErr)}</div>`:''}`;
+    ${S.vhNovoErr?`<div class="vh-n-err" role="alert">${esc(S.vhNovoErr)}</div>`:''}`,{cls:'vh-novo-c'});
 }
 async function vhNovoRegistar(){
   const N=vhNovoVals();const nome=String(N.nome||'').trim();
@@ -8117,8 +8177,8 @@ function vHoje(){
     </div>${!isAdmin()?vhPainelHTML(r):''}`;};
   const evs=(typeof eventosAtivos==='function'&&!isAdmin())?eventosAtivos():[];
   return`<div class="vh">
-    <div class="vh-hello">Olá${nomeP?', '+esc(nomeP):''} <span>${esc(hojeTxt)}</span></div>
-    ${vhResumoHTML(contactar.length,vEotEspera(),vEntregasSemana().length)}
+    <div class="eo-head vh-head"><div class="eo-head-t"><h2 class="eo-h vh-hello">Olá${nomeP?', '+esc(nomeP):''}</h2><p class="eo-h-s vh-data">${esc(hojeTxt)}</p>
+    ${vhResumoHTML(contactar.length,vEotEspera(),vEntregasSemana().length)}</div></div>
     <div class="vh-kpis">
       ${kpi('sidebar-filter','Retail','Retail este mês',ret.length,`${retN} novas · ${retU} usadas`,'var(--green)')}
       ${kpi('sidebar-filter','Carteira','Carteira',cart.length,cartMes?`<b style="color:var(--amber)">${cartMes}</b> para entregar até este mês`:'nada para este mês','var(--blue)')}
@@ -8128,12 +8188,10 @@ function vHoje(){
     ${vhNovoHTML()}
     ${evs.map(ev=>`<div class="vh-ev" data-action="go-evento" data-id="${ev.id}">🎟️ <b>${esc(ev.nome)}</b> — inscreve os teus clientes <span class="vh-chev">›</span></div>`).join('')}
     ${comsRecentesHTML('Comentários novos nos teus negócios')}
-    <div class="vh-sec"><span>A tratar</span>${tRows.length?`<span class="vh-cnt">${tRows.length}</span>`:''}</div>
-    <div class="vh-box">${tRows.length?tRows.join(''):'<div class="vh-ok">✓ Nada pendente nos teus negócios.</div>'}</div>
+    ${eoCard('inbox','A tratar',tRows.length?tRows.join(''):'<div class="vh-ok">✓ Nada pendente nos teus negócios.</div>',{b0:true,cls:'vh-box',dir:tRows.length?eoTag(tRows.length):''})}
     ${vhIncompletosHTML(recs)}
     ${vhEntregasHTML(recs)}
-    <div class="vh-sec"><span>Para contactar hoje</span>${contactar.length?`<span class="vh-cnt red">${contactar.length}</span>`:''}</div>
-    <div class="vh-box">${contactar.length?contactar.slice(0,12).map(cRow).join('')+(contactar.length>12?`<div class="vh-mais" data-action="sidebar-filter" data-status="Funil">Ver o funil todo (${contactar.length-12} mais) ›</div>`:''):'<div class="vh-ok">✓ Ninguém em atraso no funil.</div>'}</div>
+    ${eoCard('phone','Para contactar hoje',contactar.length?contactar.slice(0,12).map(cRow).join('')+(contactar.length>12?`<div class="vh-mais" data-action="sidebar-filter" data-status="Funil">Ver o funil todo (${contactar.length-12} mais) ›</div>`:''):'<div class="vh-ok">✓ Ninguém em atraso no funil.</div>',{b0:true,cls:'vh-box',dir:contactar.length?`<span class="eo-tag eo-tag-urg">${contactar.length}</span>`:''})}
   </div>`;
 }
 function vSidebarHTML(A){
@@ -8283,8 +8341,10 @@ ${vSidebarHTML(_A)}
   </div>
   ${arqTabs}
   <div class="content">
-    ${emHoje?`<div class="search-wrap"><input class="search-input" id="f-search" placeholder="Procurar em todos os teus negócios…" value="${esc(S.search)}"></div>
-    ${emHoje&&!procura?vHoje():lista}`:`<div class="eo-page eo-wide">
+    ${emHoje?`<div class="eo-page vh-pg">
+      <div class="eo-bar eo-linha"><div class="search-wrap"><input class="search-input" id="f-search" placeholder="Procurar em todos os teus negócios…" value="${esc(S.search)}"></div></div>
+      ${!procura?vHoje():(f.length===0&&!(S.loading&&!(S.records||[]).length)?eoCard(_ic,curLabel,lista,{b0:true,cls:'eo-lista eo-clip'}):`<div class="eo-cartoes">${lista}</div>`)}
+    </div>`:`<div class="eo-page eo-wide">
       <div class="eo-bar">
         <div class="search-wrap"><input class="search-input" id="f-search" placeholder="Pesquisar cliente, modelo, matrícula..." value="${esc(S.search)}"></div>
         ${mesBar}
@@ -9627,6 +9687,10 @@ function eoNota(id,tit,corpo){return`<details class="eo-nota" data-nota="${id}"$
 // no telemóvel, as linhas passam a cartões (cardsAplicar). `o.ih` troca o ícone por HTML pronto (as etiquetas MN/MD/MU da secretaria).
 function eoStats(L){return`<div class="lc-cards">${L.map(([k,v,s,c])=>`<div class="mg-card"><div class="mg-k">${k}</div><div class="mg-v"${c?` style="color:${c}"`:''}>${v}</div>${s?`<div class="eot-k-sub">${s}</div>`:''}</div>`).join('')}</div>`;}
 function eoTag(n){return`<span class="eo-tag">${n}</span>`;}
+// Bloco de «A tratar» (o mesmo na página A tratar hoje e na faixa da Home): cartão do desenho por tópicos com ícone, título em maiúsculas, a contagem numa etiqueta
+// e a explicação por baixo do título, sempre à vista. Mantém as classes de sempre (mr-box, mr-h, mr-row…) de que os testes e o código dependem.
+function trBloco(cls,ic,tit,n,desc,corpo){
+  return`<section class="mr-box eo-top${cls?' '+cls:''}"><div class="mr-h eo-top-h">${ico(ic)}<h2 class="eo-top-t">${tit}</h2>${n!=null?`<div class="eo-top-d">${eoTag(n)}</div>`:''}${desc?`<small class="tr-desc">${desc}</small>`:''}</div>${corpo}</section>`;}
 function eoTabela(ic,lb,tabela,dir,o){return eoCard(ic,lb,`<div class="eo-scroll">${tabela}</div>`,Object.assign({b0:true,cls:'eo-tabela',dir},o||{}));}
 // Botões de escolha (fase, temperatura): carregar muda no sítio, sem redesenhar a janela (eo-set)
 function eoChips(k,opcoes,cur,cls){
@@ -11957,8 +12021,7 @@ function comsMarcar(ids){try{const v=new Set(comsVistos());ids.forEach(i=>v.add(
 function comsNovos(){const v=new Set(comsVistos());return (S.comsRec||[]).filter(c=>!v.has(String(c.id))&&(S.records||[]).some(r=>String(r.id)===String(c.negocio_id)));}
 function comsRecentesHTML(titulo){const L=comsNovos();if(!L.length)return'';
   const cli=id=>{const r=(S.records||[]).find(x=>String(x.id)===String(id));return r?(r.id_cliente||'negócio'):'negócio';};
-  return`<div class="vh-sec"><span>${esc(titulo||'Comentários novos')}</span><span class="vh-cnt">${L.length}</span><button class="btn btn-ghost btn-sm" data-action="coms-vistos" style="margin-left:auto">Marcar como vistos</button></div>
-  <div class="vh-box">${L.slice(0,8).map(c=>`<div class="vh-row" data-action="${isAdmin()?'open-record-from-dash':'open-detail'}" data-id="${c.negocio_id}" data-com="${c.id}" role="button" tabindex="0"><span class="atag atag-mn">${esc(String(c.autor_nome||'?').split(' ')[0])}</span><span class="vh-txt"><b>${esc(cli(c.negocio_id))}</b> — ${String(c.texto||'').trim()?esc(String(c.texto).slice(0,110)):'<i>enviou uma imagem</i>'}</span><span class="vh-chev">${ico('chevr','ic-sm')}</span></div>`).join('')}</div>`;}
+  return eoCard('chat',titulo||'Comentários novos',`${L.slice(0,8).map(c=>`<div class="vh-row" data-action="${isAdmin()?'open-record-from-dash':'open-detail'}" data-id="${c.negocio_id}" data-com="${c.id}" role="button" tabindex="0"><span class="atag atag-mn">${esc(String(c.autor_nome||'?').split(' ')[0])}</span><span class="vh-txt"><b>${esc(cli(c.negocio_id))}</b> — ${String(c.texto||'').trim()?esc(String(c.texto).slice(0,110)):'<i>enviou uma imagem</i>'}</span><span class="vh-chev">${ico('chevr','ic-sm')}</span></div>`).join('')}`,{b0:true,cls:'vh-box vh-coms',dir:`${eoTag(L.length)}<button class="btn btn-ghost btn-sm" data-action="coms-vistos">Marcar como vistos</button>`});}
 // ===== Criação rápida de negócio =====
 function qfCampo(k){const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&campoVisivel(fd)?`<label class="qf-f"><span>${esc(fd.l)}</span>${campoControlo(fd)}</label>`:'';}
 function qfChip(k,v,lb){return`<button class="qf-chip ${String(S.form[k]||'')===v?'on':''} ${k==='status'?'qf-st-'+v:''}" data-action="qf-set" data-k="${k}" data-v="${v}"${k==='status'&&FUNIL_DEF[v]?` title="${esc(FUNIL_DEF[v])}"`:''}>${lb||v}</button>`;}
@@ -11978,35 +12041,44 @@ function campoControlo(fd){
 function renderEditRapido(){
   const F=S.form||{};const st=F.status||'';const fun=FUNIL.includes(st);const cart=st==='Carteira'||st==='Retail';const usada=F.type==='MD'||F.type==='MU';
   const inp=(k,lb,ph,tipo)=>`<label class="qf-f"><span>${lb}</span><input class="field-input" ${tipo?`type="${tipo}"`:'type="text"'} data-field="${k}" ${tipo==='month'?'data-fmt="month"':''} value="${esc(tipo==='month'?String(F[k]||'').replace('/','-'):(F[k]||''))}" placeholder="${ph||''}"></label>`;
-  return`<div class="qf">
-    ${S.error?`<div class="error" style="margin:0 0 12px">${esc(S.error)}</div>`:''}
-    ${encNovoBannerHTML()}
-    <div class="qf-sec">Em que fase está? <i>*</i></div>
-    <div class="qf-chips">${['Quente','Morno','Frio','Adiado','Carteira','Retail'].map(v=>qfChip('status',v)).join('')}</div>
-    <div class="qf-hint">${st==='Adiado'?`<b>Adiado</b>: ${esc(FUNIL_DEF.Adiado)}. Volta a aparecer-te na data abaixo.`:fun?`<b>${esc(st)}</b>: ${esc(FUNIL_DEF[st])}. Fica a lembrar-te de contactar na data abaixo.`:(st==='Carteira'?'Vendida, ainda por entregar.':(st==='Retail'?'Já entregue (298 feito).':'Quente / Morno / Frio = funil · Carteira = vendida por entregar · Retail = entregue'))}</div>
-    <div class="qf-sec">Tipo de mota</div>
-    <div class="qf-chips">${qfChip('type','MN','Nova · MN')}${qfChip('type','MD','Demo · MD')}${qfChip('type','MU','Usada · MU')}</div>
-    <div class="qf-g">
+  // um cartão por assunto, como no editar completo (Fase · Cliente · Mota · Negócio · Retoma · Observações): «Mais detalhes» abre os mesmos tópicos com o resto dos campos
+  const caixa=(ic,tit,corpo,id)=>`<section class="eo-top qf-top"${id?` id="qf-t-${id}"`:''}><div class="eo-top-h">${ico(ic)}<h2 class="eo-top-t">${tit}</h2></div><div class="eo-top-b">${corpo}</div></section>`;
+  const datas=[fun?inp('alert_date','Contactar no dia','', 'date'):'',st==='Adiado'?inp('recontactar_em','Voltar a contactar em <i>*</i>','','date'):'',
+    cart?inp('mes1','Mês de entrega','', 'month'):'',cart&&!isAdmin()?'<div class="mr-nota qf-w2">O chefe valida o mês de entrega antes de entrar na previsão.</div>':'',
+    st==='Retail'?inp('col_298','Data do 298','', 'date'):''].join('');
+  const fase=caixa('flag','Em que fase está? <i>*</i>',`<div class="qf-chips">${['Quente','Morno','Frio','Adiado','Carteira','Retail'].map(v=>qfChip('status',v)).join('')}</div>
+      <div class="qf-hint">${st==='Adiado'?`<b>Adiado</b>: ${esc(FUNIL_DEF.Adiado)}. Volta a aparecer-te na data abaixo.`:fun?`<b>${esc(st)}</b>: ${esc(FUNIL_DEF[st])}. Fica a lembrar-te de contactar na data abaixo.`:(st==='Carteira'?'Vendida, ainda por entregar.':(st==='Retail'?'Já entregue (298 feito).':'Quente / Morno / Frio = funil · Carteira = vendida por entregar · Retail = entregue'))}</div>
+      ${datas?`<div class="qf-g qf-g-st">${datas}</div>`:''}`,'fase');
+  const cliente=caixa('user','Cliente',`<div class="qf-g">
       ${inp('id_cliente','Nome do cliente <i>*</i>','Ex: Ana Matos')}
       ${inp('contacto','Contacto','Telemóvel ou email','tel')}
+      ${inp('nif','NIF','9 algarismos')}
+      ${inp('email','E-mail','','email')}
+      ${nifDicaHTML(F.nif,'qf-w2')}
+    </div>`,'cliente');
+  const mota=caixa('bike','Mota',`<div class="qf-sec">Tipo de mota</div>
+    <div class="qf-chips">${qfChip('type','MN','Nova · MN')}${qfChip('type','MD','Demo · MD')}${qfChip('type','MU','Usada · MU')}</div>
+    <div class="qf-g">
       ${inp('model','Modelo','Ex: R 1300 GS')}
       ${inp('version','Versão','opcional')}
+      ${usada?`<div class="qf-f qf-w2"><span>Mota do stock</span>${renderStockPick()}</div>`:''}
+    </div>`,'mota');
+  const negocio=caixa('euro','Negócio',`<div class="qf-g">
       <label class="qf-f"><span>Origem</span><select class="field-input" data-field="origin"><option value="">—</option>${ORIGINS.filter(Boolean).map(o=>`<option ${F.origin===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
       ${F.origin==='Lead'?inp('lead_webapp','Nº Lead (WebApp)',''):''}
-      ${fun?inp('alert_date','Contactar no dia','', 'date'):''}
-      ${st==='Adiado'?inp('recontactar_em','Voltar a contactar em <i>*</i>','','date'):''}
-      ${cart?inp('mes1','Mês de entrega','', 'month'):''}${cart&&!isAdmin()?'<div class="mr-nota qf-w2">O chefe valida o mês de entrega antes de entrar na previsão.</div>':''}
       ${inp('pvp','PVP (€)','Ex: 21500','number')}
       ${qfCampo('fin')}
-      ${inp('nif','NIF','9 algarismos')}${nifDicaHTML(F.nif,'qf-w2')}
-      ${inp('email','E-mail','','email')}
-      ${st==='Retail'?inp('col_298','Data do 298','', 'date'):''}
-      ${usada?`<div class="qf-f qf-w2"><span>Mota do stock</span>${renderStockPick()}</div>`:''}
-      ${['retoma','retoma_modelo','retoma_mat','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio','sinal','sinal_forma'].map(qfCampo).join('')}
-      <label class="qf-f qf-w2"><span>Observações</span><textarea class="field-input" data-field="obs" rows="3" placeholder="O que o cliente procura, retoma, prazos…">${esc(F.obs||'')}</textarea></label>
-    </div>
+      ${qfCampo('sinal')}${qfCampo('sinal_forma')}
+    </div>`,'negocio');
+  const retoma=caixa('repeat','Retoma',`<div class="qf-g">${['retoma','retoma_modelo','retoma_mat','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio'].map(qfCampo).join('')}</div>`,'retoma');
+  const obs=caixa('chat','Observações',`<div class="qf-g"><label class="qf-f qf-w2"><span>Observações</span><textarea class="field-input" data-field="obs" rows="3" placeholder="O que o cliente procura, retoma, prazos…">${esc(F.obs||'')}</textarea></label></div>`,'obs');
+  return`<div class="qf qf-eo">
+    ${S.error?`<div class="error qf-erro">${esc(S.error)}</div>`:''}
+    ${encNovoBannerHTML()}
+    ${fase}
+    <div class="qf-duo"><div class="qf-col">${cliente}${mota}</div><div class="qf-col">${negocio}${retoma}${obs}</div></div>
     <button class="qf-mais" data-action="qf-completo">${ico('plus','ic-sm')} Mais detalhes — morada, CC, encomenda, chassis, Bizagi, garantia…</button>
-    ${guardarBtnHTML('btn-orange btn-block','Guardar negócio','margin-top:14px')}
+    ${guardarBtnHTML('btn-orange btn-block','Guardar negócio')}
   </div>`;
 }
 // ===== Editar negócio por tópicos (dez/2026) =====
@@ -13229,8 +13301,7 @@ function renderDashboard(){
     const PRIOR=['entrega_risco','atrasadas','sem_chassis','mat','cme','cart','biz','sem_pvp'];
     const ord=[...al].sort((a,b)=>{const ia=PRIOR.indexOf(a.id),ib=PRIOR.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib);});
     const top=ord.slice(0,3);
-    const acoesHtml=top.length?`
-      <div class="gpp-sub-h" style="border-left:3px solid var(--orange)">A tratar hoje</div>
+    const acoesHtml=top.length?eoCard('inbox','A tratar hoje',`
       <div class="home-acts">${top.map(a=>`
         <div class="home-act ${S.dashAlertOpen==='home_'+a.id?'open':''}">
           <div class="home-act-h" data-action="dash-alert-toggle" data-id="home_${a.id}">
@@ -13241,17 +13312,17 @@ function renderDashboard(){
           ${S.dashAlertOpen==='home_'+a.id?`<div class="gpp-alerta-lista">${a.ids.map(id=>{const r=recs.find(x=>x.id===id);if(!r)return'';return`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`;}).join('')}</div>`:''}
         </div>`).join('')}
         ${ord.length>3?`<div class="home-act-more" data-action="gpp-sec" data-s="pendentes">+ ${ord.length-3} outro${ord.length-3>1?'s':''} em Pendentes →</div>`:''}
-      </div>`:'<div class="gpp-sub-h" style="border-left:3px solid var(--green)">A tratar hoje</div><div class="gpp-empty">Nada pendente. ✓</div>';
+      </div>`,{b0:true,cls:'tr-card'}):eoCard('inbox','A tratar hoje','<div class="gpp-empty">Nada pendente. ✓</div>',{cls:'tr-card'});
     // ---- Equipa inativa ----
     const inat=vendedoresInativos(recs,7);
     const inatHtml=inat.length?eoCard('user','Equipa sem atividade',`<div class="home-inat">${inat.map(v=>`<div class="home-inat-row"><span>${esc((v.nome||'?').split(' ').slice(0,2).join(' '))}</span><span class="home-inat-d">${v.dias==null?'sem registos':`há ${v.dias} dias`}</span></div>`).join('')}</div>`,{dir:eoTag(inat.length)}):'';
     const _mxU=(S.stock||[]).filter(m=>m.maxterauto&&m.estado==='Vendida');
     const _mxD=(S.norma||[]).filter(n=>n.maxterauto&&n.vendida);
     const _mxL=(l,f)=>l.map(f).filter(Boolean).join(', ');
-    const mxHtml=(_mxU.length||_mxD.length)?`<div class="gpp-sub-h" style="border-left:3px solid var(--red)">Tirar do Maxterauto</div><div class="home-acts">`
+    const mxHtml=(_mxU.length||_mxD.length)?eoCard('alert','Tirar do Maxterauto',`<div class="home-acts">`
       +(_mxU.length?`<div class="home-act"><div class="home-act-h" data-action="gpp-sec" data-s="stock"><span class="home-act-ic">🔴</span><span class="home-act-lb"><b>${_mxU.length}</b> usada${_mxU.length!==1?'s':''} vendida${_mxU.length!==1?'s':''} ainda no Maxterauto — ${esc(_mxL(_mxU,m=>m.matricula||m.modelo))}</span><span class="gpp-alerta-arrow">›</span></div></div>`:'')
       +(_mxD.length?`<div class="home-act"><div class="home-act-h" data-action="gpp-sec" data-s="demos"><span class="home-act-ic">🔴</span><span class="home-act-lb"><b>${_mxD.length}</b> demo${_mxD.length!==1?'s':''} vendida${_mxD.length!==1?'s':''} ainda no Maxterauto — ${esc(_mxL(_mxD,n=>n.matricula||n.modelo))}</span><span class="gpp-alerta-arrow">›</span></div></div>`:'')
-      +`</div>`:'';
+      +`</div>`,{b0:true,cls:'tr-card tr-mx'}):'';
     S._acoesHtml=mxHtml+acoesHtml+(comsNovos().length?`<div class="coms-chefe">${comsRecentesHTML('Comentários da equipa')}</div>`:'');
     return{ritmo:ritmoHtml,inat:inatHtml};
   }
@@ -13648,11 +13719,14 @@ function renderDashboard(){
     const grpEnt=[['Novas · MN + MD',x=>x.r.type!=='MU','novas'],['Usadas · MU',x=>x.r.type==='MU','usadas']];
     const completos=arr.filter(x=>x.p.pct===100).length;
     const cartao=({r})=>entCartaoHTML(r,false);
-    return`${mesBar}
-      <div class="gpp-tot-head">Entregas · ${esc(perLbl)} · <b>${arr.length}</b> em carteira${arr.length?` · <span style="color:var(--green)">${completos} prontas</span> · <span style="color:var(--amber)">${arr.length-completos} com pendentes</span>`:''}</div>
+    return`<div class="eo-page en-pg">
+      ${eoHead('Entregas',esc(perLbl))}
+      <div class="eo-bar">${mesBar}</div>
+      ${eoStats([['Em carteira',arr.length]].concat(arr.length?[['Prontas',completos,'','var(--green)'],['Com pendentes',arr.length-completos,'','var(--amber)']]:[]))}
       ${S.entregasErr?`<div class="mg-aviso">⚠️ Não consegui ler a tabela de entregas (${esc(S.entregasErr)}). Se ainda não correste o SQL da tabela <b>entregas</b> no Supabase, é isso.</div>`:''}
-      ${arr.length===0?'<div class="gpp-empty">Sem negócios em carteira neste mês.</div>':grpEnt.map(([lb,fn,cls])=>{const L=arr.filter(fn);if(!L.length)return'';const ok=L.filter(x=>x.p.pct===100).length;return`<div class="gpp-sub-h en-grp en-grp-${cls}">${lb} · <b>${L.length}</b> <span class="en-grp-s">${ok} pronta${ok!==1?'s':''}</span></div><div class="en-list">${L.map(cartao).join('')}</div>`;}).join('')}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">Os vendedores marcam estes itens nos seus negócios (no ecrã Hoje); as notas e as observações são só tuas. Ordem fixa: MN e MD primeiro, depois MU; dentro de cada grupo por mês de entrega e cliente. O Bizagi lê-se do próprio negócio; o FS só conta quando é financiado. Clica no nome para abrir o negócio.</div>`;
+      ${arr.length===0?eoCard('truck','Entregas','<div class="gpp-empty">Sem negócios em carteira neste mês.</div>',{b0:true}):grpEnt.map(([lb,fn,cls])=>{const L=arr.filter(fn);if(!L.length)return'';const ok=L.filter(x=>x.p.pct===100).length;return eoCard(cls==='novas'?'package':'bike',lb,`<div class="en-list">${L.map(cartao).join('')}</div>`,{b0:true,cls:`en-grp en-grp-${cls}`,dir:`<span class="en-grp-s">${ok} pronta${ok!==1?'s':''}</span>${eoTag(L.length)}`});}).join('')}
+      ${eoNota('entregas','Como funciona','Os vendedores marcam estes itens nos seus negócios (no ecrã Hoje); as notas e as observações são só tuas. Ordem fixa: MN e MD primeiro, depois MU; dentro de cada grupo por mês de entrega e cliente. O Bizagi lê-se do próprio negócio; o FS só conta quando é financiado. Clica no nome para abrir o negócio.')}
+    </div>`;
   }
   function saudeEquipa(){
     const el=r=>!r.venda_direta&&!r.automatricula;
@@ -13806,12 +13880,9 @@ function renderDashboard(){
       <td>${esc(r.id_cliente||'—')}</td><td>${esc(r.model||'')} ${esc(r.version||'')}</td>
       <td><span class="gpp-tipo-badge">${esc(r.type||'?')}</span></td>
       <td>${vendTag(r.vendedor_id)}</td><td style="color:var(--text3)">${esc(r.status)}</td></tr>`;
-    const bloco=(titulo,lista,desc)=>`
-      <div class="gpp-sub-h" style="border-left:3px solid var(--red)">${titulo} · <b>${lista.length}</b></div>
-      ${desc?`<div class="gpp-pend-desc">${desc}</div>`:''}
-      ${lista.length?`<div class="gpp-card"><table class="gpp-ltable"><thead><tr><th>Cliente</th><th>Modelo</th><th>Tipo</th><th>Vendedor</th><th>Estado</th></tr></thead><tbody>
+    const bloco=(titulo,lista,desc)=>eoCard('alert',titulo,`${desc?`<p class="tr-desc tr-desc-b">${desc}</p>`:''}${lista.length?`<div class="eo-scroll"><table class="gpp-ltable"><thead><tr><th>Cliente</th><th>Modelo</th><th>Tipo</th><th>Vendedor</th><th>Estado</th></tr></thead><tbody>
         ${lista.map(linhaRec).join('')}
-      </tbody></table></div>`:'<div class="gpp-empty">Nada aqui. ✓</div>'}`;
+      </tbody></table></div>`:'<div class="gpp-empty">Nada aqui. ✓</div>'}`,{b0:true,cls:'eo-tabela tr-card',dir:eoTag(lista.length)});
     const totalAlertas=alertas.reduce((s,a)=>s+a.count,0)+semData.length;
     // Retail sem 298 primeiro (o mais importante para os totais), depois cada alerta do calcAlerts
     let blocos=bloco('Retail sem data 298',semData,'Motas entregues sem matrícula (298) preenchida — não contam nos totais.');
@@ -13819,9 +13890,9 @@ function renderDashboard(){
       const lista=a.ids.map(id=>recs.find(r=>String(r.id)===String(id))).filter(Boolean);
       blocos+=bloco(a.label.replace(/^\d+\s/,'').replace(/^\w/,c=>c.toUpperCase()),lista,'');
     });
-    return`<div class="gpp-tot-head">Pendentes · <b>${totalAlertas}</b> a precisar de atenção</div>
+    return`<h3 class="eo-sub tr-sub">Pendentes · <b>${totalAlertas}</b> a precisar de atenção</h3>
       ${blocos}
-      ${totalAlertas===0?'<div class="gpp-empty" style="margin-top:12px">Tudo em dia — nenhum pendente. ✓</div>':''}`;
+      ${totalAlertas===0?'<div class="gpp-empty">Tudo em dia — nenhum pendente. ✓</div>':''}`;
   }
 
   // ---- Exportar ----
@@ -14585,7 +14656,7 @@ function renderDashboard(){
   else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{pre:carteiraChart()});
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
-  else if(sec==='pendentes')body=lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView();
+  else if(sec==='pendentes')body=`<div class="eo-page tr-pg">${lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
   else if(sec==='notificacoes')body=notifView();
   else if(sec==='stock')body=stockView('usada');
   else if(sec==='depreciacao')body=depreciacaoView();

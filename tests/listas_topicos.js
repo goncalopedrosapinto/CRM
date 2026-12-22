@@ -147,7 +147,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  for(const s of ['Funil','Carteira','Retail','Perdido','Adiado']){await vl(`()=>{S.statusFilter="${s}";S.renderLimit=50;render();}`);const m=await medir(p);if(m.sh>m.ih+1||m.sw>m.iw)vesticada.push(s);}
  T('Vendedor: nenhuma lista estica a página nem sai pelo lado',!vesticada.length);
  await vl(`()=>{S.statusFilter="_hoje";S.alertFilter=null;S.search="";render();}`);
- T('Vendedor › Hoje: não mudou (continua a página própria, sem o cartão de filtros)',await p.evaluate(()=>!document.querySelector('.eo-page > .eo-bar #f-search')&&!!document.querySelector('#f-search')));
+ T('Vendedor › Hoje: também no desenho por tópicos (a pesquisa na barra de cima; o resto está no teste «portas»)',await p.evaluate(()=>!!document.querySelector('.eo-page > .eo-bar #f-search')&&!!document.querySelector('.eo-page > .vh')));
  await ctx.close();
 
  // ============ VENDEDOR, telemóvel ============

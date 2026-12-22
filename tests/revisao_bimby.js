@@ -61,7 +61,7 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  const V=await abrir('v1');const p=V.p;
  const nif=await p.evaluate(()=>['123456789','123 456 789','PT123456789','123456780','12345678','ES12345678Z','',null].map(nifEstado));
  await p.evaluate(()=>setState({screen:'list',statusFilter:'_hoje'}));await p.waitForTimeout(400);
- const hojeV=await p.evaluate(()=>{const secs=[...document.querySelectorAll('.vh-sec')].map(x=>x.textContent.trim());
+ const hojeV=await p.evaluate(()=>{const secs=[...document.querySelectorAll('.vh .eo-top-h')].map(x=>x.textContent.trim());
    const falta=[...document.querySelectorAll('.vh-falta')].map(x=>x.dataset.id+':'+[...x.querySelectorAll('.ve-chip')].map(c=>c.textContent).join(','));
    const ent=[...document.querySelectorAll('.vh-ent .en-card')];
    return {secs,falta,nEnt:ent.length,notas:document.querySelectorAll('.vh-ent [data-ent-f="docs_obs"],.vh-ent [data-ent-f="obs"]').length,badge:vPendentes().incompl};});
