@@ -25,10 +25,11 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
     {id:9,vendedor_id:'v1',status:'Retail',type:'MU',id_cliente:'Cliente final',model:'F 850 GS',mat:'CC-22-DD',stock_id:32,pvp:'11000',neg:'2026-10-12',col_298:'2026-10-14'}]);
  await montar();
  const ver=()=>p.evaluate(()=>{const t=document.querySelector('.com-tbl');const tx=e=>e?e.textContent.replace(/[\s  ]+/g,' ').trim():'';
-   return {topo:tx(document.querySelector('.gpp-tot-head')),cab:[...t.querySelectorAll('thead th')].map(tx),
+   const mg=[...document.querySelectorAll('.eo-page .lc-cards .mg-card')].map(c=>tx(c.querySelector('.mg-k')).toLowerCase()+' '+tx(c.querySelector('.mg-v')));
+   return {topo:[tx(document.querySelector('.eo-h-s')),...mg].join(' · '),cab:[...t.querySelectorAll('thead th')].map(tx),
      linhas:[...t.querySelectorAll('tbody tr')].map(r=>({id:r.dataset.id,ent:(r.querySelector('input[data-mg-f="valor_entrada"]')||{}).value,ph:(r.querySelector('input[data-mg-f="valor_entrada"]')||{}).placeholder,
        saida:tx(r.cells[7]),margem:tx(r.cells[8]),cor:(r.querySelector('.com-mg b')||{style:{}}).style.color||'',tit:(r.querySelector('.com-mg')||{}).title||''})),
-     nomeHtml:t.querySelector('tbody').innerHTML.includes('&lt;b&gt;Gama&lt;/b&gt;'),nota:tx(document.querySelector('.gpp-pend-desc'))};});
+     nomeHtml:t.querySelector('tbody').innerHTML.includes('&lt;b&gt;Gama&lt;/b&gt;'),nota:tx(document.querySelector('.eo-nota-b'))};});
  await p.evaluate(()=>{S.screen='dashboard';S.gppSec='comercio';render();});await p.waitForTimeout(200);
  const A=await ver();await p.screenshot({path:path.join(__dirname,'comercio_margem.png')});
  // escrever a entrada que faltava, na própria linha (número à portuguesa)
@@ -48,7 +49,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const fmt=n=>(n>0?'+':(n<0?'−':''))+Math.abs(n).toLocaleString('pt-PT',{maximumFractionDigits:0})+' €';
  const ok={
   'colunas: Entrada, Saída e Margem':JSON.stringify(A.cab.slice(-3))==='["Entrada","Saída","Margem"]',
-  'topo: margem total, a perder dinheiro e sem valor de entrada':/5 motas · 33 700 € · margem \+300 € · 1 a perder dinheiro · 1 sem valor de entrada/.test(A.topo),
+  'topo: margem total, a perder dinheiro e sem valor de entrada':/5 motas · valor das vendas 33 700 € · margem \+300 € · a perder dinheiro 1 · sem valor de entrada 1/.test(A.topo),
   'ganhou: +200 € (4,3 % da saída), a verde':/^\+200 € ?4,3 %$/.test(L(A,1).margem)&&/green/.test(L(A,1).cor)&&L(A,1).ent==='4500',
   'empate: 0 €':/^0 €/.test(L(A,2).margem),
   'perdeu: −500 €, a vermelho':/^−500 € ?−8,3 %$/.test(L(A,3).margem)&&/red/.test(L(A,3).cor),
