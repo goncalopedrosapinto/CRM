@@ -56,6 +56,7 @@ async function contexto(b,uid,vp,tema){
     if(t==='stock_usadas')return json(usadas);
     if(t==='stock_usadas_publico')return json(usadas.filter(x=>(x.categoria||'usada')==='usada'&&x.estado!=='Vendida').map(x=>{const y=Object.assign({},x);delete y.valor_entrada;delete y.dep_manual;return y;}));
     if(t==='stock_norma_publico')return json([{id:71,ordem:1,modelo:'R 1300 GS Demo',matricula:'EE-44-EE',kms:3000,estado:'Disponível',data_matricula:'2026-03-01',tem_seguro:true},{id:72,ordem:2,modelo:'F 900 XR Demo',matricula:'FF-55-FF',kms:1500,estado:'A negociar',data_matricula:'2026-05-10'}]);
+    if(t==='stock_norma')return json(uid==='c1'?normaT:[]);
     if(t==='eventos')return json(evts);
     if(t==='inscricoes')return json(uid==='v1'?inscs.filter(x=>x.vendedor_id==='v1'):inscs);
     if(t==='evento_acessos')return json([{evento_id:1,user_id:'e1',criado_em:new Date().toISOString()}]);
@@ -73,6 +74,47 @@ const LIMPA='document.querySelectorAll("#cel,#bm-nota,#cf-bd").forEach(e=>e.remo
 // Stock BMW Novas e Stock Equipamento: cada estado começa por repor o que os anteriores abriram (painel de filtros, pesquisa, ficheiro por confirmar, venda aberta…)
 const ENCR='S.encPainel=false;S.encF={q:"",ex:{}};S.encPrev=null;S.encErr="";S.encErrImp="";S.encMsg="";S.encEscolher=null;S.seqF={};S.seqPrev=null;S.seqVender=null;S.seqFora=false;S.seqMsg="";S.seqErrImp="";S.eoNotas={};';
 // o dia 14 (LEMB_DIA) não pode decidir se o bloco «Lembretes» se vê: durante a renderização o relógio fica no dia 20 do mês (o resto do tempo, o real)
+// Demos, Comissões, Os meus prémios e As minhas comissões (22/12/2026, Onda 3b parte 2). O arranque não carrega as margens, o equipamento, os assessores nem os prémios
+// (só o que o menu pede), por isso cada estado põe-nos antes de desenhar. As datas seguem o dia de hoje: os negócios do mês aparecem em qualquer dia do ano.
+const mkNorma=(i,o)=>Object.assign({id:i,ordem:i,modelo:['R 1300 GS','R 1250 GS','F 900 GS','F 900 XR','S 1000 XR','R 18','R 12 nineT','C 400 GT','K 1600 GT','R 1300 RT','F 800 GS','CE 04','R 1250 RT','G 310 GS'][i-1],estado:'Em falta',matricula:'',chassi:'',encomenda:'',data_matricula:null,kms:null,pvp:null,preco:null,vendida:false,maxterauto:false,tem_seguro:false,obs:'',updated_at:new Date().toISOString()},o);
+const normaT=[mkNorma(1,{estado:'Matriculada',matricula:'AA-10-BB',chassi:'WB10A0000N000001',data_matricula:d(150),kms:3200,pvp:24500,preco:21900,maxterauto:true,tem_seguro:true,obs:'Em parque, cor Racing Blue'}),
+  mkNorma(2,{estado:'Matriculada',matricula:'BB-20-CC',data_matricula:d(230),kms:1800,pvp:21000,preco:18900,maxterauto:true}),
+  mkNorma(3,{estado:'Matriculada',matricula:'CC-30-DD',data_matricula:d(100),kms:5200,pvp:17500,preco:15900,maxterauto:false,tem_seguro:true,obs:'Atribuída ao Victor'}),
+  mkNorma(4,{estado:'Matriculada',matricula:'DD-40-EE',data_matricula:d(60),kms:7100,pvp:13500,preco:11900,vendida:true,maxterauto:true,encomenda:'Proposta Nº 4405'}),
+  mkNorma(5,{estado:'Encomendada',encomenda:'Proposta Nº 4410 / VIN WB10…'}),mkNorma(6,{estado:'Encomendada',encomenda:'Proposta Nº 4411'}),mkNorma(7,{}),
+  mkNorma(8,{estado:'Matriculada',matricula:'EE-80-FF',data_matricula:d(20),kms:900,pvp:9900,preco:8800,maxterauto:true}),mkNorma(9,{}),
+  mkNorma(10,{estado:'Matriculada',matricula:'FF-10-GG',data_matricula:d(130),kms:2900,pvp:23900,preco:20900}),mkNorma(11,{}),mkNorma(12,{}),mkNorma(13,{}),mkNorma(14,{})];
+const mgT={'5':{negocio_id:5,margem:900,comissao_fixa:150},'10':{negocio_id:10,margem:-250}};   // o negócio 8 fica sem margem: «por lançar»
+const equipT=[{id:1,data:d(3),wip:'W1001',fatura:'F-4001',artigo:'7622001',descricao:'Capacete System 7 Carbon',qtd:1,custo:400,venda:699,campanha:'',vendedor_id:'v1',estado_stock:null},
+  {id:2,data:d(5),wip:'W1002',fatura:'F-4002',artigo:'7622002',descricao:'Casaco Rallye Pro',qtd:1,custo:300,venda:520,campanha:'dress',vendedor_id:'v1',estado_stock:'morto'},
+  {id:3,data:d(1),wip:'W1003',fatura:'F-4003',artigo:'7622003',descricao:'Luvas Urban GTX',qtd:2,custo:60,venda:95,campanha:'artmes',vendedor_id:'v2',estado_stock:'moribundo'},
+  {id:4,data:d(1),wip:'W1004',fatura:'F-4004',artigo:'7622004',descricao:'T-shirt Motorrad Logo',qtd:3,custo:20,venda:45,campanha:'',vendedor_id:'a1',estado_stock:null}];
+const esquemaT={ref:400,base:1000,subFerias:true,subNatal:false,valido:'Condições fictícias de teste.',qtd:{lim:[0.9,1,1.1],vn:[0.05,0.08,0.11],vo:[0.03,0.05,0.07]},marg:{passo:0.01,vn:[0.04,0.06,0.08],vo:[0.02,0.03,0.04]},fin:{lim:[0.9,1,1.1],vn:[0.04,0.06,0.08],vo:[0.02,0.03,0.04]},
+  bm:{lim:[0.9,1,1.1],obj:[0.1,0.2,0.3],demo:[0,0.1],enc:[0,0.05,0.15]},media:{lim:[5,6,7],val:[0.04,0.08,0.12]},pen:{ccgo:{abaixo:1,apartir:2,neg:-0.1,pos:0.1},stock:{neg:-0.05,pos:0.05},consent:{abaixo:0.2,acima:0.5,neg:-0.1,pos:0.1},voc:{neg:-0.1,pos:0.1},leads:{abaixo:0.1,apartir:0.12,neg:-0.1,pos:0.1},ret:{lim:0.28,neg:-0.1,pos:0.1}},ficheiro:'esq.xlsx',importado_em:'2026-12-01T09:00:00Z'};
+const premiosT={esquema:esquemaT,'2026/10':{fvn_o:10,fvn_r:11,fvo_o:3,fvo_r:3,mvn_o:5,mvn_r:5.8,mvn_to:5,mvn_tr:5.4,mvo_o:4,mvo_r:4,rvn_o:1500,rvn_r:1700,bm_norma:'Sim',bm_obj:105,bm_demo:'Sim',bm_enc:'Sim',media:6.2,ccgo:1.5,stk365:0,stk180:1,consent:55,voc:10.5,voc_nac:10,leads:13,ret:30},
+  '2026/11':{fvn_o:10,fvn_r:9,fvo_o:3,fvo_r:4,mvn_o:5,mvn_r:4.2,bm_norma:'Sim',bm_obj:88,bm_demo:'Não',bm_enc:'Sim',media:5.1,ccgo:0.6,consent:18,leads:9},
+  '2026/12':{fvn_o:12,fvn_r:8,fvo_o:3,fvo_r:2,mvn_o:5,mvn_r:5,bm_norma:'Sim',media:5.5,ccgo:2.2,consent:51,fe_ccgo:1.6,fe_consent:30}};
+const FECHO='{mes:"'+ym+'",fechado_em:"2026-12-22T10:00:00Z",fechado_por:"c1"}';
+const RD='S.normaAberta=null;S.pedAutOpen=false;S.pedAutSel={};S.eoNotas={};S.pdfMenu=false;';
+const RC='S.margens='+JSON.stringify(mgT)+';S.margensErr="";S.equip='+JSON.stringify(equipT)+';S.equipErr="";S.assessores=['+JSON.stringify(P.a1)+'];S.comFecho={};S.comFechoErr="";S.perTipo="mes";S.dashMes="'+ym+'";S.eqColarAberto=null;S.pdfMenu=false;S.eoNotas={};S.normaAberta=null;S.pedAutOpen=false;';
+const RP='S.premiosMes='+JSON.stringify(premiosT)+';S.premiosMesErr="";S.perTipo="mes";S.dashMes="2026/12";S.eoNotas={};S.pdfMenu=false;';
+const COMD_C1=[
+  ['Demos: os 14 demonstradores','()=>{'+RD+'S.screen="dashboard";S.gppSec="demos";render();}'],
+  ['Demos: uma demo aberta','()=>{'+RD+'S.screen="dashboard";S.gppSec="demos";S.normaAberta=1;render();}'],
+  ['Demos: pedido de autorização com uma demo escolhida','()=>{'+RD+'S.screen="dashboard";S.gppSec="demos";S.pedAutOpen=true;S.pedAutSel={"4":"vendida"};render();}'],
+  ['Comissões: com margens, equipamento e assessor','()=>{'+RC+'S.screen="dashboard";S.gppSec="comissoes";render();}'],
+  // o menu do PDF abre por cima da barra do mês e o axe lê os meses tapados como botões pequenos: a barra fica escondida só para esta medição (os meses medem-se nos outros estados)
+  ['Comissões: caixa de colar do Excel e menu do PDF abertos','()=>{'+RC+'S.eqColarAberto="v1";S.pdfMenu=true;S.screen="dashboard";S.gppSec="comissoes";render();const b=document.querySelector("#app .content .eo-page > .eo-bar");if(b)b.style.visibility="hidden";}'],
+  ['Comissões: mês lançado','()=>{'+RC+'S.comFecho={"'+ym+'":'+FECHO+'};S.screen="dashboard";S.gppSec="comissoes";render();}'],
+  ['Comissões: trimestre','()=>{'+RC+'S.perTipo="trimestre";S.screen="dashboard";S.gppSec="comissoes";render();}'],
+  ['Os meus prémios: dezembro com o esquema da marca','()=>{'+RP+'S.screen="dashboard";S.gppSec="premios";render();}'],
+  ['Os meus prémios: novembro','()=>{'+RP+'S.dashMes="2026/11";S.screen="dashboard";S.gppSec="premios";render();}'],
+  ['Os meus prémios: regras do esquema abertas','()=>{'+RP+'S.screen="dashboard";S.gppSec="premios";render();const r=document.querySelector("details.pe-regras");if(r)r.open=true;}'],
+  ['Os meus prémios: sem esquema','()=>{'+RP+'S.premiosMes={};S.screen="dashboard";S.gppSec="premios";render();}']];
+const COMD_V=[
+  ['Comissões: com margens e equipamento','()=>{S.eoNotas={};S.margens='+JSON.stringify(mgT)+';S.margensErr="";S.equip='+JSON.stringify(equipT.filter(l=>l.vendedor_id==='v1'))+';S.equipErr="";S.comFecho={};S.vMesCom=null;setState({screen:"vcom"});}'],
+  ['Comissões: mês lançado pelo chefe','()=>{S.eoNotas={};S.comFecho={"'+ym+'":'+FECHO+'};S.vMesCom=null;setState({screen:"vcom"});}'],
+  ['Comissões: a nota «Como se lê» aberta','()=>{S.comFecho={};S.eoNotas={"vc-nota":true};S.vMesCom=null;setState({screen:"vcom"});}']];
 const DIA20='const D=Date;window.Date=class extends D{constructor(...a){if(a.length){super(...a);}else{super();this.setDate(Math.max(this.getDate(),20));}}};try{render();}finally{window.Date=D;}';
 const ECRAS={
   c1:[['Home','()=>{S.screen="dashboard";S.gppSec="home";render();}'],['A tratar','()=>{S.screen="dashboard";S.gppSec="pendentes";render();}'],['Notificações EOT','()=>{S.screen="dashboard";S.gppSec="notificacoes";render();}'],
@@ -166,6 +208,7 @@ const ECRAS={
       ['A tratar hoje: lista das ações aberta','()=>{S.faRecusar=null;const h=document.querySelector(\'.tr-card:not(.tr-mx) .home-act-h[data-action="dash-alert-toggle"]\');if(h)h.click();}'],
       ['Home: «A tratar» aberto, com todos os blocos','()=>{S.dashAlertOpen=null;S.faRecusar=null;S.screen="dashboard";S.gppSec="home";S.homeTratar=true;'+DIA20+'}'],
       ['Entregas: negócios prontos, com peças e notas','()=>{S.homeTratar=false;S.eoNotas={};const rs=S.records.slice();const i=rs.findIndex(r=>r.id===4);if(i>=0)rs[i]=Object.assign({},rs[i],{biz:"B100",mat:"AA-11-BB",dmat:"'+d(20)+'"});S.records=rs;const docs={};if(i>=0)entDocsFor(rs[i]).forEach(x=>{docs[x]=true;});S.entregas={4:{prep_pedida:true,pecas_precisa:true,pecas_chegaram:true,pago:true,fs_tratado:true,docs:docs,obs:"Entrega marcada para sábado"},7:{prep_pedida:true,pecas_precisa:true,pecas_chegaram:false,pecas_obs:"Retrovisor esquerdo",docs_obs:"Falta o comprovativo de morada"}};S.screen="dashboard";S.gppSec="entregas";S.perTipo="mes";S.dashMes=null;render();}'],
+      ...COMD_C1,
       ['Esqueleto da página a carregar','()=>{'+LIMPA+'S.prog={};setState({screen:"loading"});}']],
   v1:[['Hoje','()=>{S.screen="list";S.statusFilter="_hoje";S.alertFilter=null;render();}'],['Funil','()=>{S.screen="list";S.statusFilter="Funil";render();}'],['Carteira','()=>{S.screen="list";S.statusFilter="Carteira";render();}'],
       ['Negócio (detalhe)','()=>{setState({screen:"detail",selected:S.records.find(r=>r.id===5),openGroups:{INFO:true}});}'],['Negócio (editar)','()=>{const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",openGroups:{INFO:true,"Identificação":true}});}'],
@@ -177,7 +220,7 @@ const ECRAS={
       ['EOTs','()=>{setState({screen:"veot"});}'],['Notificações','()=>{setState({screen:"vnotif"});}'],
       ['EOTs com pesquisa','()=>{setState({screen:"veot",vEotF:"abertos",eotQ:"cliente eot"});}'],['EOTs: pesquisa sem resultado','()=>{setState({screen:"veot",vEotF:"abertos",eotQ:"zzzz"});}'],
       ['EOTs: pesquisa que também encontra noutra lista','()=>{setState({screen:"veot",vEotF:"acao",eotQ:"eot um"});}'],['Notificações com pesquisa','()=>{setState({screen:"vnotif",eotQ:"eot um"});}'],['Stock BMW Novas','()=>{setState({screen:"vencomendas",encOrigem:"aveiro"});}'],['Stock Equipamento','()=>{setState({screen:"vstockeq"});}'],
-      ['Ficha de Margem','()=>{setState({screen:"ficha"});}'],['Comissões','()=>{setState({screen:"vcom"});}'],['Janela EOT','()=>{setState({screen:"veot"});eotAbrir("E1");}'],
+      ['Ficha de Margem','()=>{setState({screen:"ficha"});}'],['Comissões','()=>{setState({screen:"vcom"});}'],...COMD_V,['Janela EOT','()=>{setState({screen:"veot"});eotAbrir("E1");}'],
       ['Janela EOT (fase Liquidado e temperatura Frio marcadas)','()=>{S.eoNotas={};setState({screen:"veot"});eotAbrir("E1");S.eotEd={fase:"Liquidado",temperatura:"Frio"};render();}'],
       ['EOTs com a nota explicativa aberta','()=>{S.eotAberto=null;S.eoNotas={veot:true};setState({screen:"veot"});}'],
       ['Stock usadas/demos','()=>{setState({screen:"stockvend"});}'],

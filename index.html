@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-22-f">
+<meta name="app-version" content="2026-12-22-g">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -573,7 +573,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .norma-obsrow td{padding:0 8px 10px !important;border-top:none !important}
 .norma-obs{width:100%;max-width:none;font-size:12px;color:var(--text2);background:var(--bg);border-style:dashed}
 .norma-obs:focus{background:var(--surface);border-style:solid}
-.stock-seg-toggle.on{background:#0891b2 !important;border-color:#0891b2 !important;color:#fff !important}
+.stock-seg-toggle.on{background:#0e7490 !important;border-color:#0e7490 !important;color:#fff !important}
 .stock-seg-anular{font-size:11px;font-weight:800;color:#fff;background:var(--red);border:0;border-radius:10px;padding:3px 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .norma-tab .stock-seg-anular,.gpp-ltable .stock-seg-anular{display:block;margin:4px auto 0}
 .stock-seg-ok{font-size:11px;font-weight:700;color:var(--green);margin-top:3px}
@@ -592,7 +592,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .vd-f .norma-inp{width:100%}
 .vd-margem{font-size:16px;font-weight:800;color:var(--green);padding:7px 0}
 .vd-badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#0891b2;border-radius:9px;padding:1px 6px;margin-left:6px;vertical-align:middle}
-.pa-card{margin:0 16px 12px;padding:14px 16px}
 .pa-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .pa-sub{font-size:12px;color:var(--text3);margin-bottom:10px}
 .pa-list{border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -600,7 +599,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .pa-row:last-child{border-bottom:none}
 .pa-row.on{background:var(--orange-bg)}
 .pa-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;font-size:12px;font-weight:800;color:#fff;padding:0;line-height:1;font-family:inherit}
-.pa-chk.on{background:var(--orange);border-color:var(--orange)}
+.pa-chk.on{background:var(--orange);border-color:var(--orange)}:root[data-theme="dark"] .pa-chk.on{color:#0B1220}
 .pa-info{min-width:0}
 .pa-mod{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pa-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;background:var(--text3);padding:1px 6px;border-radius:8px}
@@ -688,7 +687,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .am-demo{margin-bottom:10px;max-width:420px}
 .am-demo-vazio{font-size:11px;color:var(--text3);margin-top:4px}
 .mx-tirar{background:#fee2e2!important;border-color:var(--red)!important;color:#b91c1c!important}
-.toggle-btn.mx-vend{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;animation:mxpulse 1.6s ease-in-out infinite}
+.toggle-btn.mx-vend{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important;animation:mxpulse 1.6s ease-in-out infinite}:root[data-theme="dark"] .toggle-btn.mx-vend{color:#0B1220!important}
 @keyframes mxpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 5px rgba(220,38,38,0)}}
 .sec-quem{font-size:12px;color:var(--text3);margin-left:auto;margin-right:8px;white-space:nowrap}
 .sec-ro{font-size:11px;color:var(--text3);margin-left:auto}
@@ -704,12 +703,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 .eq-box{margin:0 16px 16px;background:var(--surface);border:1px solid var(--border);border-left:4px solid #EAB308;border-radius:10px;padding:10px 12px}
 .eq-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
 .eq-regra{font-size:11px;color:var(--text3);font-weight:600;margin-left:4px}
-.eq-paste textarea{width:100%;min-height:110px;font-family:monospace;font-size:11px;padding:8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);box-sizing:border-box}
+.eq-paste textarea{width:100%;min-height:110px;font-family:monospace;font-size:11px;padding:8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);box-sizing:border-box}.eq-paste textarea::placeholder{color:var(--text3)}
 .eq-paste{margin-bottom:10px}
 .eq-tbl{min-width:1050px}
 .eq-tbl td{font-size:12px}
 .eq-camp{font-size:11px;padding:3px 4px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--text);font-family:inherit}
-.eq-real{font-size:11px;color:#B45309;font-weight:700}
+.eq-real{font-size:11px;color:var(--amber);font-weight:700}
 .eq-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border2)}
 .eq-add .norma-inp{padding:6px 8px;font-size:12px}
 .eq-sem-motas{margin:0 16px 8px;font-size:12px;color:var(--text3)}
@@ -925,7 +924,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .pm-un{font-size:11px;color:var(--text3);margin-left:3px}
 .pm-t{text-align:center;font-size:11px;color:var(--text3);border-radius:6px}
 .pm-t.neg{color:var(--red)}.pm-t.zero{color:var(--text3)}
-.pm-t.on{background:var(--green-bg);color:#15803d;font-weight:800;box-shadow:inset 0 0 0 2px var(--green)}
+.pm-t.on{background:var(--green-bg);color:var(--green);font-weight:800;box-shadow:inset 0 0 0 2px var(--green)}
 .pm-t.on.neg{background:#fee2e2;color:#b91c1c;box-shadow:inset 0 0 0 2px var(--red)}
 .pm-t.on.zero{background:var(--bg3);color:var(--text2);box-shadow:inset 0 0 0 2px var(--border2)}
 .pm-tlim{font-size:11px;font-weight:800;color:var(--text2);margin-bottom:2px}
@@ -938,7 +937,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .pe-tbl{min-width:900px}.pe-pen{border-top:1px solid var(--border);min-width:760px}
 .pe-inp{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin:1px 2px}.pe-inp input{width:78px;text-align:right}.pe-sug input::placeholder{color:var(--text3);font-style:italic}
 .pe-sn{width:74px;padding:4px 6px}.pe-x{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pe-teur{font-size:10px;opacity:.75}.pe-sub{font-size:11px;font-weight:500;color:var(--text3)}.pm-eur .pe-sub{display:block}
+.pe-teur{font-size:10px}.pe-sub{font-size:11px;font-weight:500;color:var(--text3)}.pm-eur .pe-sub{display:block}
 .pe-tri td{background:var(--bg2,var(--surface2))}.pe-lado{display:flex;flex-wrap:wrap;gap:12px;margin:0 16px 12px;align-items:flex-start}.pe-lado>.pm-ajuda{flex:1 1 220px;max-width:340px}.pe-tabs{margin:0 16px 14px;padding:0}
 .pe-emp-pontos{background:var(--amber-bg);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.5}.pe-emp-pontos.ok{background:var(--green-bg);color:var(--green);font-weight:600}
 .pe-emp-pontos ul{margin:6px 0 0;padding-left:18px}.pe-emp-pontos li{margin:3px 0}
@@ -1111,7 +1110,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .ev-pick{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border2);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit}
 .ev-pick.on{background:var(--orange);border-color:var(--orange);color:#fff}
 .ndemo-8m{display:inline-block;font-size:11px;font-weight:800;padding:1px 5px;border-radius:6px;margin-right:4px;vertical-align:middle}
-.ndemo-8m.bad{background:#b91c1c;color:#fff}.ndemo-8m.warn{background:#f59e0b;color:#fff}
+.ndemo-8m.bad{background:#b91c1c;color:#fff}.ndemo-8m.warn{background:#f59e0b;color:#451a03}
 .norma-8m{font-weight:600}
 .ndemo-preco{text-align:right;font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap}
 .ndemo-preco-vazio{font-weight:400;color:var(--text3)}
@@ -1124,8 +1123,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 .ndemo.open .ndemo-head{background:var(--bg)}
 .ndemo-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .ndemo-modelo{font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px}
-.ndemo-vend{width:15px;height:15px;flex-shrink:0;border:1.5px solid var(--border2);border-radius:4px;background:transparent;cursor:pointer;font-size:11px;font-weight:800;color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-family:inherit;white-space:nowrap}
-.ndemo-vend.on{width:auto;height:auto;padding:2px 8px;border-radius:20px;background:var(--red);border-color:var(--red);gap:3px}
+.ndemo-vend{width:24px;height:24px;flex-shrink:0;border:0;background:transparent;cursor:pointer;font-size:11px;font-weight:800;color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-family:inherit;white-space:nowrap}
+.ndemo-vend::before{content:'';width:15px;height:15px;box-sizing:border-box;border:1.5px solid var(--border2);border-radius:4px}
+.ndemo-vend.on{width:auto;height:auto;min-height:24px;padding:2px 10px;border:1.5px solid var(--red);border-radius:20px;background:var(--red);gap:3px}
+.ndemo-vend.on::before{display:none}
+:root[data-theme="dark"] .ndemo-vend.on{color:#0B1220}
+.ndemo-mnome{display:inline-flex;align-items:center;min-height:24px}
 .ndemo-atual{font-size:12px;font-weight:600}
 .ndemo-futura{font-size:12px;color:var(--text2)}
 .ndemo-obs{font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1140,7 +1143,11 @@ html,body{overflow-x:hidden;max-width:100vw}
 .ndemo-f .norma-inp{width:100%}
 @media(max-width:700px){
   .ndemo-legend{display:none}
-  .ndemo-head{grid-template-columns:14px 1fr 16px;grid-template-areas:'dot modelo chev' 'dot atual chev' 'dot futura chev' 'dot obs chev';gap:2px 10px;row-gap:3px}
+  .ndemo-head{grid-template-columns:14px 1fr auto auto 16px;grid-template-areas:'dot modelo modelo modelo chev' 'dot atual atual atual chev' 'dot futura futura futura chev' 'dot obs obs obs chev' 'dot preco max seg chev';gap:2px 10px;row-gap:3px}
+  .ndemo-preco{grid-area:preco;text-align:left;font-size:13px}   /* o preço e os dois botões ficavam em células soltas e o último saía pelo lado: agora têm a sua linha */
+  .ndemo-max,.ndemo-seguro{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+  .ndemo-max{grid-area:max}.ndemo-seguro{grid-area:seg}
+  .ndemo-max::before{content:'Maxt.'}.ndemo-seguro::before{content:'Seguro'}
   .ndemo-dot{grid-area:dot;align-self:start;margin-top:5px}
   .ndemo-modelo{grid-area:modelo}
   .ndemo-atual{grid-area:atual}
@@ -2984,6 +2991,37 @@ body.a-gravar [data-action]{cursor:progress}
 @media(max-width:700px){.enc-cartao .eo-top-h{flex-wrap:wrap;row-gap:4px}.enc-cartao .eo-top-d{display:block;flex:1 1 100%;margin-left:0}.enc-cartao .eo-top-d .eo-tag{margin-right:2px}}
 .enc-pg .enc-or-nota{font-size:12.5px;color:var(--text2)}
 .eo-page .stock-tabs,.eo-page .stock-grid{padding:0}
+/* ===== Demos, Comissões, Os meus prémios e As minhas comissões (22/12/2026): cartões do desenho por tópicos; a informação é a de sempre ===== */
+/* Demos: programa (barra, legenda, avisos) num cartão, o pedido de autorização noutro e a lista dos demonstradores numa tabela em cartão */
+.nd-prog .eo-top-b{display:flex;flex-direction:column;gap:10px}
+.nd-prog .norma-ok,.nd-prog .norma-nok,.nd-prog .norma-warn2{margin:0}
+.nd-prog .norma-leg{margin-top:0}
+.eo-top-d .norma-score{font-size:26px}
+.nd-lista .ndemo-legend{padding:10px 16px 8px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.nd-lista .ndemo-head{padding:12px 16px}
+.nd-lista .ndemo-ficha{padding:2px 16px 16px}
+.nd-lista .ndemo:last-child{border-bottom:0}
+/* Comissões: um cartão por vendedor (a tabela das motas desliza por dentro, o equipamento fica por baixo) */
+.cm-vend .eo-top-d{font-size:12.5px;color:var(--text2)}
+.cm-vend .eq-box{margin:14px 16px 16px}
+.cm-vend .eq-box:first-child{margin-top:16px}
+.cm-vend .eq-sem-motas{margin:14px 16px 0}
+.cm-pg .eo-sub{margin:6px 0 -4px}
+@media(max-width:700px){.cm-vend .eo-top-h{flex-wrap:wrap;row-gap:4px}.cm-vend .eo-top-d{flex:1 1 100%;margin-left:0}}
+/* As minhas comissões (vendedor): mês na barra, três mosaicos, motas e equipamento em cartões com os cartões de sempre em grelha */
+.eo-bar .v-mesbar{padding:0}
+.vc-lista .v-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin:0}
+@media(max-width:700px){.vc-pg .lc-3 .mg-card{padding:10px}.vc-pg .lc-3 .mg-k{font-size:11px}.vc-pg .lc-3 .mg-v{font-size:18px;white-space:nowrap}.vc-lista .v-list{grid-template-columns:minmax(0,1fr)}}
+/* Os meus prémios: os três quadros de apoio lado a lado, duas tabelas em cartões e o esquema que abre e fecha */
+.pm-pg .pe-lado>.eo-top{flex:1 1 240px;max-width:360px}
+.pm-pg .pe-lado .eo-top-b{padding:10px 14px 12px}
+.pm-tabs .pe-pen{border-top:0}
+.pe-regras>summary.eo-top-h{cursor:pointer;list-style:none}
+.pe-regras>summary.eo-top-h::-webkit-details-marker{display:none}
+.pe-regras>summary.eo-top-h::after{content:'';flex-shrink:0;width:7px;height:7px;margin-left:8px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(-45deg);transition:transform .15s}
+.pe-regras[open]>summary.eo-top-h::after{transform:rotate(45deg)}
+.pe-regras:not([open])>summary.eo-top-h{border-bottom:0}
+.pe-regras .eo-top-d{margin-left:auto}
 /* três mosaicos ficam sempre em três colunas (no telemóvel o terceiro caía sozinho para a linha de baixo) */
 .lc-cards.lc-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração ===== */
@@ -3726,7 +3764,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-22-f';
+const APP_VERSION='2026-12-22-g';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -6729,15 +6767,15 @@ function renderMinhasComissoes(){
     <button class="hdr-back" data-action="back-to-list">←</button><div class="hdr-accent"></div>
     <div class="hdr-title">As minhas comissões</div>
   </div>
-  <div class="content"><div style="padding:12px 0">
-      ${vBarraMes(meses,sel,'v-mescom-sel')}
+  <div class="content"><div class="eo-page eo-wide vc-pg">
+      <div class="eo-bar">${vBarraMes(meses,sel,'v-mescom-sel')}</div>
       ${(()=>{const eqL=(S.equip||[]).filter(l=>eqYM(l)===sel);const eqT=eqL.reduce((a,l)=>a+eqComissao(l),0);S._vEq=eqL;
-      return`<div class="v-total"><span>Total de ${esc(ymCurto(sel))}</span><b>${fmtE(total+eqT)}</b></div><div class="v-parc">motas ${fmtE(total)} · equipamento ${fmtE(eqT)}</div>${comFechado(sel)?`<div class="cf-vtag">✓ Lançadas pelo chefe${comFechoData(sel)?' em '+esc(comFechoData(sel)):''}</div>`:''}`;})()}
-      <div class="cm-regras" style="margin:0 16px 10px">Novas <b>${Math.round(COM_REGRAS.pctNovas*100)}%</b> · Usadas <b>${Math.round(COM_REGRAS.pctUsadas*100)}%</b> da margem libertada · Demos <b>${fmtE(COM_REGRAS.valorDemo)}</b> · Mínimo <b>${fmtE(COM_REGRAS.minimo)}</b></div>
+      return`${eoStats([[`Total de ${esc(ymCurto(sel))}`,fmtE(total+eqT),'','var(--green)'],['Motas',fmtE(total)],['Equipamento',fmtE(eqT)]],'lc-3')}${comFechado(sel)?`<div class="cf-vtag">✓ Lançadas pelo chefe${comFechoData(sel)?' em '+esc(comFechoData(sel)):''}</div>`:''}`;})()}
+      <div class="cm-regras">Novas <b>${Math.round(COM_REGRAS.pctNovas*100)}%</b> · Usadas <b>${Math.round(COM_REGRAS.pctUsadas*100)}%</b> da margem libertada · Demos <b>${fmtE(COM_REGRAS.valorDemo)}</b> · Mínimo <b>${fmtE(COM_REGRAS.minimo)}</b></div>
       ${falta?`<div class="mg-aviso">⚠️ <b>${falta}</b> mota${falta!==1?'s':''} à espera que a margem seja lançada.</div>`:''}
-      ${doMes.length===0?'<div class="gpp-empty">Sem retail neste mês.</div>':`<div class="v-list">${doMes.map(linha).join('')}</div>`}
-      ${(S._vEq||[]).length?`<div class="v-grp" style="border-left-color:#EAB308">🧥 Equipamento · <b>${S._vEq.length}</b></div><div class="v-list">${S._vEq.map(l=>`<div class="v-item" style="cursor:default"><div class="v-item-m"><b>${esc(l.descricao||l.artigo||'—')}</b><span class="v-com ${eqComissao(l)<0?'pend':''}">${fmtE(eqComissao(l))}</span></div><div class="v-item-s">${esc(String(l.data||'').split('-').reverse().join('/'))}${l.fatura?' · '+esc(l.fatura):''} · margem ${fmtE(eqMargem(l))}${l.campanha?' · '+esc(eqCampInfo(l.campanha)[1]):''}</div></div>`).join('')}</div>`:''}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">Conta o retail do mês (data 298). A margem libertada é lançada pelo chefe de vendas.</div>
+      ${doMes.length===0?'<div class="gpp-empty">Sem retail neste mês.</div>':eoCard('bike','Motas',`<div class="v-list">${doMes.map(linha).join('')}</div>`,{cls:'vc-lista',dir:eoTag(doMes.length)})}
+      ${(S._vEq||[]).length?eoCard('shirt','Equipamento',`<div class="v-list">${S._vEq.map(l=>`<div class="v-item" style="cursor:default"><div class="v-item-m"><b>${esc(l.descricao||l.artigo||'—')}</b><span class="v-com ${eqComissao(l)<0?'pend':''}">${fmtE(eqComissao(l))}</span></div><div class="v-item-s">${esc(String(l.data||'').split('-').reverse().join('/'))}${l.fatura?' · '+esc(l.fatura):''} · margem ${fmtE(eqMargem(l))}${l.campanha?' · '+esc(eqCampInfo(l.campanha)[1]):''}</div></div>`).join('')}</div>`,{cls:'vc-lista vc-eq',dir:eoTag(S._vEq.length)}):''}
+      ${eoNota('vc-nota','Como se lê','Conta o retail do mês (data 298). A margem libertada é lançada pelo chefe de vendas.')}
   </div></div></div></div>`;
 }
 function renderStockVend(){
@@ -8875,9 +8913,8 @@ async function peEmpUsar(){const X=S.peEmp;if(!X||!isAdmin())return;
 function peEmpHTML(E){
   const X=S.peEmp;const eur=v=>fmtU(fmtEur(v,2)),eurT=v=>fmtEur(v,2),sinal=v=>(v>0?'+':'')+eur(v),sinalT=v=>(v>0?'+':'')+eurT(v);
   const botao=`<label class="btn btn-${X?'outline':'orange'} btn-sm" style="cursor:pointer;margin:0">${S.peEmpBusy?'A ler…':(X?'Carregar outro ficheiro':'📥 Carregar o ficheiro da empresa')}<input type="file" id="pe-emp" accept=".xlsx,.xlsm,.xls" style="display:none"></label>`;
-  const cab=`<div class="pe-h">2 · Conferir o cálculo da empresa</div>
-    <p class="pe-nota">Carrega o Excel de comissões que a empresa te envia (folhas «Comissão» e «Política»). Recalculo cada mês com as regras do teu esquema (1), usando os mesmos valores de base, e mostro onde não bate. O ficheiro não é gravado.</p>`;
-  if(!X)return`<div class="gpp-card pe-card pe-emp">${cab}${S.peEmpErr?`<div class="error" style="margin:0 0 10px">${esc(S.peEmpErr)}</div>`:''}${botao}</div>`;
+  const cab=`<p class="pe-nota">Carrega o Excel de comissões que a empresa te envia (folhas «Comissão» e «Política»). Recalculo cada mês com as regras do teu esquema (1), usando os mesmos valores de base, e mostro onde não bate. O ficheiro não é gravado.</p>`;
+  if(!X)return eoCard('check','2 · Conferir o cálculo da empresa',`${cab}${S.peEmpErr?`<div class="error" style="margin:0 0 10px">${esc(S.peEmpErr)}</div>`:''}${botao}`,{cls:'pe-emp'});
   const metodo=S.peEmpMetodo==='esquema'?'esquema':'empresa';
   const R=peEmpComparar(E,X,metodo),R1=metodo==='esquema'?R:peEmpComparar(E,X,'esquema'),R2=metodo==='empresa'?R:peEmpComparar(E,X,'empresa');
   const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -8895,7 +8932,7 @@ function peEmpHTML(E){
     ${r.linhas.map(l=>`<tr class="${l.tipo?'pe-emp-'+l.tipo:''}${l.aj?' pe-emp-aj':''}"><td>${esc(l.lb)}</td><td style="text-align:right">${eur(l.empE)}${l.empP!=null?`<div class="pe-sub">${pePc(l.empP)}</div>`:''}</td><td style="text-align:right">${eur(l.esqE)}${l.esqP!=null?`<div class="pe-sub">${pePc(l.esqP)}</div>`:''}</td><td style="text-align:right" class="${l.tipo?(l.esqE-l.empE>0?'ok':'neg'):''}">${l.tipo?sinal(peR(l.esqE-l.empE,2)):'—'}</td><td class="pe-sub">${esc(l.pq||'')}</td></tr>`).join('')}
     </tbody></table></td></tr>`;
   const lbBtn=r=>r.erros?r.erros+' '+(r.erros===1?'erro':'erros'):(r.metodo?'só método':'Ver');
-  return`<div class="gpp-card pe-card pe-emp">${cab}
+  return eoCard('check','2 · Conferir o cálculo da empresa',`${cab}
     ${S.peEmpErr?`<div class="error" style="margin:0 0 10px">${esc(S.peEmpErr)}</div>`:''}
     ${pontos.length?`<div class="pe-emp-pontos"><b>O que encontrei</b><ul>${pontos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'<div class="pe-emp-pontos ok">✓ O cálculo da empresa bate com o teu esquema em todos os meses.</div>'}
     <div class="pe-emp-met"><span class="pe-sub">Penalizações e bonificações sobre</span>${chip('empresa','a comissão do mês (como a empresa)')}${chip('esquema','a referência de '+eurT(E.ref)+' (como o teu simulador)')}</div>
@@ -8906,7 +8943,7 @@ function peEmpHTML(E){
     </tbody><tfoot><tr><td>Total do ano</td><td style="text-align:right">${eur(peR(cheios.reduce((a,r)=>a+r.emp,0),2))}</td><td style="text-align:right">${eur(peR(cheios.reduce((a,r)=>a+r.esq,0),2))}</td><td style="text-align:right" class="${tot>0?'ok':(tot<0?'neg':'')}"><b>${sinal(tot)}</b></td><td></td></tr></tfoot></table></div>
     <div class="pe-sub" style="margin:8px 0">Positivo: o teu esquema dá mais do que a empresa pagou. Recalculado com a referência de ${eur(E.ref)}, os escalões do teu esquema e os valores de base do ficheiro (o escalão do objetivo de vendas é o que a empresa marcou na linha 43).</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${botao}<button type="button" class="btn btn-outline btn-sm" data-action="pe-emp-usar">Usar estes dados nos meus meses</button><span class="pe-sub">${esc(X.ficheiro||'')}</span></div>
-  </div>`;
+  `,{cls:'pe-emp'});
 }
 // PDF de um mês da conferência (para enviar aos RH): o quadro das rubricas com o porquê de cada diferença
 function peEmpPDF(ym){
@@ -8993,9 +9030,8 @@ function peRegrasHTML(E){
       ${resumo(P)}
       ${P.base==null?'<div class="pe-sub" style="margin-top:6px">Sem a folha «Simulador»: o vencimento base fica como está (podes escrevê-lo depois).</div>':''}
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-orange btn-sm" data-action="pe-confirmar">Gravar estas regras</button><button class="btn btn-dark btn-sm" data-action="pe-cancelar">Cancelar</button></div></div>`:'';
-  if(!E)return`${S.peErr?`<div class="error" style="margin:0 16px 12px">${esc(S.peErr)}</div>`:''}${prev||`<div class="gpp-card pe-card pe-vazio-c"><div class="pe-h">Ainda não há regras do esquema</div>
-      <p class="pe-nota">Importa o Excel do <b>Esquema Base</b> (o mesmo do teu simulador). Os valores ficam só na base de dados, visíveis só para ti. Quando o esquema for renovado, importas o novo.</p>${botao}</div>`}`;
-  return`<details class="gpp-card pe-card pe-regras" ${P||S.peErr?'open':''}><summary class="pe-h">1 · O meu esquema (regras)${E.valido?` <span class="pe-sub">· ${esc(E.valido)}</span>`:''}</summary>
+  if(!E)return`${S.peErr?`<div class="error">${esc(S.peErr)}</div>`:''}${prev||eoCard('sliders','Ainda não há regras do esquema',`<p class="pe-nota">Importa o Excel do <b>Esquema Base</b> (o mesmo do teu simulador). Os valores ficam só na base de dados, visíveis só para ti. Quando o esquema for renovado, importas o novo.</p>${botao}`,{cls:'pe-vazio-c'})}`;
+  return`<details class="eo-top pe-regras" ${P||S.peErr?'open':''}><summary class="eo-top-h">${ico('sliders')}<h2 class="eo-top-t">1 · O meu esquema (regras)</h2>${E.valido?`<div class="eo-top-d"><span class="eo-ds">· ${esc(E.valido)}</span></div>`:''}</summary><div class="eo-top-b">
     ${S.peErr?`<div class="error" style="margin:8px 0">${esc(S.peErr)}</div>`:''}
     ${prev}
     ${resumo(E)}
@@ -9005,7 +9041,7 @@ function peRegrasHTML(E){
       <label>Subsídio de Natal inclui comissões <select class="stock-inp pe-sn" data-pe-cfg="subNatal">${['Sim','Não'].map(o=>`<option ${(E.subNatal?'Sim':'Não')===o?'selected':''}>${o}</option>`).join('')}</select></label>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">${botao}<span class="pe-sub">${E.importado_em?'Importadas de '+esc(E.ficheiro||'Excel')+' a '+esc(eotDataPT(String(E.importado_em).slice(0,10))):''}</span></div>
-  </details>`;
+  </div></details>`;
 }
 async function loadPremiosMes(){
   try{const d=await supabaseApi('GET','/premios_mes?select=*');const m={};(d||[]).forEach(x=>{m[String(x.mes)]=x.dados||{};});S.premiosMes=m;S.premiosMesErr='';}
@@ -13557,10 +13593,12 @@ function renderDashboard(){
     const ano=S.premiosMes||{};
     const faltaSug=Object.keys(sug).some(k=>sug[k]!=null&&(d[k]==null||d[k]===''));
     const regras=peRegrasHTML(E);
-    if(!E)return`${mesBar}
-      <div class="gpp-tot-head"><span>Os meus prémios · ${esc(ymCurto(mesSel))}</span></div>
+    if(!E)return`<div class="eo-page eo-wide pm-pg">
+      ${eoHead('Os meus prémios',esc(ymCurto(mesSel)))}
+      <div class="eo-bar">${mesBar}</div>
       ${S.premiosMesErr?`<div class="mg-aviso">⚠️ Não consigo ler os prémios (${esc(S.premiosMesErr)}).</div>`:''}
-      ${regras}`;
+      ${regras}
+    </div>`;
     const C=peCalcMes(E,mesSel,ano);const A=peAno(E,y);
     const inp=(k,un,o)=>{const s=sug[k]!=null&&(d[k]==null||d[k]==='');const ph=s?String(sug[k]):'—';
       return`<span class="pe-inp${s?' pe-sug':''}"><input class="stock-inp stock-num" type="number" step="any" inputmode="decimal" data-pm-k="${k}" data-pm-mes="${esc(mesSel)}" value="${d[k]!=null?esc(String(d[k])):''}" placeholder="${esc(ph)}" aria-label="${esc((o&&o.lb)||k)}"${s?` title="Sugestão do CRM: ${esc(ph)} (escreve por cima se for outro)"`:''}><span class="pm-un">${un}</span></span>`;};
@@ -13599,17 +13637,15 @@ function renderDashboard(){
       pen('leads','Conversão de leads',inp('leads','%',{lb:'Conversão de leads'}),['< '+fp(P.leads.abaixo),'entre','≥ '+fp(P.leads.apartir)],[P.leads.neg,0,P.leads.pos]),
       pen('ret','Taxa de retenção',inp('ret','%',{lb:'Taxa de retenção'}),['< '+fp(P.ret.lim),'','≥ '+fp(P.ret.lim)],[P.ret.neg,null,P.ret.pos])];
     // fecho do ano (em dezembro)
-    const F=A.F;const fe=mi===12?`<div class="gpp-card pe-card"><div class="pe-h">Fecho do ano ${esc(y)} · recuperação de penalizações</div>
-      <div class="pe-nota">Escreve o resultado acumulado do ano. Se não acabar na zona de penalização, as penalizações desse indicador voltam; se acabar na de bonificação, cada mês penalizado recebe também a bonificação. Nunca retira bonificações pagas.</div>
-      <div style="overflow-x:auto"><table class="gpp-ltable pm-tbl pe-fe" data-no-tools="1"><thead><tr><th>Indicador</th><th>Resultado do ano</th><th style="text-align:center">Meses penalizados</th><th>Porquê</th><th style="text-align:right">A receber</th></tr></thead><tbody>
+    const F=A.F;const fe=mi===12?eoCard('calendar','Fecho do ano '+y+' · recuperação de penalizações',`<div class="pe-nota">Escreve o resultado acumulado do ano. Se não acabar na zona de penalização, as penalizações desse indicador voltam; se acabar na de bonificação, cada mês penalizado recebe também a bonificação. Nunca retira bonificações pagas.</div>
+      <div class="eo-scroll"><table class="gpp-ltable pm-tbl pe-fe" data-no-tools="1"><thead><tr><th>Indicador</th><th>Resultado do ano</th><th style="text-align:center">Meses penalizados</th><th>Porquê</th><th style="text-align:right">A receber</th></tr></thead><tbody>
       ${F.L.map(l=>{const ins={ccgo:inp('fe_ccgo','nº',{lb:'CCGO média do ano'}),stock:inp('fe_stk365','≥ 365 d',{lb:'Stock ≥ 365 dias em dezembro'})+inp('fe_stk180','≥ 180 d',{lb:'Stock ≥ 180 dias em dezembro'}),consent:inp('fe_consent','%',{lb:'Consentimentos do ano'}),
         voc:inp('fe_voc','teu',{lb:'VOC do ano'})+inp('fe_voc_nac','nac.',{lb:'VOC média nacional do ano'}),leads:inp('fe_leads','%',{lb:'Conversão de leads do ano'}),ret:inp('fe_ret','%',{lb:'Retenção do ano'})}[l.k];
         return`<tr><td class="pm-cr">${esc(l.lb)}</td><td class="pm-in">${ins}</td><td style="text-align:center">${l.n}</td><td class="pe-sub">${esc(l.pq)}</td><td class="pm-eur ${l.eur>0?'ok':'zero'}">${eur(l.eur)}</td></tr>`;}).join('')}
-      </tbody><tfoot><tr><td colspan="4" style="text-align:right;font-weight:700">A receber a mais no fecho do ano</td><td class="pm-eur ${F.total>0?'ok':'zero'}">${eur(F.total)}</td></tr></tfoot></table></div></div>`:'';
+      </tbody><tfoot><tr><td colspan="4" style="text-align:right;font-weight:700">A receber a mais no fecho do ano</td><td class="pm-eur ${F.total>0?'ok':'zero'}">${eur(F.total)}</td></tr></tfoot></table></div>`,{cls:'pm-fecho-ano'}):'';
     // ano
     const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];let ac=0;
-    const anoHTML=`<div class="gpp-card pe-card pe-ano"><div class="pe-h">Ano ${esc(y)}</div>
-      <div style="overflow-x:auto"><table class="gpp-ltable pe-ano-t" data-no-tools="1"><thead><tr><th>Mês</th><th style="text-align:right">Prémios</th><th style="text-align:right">Ajustes</th><th style="text-align:right">Comissão</th><th style="text-align:right">Acumulado</th></tr></thead><tbody>
+    const anoHTML=eoCard('calendar','Ano '+y,`<div class="eo-scroll"><table class="gpp-ltable pe-ano-t" data-no-tools="1"><thead><tr><th>Mês</th><th style="text-align:right">Prémios</th><th style="text-align:right">Ajustes</th><th style="text-align:right">Comissão</th><th style="text-align:right">Acumulado</th></tr></thead><tbody>
       ${A.M.map((m,i)=>{ac+=m.com;const ym=y+'/'+String(i+1).padStart(2,'0');const tem=m.preench||m.base||m.ajE;
         return`<tr class="${ym===mesSel?'on':''} ${tem?'':'pe-vazio'}"><td><button class="pe-mes" data-action="per-mes" data-m="${ym}">${MN[i]}</button>${m.preench?'':(tem?'<span class="pe-sub"> · sem faturas VN</span>':'')}</td><td style="text-align:right">${tem?eur(m.base):'—'}</td><td style="text-align:right" class="${m.ajE<0?'neg':''}">${tem?eur(m.ajE):'—'}</td><td style="text-align:right"><b class="${m.com<0?'neg':''}">${tem?eur(m.com):'—'}</b></td><td style="text-align:right">${tem?eur(ac):'—'}</td></tr>`;}).join('')}
       </tbody></table></div>
@@ -13621,46 +13657,41 @@ function renderDashboard(){
         ${peN(E.base)!=null?`<div><span>Subsídio de férias (${E.subFerias?'com':'sem'} média de comissões)</span><b>${eur(A.subF)}</b></div>
         <div><span>Subsídio de Natal (${E.subNatal?'com':'sem'} média de comissões)</span><b>${eur(A.subN)}</b></div>
         <div class="pe-res-t"><span>Projeção anual total (vencimento × 12 + comissões + subsídios)</span><b>${eur(A.totalAno)}</b></div>`:''}
-      </div></div>`;
+      </div>`,{cls:'pe-ano'});
     const totCls=C.com<0?'neg':'';
-    return`${mesBar}
-      <div class="gpp-tot-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <span>Os meus prémios · ${esc(ymCurto(mesSel))}</span>
-        <span style="display:flex;align-items:center;gap:10px"><span class="pe-ref">Referência ${eur(E.ref)}/mês</span><button class="btn btn-dark btn-sm" data-action="pm-csv">⬇ CSV</button><span class="pm-total ${totCls}">${eur(C.com)}</span></span>
-      </div>
+    return`<div class="eo-page eo-wide pm-pg">
+      ${eoHead('Os meus prémios',esc(ymCurto(mesSel)),`<span class="pe-ref">Referência ${eur(E.ref)}/mês</span><button class="btn btn-dark btn-sm" data-action="pm-csv">⬇ CSV</button><span class="pm-total ${totCls}">${eur(C.com)}</span>`)}
+      <div class="eo-bar">${mesBar}</div>
       ${S.premiosMesErr?`<div class="mg-aviso">⚠️ Não consigo ler os prémios (${esc(S.premiosMesErr)}).</div>`:''}
       ${!C.preench?`<div class="mg-aviso">Falta o real das <b>faturas VN</b> deste mês: até lá o mês não conta para a média nem para o total com vencimento.</div>`:''}
-      <div class="pe-lado">
-          <div class="pm-ajuda pe-fecho"><div class="pm-ajuda-h">${esc(ymCurto(mesSel))}</div><table class="pm-ajuda-t"><tbody>
-            <tr><td>Prémios</td><td><b>${eur(C.base)}</b></td></tr>
-            <tr><td>Ajustes</td><td><b class="${C.ajE<0?'neg':''}">${eur(C.ajE)}</b></td></tr>
-            <tr class="pm-real"><td>Comissão do mês</td><td><b class="${totCls}">${eur(C.com)}</b></td></tr>
-            ${peN(E.base)!=null?`<tr><td>Vencimento base</td><td><b>${eur(E.base)}</b></td></tr><tr class="pm-real"><td>Total do mês</td><td><b>${C.total==null?'—':eur(C.total)}</b></td></tr>`:''}
-          </tbody></table></div>
-          ${faltaSug?`<div class="pm-ajuda pe-crm-c"><div class="pm-ajuda-h">Do CRM · ${esc(ymCurto(mesSel))}</div><table class="pm-ajuda-t"><tbody>
+      <h3 class="eo-sub">${esc(ymCurto(mesSel))}</h3>
+      ${eoStats([['Prémios',eur(C.base)],['Ajustes',eur(C.ajE),'',C.ajE<0?'var(--red)':''],['Comissão do mês',eur(C.com),'',C.com<0?'var(--red)':'var(--green)'],...(peN(E.base)!=null?[['Vencimento base',eur(E.base)],['Total do mês',C.total==null?'—':eur(C.total),'','var(--green)']]:[])],'pe-fecho')}
+      ${(faltaSug||objN)?`<div class="pe-lado">
+          ${faltaSug?eoCard('chart','Do CRM · '+ymCurto(mesSel),`<table class="pm-ajuda-t"><tbody>
             ${objN!=null?`<tr><td>Orçamento VN (objetivo)</td><td><b>${objN}</b></td></tr>`:''}<tr><td>Retail de novas</td><td><b>${fvnR}</b></td></tr><tr><td>Retail de usadas</td><td><b>${fvoR}</b></td></tr></tbody></table>
-            <button class="btn btn-outline btn-sm" data-action="pe-crm" style="margin-top:8px;width:100%">Usar estes números</button><div class="pe-sub" style="margin-top:4px">Só preenche o que está vazio.</div></div>`:''}
-          ${objN?`<div class="pm-ajuda"><div class="pm-ajuda-h">Faturas VN · do CRM</div><table class="pm-ajuda-t"><tbody>
+            <button class="btn btn-outline btn-sm" data-action="pe-crm" style="margin-top:8px;width:100%">Usar estes números</button><div class="pe-sub" style="margin-top:4px">Só preenche o que está vazio.</div>`,{cls:'pe-crm-c'}):''}
+          ${objN?eoCard('bike','Faturas VN · do CRM',`<table class="pm-ajuda-t"><tbody>
             <tr><td>Orçamento</td><td><b>${objN}</b></td></tr>
             ${E.qtd.lim.map(p=>`<tr><td>${fmtPc(p,0)}</td><td><b>${Math.ceil(objN*p-1e-9)}</b></td></tr>`).join('')}
             <tr class="pm-real"><td>Retail de novas</td><td><b>${fvnR}</b></td></tr>
             ${E.qtd.lim.map(p=>{const f=Math.max(0,Math.ceil(objN*p-1e-9)-fvnR);return`<tr class="pm-delta ${f===0?'ok':''}"><td>Faltam p/ ${fmtPc(p,0)}</td><td><b>${f}</b></td></tr>`;}).join('')}
-          </tbody></table></div>`:''}
-        </div>
-      <div class="gpp-card pe-tabs" style="overflow-x:auto"><table class="gpp-ltable pm-tbl pe-tbl" data-no-tools="1" data-tk="premios">
+          </tbody></table>`,{cls:'pe-crm-vn'}):''}
+        </div>`:''}
+      ${eoTabela('trophy','Prémios do mês',`<table class="gpp-ltable pm-tbl pe-tbl" data-no-tools="1" data-tk="premios">
           <thead><tr><th>Rubrica</th><th style="text-align:center">Orçamento</th><th style="text-align:center">Real</th><th style="text-align:center">Realização</th>${['1.º escalão','2.º escalão','3.º escalão'].map(l=>`<th style="text-align:center;font-size:11px;color:var(--text3)">${l}</th>`).join('')}<th style="text-align:right">Prémio</th></tr></thead>
           <tbody>${rows.join('')}</tbody>
           <tfoot><tr><td colspan="7" style="text-align:right;font-weight:700">Prémios · ${pcs(C.tot)} da referência</td><td class="pm-eur ${C.base<0?'neg':(C.base===0?'zero':'ok')}">${eur(C.base)}</td></tr></tfoot>
-        </table>
-        <table class="gpp-ltable pm-tbl pe-tbl pe-pen" data-no-tools="1"><thead><tr><th>Penalizações e bonificações <span class="pe-sub">(vazio = neutro)</span></th><th style="text-align:center">Resultado</th><th style="text-align:center;font-size:11px;color:var(--text3)">Penaliza</th><th style="text-align:center;font-size:11px;color:var(--text3)">Neutro</th><th style="text-align:center;font-size:11px;color:var(--text3)">Bonifica</th><th style="text-align:right">Ajuste</th></tr></thead>
+        </table>`,'',{cls:'eo-tabela pm-tabs'})}
+      ${eoTabela('alert','Ajustes do mês',`<table class="gpp-ltable pm-tbl pe-tbl pe-pen" data-no-tools="1"><thead><tr><th>Penalizações e bonificações <span class="pe-sub">(vazio = neutro)</span></th><th style="text-align:center">Resultado</th><th style="text-align:center;font-size:11px;color:var(--text3)">Penaliza</th><th style="text-align:center;font-size:11px;color:var(--text3)">Neutro</th><th style="text-align:center;font-size:11px;color:var(--text3)">Bonifica</th><th style="text-align:right">Ajuste</th></tr></thead>
           <tbody>${penRows.join('')}</tbody>
           <tfoot><tr><td colspan="5" style="text-align:right;font-weight:700">Ajustes · ${pcs(C.aj)} da referência</td><td class="pm-eur ${C.ajE<0?'neg':(C.ajE===0?'zero':'ok')}">${eur(C.ajE)}</td></tr></tfoot>
-        </table></div>
+        </table>`,'',{cls:'eo-tabela pm-tabs'})}
       ${fe}
       ${anoHTML}
       ${regras}
       ${peEmpHTML(E)}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">Escreve o <b>orçamento</b> e o <b>real</b> de cada rubrica; o escalão atingido acende e soma em % do valor de referência. Os escalões são degraus: abaixo do 1.º paga 0 e só sobe ao atingir o seguinte. VN e VO contam em separado. Os números a cinzento nas faturas vêm do CRM (retail do mês e objetivo de novas) e só contam quando carregas em «Usar estes números» ou os escreves: o oficial é o da marca. A margem é medida no mês e acertada no fim do trimestre (março, junho, setembro, dezembro): cada mês que pagou abaixo do escalão do trimestre recebe a diferença. O Bónus Marcas preenche-se só no mês em que é pago. A comissão do mês pode ficar negativa.</div>`;
+      ${eoNota('pm-nota','Como se lê',`Escreve o <b>orçamento</b> e o <b>real</b> de cada rubrica; o escalão atingido acende e soma em % do valor de referência. Os escalões são degraus: abaixo do 1.º paga 0 e só sobe ao atingir o seguinte. VN e VO contam em separado. Os números a cinzento nas faturas vêm do CRM (retail do mês e objetivo de novas) e só contam quando carregas em «Usar estes números» ou os escreves: o oficial é o da marca. A margem é medida no mês e acertada no fim do trimestre (março, junho, setembro, dezembro): cada mês que pagou abaixo do escalão do trimestre recebe a diferença. O Bónus Marcas preenche-se só no mês em que é pago. A comissão do mês pode ficar negativa.`)}
+    </div>`;
   }
   function leadFormHTML(){
     const f=S.leadForm||{};
@@ -13928,7 +13959,7 @@ function renderDashboard(){
       const mot=sel[String(n.id)]||'';
       const semRef=!((n.chassi||'').toString().trim()||(n.encomenda||'').toString().trim());
       return`<div class="pa-row ${on?'on':''}">
-        <button class="pa-chk ${on?'on':''}" data-action="ped-aut-toggle" data-id="${n.id}">${on?'✓':''}</button>
+        <button class="pa-chk ${on?'on':''}" data-action="ped-aut-toggle" data-id="${n.id}" aria-label="Escolher ${esc(n.modelo||'')}" aria-pressed="${on?'true':'false'}">${on?'✓':''}</button>
         <div class="pa-info" data-action="ped-aut-toggle" data-id="${n.id}">
           <div class="pa-mod">${esc(n.modelo||'')}${n.vendida?'<span class="pa-tag vend">vendida</span>':''}${n.estado!=='Matriculada'?`<span class="pa-tag" style="background:${cor[n.estado]||'var(--text3)'}">${esc(n.estado||'')}</span>`:''}</div>
           <div class="pa-ref ${semRef?'falta':''}">${esc(pedAutRef(n))}</div>
@@ -13940,11 +13971,7 @@ function renderDashboard(){
       </div>`;
     }).join('');
     const txt=pedAutTexto();
-    return`<div class="gpp-card pa-card">
-      <div class="pa-head">
-        <b>Que demonstradores queres pedir para matricular?</b>
-        <button class="btn btn-dark btn-sm" data-action="ped-aut-fechar">Fechar ✕</button>
-      </div>
+    return eoCard('file','Que demonstradores queres pedir para matricular?',`
       <div class="pa-sub">As <b>vendidas</b> e as <b>não matriculadas</b> aparecem primeiro — são as que costumam precisar de pedido.</div>
       <div class="pa-list">${linhas}</div>
       ${nSel?`<div class="pa-prev">${esc(txt).replace(/\n/g,'<br>')}</div>
@@ -13952,7 +13979,7 @@ function renderDashboard(){
           <button class="btn btn-orange" data-action="ped-aut-copiar">📋 Copiar texto (${nSel})</button>
           <button class="btn btn-dark btn-sm" data-action="ped-aut-limpar">Limpar seleção</button>
         </div>`:'<div class="pa-vazio">Escolhe pelo menos um demonstrador para gerar o texto.</div>'}
-    </div>`;
+    `,{cls:'nd-pedido',dir:`<button class="btn btn-dark btn-sm" data-action="ped-aut-fechar">Fechar ✕</button>`});
   }
   function normaView(){
     const norma=(S.norma||[]).slice().sort((a,b)=>a.ordem-b.ordem);
@@ -13984,12 +14011,8 @@ function renderDashboard(){
         ${nEnc?`<div style="width:${nEnc/total*100}%;background:#e8a30c"></div>`:''}
         ${nFalta>0?`<div style="width:${nFalta/total*100}%;background:var(--border)"></div>`:''}
       </div>`;
-    const cab=`<div class="gpp-card norma-cab">
-      <div class="norma-cab-top">
-        <div><div class="norma-t">Programa de Demos · coluna M</div>
-        <div class="norma-s">Obrigatório: <b>${total}</b> demos matriculadas — ou no mínimo encomendadas</div></div>
-        <div class="norma-score ${cumpreMin?'ok':'bad'}">${nMat}<span>/${total}</span></div>
-      </div>
+    const cab=eoCard('star','Programa de Demos · coluna M',`
+      <div class="norma-s">Obrigatório: <b>${total}</b> demos matriculadas — ou no mínimo encomendadas</div>
       ${barra}
       <div class="norma-leg">
         <span><i style="background:var(--green)"></i>Matriculadas <b>${nMat}</b></span>
@@ -13997,11 +14020,11 @@ function renderDashboard(){
         <span><i style="background:var(--border)"></i>Em falta <b>${Math.max(0,nFalta)}</b></span>
       </div>
       ${cumpreMin?`<div class="norma-ok">✓ Cumpres o mínimo (${nMat+nEnc}/${total})${nMat<total?` — mas faltam ${total-nMat} por matricular`:' — todas matriculadas 🎉'}</div>`:`<div class="norma-nok">⚠️ Faltam ${total-nMat-nEnc} para o mínimo (encomenda ou matricula)</div>`}
-      ${passaram8?`<div class="norma-nok norma-8m" style="margin-top:8px">⛔ <b>${passaram8}</b> demo${passaram8>1?'s':''} já passou dos <b>8 meses</b> de matrícula</div>`:''}
+      ${passaram8?`<div class="norma-nok norma-8m">⛔ <b>${passaram8}</b> demo${passaram8>1?'s':''} já passou dos <b>8 meses</b> de matrícula</div>`:''}
       ${perto8?`<div class="norma-warn2 norma-8m">⚠️ <b>${perto8}</b> demo${perto8>1?'s':''} a menos de 30 dias dos <b>8 meses</b> de matrícula</div>`:''}
-      ${passaram?`<div class="norma-nok" style="margin-top:8px">🔴 <b>${passaram}</b> demo${passaram>1?'s':''} já passou dos 4 meses</div>`:''}
+      ${passaram?`<div class="norma-nok">🔴 <b>${passaram}</b> demo${passaram>1?'s':''} já passou dos 4 meses</div>`:''}
       ${perto?`<div class="norma-warn2">🟠 <b>${perto}</b> demo${perto>1?'s':''} a menos de 30 dias dos 4 meses</div>`:''}
-    </div>`;
+    `,{cls:'nd-prog',dir:`<span class="norma-score ${cumpreMin?'ok':'bad'}">${nMat}<span>/${total}</span></span>`});
     const atualTxt=n=>n.matricula?esc(n.matricula):(n.estado==='Em falta'?'<span class="ndemo-ntemos">Ñ TEMOS</span>':n.estado==='Encomendada'?'<span class="ndemo-mut">Encomendada</span>':'<span class="ndemo-mut">—</span>');
     const item=n=>{
       const q=quatroM(n);const aberto=String(S.normaAberta)===String(n.id);
@@ -14009,15 +14032,15 @@ function renderDashboard(){
       const flag8=(n.estado==='Matriculada'&&!n.vendida&&(q8.cls==='bad'||q8.cls==='warn'))?`<span class="ndemo-8m ${q8.cls}" title="8 meses de matrícula: ${q8.txt}">8M</span>`:'';
       const flag=flag8+((q.txt&&n.estado==='Matriculada'&&q.cls==='bad')?'<span class="ndemo-flag">🔴</span>':(q.txt&&n.estado==='Matriculada'&&q.cls==='warn')?'<span class="ndemo-flag">🟠</span>':'');
       return`<div class="ndemo ${aberto?'open':''}">
-        <div class="ndemo-head" data-action="norma-abrir" data-id="${n.id}">
+        <div class="ndemo-head" data-action="norma-abrir" data-id="${n.id}" data-kbd="filho">
           <span class="ndemo-dot" style="background:${cor[n.estado]||'var(--text3)'}" title="${esc(n.estado||'')}"></span>
-          <span class="ndemo-modelo">${esc(n.modelo)}<button class="ndemo-vend ${n.vendida?'on':''}" data-action="norma-vendida" data-id="${n.id}" title="${n.vendida?'Vendida — clica para desmarcar':'Marcar a atual como vendida'}">${n.vendida?'✓ vendida':''}</button></span>
+          <span class="ndemo-modelo"><span class="ndemo-mnome" data-action="norma-abrir" data-id="${n.id}" aria-label="${aberto?'Fechar':'Abrir'} a ficha de ${esc(n.modelo)}" aria-expanded="${aberto?'true':'false'}">${esc(n.modelo)}</span><button class="ndemo-vend ${n.vendida?'on':''}" data-action="norma-vendida" data-id="${n.id}" title="${n.vendida?'Vendida — clica para desmarcar':'Marcar a atual como vendida'}">${n.vendida?'✓ vendida':''}</button></span>
           <span class="ndemo-atual">${atualTxt(n)}</span>
           <span class="ndemo-futura">${n.encomenda?esc(n.encomenda):'<span class="ndemo-mut">—</span>'}</span>
           <span class="ndemo-obs">${flag}${n.obs?' '+esc(n.obs):''}</span>
           <span class="ndemo-preco">${n.preco!=null&&n.preco!==''?Number(n.preco).toLocaleString('pt-PT',{minimumFractionDigits:0,maximumFractionDigits:0})+' €':'<span class="ndemo-preco-vazio">—</span>'}</span>
-          <span class="ndemo-seg" style="text-align:center"><button class="toggle-btn stock-max-toggle stock-max-mini ${n.maxterauto?'on':''} ${n.maxterauto&&n.vendida?'mx-vend':''}" data-action="norma-toggle-max" data-id="${n.id}" title="${n.maxterauto?'No Maxterauto':'Por inserir no Maxterauto'}">${n.maxterauto?'✓':'—'}</button></span>
-          <span class="ndemo-seg" style="text-align:center"><button class="toggle-btn stock-seg-toggle stock-max-mini ${n.tem_seguro?'on':''}" data-action="norma-toggle-seguro" data-id="${n.id}" title="${n.tem_seguro?'Com seguro — clica para tirar':'Sem seguro — clica para pôr'}">${n.tem_seguro?'✓':'—'}</button></span>
+          <span class="ndemo-seg ndemo-max" style="text-align:center"><button class="toggle-btn stock-max-toggle stock-max-mini ${n.maxterauto?'on':''} ${n.maxterauto&&n.vendida?'mx-vend':''}" data-action="norma-toggle-max" data-id="${n.id}" title="${n.maxterauto?'No Maxterauto':'Por inserir no Maxterauto'}">${n.maxterauto?'✓':'—'}</button></span>
+          <span class="ndemo-seg ndemo-seguro" style="text-align:center"><button class="toggle-btn stock-seg-toggle stock-max-mini ${n.tem_seguro?'on':''}" data-action="norma-toggle-seguro" data-id="${n.id}" title="${n.tem_seguro?'Com seguro — clica para tirar':'Sem seguro — clica para pôr'}">${n.tem_seguro?'✓':'—'}</button></span>
           <span class="ndemo-chev">${aberto?'▾':'▸'}</span>
         </div>
         ${aberto?`<div class="ndemo-ficha">
@@ -14038,11 +14061,13 @@ function renderDashboard(){
         </div>`:''}
       </div>`;
     };
-    return`${cab}
-      <div class="norma-toolbar" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-orange btn-sm" data-action="ped-aut-abrir">📋 Pedido autorização demonstrador</button><button class="btn btn-dark btn-sm" data-action="norma-pdf">⬇ PDF (1 página)</button></div>
+    const legenda=`<div class="ndemo-legend"><span></span><span>Modelo</span><span>Atual</span><span>Futura (associar)</span><span>Obs</span><span style="text-align:right">Preço demo</span><span style="text-align:center">Maxt.</span><span style="text-align:center">Seguro</span><span></span></div>`;
+    return`<div class="eo-page eo-wide nd-pg">
+      ${eoHead('Demos','',`<button class="btn btn-orange btn-sm" data-action="ped-aut-abrir">📋 Pedido autorização demonstrador</button><button class="btn btn-dark btn-sm" data-action="norma-pdf">⬇ PDF (1 página)</button>`)}
+      ${cab}
       ${pedAutPainel()}
-      <div class="ndemo-legend"><span></span><span>Modelo</span><span>Atual</span><span>Futura (associar)</span><span>Obs</span><span style="text-align:right">Preço demo</span><span style="text-align:center">Maxt.</span><span style="text-align:center">Seguro</span><span></span></div>
-      <div class="gpp-card ndemo-list">${norma.map(item).join('')}</div>`;
+      ${eoCard('star','Demonstradores',`${legenda}<div class="ndemo-list">${norma.map(item).join('')}</div>`,{b0:true,cls:'eo-tabela nd-lista',dir:eoTag(norma.length)})}
+    </div>`;
   }
   function stockView(catParam){
     if(!S.stockLoaded)return skTabela(8);
@@ -14416,18 +14441,17 @@ function renderDashboard(){
       const sub=cs.reduce((a,c)=>a+(c.valor||0),0);
       const eqSub=eqL.reduce((a,l)=>a+eqComissao(l),0);
       const falta=cs.filter(c=>c.valor==null).length;
-      return`<div class="gpp-sub-h">${vendTag(p.id)} · motas <b>${fmtE(sub)}</b> · equipamento <b>${fmtE(eqSub)}</b> · total <b style="color:var(--green)">${fmtE(sub+eqSub)}</b>${falta?` · <span style="color:var(--amber)">${falta} por lançar</span>`:''}</div>
-        ${meus.length?`<div class="gpp-card" style="margin:0 16px 8px;overflow-x:auto"><table class="gpp-ltable cm-tbl2">
+      return eoCard('',vendName(p.id)||'?',`${meus.length?`<div class="eo-scroll"><table class="gpp-ltable cm-tbl2">
           <thead><tr><th>Matrícula</th><th>Cliente</th><th>Modelo</th><th>Tipo</th><th style="text-align:right">Margem libertada</th><th style="text-align:right">Comissão fixa</th><th style="text-align:right">Regra</th><th style="text-align:right">Comissão</th></tr></thead>
           <tbody>${meus.map(linha).join('')}</tbody>
         </table></div>`:'<div class="eq-sem-motas">Sem motas com retail neste período.</div>'}
-        ${eqBloco(p,eqL)}`;
+        ${eqBloco(p,eqL)}`,{ih:vendTag(p.id,false),b0:true,cls:'eo-tabela cm-vend',dir:`motas <b>${fmtE(sub)}</b> · equipamento <b>${fmtE(eqSub)}</b> · total <b style="color:var(--green)">${fmtE(sub+eqSub)}</b>${falta?` · <span style="color:var(--amber)">${falta} por lançar</span>`:''}`});
     };
 
     const total=elegiveis.map(comissaoDe).reduce((a,c)=>a+(c.valor||0),0);
     const assessores=S.assessores||[];
     const eqTotal=(S.equip||[]).filter(l=>noPer(eqYM(l))&&(vendedores.some(p=>String(p.id)===String(l.vendedor_id))||assessores.some(p=>String(p.id)===String(l.vendedor_id)))).reduce((a,l)=>a+eqComissao(l),0);
-    const blocoAss=p=>{const L=eqDe(p.id,noPer);const sub=L.reduce((x,l)=>x+eqComissao(l),0);return`<div class="gpp-sub-h" style="border-left-color:#0891B2">🛠️ ${esc(p.nome||'?')} <span class="eq-regra">Assessor de Serviço</span> · equipamento <b style="color:${sub<0?'var(--red)':'var(--green)'}">${fmtE(sub)}</b></div>${eqBloco(p,L)}`;};
+    const blocoAss=p=>{const L=eqDe(p.id,noPer);const sub=L.reduce((x,l)=>x+eqComissao(l),0);return eoCard('user',p.nome||'?',eqBloco(p,L),{b0:true,cls:'eo-tabela cm-vend cm-ass',dir:`<span class="eq-regra">Assessor de Serviço</span> · equipamento <b style="color:${sub<0?'var(--red)':'var(--green)'}">${fmtE(sub)}</b>`});};
     const porLancar=elegiveis.map(comissaoDe).filter(c=>c.valor==null).length;
     const assComEq=assessores.some(p=>eqDe(p.id,noPer).length);
     // Panorama: margem libertada vs comissões
@@ -14440,37 +14464,28 @@ function renderDashboard(){
     const pesoTot=mTot>0?(100*total/mTot):null;
     const pesoPos=mPos>0?(100*total/mPos):null;
     const liquido=mTot-total;
-    const pan=comM.length?`<div class="pan-grid">
-      <div class="pan-c"><div class="mg-k">Margem libertada</div><div class="pan-v" style="color:${mTot>=0?'var(--text)':'var(--red)'}">${fmtE(mTot)}</div><div class="pan-s">${comM.length} motas com margem</div></div>
-      <div class="pan-c"><div class="mg-k">Comissões</div><div class="pan-v" style="color:var(--green)">${fmtE(total)}</div><div class="pan-s">${porLancar?porLancar+' por lançar':'todas lançadas'}</div></div>
-      <div class="pan-c"><div class="mg-k">Peso na margem</div><div class="pan-v" style="color:${pesoTot==null?'var(--red)':(pesoTot>40?'var(--red)':(pesoTot>25?'var(--amber)':'var(--green)'))}">${pesoTot==null?'—':pesoTot.toFixed(1)+' %'}</div><div class="pan-s">${pesoPos!=null?pesoPos.toFixed(1)+'% só sobre margens positivas':'margem total não positiva'}</div></div>
-      <div class="pan-c"><div class="mg-k">Sobra depois das comissões</div><div class="pan-v" style="color:${liquido>=0?'var(--text)':'var(--red)'}">${fmtE(liquido)}</div><div class="pan-s">${nNeg?nNeg+' mota'+(nNeg!==1?'s':'')+' com margem negativa ('+fmtE(mNeg)+')':'sem margens negativas'}</div></div>
-    </div>${(mTot<=0||pesoTot==null)?`<div class="mg-aviso">⚠️ A margem libertada total do mês é <b>${fmtE(mTot)}</b> e pagas <b>${fmtE(total)}</b> de comissões.</div>`:''}`:'';
-    return`${mesBar}
-      <div class="gpp-tot-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <span>Comissões · ${esc(perLbl)} · motas ${fmtE(total)} + equipamento ${fmtE(eqTotal)} = <b style="color:var(--green)">${fmtE(total+eqTotal)}</b>${fechV?' <span class="cf-tag">✓ Lançadas</span>':''}</span>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    const pan=comM.length?`${eoStats([['Margem libertada',fmtE(mTot),`${comM.length} motas com margem`,mTot>=0?'':'var(--red)'],
+      ['Comissões',fmtE(total),porLancar?porLancar+' por lançar':'todas lançadas','var(--green)'],
+      ['Peso na margem',pesoTot==null?'—':pesoTot.toFixed(1)+' %',pesoPos!=null?pesoPos.toFixed(1)+'% só sobre margens positivas':'margem total não positiva',pesoTot==null?'var(--red)':(pesoTot>40?'var(--red)':(pesoTot>25?'var(--amber)':'var(--green)'))],
+      ['Sobra depois das comissões',fmtE(liquido),nNeg?nNeg+' mota'+(nNeg!==1?'s':'')+' com margem negativa ('+fmtE(mNeg)+')':'sem margens negativas',liquido>=0?'':'var(--red)']])}${(mTot<=0||pesoTot==null)?`<div class="mg-aviso">⚠️ A margem libertada total do mês é <b>${fmtE(mTot)}</b> e pagas <b>${fmtE(total)}</b> de comissões.</div>`:''}`:'';
+    return`<div class="eo-page eo-wide cm-pg">
+      ${eoHead('Comissões',`${esc(perLbl)} · motas ${fmtE(total)} + equipamento ${fmtE(eqTotal)} = <b style="color:var(--green)">${fmtE(total+eqTotal)}</b>${fechV?' <span class="cf-tag">✓ Lançadas</span>':''}`,`
           ${vistaMes&&isAdmin()&&!fechV&&(elegiveis.length||eqTotal)?`<button class="btn btn-green btn-sm" data-action="com-fecho" data-ym="${ymV}" title="Marca as comissões deste mês como enviadas e bloqueia alterações">✓ Marcar como lançadas</button>`:''}
           ${!vistaMes?(()=>{const ms=[...new Set([...elegiveis.map(retailYM),...(S.equip||[]).map(eqYM)].filter(y=>y&&perInclui(y)))];const n=ms.filter(comFechado).length;return ms.length?`<span class="cf-mini">${n}/${ms.length} meses lançados</span>`:'';})():''}
           ${(elegiveis.length||eqTotal)?`<span class="cf-pdfwrap"><button class="btn btn-dark btn-sm" data-action="pdf-menu" aria-expanded="${S.pdfMenu?'true':'false'}">⬇ PDF ▾</button>${S.pdfMenu?`<div class="cf-pdfmenu" role="menu"><button role="menuitem" data-action="export-comissoes-pdf" data-quem="vend"><b>Vendedores</b><small>motas + equipamento</small></button><button role="menuitem" data-action="export-comissoes-pdf" data-quem="ass" ${assComEq?'':'disabled'}><b>Assessores de serviço</b><small>${assComEq?'equipamento':'sem vendas neste período'}</small></button></div>`:''}</span><button class="btn btn-orange btn-sm" data-action="export-comissoes">⬇ CSV</button>`:''}
-        </span>
-      </div>
+      `)}
+      <div class="eo-bar">${mesBar}</div>
       ${fechV?`<div class="cf-banner"><span>🔒 <b>Comissões de ${esc(ymLongo(ymV))} lançadas</b>${comFechoData(ymV)?' em '+esc(comFechoData(ymV)):''} — margens e equipamento deste mês estão bloqueados.</span><button class="btn btn-outline btn-sm" data-action="com-fecho" data-ym="${ymV}">🔓 Desbloquear</button></div>`:''}
       ${S.comFechoErr&&isAdmin()?`<div class="mg-aviso">⚠️ Não consigo ler o estado "lançadas" (${esc(S.comFechoErr)}). Falta correr o SQL <b>comissoes_fecho.sql</b>.</div>`:''}
-      <div class="kpi-strip">
-        <div class="kpi-c"><span class="kpi-k">Total a pagar</span><span class="kpi-v pos">${fmtE(total+eqTotal)}</span><span class="kpi-s">${esc(perLbl)}</span></div>
-        <div class="kpi-c"><span class="kpi-k">Motas</span><span class="kpi-v">${fmtE(total)}</span><span class="kpi-s">${elegiveis.length} retail</span></div>
-        <div class="kpi-c"><span class="kpi-k">Equipamento</span><span class="kpi-v">${fmtE(eqTotal)}</span><span class="kpi-s">margem · morto/moribundo s/ faturado</span></div>
-        <div class="kpi-c"><span class="kpi-k">Por lançar</span><span class="kpi-v ${porLancar?'warn':''}">${porLancar}</span><span class="kpi-s">${porLancar?'sem margem libertada':'tudo lançado'}</span></div>
-      </div>
+      ${eoStats([['Total a pagar',fmtE(total+eqTotal),esc(perLbl),'var(--green)'],['Motas',fmtE(total),`${elegiveis.length} retail`],['Equipamento',fmtE(eqTotal),'margem · morto/moribundo s/ faturado'],['Por lançar',porLancar,porLancar?'sem margem libertada':'tudo lançado',porLancar?'var(--amber)':'']])}
       ${pan}
       <div class="cm-regras">Novas <b>${Math.round(COM_REGRAS.pctNovas*100)}%</b> · Usadas <b>${Math.round(COM_REGRAS.pctUsadas*100)}%</b> da margem libertada · Demos/cortesias <b>${fmtE(COM_REGRAS.valorDemo)}</b> · Mínimo garantido <b>${fmtE(COM_REGRAS.minimo)}</b></div>
       ${S.margensErr?`<div class="mg-aviso">⚠️ Não consigo ler as margens (${esc(S.margensErr)}). Falta correr o SQL da tabela <b>margens</b>.</div>`:''}
       ${porLancar?`<div class="mg-aviso">⚠️ <b>${porLancar}</b> mota${porLancar!==1?'s':''} sem margem libertada lançada — não entram no total.</div>`:''}
-      ${vendedores.map(bloco).join('')}${assessores.length?`<div class="gpp-tot-head" style="font-size:14px;margin-top:6px">Assessores de serviço</div>${assessores.map(blocoAss).join('')}`:''}
-      ${fora.length?`<div class="gpp-sub-h" style="border-left-color:var(--amber)">🤝 Fora de comissão · ${fora.length}</div>
-        <div class="gpp-card" style="margin:0 16px 12px"><div class="cm-fora">${fora.map(r=>`<span>${esc(r.mat||r.id_cliente||'—')} <em>${r.venda_direta?'comerciante':(r.automatricula?'remarketing / C4':'sem vendedor')}</em></span>`).join('')}</div></div>`:''}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">Só tu editas a <b>margem libertada</b>; os vendedores veem-na na ficha do negócio mas não a conseguem alterar. Conta o <b>retail do mês</b> (data 298). Vendas a comerciante, remarketing e Caetano 4 não geram comissão.</div>`;
+      ${vendedores.map(bloco).join('')}${assessores.length?`<h3 class="eo-sub">Assessores de serviço</h3>${assessores.map(blocoAss).join('')}`:''}
+      ${fora.length?eoCard('store','Fora de comissão',`<div class="cm-fora">${fora.map(r=>`<span>${esc(r.mat||r.id_cliente||'—')} <em>${r.venda_direta?'comerciante':(r.automatricula?'remarketing / C4':'sem vendedor')}</em></span>`).join('')}</div>`,{b0:true,dir:eoTag(fora.length)}):''}
+      ${eoNota('com-nota','Como se lê',`Só tu editas a <b>margem libertada</b>; os vendedores veem-na na ficha do negócio mas não a conseguem alterar. Conta o <b>retail do mês</b> (data 298). Vendas a comerciante, remarketing e Caetano 4 não geram comissão.`)}
+    </div>`;
   }
   function perdidosView(){
     const perdidos=recs.filter(r=>r.status==='Perdido').slice().sort((a,b)=>new Date(b.status_updated_at||0)-new Date(a.status_updated_at||0));

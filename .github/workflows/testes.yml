@@ -97,6 +97,7 @@ jobs:
       - run: npm run portas
       - run: npm run numeros
       - run: npm run stocknovas
+      - run: npm run comissoesdemos
       - run: npm run movimento
       - run: npm run festejos
       - run: npm run hoje
