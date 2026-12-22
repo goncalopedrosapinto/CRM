@@ -2588,12 +2588,12 @@ body.a-gravar [data-action]{cursor:progress}
 .pep-ops{display:flex;flex-wrap:wrap;gap:8px}
 .pep-op{position:relative;display:inline-flex;cursor:pointer}
 .pep-op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.pep-op span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--rp);border:1px solid var(--border2);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--text)}
+.pep-op span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--rp);border:1px solid var(--border2);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap}
 .pep-op input:checked+span{background:var(--text);border-color:var(--text);color:var(--surface)}
 .pep-q.sim .pep-op input:checked+span{background:var(--amber);border-color:var(--amber);color:var(--surface)}
 .pep-op input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
 .pep-nota{margin:10px 0 0;font-size:12.5px;color:var(--text2)}
-@media(max-width:480px){.pep-id{grid-template-columns:1fr}.pep-ops{width:100%}.pep-op{flex:1}}
+@media(max-width:480px){.pep-id{grid-template-columns:1fr}.pep-ops{width:100%}.pep-op{flex:1 1 auto}.pep-op span{width:100%}}
 /* Usadas › Retomas: valores dados */
 .ret-match{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ret-match:empty{display:none}
 .ret-m{padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:12.5px;color:var(--text2)}.ret-m b{color:var(--text)}

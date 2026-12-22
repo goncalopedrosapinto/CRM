@@ -168,7 +168,14 @@ const NOME_ENORME='Maria Fernanda Conceição Fictícia de Albuquerque e Castelo
    const q=[...b.querySelectorAll('.pep-q')].map(e=>e.scrollWidth<=e.clientWidth+1);const mins=[...b.querySelectorAll('*')].filter(e=>e.getClientRects().length&&e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>parseFloat(getComputedStyle(e).fontSize));
    return {larg:document.documentElement.scrollWidth<=window.innerWidth+1,dentro:q.every(Boolean),altura:Math.round(Math.min.apply(null,ops.map(r=>r.height))),largura:Math.round(Math.min.apply(null,ops.map(r=>r.width))),letra:Math.min.apply(null,mins),
      campo:[...b.querySelectorAll('input[type=text],input:not([type]),input[type=date]')].every(i=>i.getBoundingClientRect().width<=b.getBoundingClientRect().width)};});
- await Vm.p.evaluate(()=>document.getElementById('pep-box').scrollIntoView({block:'start'}));await Vm.p.waitForTimeout(200);await Vm.p.screenshot({path:path.join(__dirname,'declaracao_pep_telemovel.png')});await Vm.ctx.close();
+ // as duas respostas de cada pergunta cabem lado a lado, cada uma numa só linha e dentro da pergunta (a 390 px e no telemóvel mais estreito, 320 px)
+ const medirChips=()=>Vm.p.evaluate(()=>{const b=document.getElementById('pep-box');
+   const dentro=[...b.querySelectorAll('.pep-q')].every(q=>{const c=q.getBoundingClientRect();return [...q.querySelectorAll('.pep-op span')].every(x=>{const r=x.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1;});});
+   const umaLinha=[...b.querySelectorAll('.pep-op span')].every(x=>{const g=document.createRange();g.selectNodeContents(x);return new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size===1;});   // o texto da opção não parte em duas linhas
+   return {larg:document.documentElement.scrollWidth<=window.innerWidth+1,dentro,umaLinha};});
+ const chips390=await medirChips();
+ await Vm.p.evaluate(()=>document.getElementById('pep-box').scrollIntoView({block:'start'}));await Vm.p.waitForTimeout(200);await Vm.p.screenshot({path:path.join(__dirname,'declaracao_pep_telemovel.png')});
+ await Vm.p.setViewportSize({width:320,height:700});await Vm.p.waitForTimeout(500);const chips320=await medirChips();await Vm.ctx.close();
  // ---------- claro e escuro: contraste de textos e botões do painel (com uma resposta «Sou/Fui» em âmbar) ----------
  const contraste=p=>p.evaluate(()=>{
    const parse=c=>{const m=String(c).match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1};};
@@ -225,6 +232,7 @@ const NOME_ENORME='Maria Fernanda Conceição Fictícia de Albuquerque e Castelo
   'o modelo em branco tem exatamente os 10 campos (nome, data e as 8 caixas), todos por preencher, e nada desenhado dentro deles':Object.keys(modelo.campos).sort().join()===ordem.slice().sort().join()&&Object.values(modelo.campos).every(v=>v===false||v==='')&&Object.keys(brancoDesenhado).sort().join()===ordem.slice().sort().join()&&Object.values(brancoDesenhado).every(x=>x.escura===0),
   'exportação para Excel: folha «Declarações PEP» só com os negócios que têm declaração gravada (nome, data e as quatro respostas em «Sou/Fui» ou «Não sou/não fui») e o rótulo do documento':exporta.ha&&/acordos_venda/.test(exporta.rota)&&exporta.filtro.join()==='true,false,false,false'&&exporta.cols[0]==='Negócio ID'&&exporta.cols[1]==='Nome'&&exporta.cols[2]==='Data'&&exporta.valores.join('|')==='Nome Teste|2026-12-23|Não sou/não fui|Sou/Fui|Não sou/não fui|Não sou/não fui'&&exporta.rotulo==='Declaração PEP'&&exporta.emitidos.includes('Documentos emitidos'),
   'telemóvel (390 px): sem scroll de lado, perguntas dentro do painel, opções com 44 px de altura e letra de pelo menos 11 px':movel.larg&&movel.dentro&&movel.altura>=44&&movel.letra>=11&&movel.campo,
+  'telemóvel (390 e 320 px): «Não sou/não fui» e «Sou/Fui» lado a lado, cada um numa só linha e dentro da pergunta, sem scroll de lado':chips390.umaLinha&&chips390.dentro&&chips320.larg&&chips320.dentro&&chips320.umaLinha,
   'claro e escuro: textos e botões do painel com contraste de pelo menos 4,5:1 (com uma resposta «Sou/Fui» em âmbar)':CNT.length===2&&CNT.every(L=>L.length>12&&Math.min.apply(null,L.map(x=>x.r))>=4.5),
   '«Gerar PDF» abre logo o PDF num separador':modo==='aberto',
   'sem erros JS':!erros.length};
