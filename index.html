@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-22-d">
+<meta name="app-version" content="2026-12-22-e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2964,6 +2964,22 @@ body.a-gravar [data-action]{cursor:progress}
   .mr-row{padding:12px}
   .ht-b{padding:12px}
 }
+/* ===== Stock e números no desenho por tópicos (22/12/2026): Usadas (Stock, Depreciação, Margem, Retomas, Desempenho, Melhorias). O kit é o das listas (eo-*): cabeçalho, mosaicos, cartões com ícone
+   e tabelas em cartão que deslizam para o lado. Só muda o aspeto: os dados, os botões e os campos são os de sempre. ===== */
+.eo-rec-h{cursor:pointer;user-select:none}
+.eo-rec:not(.open)>.eo-rec-h{border-bottom:0}
+.eo-rec-h .eo-top-d{gap:10px}
+.eo-rec-h .stock-vend-arrow{color:var(--text3);font-size:12px}
+.eo-rec-h:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r2)}
+/* Stock: os campos não encolhem abaixo do que mostra o valor (o ano 2021 aparecia como «20», o estado como «Dispon…»): a tabela já desliza para o lado */
+.stock-tbl input.stock-inp[data-stock-f="ano"]{min-width:64px}
+.stock-tbl input.stock-inp[data-stock-f="kms"]{min-width:72px}
+.stock-tbl input.stock-inp[data-stock-f="matricula"]{min-width:104px}
+.stock-tbl select.stock-inp[data-stock-f="estado"]{min-width:118px}
+.stock-tbl select.stock-inp[data-stock-f="negociado_por"]{min-width:112px}
+.stock-tbl .stock-eurwrap{min-width:92px}
+/* três mosaicos ficam sempre em três colunas (no telemóvel o terceiro caía sozinho para a linha de baixo) */
+.lc-cards.lc-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração ===== */
 /* O ecrã redesenha-se por inteiro a cada render: as entradas animam-se uma vez, depois do render (JS, Web Animations). «Reduzir movimento»: sem deslocações,
    rotações nem balões; ficam o texto, os fundos e fades curtos. */
@@ -3704,7 +3720,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-22-d';
+const APP_VERSION='2026-12-22-e';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -5939,7 +5955,7 @@ async function dmsConfirmar(){
   }
 }
 function dmsPainelHTML(){
-  const aviso=(S.dmsErr?`<div class="error" style="margin:0 16px 10px">${esc(S.dmsErr)}</div>`:'')+(S.dmsMsg?`<div class="lead-ok" style="margin:0 16px 10px">✓ ${esc(S.dmsMsg)}</div>`:'');
+  const aviso=(S.dmsErr?`<div class="error">${esc(S.dmsErr)}</div>`:'')+(S.dmsMsg?`<div class="lead-ok">✓ ${esc(S.dmsMsg)}</div>`:'');
   const P=S.dmsPrev;if(!P)return aviso;
   const eur=n=>n==null?'—':Number(n).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
   const N=P.linhas;
@@ -9685,13 +9701,16 @@ function eoNota(id,tit,corpo){return`<details class="eo-nota" data-nota="${id}"$
 // ---- Kit das páginas de listas (21/12/2026): o desenho das EOTs (o prefixo eo- vem de lá) serve também Vendas, Home, Funil, Secretaria, Previsão e as listas do vendedor ----
 // Mosaicos de números: [rótulo, valor, nota, cor]. Etiqueta com a contagem, no cabeçalho de um cartão. Cartão com uma tabela larga: desliza para o lado e,
 // no telemóvel, as linhas passam a cartões (cardsAplicar). `o.ih` troca o ícone por HTML pronto (as etiquetas MN/MD/MU da secretaria).
-function eoStats(L){return`<div class="lc-cards">${L.map(([k,v,s,c])=>`<div class="mg-card"><div class="mg-k">${k}</div><div class="mg-v"${c?` style="color:${c}"`:''}>${v}</div>${s?`<div class="eot-k-sub">${s}</div>`:''}</div>`).join('')}</div>`;}
+function eoStats(L,cls){return`<div class="lc-cards${cls?' '+cls:''}">${L.map(([k,v,s,c])=>`<div class="mg-card"><div class="mg-k">${k}</div><div class="mg-v"${c?` style="color:${c}"`:''}>${v}</div>${s?`<div class="eot-k-sub">${s}</div>`:''}</div>`).join('')}</div>`;}
 function eoTag(n){return`<span class="eo-tag">${n}</span>`;}
 // Bloco de «A tratar» (o mesmo na página A tratar hoje e na faixa da Home): cartão do desenho por tópicos com ícone, título em maiúsculas, a contagem numa etiqueta
 // e a explicação por baixo do título, sempre à vista. Mantém as classes de sempre (mr-box, mr-h, mr-row…) de que os testes e o código dependem.
 function trBloco(cls,ic,tit,n,desc,corpo){
   return`<section class="mr-box eo-top${cls?' '+cls:''}"><div class="mr-h eo-top-h">${ico(ic)}<h2 class="eo-top-t">${tit}</h2>${n!=null?`<div class="eo-top-d">${eoTag(n)}</div>`:''}${desc?`<small class="tr-desc">${desc}</small>`:''}</div>${corpo}</section>`;}
 function eoTabela(ic,lb,tabela,dir,o){return eoCard(ic,lb,`<div class="eo-scroll">${tabela}</div>`,Object.assign({b0:true,cls:'eo-tabela',dir},o||{}));}
+// Cartão que abre e fecha («Vendidas» do Stock e da Depreciação): o cabeçalho é o botão (a tabela só existe aberto); a contagem fica numa etiqueta e a seta à direita
+function eoRecolher(ic,lb,acao,aberto,n,nota,tabela){
+  return`<section class="eo-top eo-tabela eo-rec${aberto?' open':''}"><div class="eo-top-h eo-rec-h" data-action="${acao}" role="button" tabindex="0" aria-expanded="${aberto?'true':'false'}">${ico(ic)}<span class="eo-top-t">${esc(lb)}</span><div class="eo-top-d">${eoTag(n)}${nota?`<span class="eo-ds">${nota}</span>`:''}<span class="stock-vend-arrow" aria-hidden="true">${aberto?'▾':'▸'}</span></div></div>${aberto?`<div class="eo-top-b eo-b0"><div class="eo-scroll">${tabela}</div></div>`:''}</section>`;}
 // Botões de escolha (fase, temperatura): carregar muda no sítio, sem redesenhar a janela (eo-set)
 function eoChips(k,opcoes,cur,cls){
   return`<div class="eo-chips">${opcoes.map(v=>{const on=String(cur||'')===v,c=cls?cls(v):'';return`<button type="button" class="qf-chip eo-chip${c?' '+c:''}${on?' on':''}" data-action="eo-set" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on?'true':'false'}">${esc(v)}</button>`;}).join('')}</div>`;}
@@ -11403,7 +11422,7 @@ function dzResumo(D){
     L.push(`Falta vender: <b>${D.herdRestam.length}</b> mota${D.herdRestam.length!==1?'s':''} herdada${D.herdRestam.length!==1?'s':''}${v180?` (${v180} com mais de 180 dias)`:''}. Das que entraram desde ${iniTxt}, a mais antiga ainda em stock tem ${D.novasRestam.length?Math.max(...D.novasRestam.map(x=>dzDias(x.rec,D.hoje)))+' dias':'—'}.`);}
   return L;
 }
-function dzDesempenhoHTML(D,imprimir){
+function dzDesempenhoHTML(D,imprimir,aviso){
   const nV=D.vendas.length,hT=D.herdIni.length+D.semFichaHerd.length,hV=D.herdVendidas.length+D.semFichaHerd.length;
   const ms=D.meses,mZ=D.M[ms[ms.length-1]],mA=D.M[ms[0]];
   const tile=(lb,v,sub)=>`<div class="dz-tile"><div class="dz-tl">${lb}</div><div class="dz-tv">${v}</div>${sub?`<div class="dz-ts">${sub}</div>`:''}</div>`;
@@ -11463,18 +11482,21 @@ function dzDesempenhoHTML(D,imprimir){
     ${D.vendasSemFicha.length?` ${D.vendasSemFicha.length} venda${D.vendasSemFicha.length!==1?'s':''} saíram de stock antes de haver ficha na plataforma (sem data de entrada nem valor): conta${D.vendasSemFicha.length!==1?'m':''} como herdada${D.vendasSemFicha.length!==1?'s':''}, mas sem dias em stock.`:''}
     ${D.recAprox.length?` ${D.recAprox.length} mota${D.recAprox.length!==1?'s':''} sem data de receção: conta${D.recAprox.length!==1?'m':''} no stock desde o dia em que ${D.recAprox.length!==1?'foram registadas':'foi registada'} (≈), mas fica${D.recAprox.length!==1?'m':''} fora das médias de dias.`:''}
     ${D.testes.length?` Registos de teste no stock não contam.`:''}</div>`;
-  const cab=`<div class="dz-cab"><div><div class="dz-h1">Usadas · desde ${esc(dzDataCurta(D.ini))}</div><div class="dz-h2">${imprimir?'Bimby Motorrad · Caetano BMW Motorrad Aveiro · '+esc(dzDataCurta(D.hoje)):'O que mudou desde que ficaste responsável — para mostrar e explicar'}</div></div>${imprimir?'':`
-    <div class="dz-ctrl"><label>Desde <input type="date" class="stock-inp" data-dz="inicio" value="${esc(D.ini)}" max="${esc(D.hoje)}"></label>
+  const ctrl=`<div class="dz-ctrl"><label>Desde <input type="date" class="stock-inp" data-dz="inicio" value="${esc(D.ini)}" max="${esc(D.hoje)}"></label>
     <label>Contar vendas pela <select class="gpp-mes-sel" data-dz="modo"><option value="retail"${D.modo==='retail'?' selected':''}>data de retail</option><option value="negocio"${D.modo==='negocio'?' selected':''}>data do negócio</option></select></label>
-    <button class="btn btn-dark btn-sm" data-action="dz-pdf">🖨 Relatório (PDF)</button></div>`}</div>`;
-  return`<div class="dz">${cab}${tiles}
-    ${resumo.length?`<div class="gpp-card dz-card dz-resumo"><div class="dz-h3">Em resumo</div><ul>${resumo.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:''}
+    <button class="btn btn-dark btn-sm" data-action="dz-pdf">🖨 Relatório (PDF)</button></div>`;
+  // no ecrã: página do desenho por tópicos (cabeçalho, cartões com título); no relatório para imprimir: o desenho de sempre
+  const cab=imprimir?`<div class="dz-cab"><div><div class="dz-h1">Usadas · desde ${esc(dzDataCurta(D.ini))}</div><div class="dz-h2">Bimby Motorrad · Caetano BMW Motorrad Aveiro · ${esc(dzDataCurta(D.hoje))}</div></div></div>`
+    :eoHead(`<span class="dz-h1">Usadas · desde ${esc(dzDataCurta(D.ini))}</span>`,'O que mudou desde que ficaste responsável — para mostrar e explicar',ctrl);
+  const cartao=(ic,t,corpo,cls)=>imprimir?`<div class="gpp-card dz-card${cls?' '+cls:''}"><div class="dz-h3">${esc(t)}</div>${corpo}</div>`:eoCard(ic,t,corpo,{cls:'dz-card'+(cls?' '+cls:'')});
+  return`<div class="dz${imprimir?'':' eo-page eo-wide'}">${cab}${imprimir?'':(aviso||'')}${tiles}
+    ${resumo.length?cartao('file','Em resumo',`<ul>${resumo.map(s=>`<li>${s}</li>`).join('')}</ul>`,'dz-resumo'):''}
     <div class="dz-grid2"><div class="gpp-card dz-card">${gV}</div><div class="gpp-card dz-card">${gM}</div></div>
     <div class="dz-grid2"><div class="gpp-card dz-card">${gS}</div><div class="gpp-card dz-card">${gD}</div></div>
-    <div class="dz-grid2"><div class="gpp-card dz-card"><div class="dz-h3">Herdadas vs compras novas</div>${tComp}</div><div class="gpp-card dz-card"><div class="dz-h3">Antiguidade do stock: início vs hoje</div>${tAntig}</div></div>
-    <div class="gpp-card dz-card"><div class="dz-h3">Vendas por tempo em stock</div>${tFaixas}</div>
-    <div class="gpp-card dz-card dz-scroll"><div class="dz-h3">Mês a mês</div>${tMes}</div>
-    <div class="gpp-card dz-card dz-scroll"><div class="dz-h3">Vendas a clientes desde ${esc(dzDataCurta(D.ini))} · ${nV}</div>${tVendas}</div>
+    <div class="dz-grid2">${cartao('bike','Herdadas vs compras novas',tComp)}${cartao('calendar','Antiguidade do stock: início vs hoje',tAntig)}</div>
+    ${cartao('chart','Vendas por tempo em stock',tFaixas)}
+    ${cartao('calendar','Mês a mês',tMes,'dz-scroll')}
+    ${cartao('receipt','Vendas a clientes desde '+dzDataCurta(D.ini)+' · '+nV,tVendas,'dz-scroll')}
     ${notas}</div>`;
 }
 // o chefe não carrega as margens ao entrar (só nas Comissões): pede-as uma vez, com o stock completo
@@ -11487,7 +11509,7 @@ function dzAvisoMargens(){return S.margensErr?`<div class="mg-aviso">Não conseg
 function desempenhoView(){
   if(!isAdmin())return'';
   if(!dzCarregar())return'<div class="gpp-empty">A carregar o stock e as margens…</div>';
-  return dzAvisoMargens()+dzDesempenhoHTML(dzDados(),false);
+  return dzDesempenhoHTML(dzDados(),false,dzAvisoMargens());
 }
 function dzMudar(el){const k=el.dataset.dz;try{if(k==='inicio'&&/^\d{4}-\d{2}-\d{2}$/.test(el.value))localStorage.setItem('bc_dz_inicio',el.value);if(k==='modo')localStorage.setItem('bc_dz_modo',el.value==='negocio'?'negocio':'retail');}catch(e){}render();}
 // relatório para imprimir / guardar em PDF (sem as sugestões)
@@ -11536,7 +11558,7 @@ function melhoriasView(){
   // calibração da estimativa com as margens reais já lançadas
   const cal=D.comMarg.filter(v=>v.mota&&v.mota.ent!=null&&v.r.pvp!=null&&v.r.pvp!=='').map(v=>Math.abs(dzMargemEst(Number(v.r.pvp),v.mota.ent,v.mota.prep)-v.margem));
   const erroEst=cal.length?Math.round(dzMedia(cal)):null;
-  const card=(t,sub,corpo)=>`<div class="gpp-card dz-card"><div class="dz-h3">${t}</div>${sub?`<div class="dz-msub">${sub}</div>`:''}${corpo}</div>`;
+  const card=(ic,t,sub,corpo)=>eoCard(ic,t,`${sub?`<div class="dz-msub">${sub}</div>`:''}${corpo}`,{cls:'dz-card'});
   // 1) motas paradas
   const paradas=proprias.map(x=>({x,dias:dzDias(x.rec,hoje)})).filter(z=>z.dias>90||(z.x.origem==='nova'&&mdNovas!=null&&z.dias>Math.max(45,2*mdNovas))).sort((a,b)=>b.dias-a.dias);
   const sug=z=>{const x=z.x,p=x.preco,pm=x.precoMin,c=dzCustoMes(x),mes=c.dep+c.stk,L=[];
@@ -11593,14 +11615,14 @@ function melhoriasView(){
   if(D.semDep.length)fx.push(`<b>${D.semDep.length}</b> mota${D.semDep.length!==1?'s':''} sem depreciação (nem valor escrito nem taxa mensal${D.taxa?'':'; a taxa está a 0 % neste browser'}): se a empresa as deprecia, escreve o valor na Calculadora de Depreciação, senão o custo do stock parado fica por baixo.`);
   if(D.vendidaSemNegocio.length)fx.push(`<b>${D.vendidaSemNegocio.length}</b> mota${D.vendidaSemNegocio.length!==1?'s':''} «Vendida» sem negócio ligado (${D.vendidaSemNegocio.map(x=>esc(x.modelo)).join(', ')}): usa-se a última alteração como data de venda.`);
   if(D.testes.length)fx.push(`Há ${D.testes.length} registo${D.testes.length!==1?'s':''} de teste no stock (${D.testes.map(m=>esc(m.modelo||'')).join(', ')}): apaga-o${D.testes.length!==1?'s':''} para não confundir.`);
-  return`${dzAvisoMargens()}<div class="dz">
-    <div class="dz-cab"><div><div class="dz-h1">Melhorias · só tu vês</div><div class="dz-h2">Sugestões calculadas a partir do stock, das vendas e do teu método de avaliação. Não entram no relatório do Desempenho.</div></div></div>
-    ${card('Motas paradas: onde mexer no preço',`Motas próprias com mais de 90 dias e compras recentes paradas há mais do dobro da tua média, das mais antigas para as mais recentes. Margem ≈ = venda − entrada − IVA sobre a margem − preparação lançada${erroEst!=null?`; nas vendas já lançadas falhou, em média, ${dzEur(erroEst)} face à margem libertada real`:''}. Custo por mês = depreciação da Calculadora + custo de stock (0,5 % do preço por mês). Comerciante ≈ 82,5 % do preço: é fórmula, não é oferta.`,tParadas)}
-    ${card('Margem e tempo em stock','',tempo)}
-    ${card('Compras: margem ao preço mínimo vs o teu método','',tRegra)}
-    ${card('Margem libertada por lançar','',tPl)}
-    ${card('Rotação por família','',tFam)}
-    ${fx.length?card('Dados a corrigir (melhoram o relatório)','',`<ul class="dz-ul">${fx.map(s=>`<li>${s}</li>`).join('')}</ul>`):''}
+  return`<div class="dz eo-page eo-wide">
+    ${eoHead('<span class="dz-h1">Melhorias · só tu vês</span>','Sugestões calculadas a partir do stock, das vendas e do teu método de avaliação. Não entram no relatório do Desempenho.')}${dzAvisoMargens()}
+    ${card('bike','Motas paradas: onde mexer no preço',`Motas próprias com mais de 90 dias e compras recentes paradas há mais do dobro da tua média, das mais antigas para as mais recentes. Margem ≈ = venda − entrada − IVA sobre a margem − preparação lançada${erroEst!=null?`; nas vendas já lançadas falhou, em média, ${dzEur(erroEst)} face à margem libertada real`:''}. Custo por mês = depreciação da Calculadora + custo de stock (0,5 % do preço por mês). Comerciante ≈ 82,5 % do preço: é fórmula, não é oferta.`,tParadas)}
+    ${card('chart','Margem e tempo em stock','',tempo)}
+    ${card('euro','Compras: margem ao preço mínimo vs o teu método','',tRegra)}
+    ${card('lock','Margem libertada por lançar','',tPl)}
+    ${card('repeat','Rotação por família','',tFam)}
+    ${fx.length?card('alert','Dados a corrigir (melhoram o relatório)','',`<ul class="dz-ul">${fx.map(s=>`<li>${s}</li>`).join('')}</ul>`):''}
   </div>`;
 }
 // ===== Usadas › Retomas: registo dos valores de retoma dados (só o chefe) =====
@@ -11652,8 +11674,9 @@ function retomasView(){
       <td><input class="norma-inp ret-notas" data-ret-notas="${esc(x.id)}" value="${esc(x.notas||'')}" placeholder="—" aria-label="Notas da retoma ${esc([x.modelo,x.matricula].filter(Boolean).join(' '))} de ${esc(retData(x.criado_em))}"></td>
       <td class="ret-acts"><button class="btn btn-outline btn-sm" data-action="ret-novo" data-id="${esc(x.id)}" title="Registar outro valor para esta mota">Novo valor</button><button class="btn btn-ghost btn-sm" data-action="ret-apagar" data-id="${esc(x.id)}" aria-label="Apagar o registo ${esc([x.modelo,x.matricula].filter(Boolean).join(' '))} de ${esc(retData(x.criado_em))}">Apagar</button></td>
     </tr>`;};
-  return`<div class="gpp-tot-head">Valores de retoma dados</div>
-    <div class="gpp-card vd-form ret-form" style="margin:0 16px 14px">
+  return`<div class="eo-page eo-wide">
+    ${eoHead('Valores de retoma dados')}
+    <div class="gpp-card vd-form ret-form">
       <div class="vd-form-t">Registar um valor dado</div>
       <div class="vd-form-sub">Fica com a data de hoje. Os valores não mudam depois de gravados (é o que disseste ao cliente): para dar outro valor, regista um novo. Se já deste valores a esta mota (ou a motas iguais), aparecem aqui em baixo.</div>
       ${S.retErr?`<div class="error" style="margin-bottom:10px">${esc(S.retErr)}</div>`:''}
@@ -11678,11 +11701,12 @@ function retomasView(){
       </div>
     </div>
     ${S.retomas==null?'<div class="gpp-empty">A carregar…</div>':(!L.length?(S.retErr?'':'<div class="gpp-empty">Ainda não registaste nenhum valor de retoma.</div>'):`
-    <div class="eot-filtros"><select class="gpp-mes-sel" data-ret-filtro="1" aria-label="Filtrar por estado"><option value="" ${!filt?'selected':''}>Todos (${L.length})</option>${RET_ESTADOS.map(([k,l])=>`<option value="${k}" ${filt===k?'selected':''}>${l} (${nE(k)})</option>`).join('')}</select></div>
-    <div class="gpp-card" style="margin:0 16px 20px;overflow-x:auto"><table class="gpp-ltable ret-tbl">
+    <div class="eo-bar eot-filtros"><select class="gpp-mes-sel" data-ret-filtro="1" aria-label="Filtrar por estado"><option value="" ${!filt?'selected':''}>Todos (${L.length})</option>${RET_ESTADOS.map(([k,l])=>`<option value="${k}" ${filt===k?'selected':''}>${l} (${nE(k)})</option>`).join('')}</select></div>
+    ${eoTabela('euro','Valores dados',`<table class="gpp-ltable ret-tbl">
       <thead><tr><th>Data</th><th>Vendedor</th><th>Mota</th><th class="r">Retoma</th><th class="r">Preparação</th><th class="r">Venda</th><th class="r">Margem</th><th>Estado</th><th>Notas</th><th></th></tr></thead>
-      <tbody>${arr.map(linha).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:18px">Nada com este filtro.</td></tr>'}</tbody></table></div>
-    <div class="gpp-pend-desc" style="margin:0 16px 16px">Margem = venda − retoma − preparação, antes da comissão. Só tu vês este registo.</div>`)}`;
+      <tbody>${arr.map(linha).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:18px">Nada com este filtro.</td></tr>'}</tbody></table>`,eoTag(arr.length))}
+    ${eoNota('retomas-nota','Como se calcula','Margem = venda − retoma − preparação, antes da comissão. Só tu vês este registo.')}`)}
+  </div>`;
 }
 async function retRegistar(){
   if(!isAdmin())return;const F=S.retForm||{v:{},erros:{}};if(F.aGravar)return;const v=Object.assign({},F.v||{});const er={};
@@ -13510,21 +13534,17 @@ function renderDashboard(){
       </tr>`;
     }).join('');
     const pctM=tVenda?Math.round(1000*tMargem/tVenda)/10:null;
-    return`${mesBar}
-      <div class="gpp-tot-head">Margem realizada · usadas · ${esc(perLbl)} · <b>${doMes.length}</b> venda${doMes.length!==1?'s':''}</div>
+    return`<div class="eo-page eo-wide">
+      ${eoHead('Margem realizada · usadas',`${esc(perLbl)} · <b>${doMes.length}</b> venda${doMes.length!==1?'s':''}`)}
+      <div class="eo-bar">${mesBar}</div>
       ${doMes.length===0?'<div class="gpp-empty">Sem vendas de usadas neste mês.</div>':`
-      <div class="mg-cards">
-        <div class="mg-card"><div class="mg-k">Vendas (${nOk})</div><div class="mg-v">${fmtE(tVenda)}</div></div>
-        <div class="mg-card"><div class="mg-k">Custo</div><div class="mg-v">${fmtE(tCusto)}</div></div>
-        <div class="mg-card"><div class="mg-k">Comissões (na prep.)</div><div class="mg-v" style="color:var(--text2)">${fmtE(tCom)}</div></div>
-        <div class="mg-card"><div class="mg-k">Margem líquida</div><div class="mg-v" style="color:${tMargem>=0?'var(--green)':'var(--red)'}">${fmtE(tMargem)}</div></div>
-        <div class="mg-card"><div class="mg-k">Margem %</div><div class="mg-v">${pctM!=null?pctM+' %':'—'}</div></div>
-      </div>
+      ${eoStats([[`Vendas (${nOk})`,fmtE(tVenda)],['Custo',fmtE(tCusto)],['Comissões (na prep.)',fmtE(tCom),'','var(--text2)'],['Margem líquida',fmtE(tMargem),'',tMargem>=0?'var(--green)':'var(--red)'],['Margem %',pctM!=null?pctM+' %':'—']])}
       ${nSem?`<div class="mg-aviso">⚠️ <b>${nSem}</b> venda${nSem!==1?'s':''} sem margem calculável — falta associar a mota do stock ou o valor de entrada. Os totais acima <b>não</b> as incluem.</div>`:''}
-      <div class="gpp-card" style="margin:0 16px 20px;overflow-x:auto"><table class="gpp-ltable mg-tbl">
+      ${eoTabela('euro','Vendas do mês',`<table class="gpp-ltable mg-tbl">
         <thead><tr><th>Data</th><th>Cliente</th><th>Modelo</th><th>Matrícula</th><th style="text-align:right">Dias stock</th><th style="text-align:right">Entrada</th><th style="text-align:right">Deprec.</th><th style="text-align:right">Prep.</th><th style="text-align:right">Custo</th><th style="text-align:right">Venda (PVP)</th><th style="text-align:right">Comissão<br><span style="font-weight:400;font-size:11px">(na prep.)</span></th><th style="text-align:right">Margem líq.</th></tr></thead>
-        <tbody>${linhas}</tbody></table></div>`}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px"><b>Preparação = garantia + legalização + oficina + comissão</b> (as três primeiras editas na Calculadora de Depreciação; a <b>comissão é calculada</b>: 25% da margem, mínimo 35 €). Custo = entrada − depreciação + preparação. <b>Margem líquida = venda (PVP) − custo</b> — a comissão já lá está dentro, por isso não é descontada outra vez. Podes editar a entrada, a depreciação e o PVP aqui. Não inclui IVA nem encargos de financiamento. Vendas a comerciante (🤝): entrada do registo da venda, sem garantia nem comissão.</div>`;
+        <tbody>${linhas}</tbody></table>`,eoTag(doMes.length))}`}
+      ${eoNota('margem-nota','Como se calcula','<b>Preparação = garantia + legalização + oficina + comissão</b> (as três primeiras editas na Calculadora de Depreciação; a <b>comissão é calculada</b>: 25% da margem, mínimo 35 €). Custo = entrada − depreciação + preparação. <b>Margem líquida = venda (PVP) − custo</b> — a comissão já lá está dentro, por isso não é descontada outra vez. Podes editar a entrada, a depreciação e o PVP aqui. Não inclui IVA nem encargos de financiamento. Vendas a comerciante (🤝): entrada do registo da venda, sem garantia nem comissão.')}
+    </div>`;
   }
   function premiosView(){
     const E=peEsq();const d=premioDados(mesSel);const y=mesSel.slice(0,4),mi=+mesSel.slice(5,7);
@@ -14091,20 +14111,13 @@ function renderDashboard(){
     const cabecalho=`<thead><tr>
           <th>Modelo</th><th>Matrícula</th><th>Ano</th><th>Km</th><th>Recebida</th><th style="text-align:right">Dias</th>${ehDemo?'':'<th>Entrada</th><th>Valor mín</th><th>Anunciado</th><th>Campanha</th>'}<th>Estado</th><th>Negociado por</th><th>Consignada</th><th>Maxterauto</th><th>Seguro</th>${ehDemo?'':'<th>Matriculada</th><th>Cor</th><th style="text-align:right">Pot. (cv)</th><th>VIN</th><th>Tipo de compra</th>'}<th></th>
         </tr></thead>`;
-    return`
-    <div class="stock-head">
-      <div class="stock-head-stats">
-        <div class="stock-stat"><span class="stock-stat-n" style="color:var(--green)">${disp}</span><span class="stock-stat-l">Disponíveis</span></div>
-        <div class="stock-stat"><span class="stock-stat-n" style="color:var(--amber)">${neg}</span><span class="stock-stat-l">A negociar</span></div>
-        <div class="stock-stat"><span class="stock-stat-n" style="color:var(--text3)">${vnd}</span><span class="stock-stat-l">Vendidas</span></div>
-      </div>
-      <div class="stock-head-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    return`<div class="eo-page eo-wide">
+      ${eoHead(`Stock de ${nome}s`,'',`
         ${ehDemo?'':`<label class="btn btn-orange btn-sm" style="cursor:pointer;margin:0" title="Carrega o Excel «VU - Stock VU» do DMS: a Bimby preenche as motas novas e completa as que já tem">${S.dmsBusy&&!S.dmsPrev?'A ler…':'📥 Importar do DMS'}<input type="file" id="dms-file" accept=".xls,.xlsx" style="display:none" aria-label="Importar o Excel do DMS"></label>`}
         <button class="btn btn-dark btn-sm" data-action="stock-export-csv" title="Descarregar CSV (abre no Excel)">⬇ Excel</button>
         <button class="btn btn-dark btn-sm" data-action="stock-export-pdf" title="Descarregar PDF">⬇ PDF</button>
-        ${!S.stockAdding?`<button class="btn btn-orange" data-action="stock-add">+ Adicionar ${nome}</button>`:''}
-      </div>
-    </div>
+        ${!S.stockAdding?`<button class="btn btn-orange" data-action="stock-add">+ Adicionar ${nome}</button>`:''}`)}
+      ${eoStats([['Disponíveis',disp,'','var(--green)'],['A negociar',neg,'','var(--amber)'],['Vendidas',vnd,'','var(--text3)']],'lc-3')}
     ${form}
     ${ehDemo?'':dmsPainelHTML()}
     ${vendMax.length&&!S.stockAdding?`<div class="stock-warn mx-tirar">🔴 <b>${vendMax.length}</b> vendida${vendMax.length>1?'s':''} ainda no Maxterauto — tira do anúncio: ${esc(vendMax.map(m=>m.matricula||m.modelo).join(', '))}</div>`:''}
@@ -14113,25 +14126,16 @@ function renderDashboard(){
       <div>🛡️ <b>${segPorAnular.length}</b> ${nome}${segPorAnular.length>1?'s':''} vendida${segPorAnular.length>1?'s':''} com <b>seguro por anular</b>:</div>
       <div class="stock-seg-lista">${segPorAnular.map(m=>`<span class="stock-seg-item"><b>${esc(m.matricula||m.modelo||'?')}</b><button class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}">anular ✓</button></span>`).join('')}</div>
     </div>`:''}
-    ${ativas.length===0&&!S.stockAdding?`<div class="gpp-empty">Sem ${nome}s em stock ativo.</div>`:`
-    <div class="gpp-card" style="margin:0 16px;overflow-x:auto">
-      <table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
+    ${ativas.length===0&&!S.stockAdding?`<div class="gpp-empty">Sem ${nome}s em stock ativo.</div>`:eoTabela('bike','Por vender',`<table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
         ${cabecalho}
         <tbody>${ativas.map(linhaStock).join('')}</tbody>
-      </table>
-    </div>`}
-    ${vendidas.length?`
-    <div class="stock-vendidas-h ${S.stockVendOpen?'open':''}" data-action="stock-vend-toggle">
-      <span>🏁 Vendidas</span><b>${vendidas.length}</b>
-      <span class="stock-vend-arrow">${S.stockVendOpen?'▾':'▸'}</span>
-    </div>
-    ${S.stockVendOpen?`<div class="gpp-card stock-vendidas-card" style="margin:0 16px;overflow-x:auto">
-      <table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
+      </table>`,eoTag(ativas.length))}
+    ${vendidas.length?eoRecolher('flag','Vendidas','stock-vend-toggle',!!S.stockVendOpen,vendidas.length,'',`<table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
         ${cabecalho}
         <tbody>${vendidas.map(linhaStock).join('')}</tbody>
-      </table>
-    </div>`:''}`:''}
-    <div class="gpp-pend-desc" style="margin-top:12px">Os vendedores veem modelo, km, estado, Maxterauto e os valores de venda (mínimo, anunciado, campanha) — <b>nunca a entrada</b> (custo de aquisição).</div>`;
+      </table>`):''}
+    ${eoNota('stock-vis','Quem vê o quê','Os vendedores veem modelo, km, estado, Maxterauto e os valores de venda (mínimo, anunciado, campanha) — <b>nunca a entrada</b> (custo de aquisição).')}
+    </div>`;
   }
 
   // ---- Retail: modo Mês ou De sempre, com filtros e ordenação ----
@@ -14287,35 +14291,27 @@ function renderDashboard(){
       <td style="text-align:right">${t.tVenda?fmtE(t.tVenda):'—'}</td>
       <td style="text-align:right;color:${t.tMargem>=0?'var(--green)':'var(--red)'}">${t.tMargem?fmtE(t.tMargem):'—'}</td>
     </tr></tfoot>`;
-    return `
-      <div class="gpp-tot-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <span>📉 Calculadora de depreciação · <b>${arr.length}</b> por vender${vend.length?` · <b>${vend.length}</b> vendidas`:''}</span>
-      </div>
-      <div class="gpp-card" style="margin:0 16px 12px;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    return `<div class="eo-page eo-wide">
+      ${eoHead('Calculadora de depreciação',`<b>${arr.length}</b> por vender${vend.length?` · <b>${vend.length}</b> vendidas`:''}`)}
+      <div class="eo-bar eo-linha dep-taxa">
         <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">Depreciação sugerida
           <span class="stock-eurwrap"><input id="dep-taxa-inp" class="stock-inp stock-num" type="number" step="0.5" min="0" value="${(S.depTaxa!=null&&S.depTaxa!==0)?S.depTaxa:''}" placeholder="0" style="max-width:70px"><span class="stock-eur2">%</span></span>
           <span style="color:var(--text3);font-weight:400;font-size:12px">por mês em stock</span>
         </label>
         <span style="color:var(--text3);font-size:12px;flex:1;min-width:200px">Calculado: entrada × taxa × meses. Escreve um valor à mão numa linha para o forçar (fica com borda laranja). Para voltar ao automático, apaga o valor dessa linha. A <b>preparação</b> = garantia + legalização + oficina + <b>comissão</b>. A comissão é <b>calculada</b>: 25% da margem (resolvida algebricamente, porque a margem já a inclui no custo), nunca abaixo de 35 €. Sem venda fictícia preenchida, entra o mínimo de 35 €. <b>Tudo o que escreveres fica gravado.</b></span>
       </div>
-      ${arr.length===0?'<div class="gpp-empty">Sem usadas por vender em stock.</div>':`
-      <div class="gpp-card" style="margin:0 16px 8px;overflow-x:auto"><table class="gpp-ltable dep-tbl">
+      ${arr.length===0?'<div class="gpp-empty">Sem usadas por vender em stock.</div>':eoTabela('calc','Por vender',`<table class="gpp-ltable dep-tbl">
         ${CAB}
         <tbody>${linhas}</tbody>
         ${RODAPE(T.ativas,'Total por vender')}
-      </table></div>`}
-      ${vend.length?`
-      <div class="stock-vendidas-h ${S.depVendOpen?'open':''}" data-action="dep-vend-toggle" style="margin-top:6px">
-        <span>🏁 Vendidas <b>${vend.length}</b></span>
-        <span style="font-size:11px;color:var(--text3);font-weight:400">histórico — continuas a trabalhar os valores</span>
-        <span class="stock-vend-arrow">${S.depVendOpen?'▾':'▸'}</span>
-      </div>
-      ${S.depVendOpen?`<div class="gpp-card" style="margin:0 16px 8px;overflow-x:auto"><table class="gpp-ltable dep-tbl">
+      </table>`,eoTag(arr.length))}
+      ${vend.length?eoRecolher('flag','Vendidas','dep-vend-toggle',!!S.depVendOpen,vend.length,'histórico — continuas a trabalhar os valores',`<table class="gpp-ltable dep-tbl">
         ${CAB}
         <tbody>${linhasV}</tbody>
         ${RODAPE(V,'Total vendidas')}
-      </table></div>`:''}`:''}
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">As <b>vendidas</b> ficam no histórico em baixo e continuam editáveis. <b>Valor mínimo de venda = entrada − depreciação + preparação.</b> Escreve um <b>valor fictício de venda</b> e a <b>margem</b> = venda fictícia − valor mínimo de venda (verde = lucro, vermelho = prejuízo). A data <b>Recebida</b> tem de estar preenchida para o cálculo automático da depreciação. Tudo o que escreveres fica gravado.</div>`;
+      </table>`):''}
+      ${eoNota('dep-nota','Como se calcula','As <b>vendidas</b> ficam no histórico em baixo e continuam editáveis. <b>Valor mínimo de venda = entrada − depreciação + preparação.</b> Escreve um <b>valor fictício de venda</b> e a <b>margem</b> = venda fictícia − valor mínimo de venda (verde = lucro, vermelho = prejuízo). A data <b>Recebida</b> tem de estar preenchida para o cálculo automático da depreciação. Tudo o que escreveres fica gravado.')}
+    </div>`;
   }
 
   function retailView(){

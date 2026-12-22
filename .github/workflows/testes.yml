@@ -95,6 +95,7 @@ jobs:
       - run: npm run eottopicos
       - run: npm run listas
       - run: npm run portas
+      - run: npm run numeros
       - run: npm run movimento
       - run: npm run festejos
       - run: npm run hoje
