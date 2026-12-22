@@ -119,6 +119,14 @@ const PERIGO=/logout|sair|delete|apagar|remover|eliminar|reset|limpar|fechar-ses
       await p.waitForTimeout(300);await scan(p,'detail/ficha de avaliação');
       console.error(role,'ficha de avaliação: painel',await p.evaluate(()=>{const e=document.getElementById('fa-box');return e?((e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto, '+[...e.querySelectorAll('input,textarea,select')].filter(i=>/<x\d+>/.test(i.value)).length+' campos com marcador, campos PDF '+((window.__faCampos||'').match(/<x\d+>/g)||[]).length):'não abriu';}).catch(()=>'?'));
       await p.evaluate(()=>{S.fichaAvAberta=null;Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}
+    // Declaração PEP (chefe e vendedor): painel aberto num negócio de particular; o nome do cliente (marcado) vira o nome de quem declara e o do ficheiro
+    if(role==='admin'||role==='vendedor'){await p.evaluate(async()=>{const ini={screen:S.screen,gppSec:S.gppSec,selected:S.selected};
+        const r0=(S.records||[]).find(x=>pepElegivel(x))||Object.assign({},(S.records||[])[0]||{id:1},{vendedor_id:S.me.id});const r=Object.assign({},r0,{profile:'Particular'});
+        S.acordos=null;S.acordoAberto=null;S.folhaAberta=null;S.fichaAvAberta=null;S.pepAberta=r.id;await acordoCarregar(r.id);setState({screen:'detail',selected:r,openGroups:{INFO:true}});window.__ini=ini;
+        window.__pepCampos=Object.values(pepCampos(r)).join('|')+'|'+pepNomeFicheiro(r);}).catch(e=>erros.push(role+' declaração PEP: '+String(e.message).slice(0,120)));
+      await p.waitForTimeout(300);await scan(p,'detail/declaração PEP');
+      console.error(role,'declaração PEP: painel',await p.evaluate(()=>{const e=document.getElementById('pep-box');return e?((e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto, '+[...e.querySelectorAll('input,textarea,select')].filter(i=>/<x\d+>/.test(i.value)).length+' campos com marcador, campos PDF e nome do ficheiro '+((window.__pepCampos||'').match(/<x\d+>/g)||[]).length):'não abriu';}).catch(()=>'?'));
+      await p.evaluate(()=>{S.pepAberta=null;Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}
     // varrimento: cada ação visível uma vez a partir do ecrã inicial, depois passeio aleatório
     const inicio=await p.evaluate(()=>JSON.stringify({screen:S.screen,gppSec:S.gppSec}));
     const acoes=async()=>p.evaluate((perigo)=>{const re=new RegExp(perigo,'i');return [...document.querySelectorAll('[data-action]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!re.test(e.dataset.action);}).map((e,i)=>{e.setAttribute('data-xi',i);return {i,a:e.dataset.action,sig:e.dataset.action+'|'+(e.dataset.sec||e.dataset.s||e.dataset.tab||e.dataset.status||'')};});},PERIGO.source);

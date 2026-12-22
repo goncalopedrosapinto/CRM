@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-21-a">
+<meta name="app-version" content="2026-12-22-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2580,6 +2580,20 @@ body.a-gravar [data-action]{cursor:progress}
 .doc-lista{list-style:none;margin:0 0 10px;padding:0}.doc-lista li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text2)}
 .fn-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}.fn-fin .ac-chk{margin:6px 0}.ac-g2{grid-template-columns:repeat(2,minmax(150px,220px))}
 .ac-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ac-nome{font-size:12px;color:var(--text3)}
+/* declaração PEP: nome e data, e uma linha por declaração com «Não sou/não fui» e «Sou/Fui» (a resposta «Sou/Fui» fica em âmbar) */
+.pep-id{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,200px);gap:10px 14px;margin:10px 0 4px}
+.pep-q{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 12px;margin:8px 0 0;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.pep-q.sim{border-color:var(--amber);background:var(--amber-bg)}
+.pep-ql{flex:1 1 220px;min-width:0;font-size:13px;font-weight:600;color:var(--text)}.pep-ql small{display:block;font-size:12px;font-weight:400;color:var(--text3)}
+.pep-ops{display:flex;flex-wrap:wrap;gap:8px}
+.pep-op{position:relative;display:inline-flex;cursor:pointer}
+.pep-op input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pep-op span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--rp);border:1px solid var(--border2);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--text)}
+.pep-op input:checked+span{background:var(--text);border-color:var(--text);color:var(--surface)}
+.pep-q.sim .pep-op input:checked+span{background:var(--amber);border-color:var(--amber);color:var(--surface)}
+.pep-op input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.pep-nota{margin:10px 0 0;font-size:12.5px;color:var(--text2)}
+@media(max-width:480px){.pep-id{grid-template-columns:1fr}.pep-ops{width:100%}.pep-op{flex:1}}
 /* Usadas › Retomas: valores dados */
 .ret-match{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ret-match:empty{display:none}
 .ret-m{padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:12.5px;color:var(--text2)}.ret-m b{color:var(--text)}
@@ -3579,7 +3593,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-21-a';
+const APP_VERSION='2026-12-22-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -10424,7 +10438,7 @@ async function acordoCarregar(id){S.acordos=S.acordos||{};const k=String(id);if(
   try{const d=await supabaseApi('GET','/acordos_venda?negocio_id=eq.'+encodeURIComponent(id)+'&select=dados,updated_at');S.acordos[k]={dados:(d&&d[0]&&d[0].dados)||{},guardado:!!(d&&d[0])};}
   catch(e){const sem=/PGRST205|42P01|schema cache/i.test(String(e&&e.message));S.acordos[k]={dados:{},semTabela:sem,erro:sem?ACORDO_SEM_SQL:'Não consegui ler o acordo guardado: '+erroTexto(e)};}
   _acCarregando.delete(k);render();}
-function acordoEstado(t){S.acordoEstado=t;['ac-est','fa-est'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=t;});}
+function acordoEstado(t){S.acordoEstado=t;['ac-est','fa-est','pep-est'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=t;});}
 let _acT=null;
 function acordoAgendar(id){clearTimeout(_acT);const st=(S.acordos||{})[String(id)];if(st&&st.semTabela)return;acordoEstado('por gravar…');_acT=setTimeout(()=>acordoGravar(id),700);}
 async function acordoGravar(id){const st=(S.acordos||{})[String(id)];if(!st||st.semTabela)return false;const dados=Object.assign({},st.dados||{});
@@ -10434,6 +10448,8 @@ async function acordoGravar(id){const st=(S.acordos||{})[String(id)];if(!st||st.
   catch(e){const m=String(e&&e.message);if(/PGRST205|42P01|schema cache/i.test(m)){st.semTabela=true;st.erro=ACORDO_SEM_SQL;render();}else acordoEstado('erro ao guardar: '+erroTexto(e));return false;}}
 function acordoInput(el){const r=S.selected;if(!r)return;const k=String(r.id);S.acordos=S.acordos||{};const st=S.acordos[k]||(S.acordos[k]={dados:{}});
   st.dados=Object.assign({},st.dados||{},{[el.dataset.ac]:el.type==='checkbox'?el.checked:el.value});
+  if(el.type==='radio'){const g=el.closest('.pep-q');if(g)g.classList.toggle('sim',el.value==='Sim');}
+  if(el.dataset.ac==='pep_nome'){const n=document.querySelector('#pep-box .ac-nome');if(n)n.textContent=pepNomeFicheiro(r);}   // o nome do ficheiro à vista acompanha o nome escrito
   if(ACORDO_SINAIS.includes(el.dataset.ac)||el.dataset.ac==='retoma_valor'){const v=document.getElementById('ac-vals');if(v)v.innerHTML=acordoValsHTML(r);}
   acordoAgendar(r.id);}
 function acordoHTML(r){
@@ -10515,6 +10531,7 @@ async function acordoDescarregar(id){
 const DOC_BUCKET='negocio-documentos';
 const DOC_SEM_SQL='Falta correr o SQL "2026-11-04_documentos_emitidos" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
 const DOC_SEM_SQL_FICHA='Falta correr o SQL "2026-12-17_ficha_avaliacao" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
+const DOC_SEM_SQL_PEP='Falta correr o SQL "2026-12-21_declaracao_pep" no Supabase: o PDF saiu, mas não ficou guardado no negócio.';
 function docChave(id,tipo){return String(id)+'|'+tipo;}
 async function docsCarregar(id,tipo,forcar){S.docsEmit=S.docsEmit||{};const k=docChave(id,tipo);if(!forcar&&(S.docsEmit[k]!==undefined))return;S.docsEmit[k]=S.docsEmit[k]||null;
   try{const L=(await supabaseApi('GET','/documentos_emitidos?negocio_id=eq.'+encodeURIComponent(id)+'&tipo=eq.'+tipo+'&select=id,caminho,nome,criado_em,criado_por&order=criado_em.desc'))||[];S.docsEmit[k]={L};}
@@ -10531,7 +10548,7 @@ async function docGuardar(id,tipo,nome,bytes,dados){
   try{await storagePedido('POST',DOC_BUCKET,caminho,new Blob([bytes],{type:'application/pdf'}));
     await supabaseApi('POST','/documentos_emitidos',{negocio_id:Number(id),tipo,caminho,nome,dados});
     await docsCarregar(id,tipo,true);return {ok:true};}
-  catch(e){const m=String(e&&e.message||e);return {ok:false,erro:/documentos_emitidos_tipo_check/i.test(m)?DOC_SEM_SQL_FICHA:(/2026-11-04_documentos_emitidos|PGRST205|42P01|schema cache/i.test(m)?DOC_SEM_SQL:'O PDF saiu, mas não ficou guardado no negócio: '+erroTexto(e))};}}
+  catch(e){const m=String(e&&e.message||e);return {ok:false,erro:/documentos_emitidos_tipo_check/i.test(m)?(tipo==='declaracao_pep'?DOC_SEM_SQL_PEP:DOC_SEM_SQL_FICHA):(/2026-11-04_documentos_emitidos|PGRST205|42P01|schema cache/i.test(m)?DOC_SEM_SQL:'O PDF saiu, mas não ficou guardado no negócio: '+erroTexto(e))};}}
 async function docAbrir(docId,k){const st=(S.docsEmit||{})[k];const x=st&&(st.L||[]).find(y=>String(y.id)===String(docId));if(!x){pdfJanelaFechar();return;}
   try{const r=await storagePedido('GET',DOC_BUCKET,x.caminho);docDescarregarBytes(await r.arrayBuffer(),x.nome);}
   catch(e){pdfJanelaFechar();toast('Não consegui abrir o documento: '+((e&&e.message)||e),'erro');}}
@@ -10542,25 +10559,42 @@ async function docAbrir(docId,k){const st=(S.docsEmit||{})[k];const x=st&&(st.L|
 // sql/migracoes/2026-12-18_documentos_carregados.sql. O contrato e os documentos emitidos pela plataforma (acordo, folha, avaliação) não se apagam.
 const DOCN_BUCKET='negocio-carregados',DOCN_MAX=10*1024*1024,DOCN_ENTRADA_MAX=30*1024*1024,DOCN_FOTOS_MAX=8;
 const DOCN_SEM_SQL='Falta correr o SQL "2026-12-18_documentos_carregados" no Supabase.';
-const DOCN_GRUPOS=[['cliente','Cliente'],['retoma','Retoma'],['contrato','Contrato']];
-// Um documento por linha. f(form): só é pedido quando o negócio precisa dele (os da retoma só com retoma). lay «cartao»: frente e verso na
-// mesma folha A4; «paginas»: uma imagem por folha. raster:false: um PDF carregado fica tal como veio (o contrato). Para juntar um tipo novo
-// basta acrescentar uma linha (o servidor aceita qualquer tipo; só o contrato não tem prazo).
+const DOCN_GRUPOS=[['cliente','Cliente'],['sinal','Sinal'],['retoma','Retoma'],['financiamento','Financiamento'],['contrato','Contrato']];
+// A lista é a do Bizagi (a plataforma de tesouraria que pede cada documento do processo em separado): `f` é o nome do ficheiro no «Descarregar tudo»
+// e é, letra a letra, o nome do documento no Bizagi, para cada PDF ir para o sítio certo sem pensar. `l` é o que se lê aqui (igual a `f`, menos nos
+// nomes compridos da PEP). Os que o Bizagi não tem (IUC da retoma, acordo de venda) ficam com o nome de sempre.
+// Um documento por linha. quando(form): só é pedido quando o negócio precisa dele (os da retoma só com retoma, os do financiamento só com
+// financiamento interno ou externo; «PP», pronto pagamento, não leva). lay «cartao»: frente e verso na mesma folha A4; «paginas»: uma imagem
+// por folha. raster:false: um PDF carregado fica tal como veio (contratos e faturas). Para juntar um tipo novo basta acrescentar uma linha
+// (o servidor aceita qualquer tipo; só o contrato assinado não tem prazo: sql/migracoes/2026-12-18_documentos_carregados.sql).
+const docnComRetoma=f=>f.retoma==='Sim';
+const docnFinanciado=f=>f.fin==='Fint'||f.fin==='Fext';   // a mesma regra de «FS tratado» nas Entregas (entFsAplica)
 const DOCN_TIPOS=[
-  {t:'cartao_cidadao',l:'Cartão de cidadão',f:'cartao-cidadao',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
-  {t:'carta_conducao',l:'Carta de condução',f:'carta-conducao',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
-  {t:'comprovativo_morada',l:'Comprovativo de morada',f:'comprovativo-morada',g:'cliente',lay:'paginas'},
-  {t:'pep',l:'PEP',f:'pep',g:'cliente',lay:'paginas',dica:'Pessoa politicamente exposta.'},
-  {t:'comprovativo_profissao',l:'Comprovativo de profissão',f:'comprovativo-profissao',g:'cliente',lay:'paginas'},
-  {t:'dua_retoma',l:'DUA da retoma',f:'dua-retoma',g:'retoma',lay:'paginas',quando:f=>f.retoma==='Sim'},
-  {t:'iuc_retoma',l:'Comprovativo de IUC da retoma',f:'iuc-retoma',g:'retoma',lay:'paginas',quando:f=>f.retoma==='Sim'},
-  {t:'contrato',l:'Contrato',f:'contrato',g:'contrato',lay:'paginas',raster:false,semPrazo:true}
+  {t:'cartao_cidadao',l:'Cartão Cidadão',f:'Cartão Cidadão',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
+  {t:'carta_conducao',l:'Carta Condução',f:'Carta Condução',g:'cliente',lay:'cartao',dica:'Frente e verso: podes escolher as duas fotografias de uma vez.'},
+  {t:'comprovativo_morada',l:'Comprovativo Morada',f:'Comprovativo Morada',g:'cliente',lay:'paginas'},
+  {t:'comprovativo_profissao',l:'Comprovativo Profissão',f:'Comprovativo Profissão',g:'cliente',lay:'paginas'},
+  {t:'pep',l:'Declaração PEP - Assinada',f:'Declaração Pessoa Politicamente Exposta (PEP) - Assinada',g:'cliente',lay:'paginas',dica:'A declaração impressa, com a assinatura do cliente.'},
+  {t:'comprovativo_sinal',l:'Comprovativo Pagamento Sinal',f:'Comprovativo Pagamento Sinal',g:'sinal',lay:'paginas'},
+  {t:'fatura_sinal',l:'Fatura Sinal',f:'Fatura Sinal',g:'sinal',lay:'paginas',raster:false},
+  {t:'dua_retoma',l:'DUA Retoma',f:'DUA Retoma',g:'retoma',lay:'paginas',quando:docnComRetoma},
+  {t:'ficha_avaliacao_validada',l:'Ficha Avaliação Retoma - Validada',f:'Ficha Avaliação Retoma - Validada',g:'retoma',lay:'paginas',quando:docnComRetoma,dica:'A ficha de avaliação depois de validada.'},
+  {t:'iuc_retoma',l:'Comprovativo de IUC da retoma',f:'Comprovativo de IUC da retoma',g:'retoma',lay:'paginas',quando:docnComRetoma},
+  {t:'cotacao_financiamento',l:'Cotação Financiamento',f:'Cotação Financiamento',g:'financiamento',lay:'paginas',quando:docnFinanciado},
+  {t:'checklist_financiamento',l:'Checklist Financiamento',f:'Checklist Financiamento',g:'financiamento',lay:'paginas',quando:docnFinanciado},
+  {t:'comprovativo_iban',l:'Comprovativo IBAN',f:'Comprovativo IBAN',g:'financiamento',lay:'paginas',quando:docnFinanciado},
+  {t:'irs',l:'IRS',f:'IRS',g:'financiamento',lay:'paginas',quando:docnFinanciado},
+  {t:'rendimento_3_meses',l:'Declaração Rendimento Últimos 3 meses (recibos)',f:'Declaração Rendimento Últimos 3 meses (recibos)',g:'financiamento',lay:'paginas',quando:docnFinanciado,dica:'Os recibos de vencimento dos últimos 3 meses.'},
+  {t:'contrato_cv',l:'Contrato Compra e Venda',f:'Contrato Compra e Venda',g:'contrato',lay:'paginas',raster:false},
+  {t:'contrato',l:'Contrato Compra e Venda - Assinado',f:'Contrato Compra e Venda - Assinado',g:'contrato',lay:'paginas',raster:false}   // o tipo «contrato» é o de sempre: o servidor não o apaga sozinho
 ];
-// os que a plataforma emite (ficam guardados tal como saíram): só aparecem quando fazem sentido para este negócio, ou se já existem
+// os que a plataforma emite (ficam guardados tal como saíram): só aparecem quando fazem sentido para este negócio, ou se já existem.
+// `f` é o nome no zip, igual ao do Bizagi (a Folha de Negócio é a «Ficha Gestão»); `l` é o nome que a plataforma lhe dá.
 const DOCN_EMIT=[
-  {t:'acordo_venda',l:'Acordo de venda',f:'acordo-venda',btn:'📄 Acordo de venda',ok:r=>acordoElegivel(r),principal:r=>r.type==='MU'},
-  {t:'folha_negocio',l:'Folha de Negócio',f:'folha-negocio',btn:'📋 Folha de Negócio',ok:r=>folhaElegivel(r),principal:r=>r.type!=='MU'},
-  {t:'ficha_avaliacao',l:'Ficha de Avaliação',f:'ficha-avaliacao',btn:'🏍️ Ficha de Avaliação',ok:r=>fichaAvElegivel(r),principal:r=>r.retoma==='Sim'}
+  {t:'acordo_venda',l:'Acordo de venda',f:'Acordo de venda',btn:'📄 Acordo de venda',ok:r=>acordoElegivel(r),principal:r=>r.type==='MU'},
+  {t:'folha_negocio',l:'Folha de Negócio',f:'Ficha Gestão',btn:'📋 Folha de Negócio',ok:r=>folhaElegivel(r),principal:r=>r.type!=='MU'},
+  {t:'ficha_avaliacao',l:'Ficha de Avaliação',f:'Ficha Avaliação Retoma',btn:'🏍️ Ficha de Avaliação',ok:r=>fichaAvElegivel(r),principal:r=>r.retoma==='Sim'},
+  {t:'declaracao_pep',l:'Declaração PEP',f:'Declaração Pessoa Politicamente Exposta (PEP)',btn:'📝 Declaração PEP',ok:r=>pepElegivel(r),principal:r=>true}
 ];
 function docnTipo(t){return DOCN_TIPOS.find(x=>x.t===t)||null;}
 function docnLabel(t){const d=docnTipo(t);if(d)return d.l;const e=DOCN_EMIT.find(x=>x.t===t);return e?e.l:String(t||'');}
@@ -10730,8 +10764,8 @@ async function docnTudo(){
     const st=(S.docn||{})[String(id)]||{L:[]};
     const tot=Math.max(1,DOCN_TIPOS.filter(d=>docnUltimo(st.L,d.t)).length+DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];}).length);let feitos=0;
     progPasso(pkz,.08);
-    for(const d of DOCN_TIPOS){const x=docnUltimo(st.L,d.t);if(!x)continue;const resp=await storagePedido('GET',DOCN_BUCKET,x.caminho);itens.push({nome:pasta+'/'+d.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
-    for(const e of DOCN_EMIT){const s=(S.docsEmit||{})[docChave(id,e.t)];const x=s&&s.L&&s.L[0];if(!x)continue;const resp=await storagePedido('GET',DOC_BUCKET,x.caminho);itens.push({nome:pasta+'/'+e.f+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
+    for(const d of DOCN_TIPOS){const x=docnUltimo(st.L,d.t);if(!x)continue;const resp=await storagePedido('GET',DOCN_BUCKET,x.caminho);itens.push({nome:pasta+'/'+docnNomeSeguro(d.f)+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
+    for(const e of DOCN_EMIT){const s=(S.docsEmit||{})[docChave(id,e.t)];const x=s&&s.L&&s.L[0];if(!x)continue;const resp=await storagePedido('GET',DOC_BUCKET,x.caminho);itens.push({nome:pasta+'/'+docnNomeSeguro(e.f)+'.pdf',dados:new Uint8Array(await resp.arrayBuffer()),data:agora});progPasso(pkz,.08+.8*(++feitos/tot));}
     if(!itens.length){S.docnMsg='Ainda não há documentos para descarregar.';progAcabar(pkz,false);toast(S.docnMsg);return;}
     progPasso(pkz,.92,'A descarregar…');
     docnGuardarFicheiro(new Blob([_zip(itens)],{type:'application/zip'}),pasta+'.zip');
@@ -10766,6 +10800,8 @@ function docnPedirFicheiros(tipo,modo){if(S._docnAtivo||!docnTipo(tipo))return;S
 function docnBotaoFicheiro(d,modo,txt,cls){
   const aria=modo==='novo'?'Carregar '+d.l:(modo==='juntar'?'Juntar páginas, '+d.l:'Substituir '+d.l);
   return`<button type="button" class="btn ${cls} btn-sm" data-action="docn-escolher" data-tipo="${esc(d.t)}" data-modo="${modo}" aria-label="${esc(aria)}"${S._docnAtivo?' disabled':''}>${esc(txt)}</button>`;}
+// o nome do ficheiro no zip, quando é diferente do nome que a plataforma dá ao documento (os nomes são os do Bizagi)
+function docnZipHTML(d){return d.f!==d.l?`<small class="ne-doc-zip">No zip: ${esc(d.f)}.pdf</small>`:'';}
 function docnLinhaUp(d,x,pode){
   const est=(S.docnEst||{})[(S.selected?S.selected.id:'')+'|'+d.t];const ocup=est&&(est.fase==='comprimir'||est.fase==='guardar');
   let sub='',acoes='',mais='';
@@ -10777,7 +10813,7 @@ function docnLinhaUp(d,x,pode){
     if(pode)mais=`<div class="ne-doc-mais">${docnBotaoFicheiro(d,'juntar','Juntar páginas','btn-ghost')}${docnBotaoFicheiro(d,'subst','Substituir','btn-ghost')}<button type="button" class="btn btn-ghost btn-sm" data-action="docn-apagar" data-doc="${esc(x.id)}" aria-label="Apagar ${esc(d.l)}">Apagar</button></div>`;}
   else{sub=`<small>${esc(d.dica||'Por juntar')}</small>`;if(pode)acoes=docnBotaoFicheiro(d,'novo','Carregar','btn-orange');}
   const erro=est&&est.fase==='erro'?`<small class="ne-doc-erro" role="alert">${esc(est.msg)}</small>`:'';
-  return`<div class="ne-doc${x?' tem':''}" data-docn="${esc(d.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(d.l)}</b>${sub}${erro}</div><div class="ne-doc-ac">${acoes}</div>${mais}</div>`;}
+  return`<div class="ne-doc${x?' tem':''}" data-docn="${esc(d.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(d.l)}</b>${sub}${docnZipHTML(d)}${erro}</div><div class="ne-doc-ac">${acoes}</div>${mais}</div>`;}
 // o PDF mais recente de um documento emitido (acordo, folha, avaliação): quando e por quem, e os botões Abrir e Descarregar.
 // Serve a linha do editar e a zona do ver, para o mesmo documento nunca aparecer escrito de duas maneiras
 function docnEmitGuardado(e,r){
@@ -10790,7 +10826,7 @@ function docnEmitGuardado(e,r){
 function docnLinhaEmit(e,r){
   const g=docnEmitGuardado(e,r);
   const sub=!g.s?'A carregar…':(g.s.erro&&!g.x?g.s.erro:(g.x?'Guardado a '+g.quando:'Ainda não gerado: faz-se no ecrã do negócio, no botão «'+e.btn+'».'));
-  return`<div class="ne-doc${g.x?' tem':''}" data-docn-emit="${esc(e.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(e.l)}</b><small>${esc(sub)}</small></div><div class="ne-doc-ac">${g.acoes}</div></div>`;}
+  return`<div class="ne-doc${g.x?' tem':''}" data-docn-emit="${esc(e.t)}">${ico('file')}<div class="ne-doc-t"><b>${esc(e.l)}</b><small>${esc(sub)}</small>${docnZipHTML(e)}</div><div class="ne-doc-ac">${g.acoes}</div></div>`;}
 // ver o negócio: cada documento emitido é UMA só zona, o botão que abre o painel para gerar o PDF e, se já há PDF guardado,
 // o seu Abrir e Descarregar na mesma linha (e não numa linha à parte, repetindo o nome do documento)
 function negEmitLinhaHTML(r,tipo,acao,aberto,dica){
@@ -10813,18 +10849,19 @@ function neDocsHTML(ver){   // ver: no ecrã de ver o negócio (as fichas têm l
   const L=(st&&st.L)||[];
   const pedidos=DOCN_TIPOS.filter(d=>!d.quando||d.quando(f));
   const visiveis=DOCN_TIPOS.filter(d=>pedidos.includes(d)||docnUltimo(L,d.t));
-  const contam=pedidos.filter(d=>!d.semPrazo),tem=contam.filter(d=>docnUltimo(L,d.t)),faltam=contam.filter(d=>!docnUltimo(L,d.t));
+  const contam=pedidos,tem=contam.filter(d=>docnUltimo(L,d.t)),faltam=contam.filter(d=>!docnUltimo(L,d.t));
   const emitidos=ver?[]:DOCN_EMIT.filter(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return e.ok(r)&&((s&&s.L&&s.L[0])||e.principal(r));});   // no ver não há linhas à parte: cada documento emitido é uma só zona, com o botão de gerar e, se já há PDF guardado, o Abrir e o Descarregar (negEmitLinhaHTML)
   const algum=L.length||DOCN_EMIT.some(e=>{const s=(S.docsEmit||{})[docChave(id,e.t)];return s&&s.L&&s.L[0];});
   const grupo=(tit,corpo)=>corpo?`<h3 class="ne-doc-g">${esc(tit)}</h3>${corpo}`:'';
-  const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${f.retoma!=='Sim'?' Os da retoma só aparecem se o negócio tiver retoma.':''}</small></div>
+  const cond=[!docnComRetoma(f)?'os da retoma só aparecem se o negócio tiver retoma':'',!docnFinanciado(f)?'os do financiamento só aparecem com financiamento interno ou externo':''].filter(Boolean).join('; ');
+  const top=`<div class="ne-docs-top"><div class="ne-docs-res"><b>${tem.length} de ${contam.length} documentos carregados</b><small>${faltam.length?'Faltam: '+esc(faltam.map(d=>d.l).join(', '))+'.':'Estão todos.'}${cond?' '+esc(cond.charAt(0).toUpperCase()+cond.slice(1))+'.':''}</small></div>
     ${progBtnHTML('docnzip:'+id,{cls:'btn-orange btn-sm',act:'docn-tudo',ic:ico('download','ic-sm')+' ',lb:'Descarregar tudo (zip)',dis:!algum,busy:'A juntar a pasta…'},(S.prog||{})['docnzip:'+id]||(S._docnZip?{p:0,msg:'A juntar a pasta…',indet:true}:null))}</div>`;
   const aviso=st&&st.erro?`<div class="mg-aviso" role="alert">${esc(st.erro)}</div>`:'';
   const reg=`<details class="ne-docs-reg"><summary>Quando se apagam os documentos?</summary><ul>
     <li>6 meses depois de o vendedor do negócio descarregar a pasta completa («Descarregar tudo»).</li>
     <li>Prazo de segurança: 12 meses depois de o documento ser carregado, mesmo que ninguém descarregue a pasta.</li>
     <li>Negócio Perdido: 30 dias.</li>
-    <li>O contrato e os documentos que a plataforma emite (acordo, folha, avaliação) não se apagam.</li></ul></details>`;
+    <li>O contrato assinado e os documentos que a plataforma emite (acordo, folha, avaliação, declaração PEP) não se apagam.</li></ul></details>`;
   const grupos=DOCN_GRUPOS.map(([g,tit])=>grupo(tit,visiveis.filter(d=>d.g===g).map(d=>docnLinhaUp(d,docnUltimo(L,d.t),pode)).join(''))).join('');
   return`<div class="ne-docs">${top}${aviso}
     ${grupo('Fichas e documentos emitidos',(ver?negFichasHTML(r):docnFichaMargemHTML(false,id))+emitidos.map(e=>docnLinhaEmit(e,r)).join(''))}
@@ -10985,6 +11022,67 @@ async function fichaAvDescarregar(id){
     progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,fichaAvNomeFicheiro(r));
     const g=await docGuardar(r.id,'ficha_avaliacao',fichaAvNomeFicheiro(r),bytes,{campos,caixas});
     S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+fichaAvNomeFicheiro(r)):toast(g.erro,'erro'),450);}
+  catch(e){S.acordoGerando=false;progAcabar('pdf',false);render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
+// ===== Declaração PEP (clientes particulares): o modelo da Caetano Baviera preenchido com o cliente =====
+// Pedido do chefe, 21/12/2026 (com o modelo oficial «DeclaracaoPPEParticularesBaviera.pdf»): os vendedores preenchem-na na Bimby de forma simples e
+// descarregam o PDF, para o cliente assinar e a pasta do negócio seguir para o Bizagi («Declaração Pessoa Politicamente Exposta (PEP)»).
+// Mesma linha de acordos_venda (um por negócio), com as chaves pep_*. Modelo: docs/declaracao-pep.pdf (gerado por docs/fontes/declaracao_pep.py;
+// o texto é o do original, palavra por palavra). O PDF descarregado fica guardado tal como saiu (documentos_emitidos, tipo declaracao_pep).
+// O modelo é para particulares: com o perfil «Empresa» ou «Estado» não há botão (não há modelo).
+const PEP_PDF='docs/declaracao-pep.pdf';
+// as quatro declarações do original, pela mesma ordem. «Não» = «Não sou/não fui» (por omissão, como na maioria dos casos); «Sim» = «Sou/Fui».
+// As caixas do PDF chamam-se <c>_sim e <c>_nao.
+const PEP_PERGUNTAS=[
+  {k:'pep_pep',c:'pep',t:'Pessoa Politicamente Exposta (PEP)',d:'durante os últimos doze meses'},
+  {k:'pep_familia',c:'familia',t:'Membro próximo da família de PEP',d:'durante os últimos doze meses'},
+  {k:'pep_associada',c:'associada',t:'Pessoa reconhecida como estreitamente associada a PEP',d:''},
+  {k:'pep_cargos',c:'cargos',t:'Titular de outros Cargos Políticos ou Públicos',d:'durante os últimos doze meses'}
+];
+function pepElegivel(r){return !!r&&r.profile!=='Empresa'&&r.profile!=='Estado'&&(isAdmin()||(!!S.me&&r.vendedor_id===S.me.id));}
+function pepDefaults(r){const d={pep_nome:String(r.id_cliente||'').trim(),pep_data:fichaAvHoje()};PEP_PERGUNTAS.forEach(q=>{d[q.k]='Não';});return d;}
+function pepDados(r){const st=(S.acordos||{})[String(r.id)];return Object.assign({},pepDefaults(r),(st&&st.dados)||{});}
+function pepNome(r){return String(pepDados(r).pep_nome||'').trim();}
+function pepResp(d,q){return d[q.k]==='Sim'?'Sim':'Não';}
+// o campo do nome do modelo tem 255 pt de largura útil e a letra encolhe até caber (docBytes); abaixo de 6 pt já não se lê bem, e abaixo de 5 pt o nome saía cortado
+const PEP_NOME_LARG=255,PEP_NOME_MIN=6;
+async function pepNomeCabe(nome){const L=await acordoLib();const d=await L.PDFDocument.create();const h=await d.embedFont(L.StandardFonts.Helvetica);return h.widthOfTextAtSize(acordoTxt(nome),PEP_NOME_MIN)<=PEP_NOME_LARG;}
+function pepNomeFicheiro(r){const c=pepNome(r).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);return'Declaração PEP'+(c?' '+c:'')+'.pdf';}
+function pepCampos(r){const d=pepDados(r);return {nome:pepNome(r),data:fichaAvData(d.pep_data)};}
+function pepCaixas(r){const d=pepDados(r),c={};PEP_PERGUNTAS.forEach(q=>{const sim=pepResp(d,q)==='Sim';c[q.c+'_sim']=sim;c[q.c+'_nao']=!sim;});return c;}
+// o que fica gravado quando se gera o PDF: a data e as respostas tal como saíram (o nome segue o negócio, a não ser que se tenha escrito outro)
+function pepSnapshot(r){const d=pepDados(r),o={pep_data:d.pep_data||''};PEP_PERGUNTAS.forEach(q=>{o[q.k]=pepResp(d,q);});return o;}
+function pepHTML(r){
+  if(String(S.pepAberta)!==String(r.id))return'';
+  const st=(S.acordos||{})[String(r.id)];
+  if(st===undefined){acordoCarregar(r.id);return`<div class="gpp-card vd-form ac-box" id="pep-box"><div class="ac-load">A carregar a declaração…</div></div>`;}
+  const d=pepDados(r);
+  const perguntas=PEP_PERGUNTAS.map(q=>{const v=pepResp(d,q),id='pep-l-'+q.c;
+    const op=(val,txt)=>`<label class="pep-op"><input type="radio" name="pep-${q.c}" data-ac="${q.k}" value="${val}"${v===val?' checked':''}><span>${txt}</span></label>`;
+    return`<div class="pep-q${v==='Sim'?' sim':''}" role="radiogroup" aria-labelledby="${id}"><div class="pep-ql" id="${id}">${esc(q.t)}${q.d?`<small>${esc(q.d)}</small>`:''}</div><div class="pep-ops">${op('Não','Não sou/não fui')}${op('Sim','Sou/Fui')}</div></div>`;}).join('');
+  return`<div class="gpp-card vd-form ac-box" id="pep-box">
+    <div class="ac-top"><div><div class="vd-form-t">Declaração PEP</div><div class="vd-form-sub">O modelo da Caetano Baviera para clientes particulares. Imprime, o cliente lê e assina («conforme documento de identificação») e carregas a declaração assinada em «Declaração PEP - Assinada». O nome vem do negócio.</div></div><span class="ac-est" id="pep-est" aria-live="polite">${esc(S.acordoEstado||'')}</span></div>
+    ${st.erro?`<div class="mg-aviso" style="margin:0 0 10px">${esc(st.erro)}</div>`:''}
+    <div class="pep-id"><div class="vd-f"><label for="ac-pep_nome">Nome de quem declara</label><input class="norma-inp" id="ac-pep_nome" data-ac="pep_nome" maxlength="120" autocomplete="off" aria-required="true" value="${esc(d.pep_nome)}"></div>
+      <div class="vd-f"><label for="ac-pep_data">Data</label><input class="norma-inp" id="ac-pep_data" data-ac="pep_data" type="date" value="${esc(d.pep_data)}"></div></div>
+    <div class="ac-sec">O cliente declara que</div>
+    ${perguntas}
+    <p class="pep-nota">Pergunta ao cliente antes de gerar. Vem tudo em «Não sou/não fui»: muda só o que o cliente disser que sim.</p>
+    ${docsHTML(r,'declaracao_pep')}
+    <div class="ac-acts">${pdfBtnHTML('pep-pdf',r.id)}<span class="ac-nome">${esc(pepNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="pep-fechar">Fechar</button></div>
+  </div>`;
+}
+async function pepDescarregar(id){
+  const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!pepElegivel(r)){pdfJanelaFechar();return;}
+  if(!pepNome(r)){pdfJanelaFechar();toast('Escreve o nome de quem declara.','erro');const i=document.getElementById('ac-pep_nome');if(i)i.focus();return;}
+  if(!(await pepNomeCabe(pepNome(r)))){pdfJanelaFechar();toast('O nome é comprido demais para o campo do modelo (a letra ficava ilegível). Abrevia um dos nomes em «Nome de quem declara».','erro');const i=document.getElementById('ac-pep_nome');if(i)i.focus();return;}
+  // fica guardado tal como saiu: a data e as respostas por omissão não mudam numa reimpressão
+  const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela){st.dados=Object.assign({},st.dados||{},pepSnapshot(r));clearTimeout(_acT);await acordoGravar(r.id);}
+  progIni('pdf','A preparar o PDF…',true);S.acordoGerando=true;render();
+  try{const campos=pepCampos(r),caixas=pepCaixas(r);
+    const bytes=await docBytes(PEP_PDF,campos,caixas,[],'Declaração Pessoa Politicamente Exposta (PEP) - '+campos.nome,['nome','data']);
+    progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,pepNomeFicheiro(r));
+    const g=await docGuardar(r.id,'declaracao_pep',pepNomeFicheiro(r),bytes,{campos,caixas});
+    S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+pepNomeFicheiro(r)):toast(g.erro,'erro'),450);}
   catch(e){S.acordoGerando=false;progAcabar('pdf',false);render();pdfJanelaFechar();toast('Não consegui fazer o PDF: '+((e&&e.message)||e),'erro');}}
 // ===== Usadas › Desempenho: o que mudou desde que o chefe ficou responsável (só o chefe vê) =====
 // Vendas de usadas a clientes, stock herdado vs entradas novas, dias até vender, margem libertada real (a que o chefe
@@ -11652,7 +11750,8 @@ function negFichasHTML(r){
   return`<button class="btn fm-btn-neg ${(S.fichasIdx||{})[String(r.id)]?'tem':''}" data-action="fm-negocio" data-id="${r.id}">🧮 Ficha de margem ${(S.fichasIdx||{})[String(r.id)]?`<span>· ${((S.fichasN||{})[String(r.id)]||1)>1?((S.fichasN||{})[String(r.id)])+' fichas'+((S.fichasVend||{})[String(r.id)]?' · vendida escolhida':''):'guardada'}</span>`:'<span>· criar</span>'}</button>
     ${acordoElegivel(r)?`${negEmitLinhaHTML(r,'acordo_venda','acordo-abrir',String(S.acordoAberto)===String(r.id),'PDF preenchido com este negócio')}${acordoHTML(r)}`:''}
     ${folhaElegivel(r)?`${negEmitLinhaHTML(r,'folha_negocio','folha-abrir',String(S.folhaAberta)===String(r.id),'PDF preenchido com este negócio')}${folhaHTML(r)}`:''}
-    ${fichaAvElegivel(r)?`${negEmitLinhaHTML(r,'ficha_avaliacao','fichaav-abrir',String(S.fichaAvAberta)===String(r.id),'retoma · PDF preenchido com este negócio')}${fichaAvHTML(r)}`:''}`;}
+    ${fichaAvElegivel(r)?`${negEmitLinhaHTML(r,'ficha_avaliacao','fichaav-abrir',String(S.fichaAvAberta)===String(r.id),'retoma · PDF preenchido com este negócio')}${fichaAvHTML(r)}`:''}
+    ${pepElegivel(r)?`${negEmitLinhaHTML(r,'declaracao_pep','pep-abrir',String(S.pepAberta)===String(r.id),'para o cliente assinar · PDF preenchido com este negócio')}${pepHTML(r)}`:''}`;}
 // quem vê e carrega documentos: o chefe e o vendedor do negócio (o resto nem os vê: a base não os mostra)
 function neVerDocs(r){return isAdmin()||(!!S.me&&r.vendedor_id===S.me.id);}
 function neVerTopicos(r){
@@ -12604,8 +12703,13 @@ function EXPORT_FOLHAS(){
     {nome:'Fichas de avaliação',path:'/acordos_venda?select=*,baviera_control!inner(retoma)&baviera_control.retoma=eq.Sim&order=negocio_id.asc',onde:o=>Object.keys(o.dados||{}).some(k=>k.startsWith('fa_')),cols:[
       {c:'negocio_id',l:'Negócio ID'},{c:'dados',l:'Data da avaliação',f:v=>((v||{})['fa_data']??'')},{c:'dados',l:'Avaliador',f:v=>((v||{})['fa_avaliador']??'')},{c:'dados',l:'Avaliação BMW Motorrad Premium Selection (€)',f:v=>((v||{})['fa_avaliacao']??'')},{c:'dados',l:'Preço de compra (€)',f:v=>((v||{})['fa_preco']??'')},{c:'dados',l:'Previsão de entrega',f:v=>((v||{})['fa_previsao']??'')},{c:'dados',l:'Marca',f:v=>((v||{})['fa_marca']??'')},{c:'dados',l:'Versão',f:v=>((v||{})['fa_versao']??'')},{c:'dados',l:'Tipo de veículo',f:v=>((v||{})['fa_tipo']??'')},{c:'dados',l:'Cilindrada (cc)',f:v=>((v||{})['fa_cilindrada']??'')},{c:'dados',l:'Potência (CV)',f:v=>((v||{})['fa_potencia']??'')},{c:'dados',l:'Combustível',f:v=>((v||{})['fa_combustivel']??'')},{c:'dados',l:'Origem',f:v=>((v||{})['fa_origem']??'')},{c:'dados',l:'Reserva de propriedade',f:v=>((v||{})['fa_reserva']??'')},{c:'dados',l:'Livro de Revisões de acordo com a marca',f:v=>((v||{})['fa_livro']??'')},{c:'dados',l:'Nº CRM',f:v=>((v||{})['fa_crm']??'')},{c:'dados',l:'Equipamento: outros',f:v=>((v||{})['fa_outros']??'')},{c:'dados',l:'Equipamento: opcionais',f:v=>((v||{})['fa_opcionais']??'')},{c:'dados',l:'Observações',f:v=>((v||{})['fa_observacoes']??'')},{c:'updated_at',l:'Atualizado',f:dt},{c:'updated_by',l:'Por',f:nome},
     ]},
+    {nome:'Declarações PEP',path:'/acordos_venda?select=*&order=negocio_id.asc',onde:o=>Object.keys(o.dados||{}).some(k=>k.startsWith('pep_')),cols:[
+      {c:'negocio_id',l:'Negócio ID'},{c:'dados',l:'Nome',f:v=>((v||{})['pep_nome']??'')},{c:'dados',l:'Data',f:v=>((v||{})['pep_data']??'')},
+      ...PEP_PERGUNTAS.map(q=>({c:'dados',l:q.t,f:v=>{const x=(v||{})[q.k];return x===undefined?'':(x==='Sim'?'Sou/Fui':'Não sou/não fui');}})),
+      {c:'updated_at',l:'Atualizado',f:dt},
+    ]},
     {nome:'Documentos emitidos',path:'/documentos_emitidos?select=id,negocio_id,tipo,nome,caminho,criado_em,criado_por&order=criado_em.asc',cols:[
-      {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>v==='acordo_venda'?'Acordo de venda':(v==='folha_negocio'?'Folha de Negócio':(v==='ficha_avaliacao'?'Ficha de Avaliação':v))},{c:'nome',l:'Ficheiro'},{c:'criado_em',l:'Emitido em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'caminho',l:'Caminho (Storage)'},
+      {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>docnLabel(v)},{c:'nome',l:'Ficheiro'},{c:'criado_em',l:'Emitido em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'caminho',l:'Caminho (Storage)'},
     ]},
     {nome:'Documentos carregados',path:'/documentos_carregados?select=id,negocio_id,tipo,nome,caminho,tamanho,paginas,criado_em,criado_por,exportado_em,expira_em&order=criado_em.asc',cols:[
       {c:'id',l:'ID'},{c:'negocio_id',l:'Negócio ID'},{c:'tipo',l:'Documento',f:v=>docnLabel(v)},{c:'nome',l:'Ficheiro'},{c:'tamanho',l:'Tamanho (bytes)'},{c:'paginas',l:'Páginas'},{c:'criado_em',l:'Carregado em',f:dt},{c:'criado_por',l:'Por',f:nome},{c:'exportado_em',l:'Pasta descarregada em',f:dt},{c:'expira_em',l:'Apaga-se em',f:dt},{c:'caminho',l:'Caminho (Storage)'},
@@ -14668,7 +14772,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.action==='evento-lotacao'){saveEventoCampo(parseInt(el.dataset.id),'lotacao',el.value?parseInt(el.value):null);return;}
     if(el.dataset&&el.dataset.action==='retail-vend'){setState({retailVend:el.value});return;}
     if(el.dataset&&el.dataset.action==='retail-tipo'){setState({retailTipo:el.value});return;}
-    if(el.dataset&&el.dataset.field&&(el.dataset.field==='retoma'||el.dataset.field==='status'||el.dataset.field==='gar'||el.dataset.field==='type'||el.dataset.field==='origin')&&S.screen==='edit'){
+    if(el.dataset&&el.dataset.field&&(el.dataset.field==='retoma'||el.dataset.field==='fin'||el.dataset.field==='status'||el.dataset.field==='gar'||el.dataset.field==='type'||el.dataset.field==='origin')&&S.screen==='edit'){
       collectFormData();
       // Sugestão automática de data de alerta ao passar para funil (só se estiver vazia)
       if(el.dataset.field==='status'&&FUNIL.includes(S.form.status)&&!S.form.alert_date){
@@ -14965,6 +15069,10 @@ function bindEvents(){
         if(!fecha)setTimeout(()=>{const b=document.getElementById('fa-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
       case'fichaav-fechar':S.fichaAvAberta=null;render();break;
       case'fichaav-pdf':if(!S.acordoGerando)pdfJanelaAbrir();fichaAvDescarregar(el.dataset.id);break;
+      case'pep-abrir':{const id=el.dataset.id;const fecha=String(S.pepAberta)===String(id);S.pepAberta=fecha?null:id;S.acordoEstado='';render();
+        if(!fecha)setTimeout(()=>{const b=document.getElementById('pep-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
+      case'pep-fechar':S.pepAberta=null;render();break;
+      case'pep-pdf':if(!S.acordoGerando)pdfJanelaAbrir();pepDescarregar(el.dataset.id);break;
       case'dz-pdf':dzPDF();break;
       case'folha-pdf':if(!S.acordoGerando)pdfJanelaAbrir();folhaDescarregar(el.dataset.id);break;
       case'doc-abrir':pdfJanelaAbrir();docAbrir(el.dataset.doc,el.dataset.k);break;
