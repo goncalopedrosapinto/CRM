@@ -3,15 +3,15 @@
 // tetos de 1000, 1100, 1180, 980, 760 e 1480 px) e nenhum ecrã sai pelo lado. Percorre os 6 perfis (chefe, vendedor, secretária, financeira,
 // assessor e eventos externos) e os ecrãs de cada um, com dados fictícios, e mede cada ecrã nas quatro larguras (a largura só mexe no CSS: basta
 // redimensionar a janela). Duas medidas por ecrã: (1) a margem vazia à esquerda e à direita do conteúdo (o que está desenhado mesmo, sem contar
-// a faixa de separadores nem o que desliza por dentro) e (2) as páginas (.eo-page, .ne, .reu, .pac, .qf, .ev-wrap) ocupam a largura disponível.
-// Ficam estreitos de propósito, por serem formulários de uma só tarefa: Exportar a pasta, Palavra-passe e Login. Dia fixo (22/12/2026).
+// a faixa de separadores nem o que desliza por dentro) e (2) as páginas (.eo-page, .ne, .reu, .pac, .qf) ocupam a largura disponível.
+// Ficam estreitos de propósito, por serem formulários de uma só tarefa: Palavra-passe e Login (o Exportar passou a duas colunas à largura toda na Onda 4). Dia fixo (22/12/2026).
 // `DEPURAR=1` imprime a tabela de medidas de todos os ecrãs; sem isso só aparecem os ecrãs que falham. `SO=c1-edit,v1-hoje` mede só os ecrãs
 // cujo nome contém um destes textos (para depurar; a verificação de cobertura falha de propósito).
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const LARGURAS=[[1280,720,'portátil de 13 polegadas'],[1536,864,'portátil de 16 polegadas com o Windows a 125 %'],[1920,1080,'monitor Full HD'],[2560,1440,'monitor de 27 polegadas']];
 const SO=process.env.SO?process.env.SO.split(','):null;
-const ESTREITOS=['c1-exportar','v1-password','login'];   // formulários de uma só tarefa: ficam estreitos e centrados de propósito
+const ESTREITOS=['v1-password','login'];   // formulários de uma só tarefa: ficam estreitos e centrados de propósito
 const MARGEM_MAX=48;                                     // margem vazia tolerada de cada lado, em px (o enchimento normal da página é 16 a 20 px)
 (async()=>{
  const srv=http.createServer((q,s)=>{s.writeHead(200,{'content-type':'text/html; charset=utf-8'});s.end(fs.readFileSync(FILE));});
@@ -135,7 +135,7 @@ const MARGEM_MAX=48;                                     // margem vazia tolerad
    const clip=e=>{let a=e.parentElement;while(a&&a!==c){const s=getComputedStyle(a);if(s.position==='fixed')return true;if(/(auto|scroll|hidden)/.test(s.overflowX)&&a.scrollWidth>a.clientWidth+1)return true;a=a.parentElement;}return false;};
    let L=1e9,R=-1e9,n=0;for(const e of c.querySelectorAll('*')){const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)continue;if(!sig(e)||clip(e))continue;
      if(getComputedStyle(e).position==='fixed')continue;L=Math.min(L,r.left);R=Math.max(R,r.right);n++;}
-   const SEL='.eo-page,.ne,.reu,.pac,.qf,.ev-wrap';
+   const SEL='.eo-page,.ne,.reu,.pac,.qf';
    const pags=[...c.querySelectorAll(SEL)].filter(e=>!e.parentElement.closest(SEL)).map(e=>{const r=e.getBoundingClientRect();return {cls:(e.className||'').toString().split(' ').slice(0,3).join('.'),w:Math.round(r.width),x:Math.round(r.left-left0)};});
    return {cL:Math.round(cb.left),cR:Math.round(cb.right),cw:document.documentElement.clientWidth,avail:Math.round(right0-left0),esq:n?Math.round(L-left0):0,dir:n?Math.round(right0-R):0,n,pags,ovBody:document.documentElement.scrollWidth-innerWidth,ovContent:c.scrollWidth-c.clientWidth,sec:(S.screen||'')+(S.gppSec?'/'+S.gppSec:'')};});
  const M=[];   // {nome,larg,...medida}
@@ -176,7 +176,7 @@ const MARGEM_MAX=48;                                     // margem vazia tolerad
   T(`Em ${w} px (${NOMES_L[w]}): a área do conteúdo vai da barra lateral à borda direita do ecrã (nada a limita por cima das páginas)`,fora.length===0);
   T(`Em ${w} px (${NOMES_L[w]}): nenhum ecrã sai pelo lado, nem a página nem o conteúdo`,lado.length===0);
  }
- T('Os formulários de uma só tarefa (Exportar, Palavra-passe, Login) são os únicos fora da regra das margens, e continuam a caber no ecrã',ESTREITOS.every(n=>M.filter(m=>m.nome===n).length===LARGURAS.length&&M.filter(m=>m.nome===n).every(m=>m.ovBody<=0)));
+ T('Os formulários de uma só tarefa (Palavra-passe, Login) são os únicos fora da regra das margens, e continuam a caber no ecrã',ESTREITOS.every(n=>M.filter(m=>m.nome===n).length===LARGURAS.length&&M.filter(m=>m.nome===n).every(m=>m.ovBody<=0)));
  T('Sem erros JS nem janelas do browser',erros.length===0&&alertas.length===0);
 
  const f=Object.entries(ok).filter(([,v])=>!v).map(([k])=>k);

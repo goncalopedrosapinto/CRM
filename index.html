@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-23-a">
+<meta name="app-version" content="2026-12-23-b">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -486,21 +486,12 @@ html,body{overflow-x:hidden;max-width:100vw}
 .gpp-obj-bar-fill{height:100%;border-radius:6px;background:var(--text3);transition:width .3s}
 .gpp-obj-bar-fill.ok{background:var(--green)}.gpp-obj-bar-fill.warn{background:var(--amber)}.gpp-obj-bar-fill.bad{background:var(--red)}
 .sidebar-evento{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ev-wrap{padding:14px 16px}
 .ev-empty{padding:20px;text-align:center;color:var(--text3);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2)}
-.ev-head-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:4px}
-.ev-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.ev-head-nome{font-size:17px;font-weight:800;color:var(--text)}
-.ev-head-meta{font-size:12px;color:var(--text3);margin-top:2px}
-.ev-head-num{text-align:center;flex-shrink:0}
-.ev-head-num-b{font-size:30px;font-weight:800;color:var(--orange);line-height:1}
-.ev-head-num-l{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
 .ev-lot{margin-top:14px}
 .ev-lot-txt{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
 .ev-lot-bar{height:9px;background:var(--border);border-radius:6px;overflow:hidden}
 .ev-lot-fill{height:100%;border-radius:6px;background:var(--green);transition:width .3s}
 .ev-lot-fill.ok{background:var(--green)}.ev-lot-fill.warn{background:var(--amber)}.ev-lot-fill.full{background:var(--red)}
-.ev-sec-h{font-size:12px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px;padding-left:2px}
 .ev-rank{display:flex;flex-direction:column;gap:6px}
 .ev-rank-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px}
 .ev-rank-row.me{border-color:var(--orange);background:var(--orange-bg)}
@@ -793,9 +784,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .fm-esf-sub{font-size:12px;color:var(--text2)}
 .fm-esf-n{font-size:30px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
 .fm-esf-n.neg{color:var(--red)}
-.pac{margin:0 16px 24px}
-.pac-top h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:4px 0 2px;color:var(--text)}.pac-top p{font-size:13px;color:var(--text2);margin:0 0 12px}
-.pac-card{margin:0 0 14px;padding:14px 16px}
 .pac-f3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
 .pac-flex{border:0;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pac-flex legend{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;padding:0}
@@ -803,8 +791,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .pac-g input[type=checkbox]{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0;border:1.5px solid var(--text3);border-radius:4px;background:var(--surface)}
 .pac-g input[type=checkbox]:checked{background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--blue)}
 .pac-fd{display:inline-flex;align-items:center;gap:8px;margin-left:8px}.pac-fd label{margin:0}
-.pac-th{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.pac-th h3{font-size:15px;font-weight:700;margin:0;color:var(--text)}.pac-th h3 span{font-size:12px;font-weight:400;color:var(--text2);margin-left:6px}
 .pac-acoes{display:flex;gap:8px;flex-wrap:wrap}
 .pac-tw{overflow-x:auto}.pac-t td{padding:6px 8px;vertical-align:middle}.pac-t td.r,.pac-t th.r{text-align:right}.pac-t .norma-inp{width:100%;min-width:120px}.pac-t .stock-eurwrap{width:130px;margin-left:auto}.pac-t .stock-inp{width:100%}
 .pac-vazio{font-size:13px;color:var(--text2);margin:6px 0 0}
@@ -817,7 +803,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .fm-pac-tr input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:16px;height:16px;margin:1px 0 0;border:1.5px solid var(--text3);border-radius:4px;background:var(--surface)}
 .fm-pac-tr input[type=checkbox]:checked{background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--blue)}
 .fm-pac-r{margin-top:4px}.fm-pac-r summary{cursor:pointer;font-weight:600;color:var(--blue)}.fm-pac-r ul{margin:4px 0 0;padding-left:18px}.fm-pac-r li+li{margin-top:2px}
-@media(max-width:700px){.pac{margin:0 12px 20px}.pac-f3{grid-template-columns:1fr}}
+@media(max-width:700px){.pac-f3{grid-template-columns:1fr}}
 .fm-prop{margin:0 16px 14px;padding:14px 16px 16px;background:var(--surface);border:1.5px solid var(--blue);border-radius:18px}
 .fm-prop-h h2{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--text)}.fm-prop-h h2:focus,.fm-prop-h h2:focus-visible{outline:none!important}
 .fm-prop-h p{font-size:13px;color:var(--text2);margin:3px 0 0}
@@ -1083,7 +1069,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .lc-atras{border-color:var(--red);color:var(--red);font-weight:700}
 .lc-b{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .lc-ok{background:var(--green-bg);color:#15803d}.lc-no{background:#fee2e2;color:#b91c1c}
-.lc-go{background:var(--amber-bg);color:#92600a}.lc-na{background:var(--bg3);color:var(--text3)}
+.lc-go{background:var(--amber-bg);color:#92600a}.lc-na{background:var(--bg3);color:var(--text3)}:root[data-theme="dark"] .lc-ok{color:var(--green)}:root[data-theme="dark"] .lc-go{color:var(--amber)}
 .lc-tbl{min-width:900px}
 .mg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 16px 12px}
 .mg-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
@@ -1096,8 +1082,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .mg-sug{margin-top:6px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .insc-mota-hint{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .insc-mota-chip{font-size:11px;font-weight:600;background:var(--amber-bg);color:#92600a;border:1px solid var(--amber);border-radius:12px;padding:2px 8px}
-.ev-motas-mgr{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.ev-motas-h{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px}
 .ev-motas-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ev-mota-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:4px 6px 4px 10px;font-size:12px;font-weight:600}
 .ev-mota-chip button{border:none;background:var(--border);color:var(--text2);border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;line-height:1;font-family:inherit}
@@ -1108,7 +1092,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .ev-lista-hint{font-size:11px;color:var(--text3);margin:0 0 8px;line-height:1.4}
 .ev-vend-picker{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .ev-pick{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border2);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;color:var(--text2);font-family:inherit}
-.ev-pick.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.ev-pick.on{background:var(--orange);border-color:var(--orange);color:#fff}:root[data-theme="dark"] .ev-pick.on{color:#0B1220}
 .ndemo-8m{display:inline-block;font-size:11px;font-weight:800;padding:1px 5px;border-radius:6px;margin-right:4px;vertical-align:middle}
 .ndemo-8m.bad{background:#b91c1c;color:#fff}.ndemo-8m.warn{background:#f59e0b;color:#451a03}
 .norma-8m{font-weight:600}
@@ -1322,13 +1306,11 @@ html,body{overflow-x:hidden;max-width:100vw}
 .if-res{white-space:normal}
 .if-ro{background:var(--bg);border-radius:8px;padding:8px 10px;margin:0 0 6px}
 .ev-form-grid textarea.field-input{resize:vertical;min-height:52px;font-family:inherit}
-.evx-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.evx-bar .btn{flex:1;min-width:140px}
-.evx-acc{margin:0 0 12px}.evx-lista{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.evx-lista{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .evx-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border)}
 .evx-lista .if-chk{margin:0}
 .evx-quem{max-width:120px}
 @media(max-width:600px){.ev-form-grid{grid-template-columns:1fr}.ev-item{flex-wrap:wrap}.evx-quem{max-width:none}}
-.ev-topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .ev-gestao{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .ev-badge-ativo{font-size:12px;font-weight:700;color:var(--green);background:var(--green-bg);padding:5px 10px;border-radius:6px}
 .ev-lot-edit{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px}
@@ -1406,7 +1388,6 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .gpp-tipo-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--bg3);color:var(--text)}
 .gpp-empty{margin:6px 16px;padding:14px;font-size:13px;color:var(--text3);text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2)}
 .gpp-pend-desc{margin:0 16px 6px;font-size:12px;color:var(--text3)}
-.gpp-export{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;text-align:center}
 @media(max-width:700px){
   /* .gpp-nav está escondida no telemóvel — ver barra inferior .gpp-tabbar */
   .gpp-nav-item{white-space:nowrap}
@@ -2796,7 +2777,7 @@ body.a-gravar [data-action]{cursor:progress}
 .eo-bar .seq-bar{margin:0}
 .eo-bar .ve-mes,.eo-bar .vchip{min-height:36px;padding:0 14px;border-radius:var(--rp);font-size:13px;font-weight:600}
 .eo-bar .ve-mes.on{background:var(--text);border-color:var(--text);color:var(--surface)}
-.eo-bar .seq-sel,.eo-bar .gpp-mes-sel{max-width:100%;min-height:40px;padding:0 34px 0 12px;border:1px solid var(--border2);border-radius:var(--r);background-color:var(--surface);color:var(--text);font-size:14px;font-weight:600;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29E' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.eo-bar .seq-sel,.eo-bar .gpp-mes-sel,.eo-head-a .gpp-mes-sel{max-width:100%;min-height:40px;padding:0 34px 0 12px;border:1px solid var(--border2);border-radius:var(--r);background-color:var(--surface);color:var(--text);font-size:14px;font-weight:600;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29E' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .eo-card-s{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:var(--text2)}
 .eo-top .gpp-empty{margin:16px}
 .eo-top .bm-vazio{margin:0}
@@ -3011,7 +2992,7 @@ body.a-gravar [data-action]{cursor:progress}
 /* As minhas comissões (vendedor): mês na barra, três mosaicos, motas e equipamento em cartões com os cartões de sempre em grelha */
 .eo-bar .v-mesbar{padding:0}
 .vc-lista .v-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin:0}
-@media(max-width:700px){.vc-pg .lc-3 .mg-card{padding:10px}.vc-pg .lc-3 .mg-k{font-size:11px}.vc-pg .lc-3 .mg-v{font-size:18px;white-space:nowrap}.vc-lista .v-list{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.vc-pg .lc-3 .mg-card,.as-pg .lc-3 .mg-card{padding:10px}.vc-pg .lc-3 .mg-k,.as-pg .lc-3 .mg-k{font-size:11px}.vc-pg .lc-3 .mg-v,.as-pg .lc-3 .mg-v{font-size:18px;white-space:nowrap}.vc-lista .v-list{grid-template-columns:minmax(0,1fr)}}
 /* Os meus prémios: os três quadros de apoio lado a lado, duas tabelas em cartões e o esquema que abre e fecha */
 .pm-pg .pe-lado>.eo-top{flex:1 1 240px;max-width:360px}
 .pm-pg .pe-lado .eo-top-b{padding:10px 14px 12px}
@@ -3024,6 +3005,50 @@ body.a-gravar [data-action]{cursor:progress}
 .pe-regras .eo-top-d{margin-left:auto}
 /* três mosaicos ficam sempre em três colunas (no telemóvel o terceiro caía sozinho para a linha de baixo) */
 .lc-cards.lc-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* ===== Ecrãs especiais no desenho por tópicos (23/12/2026, Onda 4): Evento (chefe, vendedor e externo), PAC do trimestre, Leads, Exportar e as vendas do Assessor.
+   O kit é o de sempre (eo-*): cabeçalho com as ações, mosaicos, cartões com ícone e título, linhas separadas por um traço. Só muda o aspeto: os dados, os botões e os campos são os de sempre. ===== */
+.eo-head-a .ev-vend-picker{margin:0}
+.ev-pg .eo-head-a .gpp-mes-sel{max-width:min(100%,320px)}
+/* Evento: as inscrições à esquerda e, ao lado, o ranking, a gestão, as motas e os acessos (uma só coluna abaixo de 900 px) */
+.ev-duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.ev-duo>*{min-width:0}
+@media(max-width:900px){.ev-duo{grid-template-columns:1fr}}
+.eo-bar.ev-lot{gap:6px}
+.eo-bar.ev-lot .ev-lot-txt{margin-bottom:0;font-size:12px;color:var(--text2)}
+.eo-top .ev-list,.eo-top .ev-rank{gap:0}
+.eo-top .ev-item,.eo-top .ev-rank-row{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:11px 16px}
+.eo-top .ev-item:last-child,.eo-top .ev-rank-row:last-child{border-bottom:0}
+.eo-top .ev-item.ev-item-meu,.eo-top .ev-rank-row.me{background:var(--orange-bg);border-color:var(--border)!important}
+.eo-top .ev-empty{padding:18px 16px;border:0;border-radius:0;background:transparent}
+.eo-top .ev-filtros{margin:0;padding:10px 14px;border-bottom:1px solid var(--border)}
+.eo-top .ev-lista-hint{margin:0;padding:12px 16px 4px}
+.ev-gestao-card .ev-gestao{margin:0;padding:0;border:0}
+.ev-motas-card .ev-motas-list{margin-bottom:10px}
+.ev-form-card,.ld-form{border-color:var(--orange)}
+@media(max-width:700px){.ev-pg .eo-head-a{width:100%}.ev-pg .eo-head-a .btn{flex:1 1 auto;min-height:44px}.ev-pg .eo-head-a .gpp-mes-sel,.ev-pg .eo-head-a .ev-vend-picker{flex:1 1 100%;max-width:none}}
+/* PAC: dois cartões (datas e regras; valor por modelo) e os botões de gravar por baixo */
+.pac-intro{margin:0;padding:12px 16px 10px}
+.eo-top .pac-vazio{margin:0;padding:12px 16px 16px}
+.eo-top .pac-t th:first-child,.eo-top .pac-t td:first-child{padding-left:16px}
+.eo-top .pac-t th:last-child,.eo-top .pac-t td:last-child{padding-right:16px}
+.pac-card .eo-top-b>.vd-f{margin-top:12px}
+.pac-card .eo-top-b>.pac-flex{margin:14px 0 0}
+@media(max-width:700px){.pac-card>.eo-top-h{flex-wrap:wrap;row-gap:8px}.pac-card .eo-top-d{flex:1 1 100%;margin-left:0}.pac-card .pac-acoes{flex:1 1 100%}.pac-card .pac-acoes .btn{flex:1 1 auto}}
+/* Leads: o formulário aberto é um cartão com o contorno laranja, como o das EOTs */
+.ld-pg .lc-tbl{min-width:900px}
+/* Exportar: o Excel e o CSV lado a lado e a cópia de segurança por baixo (uma coluna abaixo de 900 px) */
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.ex-copia{grid-column:1/-1}
+@media(max-width:900px){.ex-grid{grid-template-columns:1fr}}
+.ex-card .eo-top-b{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.ex-p,.ex-n{margin:0;max-width:75ch;font-size:13px;line-height:1.55;color:var(--text2)}
+.ex-n{font-size:12px;color:var(--text3)}
+.ex-acao{display:flex;flex-wrap:wrap;gap:8px}
+.ex-msg{max-width:75ch;font-size:12px;color:var(--orange)}
+/* Assessor: a caixa de colar e a linha de nova venda ficam por dentro do cartão, com a margem do cartão */
+.as-vendas .eq-paste{margin:0;padding:14px 16px 0}
+.as-vendas .eq-add{margin:0;padding:12px 16px 14px;border-top:1px dashed var(--border2)}
+.as-vendas .eq-add input[type=date],.as-vendas .eq-add select{width:auto}
 /* ===== Movimento (20/12/2026): segurar para confirmar, botão com progresso, esqueleto, menus com origem, pesquisa que expande, celebração ===== */
 /* O ecrã redesenha-se por inteiro a cada render: as entradas animam-se uma vez, depois do render (JS, Web Animations). «Reduzir movimento»: sem deslocações,
    rotações nem balões; ficam o texto, os fundos e fades curtos. */
@@ -3764,7 +3789,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-23-a';
+const APP_VERSION='2026-12-23-b';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4156,18 +4181,13 @@ function renderAssessor(){
     <div class="hdr"><div class="hdr-accent"></div><div class="hdr-title">As minhas vendas de equipamento</div>
       ${contaHTML()}</div>
     ${areaTabs()}
-    <div class="content">${asTabs}<div style="padding:12px 0">
-      <div class="v-mesbar"><span class="v-meslbl">Mês</span><select class="gpp-mes-sel" data-action="as-mes-sel">${meses.slice().reverse().map(m=>`<option value="${m}" ${m===sel?'selected':''}>${esc(ymCurto(m))}</option>`).join('')}</select></div>
-      <div class="lc-cards">
-        <div class="mg-card"><div class="mg-k">Linhas</div><div class="mg-v">${L.length}</div></div>
-        <div class="mg-card"><div class="mg-k">Total vendido</div><div class="mg-v">${fE(totV)}</div></div>
-        <div class="mg-card"><div class="mg-k">Margem</div><div class="mg-v" style="color:${totM<0?'var(--red)':'var(--green)'}">${fE(totM)}</div></div>
-      </div>
-      <div class="eq-box">
-        <div class="eq-h"><span>🧥 Vendas de ${esc(ymCurto(sel))}</span><button class="btn btn-dark btn-sm" data-action="eq-colar-toggle" data-vid="${vid}">📋 Colar do Excel</button></div>
+    <div class="content">${asTabs}<div class="eo-page as-pg">
+      <div class="eo-bar eo-linha"><span class="v-meslbl">Mês</span><select class="gpp-mes-sel" data-action="as-mes-sel" aria-label="Mês">${meses.slice().reverse().map(m=>`<option value="${m}" ${m===sel?'selected':''}>${esc(ymCurto(m))}</option>`).join('')}</select></div>
+      ${eoStats([['Linhas',L.length],['Total vendido',fE(totV)],['Margem',fE(totM),'',totM<0?'var(--red)':'var(--green)']],'lc-3')}
+      ${eoCard('shirt','Vendas de '+ymCurto(sel),`
         ${aberto?`<div class="eq-paste"><textarea id="eq-paste-${vid}" placeholder="No Excel, seleciona as linhas da coluna Data até ao Preço de venda e cola aqui."></textarea>
           <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-orange btn-sm" data-action="eq-colar" data-vid="${vid}">Importar</button><button class="btn btn-dark btn-sm" data-action="eq-colar-toggle" data-vid="${vid}">Cancelar</button></div></div>`:''}
-        ${L.length?`<div style="overflow-x:auto"><table class="gpp-ltable eq-tbl"><thead><tr><th>Data</th><th>WIP/OR</th><th>Fatura</th><th>Artigo</th><th>Descrição</th><th style="text-align:right">Qtd</th><th style="text-align:right">Custo</th><th style="text-align:right">Venda</th><th>Campanha</th><th style="text-align:right">Margem</th></tr></thead>
+        ${L.length?`<div class="eo-scroll"><table class="gpp-ltable eq-tbl"><thead><tr><th>Data</th><th>WIP/OR</th><th>Fatura</th><th>Artigo</th><th>Descrição</th><th style="text-align:right">Qtd</th><th style="text-align:right">Custo</th><th style="text-align:right">Venda</th><th>Campanha</th><th style="text-align:right">Margem</th></tr></thead>
           <tbody>${L.map(l=>{const ci=eqCampInfo(l.campanha);return`<tr style="box-shadow:inset 4px 0 0 ${ci[2]}"><td>${esc(String(l.data||'').split('-').reverse().join('/'))}</td><td>${esc(l.wip||'')}</td><td>${esc(l.fatura||'')}</td><td>${esc(l.artigo||'')}</td><td>${esc(l.descricao||'')}</td><td style="text-align:right">${esc(String(l.qtd))}</td><td style="text-align:right">${fE(l.custo)}</td><td style="text-align:right">${fE(l.venda)}${l.campanha==='artmes'?`<div class="eq-real">real ${fE(eqVendaEf(l))}</div>`:''}</td><td>${esc(ci[1])}</td><td style="text-align:right;font-weight:700">${fE(eqMargem(l))}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="gpp-empty">Sem vendas lançadas neste mês.</div>'}
         <div class="eq-add">
           <input class="norma-inp" id="eqn-data-${vid}" type="date" value="${hoje}">
@@ -4180,9 +4200,8 @@ function renderAssessor(){
           <input class="norma-inp" id="eqn-venda-${vid}" placeholder="Venda €" style="width:88px">
           <select class="norma-inp" id="eqn-campanha-${vid}">${EQ_CAMP.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
           <button class="btn btn-orange btn-sm" data-action="eq-add" data-vid="${vid}">＋ Linha</button>
-        </div>
-      </div>
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">Lança aqui as tuas vendas de equipamento. Para corrigir uma linha já gravada, fala com o chefe de vendas.</div>
+        </div>`,{b0:true,cls:'eo-tabela as-vendas',dir:`<button class="btn btn-dark btn-sm" data-action="eq-colar-toggle" data-vid="${vid}">📋 Colar do Excel</button>`})}
+      ${eoNota('as-nota','Como funciona','Lança aqui as tuas vendas de equipamento. Para corrigir uma linha já gravada, fala com o chefe de vendas.')}
     </div></div></div></div>`;
 }
 // ---- Ficha de Margem — mesma ordem da plataforma BMW (cálculo inalterado) ----
@@ -4915,7 +4934,7 @@ async function pacGravar(){const P=S.pacEd;if(!P)return;
   try{await sbUpsert('configuracoes',[{chave:'pac_trimestre',valor,atualizado_em:new Date().toISOString(),atualizado_por:S.me&&S.me.id}],'chave');
     S.pac=valor;S.pacEm=new Date().toISOString();S.pacEd=null;render();toast('PAC gravado: as fichas passam a sugerir estes valores.');}
   catch(e){avisoErro('Não gravei o PAC: '+erroTexto(e));}}
-function pacView(){pacGarantir();if(!S._pacCarr)return'<div class="gpp-card" style="padding:16px">A carregar o PAC…</div>';
+function pacView(){pacGarantir();if(!S._pacCarr)return`<div class="eo-page pac">${eoHead('PAC do trimestre')}<div class="gpp-card" style="padding:16px">A carregar o PAC…</div></div>`;
   if(!S.pacEd)S.pacEd=JSON.parse(JSON.stringify(S.pac||pacPadrao()));const P=S.pacEd,novo=!S.pac;
   const d=x=>x?x.split('-').reverse().join('/'):'—';const hoje=new Date().toISOString().slice(0,10);const acabou=S.pac&&S.pac.fim<hoje;
   const linhas=(P.modelos||[]).map((r,i)=>`<tr><td><input class="norma-inp" data-pac-row="${i}" data-pac-k="m" value="${esc(r.m||'')}" aria-label="Modelo" placeholder="ex.: R 1300 GS"></td>
@@ -4923,22 +4942,18 @@ function pacView(){pacGarantir();if(!S._pacCarr)return'<div class="gpp-card" sty
       <td><input class="norma-inp" data-pac-row="${i}" data-pac-k="nota" value="${esc(r.nota||'')}" aria-label="Nota de ${esc(r.m||'')}" placeholder="opcional"></td>
       <td><button type="button" class="btn btn-ghost btn-sm" data-action="pac-tirar" data-i="${i}" aria-label="Tirar ${esc(r.m||'esta linha')}">${ico('x','ic-sm')}</button></td></tr>`).join('');
   const gamas=['C','F','G','K','M','R','S'].map(g=>`<label class="pac-g"><input type="checkbox" data-pac-flex="${g}"${(P.flex||[]).includes(g)?' checked':''}><span>${g}</span></label>`).join('');
-  return`<div class="pac">
-    <div class="pac-top"><div><h2>PAC do trimestre</h2><p>${novo?'Ainda não gravado: confirma e grava. Até lá as fichas não sugerem nada.':`Gravado${S.pacEm?' a '+esc(new Date(S.pacEm).toLocaleDateString('pt-PT')):''}. As fichas sugerem o PAC pelo modelo.`}${acabou?` <b class="neg">Este PAC acabou a ${esc(d(S.pac.fim))}: atualiza para o trimestre novo.</b>`:''}</p></div></div>
-    <div class="gpp-card pac-card">
-      <div class="pac-f3">
+  return`<div class="eo-page pac">
+    <div class="pac-top">${eoHead('PAC do trimestre',`${novo?'Ainda não gravado: confirma e grava. Até lá as fichas não sugerem nada.':`Gravado${S.pacEm?' a '+esc(new Date(S.pacEm).toLocaleDateString('pt-PT')):''}. As fichas sugerem o PAC pelo modelo.`}${acabou?` <b class="neg">Este PAC acabou a ${esc(d(S.pac.fim))}: atualiza para o trimestre novo.</b>`:''}`)}</div>
+    ${eoCard('calendar','Trimestre e regras',`<div class="pac-f3">
         <div class="vd-f"><label for="pac-nome">Nome</label><input class="norma-inp" id="pac-nome" data-pac="nome" value="${esc(P.nome||'')}"></div>
         <div class="vd-f"><label for="pac-ini">Acordos desde</label><input class="norma-inp" id="pac-ini" type="date" data-pac="inicio" value="${esc(P.inicio||'')}"></div>
         <div class="vd-f"><label for="pac-fim">Entrega até</label><input class="norma-inp" id="pac-fim" type="date" data-pac="fim" value="${esc(P.fim||'')}"></div></div>
       <fieldset class="pac-flex"><legend>Gamas em que o BMSI pode ser trocado por outra oferta de igual valor</legend>${gamas}
         <div class="vd-f pac-fd"><label for="pac-fd">a partir de</label><input class="norma-inp" id="pac-fd" type="date" data-pac="flex_desde" value="${esc(P.flex_desde||'')}"></div></fieldset>
       <div class="vd-f"><label for="pac-sem">Modelos sem PAC (separados por vírgulas)</label><input class="norma-inp" id="pac-sem" data-pac="sem" value="${esc((P.sem||[]).join(', '))}"></div>
-      <div class="vd-f"><label for="pac-notas">Regras do trimestre (os vendedores veem na ficha)</label><textarea class="norma-inp" id="pac-notas" rows="6" data-pac="notas">${esc(P.notas||'')}</textarea></div>
-    </div>
-    <div class="gpp-card pac-card"><div class="pac-th"><h3>Valor do PAC por modelo <span>em PVP, com IVA (o valor do BMSI 3/30)</span></h3>
-      <div class="pac-acoes"><button type="button" class="btn btn-outline btn-sm" data-action="pac-sugerir">Sugerir a partir das fichas</button><button type="button" class="btn btn-outline btn-sm" data-action="pac-juntar">${ico('plus','ic-sm')}<span>Juntar modelo</span></button></div></div>
-      ${linhas?`<div class="pac-tw" tabindex="0" role="region" aria-label="PAC por modelo"><table class="gpp-ltable pac-t" data-no-tools="1"><thead><tr><th scope="col">Modelo</th><th scope="col" class="r">PAC</th><th scope="col">Nota</th><th scope="col"><span class="sr-only">Tirar</span></th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<p class="pac-vazio">Sem modelos. Junta-os à mão ou sugere a partir das fichas do trimestre.</p>'}
-    </div>
+      <div class="vd-f"><label for="pac-notas">Regras do trimestre (os vendedores veem na ficha)</label><textarea class="norma-inp" id="pac-notas" rows="6" data-pac="notas">${esc(P.notas||'')}</textarea></div>`,{cls:'pac-card'})}
+    ${eoCard('euro','Valor do PAC por modelo',`<p class="eo-card-s pac-intro">em PVP, com IVA (o valor do BMSI 3/30)</p>
+      ${linhas?`<div class="pac-tw" tabindex="0" role="region" aria-label="PAC por modelo"><table class="gpp-ltable pac-t" data-no-tools="1"><thead><tr><th scope="col">Modelo</th><th scope="col" class="r">PAC</th><th scope="col">Nota</th><th scope="col"><span class="sr-only">Tirar</span></th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<p class="pac-vazio">Sem modelos. Junta-os à mão ou sugere a partir das fichas do trimestre.</p>'}`,{b0:true,cls:'eo-tabela pac-card',dir:`<div class="pac-acoes"><button type="button" class="btn btn-outline btn-sm" data-action="pac-sugerir">Sugerir a partir das fichas</button><button type="button" class="btn btn-outline btn-sm" data-action="pac-juntar">${ico('plus','ic-sm')}<span>Juntar modelo</span></button></div>`})}
     <div class="pac-b">${!novo?'<button type="button" class="btn btn-dark btn-sm" data-action="pac-descartar">Descartar alterações</button>':''}<button type="button" class="btn btn-orange btn-sm" data-action="pac-gravar">Gravar PAC</button></div>
   </div>`;}
 // sugestão na linha do PAC da ficha
@@ -6282,13 +6297,13 @@ function evtAcessosHTML(ev){
   if(S.evtAcessos==null&&!S._evtAccL){S._evtAccL=true;loadEvtAcessos().then(()=>{S._evtAccL=false;render();});}
   const P=S.perfisTodos||[];const ext=P.filter(p=>p.role==='eventos'),novas=P.filter(p=>p.role==='pendente');const A=S.evtAcessos||[];
   const tem=uid=>A.some(a=>a.user_id===uid&&a.evento_id===ev.id);
-  return`<div class="gpp-card evx-acc"><div class="ev-motas-h">👤 Acesso externo (perfil Eventos)</div>
+  return eoCard('key','Acesso externo (perfil Eventos)',`
     ${S.evtAcessosErr?`<div class="mg-aviso" style="margin:6px 0">${esc(S.evtAcessosErr)}</div>`:''}
     <p class="if-nota">Quem tem o perfil Eventos só entra nos eventos que marcares aqui, mesmo depois de o evento acabar: vê as inscrições, regista convidados (e só altera os que registou) e tira o Excel. Não vê mais nada da plataforma.</p>
     ${ext.length?`<ul class="evx-lista">${ext.map(p=>`<li><label class="if-chk"><input type="checkbox" data-evt-acesso="${esc(p.id)}" data-ev="${ev.id}"${tem(p.id)?' checked':''}> ${esc(p.nome||'?')} <span class="dz-sub">acesso a «${esc(ev.nome)}»</span></label><button class="btn btn-ghost btn-sm" data-action="evt-perfil" data-uid="${esc(p.id)}" data-on="0">${S.evtPerfilTirar===p.id?'Confirmar: tirar o perfil':'Tirar o perfil'}</button></li>`).join('')}</ul>`:'<p class="if-nota">Ainda não há ninguém com o perfil Eventos.</p>'}
     ${novas.length?`<div class="if-sec">Contas à espera de perfil</div><ul class="evx-lista">${novas.map(p=>`<li><span>${esc(p.nome||'?')}</span><button class="btn btn-dark btn-sm" data-action="evt-perfil" data-uid="${esc(p.id)}" data-on="1">Dar o perfil Eventos</button></li>`).join('')}</ul>`
       :'<p class="if-nota">Para uma pessoa nova: cria-lhe a conta no Supabase (Authentication → convidar por e-mail). Aparece aqui «à espera» e dás-lhe o perfil.</p>'}
-  </div>`;}
+  `,{cls:'evx-acc'});}
 async function evtAcessoMudar(uid,evId,on){
   try{if(on)await supabaseApi('POST','/evento_acessos',{evento_id:Number(evId),user_id:uid});else await supabaseApi('DELETE',`/evento_acessos?evento_id=eq.${Number(evId)}&user_id=eq.${encodeURIComponent(uid)}`);await loadEvtAcessos();}
   catch(e){S.eventoErr=inscErro(e);}render();}
@@ -6303,23 +6318,22 @@ function renderEventosExt(){
   const picker=evs.length>1?`<div class="ev-vend-picker">${evs.map(e=>`<button class="ev-pick ${ev&&e.id===ev.id?'on':''}" data-action="evento-sel-ext" data-id="${e.id}">${esc(e.nome)}</button>`).join('')}</div>`:'';
   const estadoCor={'Confirmado':'var(--green)','Lista de espera':'var(--amber)','Não veio':'var(--text3)','Cancelado':'var(--red)'};
   let body;
-  if(!ev)body='<div class="ev-empty" style="margin-top:24px">Ainda não tens acesso a nenhum evento. Pede ao chefe de vendas para te dar acesso.</div>';
+  if(!ev)body=`${eoHead('Eventos')}${eoCard('ticket','Eventos','<div class="ev-empty">Ainda não tens acesso a nenhum evento. Pede ao chefe de vendas para te dar acesso.</div>',{b0:true})}`;
   else{const todas=(S.inscricoes||[]).filter(i=>i.evento_id===ev.id);const ativas=todas.filter(i=>i.estado!=='Cancelado');
     const q=(S.inscBusca||'').toLowerCase();const lista=q?todas.filter(i=>qTem([i.cliente,i.telefone,i.nif,i.pendura_nome].join(' '),q)):todas;
-    body=`${picker}<div class="ev-head-card"><div class="ev-head-top"><div><div class="ev-head-nome">${esc(ev.nome)}</div><div class="ev-head-meta">${ev.data?fmtDate(ev.data):''}${ev.local?` · ${esc(ev.local)}`:''}</div></div>
-        <div class="ev-head-num"><div class="ev-head-num-b">${ativas.length}</div><div class="ev-head-num-l">inscritos · ${ativas.length+ativas.filter(i=>i.pendura).length} pessoas</div></div></div></div>
-      <div class="evx-bar">${S.inscFicha?'':`<button class="btn btn-orange" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`}<button class="btn btn-dark" data-action="insc-xlsx" data-ev="${ev.id}">⬇ Excel</button></div>
+    const acoes=`${picker}${S.inscFicha?'':`<button class="btn btn-orange btn-sm" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`}<button class="btn btn-dark btn-sm" data-action="insc-xlsx" data-ev="${ev.id}">⬇ Excel</button>`;
+    body=`${eoHead(esc(ev.nome),eventoMetaHtml(ev),acoes)}
+      ${eoStats([['Inscritos',ativas.length,'','var(--orange)'],['Pessoas',ativas.length+ativas.filter(i=>i.pendura).length]])}
       ${S.inscFicha&&S.inscFicha.evento_id===ev.id?inscFichaHTML(ev):''}
-      <div class="ev-sec-h">Inscrições · ${todas.length}</div>
-      ${todas.length>5?`<input id="insc-busca" class="field-input" placeholder="Procurar nome, telemóvel ou NIF" aria-label="Procurar inscrições" value="${esc(S.inscBusca||'')}" style="margin-bottom:10px">`:''}
+      ${eoCard('ticket','Inscrições',`${todas.length>5?`<div class="ev-filtros"><input id="insc-busca" class="field-input" placeholder="Procurar nome, telemóvel ou NIF" aria-label="Procurar inscrições" value="${esc(S.inscBusca||'')}" style="flex:1;min-width:160px"></div>`:''}
       ${lista.length?`<div class="ev-list">${lista.map(i=>`<div class="ev-item"><div class="ev-item-main"><div class="ev-item-nome">${esc(i.cliente)}<span class="ev-item-vend">· ${esc(inscQuem(i.vendedor_id).split(' ')[0])}</span></div>
           <div class="ev-item-sub">${i.telefone?esc(i.telefone):'sem telefone'}${i.obs?` · ${esc(i.obs)}`:''}</div>${inscResumo(i)}</div>
-          <span class="ev-estado-pill" style="color:${estadoCor[i.estado]||'var(--text)'}">${esc(i.estado||'')}</span><button class="btn ${inscSoLer(i)?'btn-outline':'btn-dark'} btn-sm" data-action="insc-ficha" data-id="${i.id}" aria-label="${inscSoLer(i)?'Ver':'Abrir'} a ficha de ${esc(i.cliente)}">${inscSoLer(i)?'Ver':'Ficha'}</button></div>`).join('')}</div>`:'<div class="ev-empty">Sem inscrições.</div>'}`;}
+          <span class="ev-estado-pill" style="color:${estadoCor[i.estado]||'var(--text)'}">${esc(i.estado||'')}</span><button class="btn ${inscSoLer(i)?'btn-outline':'btn-dark'} btn-sm" data-action="insc-ficha" data-id="${i.id}" aria-label="${inscSoLer(i)?'Ver':'Abrir'} a ficha de ${esc(i.cliente)}">${inscSoLer(i)?'Ver':'Ficha'}</button></div>`).join('')}</div>`:'<div class="ev-empty">Sem inscrições.</div>'}`,{b0:true,dir:eoTag(todas.length),cls:'ev-insc'})}`;}
   return`<div class="app-layout"><div class="main-panel" style="width:100%">
     <div class="hdr"><div class="hdr-accent"></div><div class="hdr-title">🎟️ Eventos</div>
       <button class="hdr-btn hdr-ic" data-action="refresh" ${S.loading?'disabled':''} aria-label="Atualizar" title="Atualizar">${S.loading?'…':ico('refresh')}</button>
       <button class="hdr-btn" data-action="logout">Sair</button></div>
-    <div class="content"><div class="ev-wrap">${S.eventoErr?`<div class="error" style="margin:12px 0">${esc(S.eventoErr)}</div>`:''}${body}<div style="height:20px"></div></div></div>
+    <div class="content"><div class="eo-page ev-pg">${S.eventoErr?`<div class="error">${esc(S.eventoErr)}</div>`:''}${body}</div></div>
   </div></div>`;}
 function exportInscricoes(){
   const ev=eventoAtual();if(!ev)return;
@@ -6925,6 +6939,7 @@ function eventoRankingHtml(){
       <span class="ev-rank-tot"><b>${r.total}</b> insc.${r.acompanhantes>0?` <span class="ev-rank-acc">+${r.acompanhantes} acomp.</span>`:''}</span>
     </div>`).join('')}</div>`;
 }
+// Números do evento (chefe e vendedor): inscritos e pessoas em mosaicos e, havendo lotação ou motas, a barra de sempre (a mesma conta)
 function eventoCabecalhoHtml(ev){
   const rk=S.ranking||[];
   const totalInsc=rk.reduce((a,r)=>a+Number(r.total||0),0);
@@ -6937,16 +6952,12 @@ function eventoCabecalhoHtml(ev){
   const base=usaMotas?motasUsadas:totalPessoas;
   const pct=lot>0?Math.round((base/lot)*100):null;
   const barCls=pct==null?'':(pct>=100?'full':(pct>=80?'warn':'ok'));
-  return`<div class="ev-head-card">
-    <div class="ev-head-top">
-      <div><div class="ev-head-nome">${esc(ev.nome)}</div>
-      <div class="ev-head-meta">${ev.data?fmtDate(ev.data):''}${ev.local?` · ${esc(ev.local)}`:''}</div></div>
-      <div class="ev-head-num"><div class="ev-head-num-b">${totalInsc}</div><div class="ev-head-num-l">inscritos</div></div>
-    </div>
-    ${lot>0?`<div class="ev-lot"><div class="ev-lot-txt"><span>${usaMotas?`${totalInsc} inscrições · ${motasUsadas}/${lot} motas em uso`:`${totalPessoas} pessoas (c/ acompanhantes)`}</span><span>${usaMotas?`${pct}%`:`lotação ${lot} · ${pct}%`}</span></div>
-      <div class="ev-lot-bar"><div class="ev-lot-fill ${barCls}" style="width:${Math.min(100,pct)}%"></div></div></div>`:''}
-  </div>`;
+  return`${eoStats([['Inscritos',totalInsc,'','var(--orange)'],['Pessoas',totalPessoas]])}
+    ${lot>0?`<div class="eo-bar ev-lot"><div class="ev-lot-txt"><span>${usaMotas?`${totalInsc} inscrições · ${motasUsadas}/${lot} motas em uso`:`${totalPessoas} pessoas (c/ acompanhantes)`}</span><span>${usaMotas?`${pct}%`:`lotação ${lot} · ${pct}%`}</span></div>
+      <div class="ev-lot-bar"><div class="ev-lot-fill ${barCls}" style="width:${Math.min(100,pct)}%"></div></div></div>`:''}`;
 }
+// Data e local do evento: a linha de apoio do cabeçalho da página
+function eventoMetaHtml(ev){return`${ev.data?fmtDate(ev.data):''}${ev.local?`${ev.data?' · ':''}${esc(ev.local)}`:''}`;}
 function renderEventoVend(){
   const ativos=eventosAtivos();
   const ev=ativos.find(e=>e.id===S.eventoSel)||ativos[0]||null;
@@ -6973,16 +6984,11 @@ function renderEventoVend(){
       </div>
     </div>`:'';
   let body;
-  if(!ev){body='<div class="ev-empty" style="margin-top:24px">Não há nenhum evento ativo de momento.</div>';}
+  if(!ev){body=`${eoHead('Evento')}${eoCard('ticket','Evento','<div class="ev-empty">Não há nenhum evento ativo de momento.</div>',{b0:true})}`;}
   else{
-    body=`${picker}${eventoCabecalhoHtml(ev)}
-      ${!S.inscAdding&&!S.inscFicha?`<button class="btn btn-orange" style="width:100%;margin:12px 0" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`:''}
-      ${form}
-      <div class="ev-sec-h">🏆 Ranking da equipa</div>
-      ${eventoRankingHtml()}
-      ${(()=>{const todas=ev?inscEquipa().filter(i=>i.evento_id===ev.id):[];if(!todas.length)return'';const meu=(S.me&&S.me.id);return`<div class="ev-sec-h">👥 Todas as inscrições da equipa · ${todas.length}</div><div class="ev-lista-hint">Vês o cliente e a mota de todos, para escolheres/recomendares sabendo o que já foi pedido. O telefone e as notas de cada um ficam privados.</div><div class="ev-list">${todas.map(i=>`<div class="ev-item ${i.vendedor_id===meu?'ev-item-meu':''}"><div class="ev-item-main"><div class="ev-item-nome">${esc(i.cliente)} ${eventoFunilPill(i.funil)}</div><div class="ev-item-sub">${i.mota?`🏍️ <b>${esc(i.mota)}</b> · `:''}👤 ${esc(vendName(i.vendedor_id)||'—')}${i.vendedor_id===meu?' (tu)':''}${i.acompanhantes>0?` · +${i.acompanhantes} acomp.`:''}</div></div><div style="font-size:12px;font-weight:700;color:${({'Confirmado':'var(--green)','Lista de espera':'#e8a30c','Não veio':'var(--text3)','Cancelado':'var(--red)'})[i.estado]||'var(--text)'}">${esc(i.estado||'')}</div></div>`).join('')}</div>`;})()}
-      <div class="ev-sec-h">As minhas inscrições · ${minhas.length}</div>
-      ${S.eventoErr&&!S.inscAdding?`<div class="error" style="margin-bottom:10px">${esc(S.eventoErr)}</div>`:''}
+    const todas=inscEquipa().filter(i=>i.evento_id===ev.id);const meu=(S.me&&S.me.id);
+    const inscrever=!S.inscAdding&&!S.inscFicha?`<button class="btn btn-orange btn-sm" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`:'';
+    const minhasCard=eoCard('ticket','As minhas inscrições',`${S.eventoErr&&!S.inscAdding?`<div class="error" style="margin:14px 16px 0">${esc(S.eventoErr)}</div>`:''}
       ${minhas.length===0?'<div class="ev-empty">Ainda não inscreveste ninguém.</div>':`
       <div class="ev-list">${minhas.map(i=>`
         <div class="ev-item">
@@ -6993,7 +6999,13 @@ function renderEventoVend(){
           <select class="insc-inp" data-insc-id="${i.id}" data-insc-f="estado" aria-label="Estado de ${esc(i.cliente)}" style="color:${estadoCor[i.estado]||'var(--text)'};font-weight:700">${estados.map(e=>`<option value="${e}" ${i.estado===e?'selected':''}>${e}</option>`).join('')}</select>
           <button class="btn btn-dark btn-sm" data-action="insc-ficha" data-id="${i.id}" aria-label="Abrir a ficha de ${esc(i.cliente)}">Ficha</button>
           <button class="stock-del" data-action="insc-del" data-id="${i.id}" title="Apagar">🗑</button>
-        </div>`).join('')}</div>`}`;
+        </div>`).join('')}</div>`}`,{b0:true,dir:eoTag(minhas.length),cls:'ev-minhas'});
+    const equipaCard=todas.length?eoCard('user','Todas as inscrições da equipa',`<div class="ev-lista-hint">Vês o cliente e a mota de todos, para escolheres/recomendares sabendo o que já foi pedido. O telefone e as notas de cada um ficam privados.</div><div class="ev-list">${todas.map(i=>`<div class="ev-item ${i.vendedor_id===meu?'ev-item-meu':''}"><div class="ev-item-main"><div class="ev-item-nome">${esc(i.cliente)} ${eventoFunilPill(i.funil)}</div><div class="ev-item-sub">${i.mota?`🏍️ <b>${esc(i.mota)}</b> · `:''}👤 ${esc(vendName(i.vendedor_id)||'—')}${i.vendedor_id===meu?' (tu)':''}${i.acompanhantes>0?` · +${i.acompanhantes} acomp.`:''}</div></div><div style="font-size:12px;font-weight:700;color:${({'Confirmado':'var(--green)','Lista de espera':'var(--amber)','Não veio':'var(--text3)','Cancelado':'var(--red)'})[i.estado]||'var(--text)'}">${esc(i.estado||'')}</div></div>`).join('')}</div>`,{b0:true,dir:eoTag(todas.length),cls:'ev-equipa'}):'';
+    body=`${eoHead(esc(ev.nome),eventoMetaHtml(ev),`${picker}${inscrever}`)}
+      ${eventoCabecalhoHtml(ev)}
+      ${form}
+      <div class="ev-duo"><div class="eo-col">${minhasCard}${equipaCard}</div>
+        <div class="eo-col">${eoCard('trophy','Ranking da equipa',eventoRankingHtml(),{b0:true,cls:'ev-rank-card'})}</div></div>`;
   }
   return`
   <div class="app-layout"><div class="main-panel" style="width:100%">
@@ -7004,7 +7016,7 @@ function renderEventoVend(){
     <button class="hdr-btn hdr-ic" data-action="refresh" ${S.loading?'disabled':''} aria-label="Atualizar" title="Atualizar">${S.loading?'…':ico('refresh')}</button>
     <button class="hdr-btn" data-action="logout">Sair</button>
   </div>
-  <div class="content"><div class="ev-wrap">${body}</div></div>
+  <div class="content"><div class="eo-page ev-pg">${body}</div></div>
   </div></div>`;
 }
 
@@ -13693,12 +13705,13 @@ function renderDashboard(){
       ${eoNota('pm-nota','Como se lê',`Escreve o <b>orçamento</b> e o <b>real</b> de cada rubrica; o escalão atingido acende e soma em % do valor de referência. Os escalões são degraus: abaixo do 1.º paga 0 e só sobe ao atingir o seguinte. VN e VO contam em separado. Os números a cinzento nas faturas vêm do CRM (retail do mês e objetivo de novas) e só contam quando carregas em «Usar estes números» ou os escreves: o oficial é o da marca. A margem é medida no mês e acertada no fim do trimestre (março, junho, setembro, dezembro): cada mês que pagou abaixo do escalão do trimestre recebe a diferença. O Bónus Marcas preenche-se só no mês em que é pago. A comissão do mês pode ficar negativa.`)}
     </div>`;
   }
+  // O botão «Inserir leads» fica no cabeçalho da página; aberto, o formulário é um cartão
+  function leadBtn(){return S.leadAdding?'':'<button class="btn btn-orange btn-sm" data-action="lead-add-open">＋ Inserir leads e enviar ao funil</button>';}
   function leadFormHTML(){
     const f=S.leadForm||{};
     const vend=S.team.filter(p=>p.role==='vendedor');
-    if(!S.leadAdding)return`<div style="margin:0 16px 14px"><button class="btn btn-orange" data-action="lead-add-open">＋ Inserir leads e enviar ao funil</button></div>`;
-    return`<div class="gpp-card vd-form" style="margin:0 16px 14px">
-      <div class="vd-form-t">🎯 Nova lead → funil do vendedor</div>
+    if(!S.leadAdding)return'';
+    return eoCard('target','Nova lead → funil do vendedor',`
       <div class="vd-form-sub">A campanha, o vendedor e a data ficam fixos entre inserções. A lead entra no funil dele e <b>acende-lhe o alerta “para contactar”</b> na data que puseres (por omissão, daqui a 2 dias).</div>
       ${S.leadErr?`<div class="error" style="margin-bottom:10px">${esc(S.leadErr)}</div>`:''}
       ${S.leadOk?`<div class="lead-ok">✓ ${esc(S.leadOk)}</div>`:''}
@@ -13716,14 +13729,13 @@ function renderDashboard(){
         <button class="btn btn-orange btn-sm" data-action="lead-save" ${S.loading?'disabled':''}>${S.loading?'A gravar…':'Adicionar e enviar ao funil'}</button>
         <button class="btn btn-dark btn-sm" data-action="lead-add-close">Fechar</button>
       </div>
-    </div>`;
+    `,{cls:'ld-form'});
   }
   function leadsView(){return leadsView0();}
   function leadsView0(){
     const todas=recs.filter(r=>r.campanha&&String(r.campanha).trim());
     const camps=[...new Set(todas.map(r=>String(r.campanha).trim()))].sort().reverse();
-    if(!camps.length)return`<div class="gpp-tot-head">Leads por campanha</div>${leadFormHTML()}
-      <div class="gpp-empty">Ainda não há leads inseridas. Usa o botão acima.</div>`;
+    if(!camps.length)return`<div class="eo-page ld-pg">${eoHead('Leads por campanha','',leadBtn())}${leadFormHTML()}${eoCard('target','Leads','<div class="gpp-empty">Ainda não há leads inseridas. Usa o botão acima.</div>',{b0:true})}</div>`;
     const cSel=S.campSel&&camps.includes(S.campSel)?S.campSel:camps[0];
     const arr=todas.filter(r=>String(r.campanha).trim()===cSel).sort((a,b)=>String(a.id_cliente||'').localeCompare(String(b.id_cliente||'')));
     const emCurso=arr.filter(r=>FUNIL.includes(r.status));
@@ -13744,23 +13756,16 @@ function renderDashboard(){
       <td>${(()=>{const hoje=new Date().toISOString().slice(0,10);const atras=r.alert_date&&r.alert_date<=hoje&&FUNIL.includes(r.status);return`<input type="date" class="lc-sel ${atras?'lc-atras':''}" data-lead-rec="${r.id}" data-lead-field="alert_date" value="${r.alert_date?esc(String(r.alert_date).slice(0,10)):''}" title="${atras?'Prazo ultrapassado':'Data em que acende o alerta ao vendedor'}">${atras?' ⚠️':''}`;})()}</td>
       <td style="color:var(--text3);font-size:12px">${esc(r.obs||'')}</td>
     </tr>`;
-    return`<div class="gpp-tot-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <span>Leads por campanha</span>
-        <select class="gpp-mes-sel" data-action="camp-sel">${camps.map(c=>`<option value="${esc(c)}" ${c===cSel?'selected':''}>${esc(c)}</option>`).join('')}</select>
-      </div>
+    return`<div class="eo-page ld-pg">
+      ${eoHead('Leads por campanha','',`<select class="gpp-mes-sel" data-action="camp-sel" aria-label="Campanha">${camps.map(c=>`<option value="${esc(c)}" ${c===cSel?'selected':''}>${esc(c)}</option>`).join('')}</select>${leadBtn()}<button class="btn btn-outline btn-sm" data-action="camp-copiar">📋 Copiar ponto de situação (para email)</button>`)}
       ${leadFormHTML()}
-      <div class="lc-cards">
-        <div class="mg-card"><div class="mg-k">Recebidas</div><div class="mg-v">${arr.length}</div></div>
-        <div class="mg-card"><div class="mg-k">Em curso</div><div class="mg-v" style="color:var(--amber)">${emCurso.length}</div></div>
-        <div class="mg-card"><div class="mg-k">Convertidas</div><div class="mg-v" style="color:var(--green)">${ganhas.length}</div></div>
-        <div class="mg-card"><div class="mg-k">Perdidas</div><div class="mg-v" style="color:var(--red)">${perdidas.length}</div></div>
-      </div>
+      ${eoStats([['Recebidas',arr.length],['Em curso',emCurso.length,'','var(--amber)'],['Convertidas',ganhas.length,'','var(--green)'],['Perdidas',perdidas.length,'','var(--red)']])}
       ${semTratar.length?`<div class="mg-aviso">⚠️ <b>${semTratar.length}</b> lead${semTratar.length!==1?'s':''} ainda sem estado de funil — ninguém lhes pegou.</div>`:''}
-      <div style="margin:0 16px 12px"><button class="btn btn-orange btn-sm" data-action="camp-copiar">📋 Copiar ponto de situação (para email)</button></div>
-      <div class="gpp-card" style="margin:0 16px 20px;overflow-x:auto"><table class="gpp-ltable lc-tbl">
+      ${eoTabela('target','Leads',`<table class="gpp-ltable lc-tbl">
         <thead><tr><th>Cliente</th><th>Viatura</th><th>Vendedor</th><th>Estado</th><th>Contactar até</th><th>Notas</th></tr></thead>
-        <tbody>${arr.map(linha).join('')}</tbody></table></div>
-      <div class="gpp-pend-desc" style="margin:0 16px 16px">As leads vão direto para o funil do vendedor escolhido. Podes <b>trocar o vendedor</b> ou a <b>data de contacto</b> aqui na lista — grava logo e a lead muda de funil. Sem data, o alerta só acende ao fim de 10 dias.</div>`;
+        <tbody>${arr.map(linha).join('')}</tbody></table>`,eoTag(arr.length),{cls:'eo-tabela ld-tab'})}
+      ${eoNota('ld-nota','Como funciona',`As leads vão direto para o funil do vendedor escolhido. Podes <b>trocar o vendedor</b> ou a <b>data de contacto</b> aqui na lista — grava logo e a lead muda de funil. Sem data, o alerta só acende ao fim de 10 dias.`)}
+    </div>`;
   }
   function entregasView(){
     const arr=recs.filter(r=>r.status==='Carteira'&&noPer(r.mes1))
@@ -14516,18 +14521,13 @@ function renderDashboard(){
   }
   function eventoView(){
     const ev=eventoAtual();
-    const estados=['Confirmado','Lista de espera','Não veio','Cancelado'];
     const estadoCor={'Confirmado':'var(--green)','Lista de espera':'var(--amber)','Não veio':'var(--text3)','Cancelado':'var(--red)'};
-    // Barra de topo: seletor de evento + novo
-    const seletor=`<div class="ev-topbar">
-      <select class="gpp-mes-sel" data-action="evento-sel" style="max-width:260px">
+    // O seletor de evento e o «Novo evento» ficam no cabeçalho da página
+    const seletor=`<select class="gpp-mes-sel" data-action="evento-sel" aria-label="Evento">
         ${(S.eventos||[]).length===0?'<option>— sem eventos —</option>':(S.eventos||[]).map(e=>`<option value="${e.id}" ${ev&&ev.id===e.id?'selected':''}>${esc(e.nome)}${e.ativo?' ✓ ativo':''}</option>`).join('')}
       </select>
-      <button class="btn btn-dark btn-sm" data-action="evento-add-open">＋ Novo evento</button>
-    </div>`;
-    const formNovo=S.eventoAdding?`
-      <div class="ev-form">
-        <div class="ev-form-h">Novo evento</div>
+      <button class="btn btn-dark btn-sm" data-action="evento-add-open">＋ Novo evento</button>`;
+    const formNovo=S.eventoAdding?eoCard('plus','Novo evento',`
         ${S.eventoErr?`<div class="error" style="margin-bottom:10px">${esc(S.eventoErr)}</div>`:''}
         <div class="ev-form-grid">
           <label>Nome<input id="ev-nome" class="field-input" placeholder="Ex: Experience Day"></label>
@@ -14538,9 +14538,8 @@ function renderDashboard(){
         <div class="ev-form-btns">
           <button class="btn btn-dark btn-sm" data-action="evento-add-cancel">Cancelar</button>
           <button class="btn btn-orange btn-sm" data-action="evento-save-new">Criar evento</button>
-        </div>
-      </div>`:'';
-    if(!ev)return`<div class="gpp-card">${seletor}${formNovo}<div class="ev-empty" style="margin-top:16px">Ainda não há eventos. Cria o primeiro.</div></div>`;
+        </div>`,{cls:'ev-form-card'}):'';
+    if(!ev)return`<div class="eo-page ev-pg">${eoHead('Evento','',seletor)}${formNovo}${eoCard('ticket','Evento','<div class="ev-empty">Ainda não há eventos. Cria o primeiro.</div>',{b0:true})}</div>`;
     const inscr=(S.inscricoes||[]).filter(i=>i.evento_id===ev.id);
     // Filtros
     const busca=(S.inscBusca||'').toLowerCase();
@@ -14548,28 +14547,19 @@ function renderDashboard(){
     let lista=inscr;
     if(busca)lista=lista.filter(i=>((i.cliente||'')+' '+(i.telefone||'')).toLowerCase().includes(busca));
     if(vf)lista=lista.filter(i=>i.vendedor_id===vf);
-    const gestao=`<div class="ev-gestao">
+    const mts=Array.isArray(ev.motas)?ev.motas:[];
+    const gestao=eoCard('sliders','Gestão do evento',`<div class="ev-gestao">
       ${ev.ativo?`<button class="btn btn-dark btn-sm" data-action="evento-toggle" data-id="${ev.id}">✓ Ativo — clica para desativar</button>`:`<button class="btn btn-orange btn-sm" data-action="evento-toggle" data-id="${ev.id}">Tornar ativo</button>`}
-      ${(()=>{const mts=Array.isArray(ev.motas)?ev.motas:[];return mts.length?'':`<label class="ev-lot-edit">Lotação <input class="field-input" type="number" min="0" value="${ev.lotacao!=null?ev.lotacao:''}" placeholder="—" data-action="evento-lotacao" data-id="${ev.id}" style="width:90px"></label>`;})()}
+      ${mts.length?'':`<label class="ev-lot-edit">Lotação <input class="field-input" type="number" min="0" value="${ev.lotacao!=null?ev.lotacao:''}" placeholder="—" data-action="evento-lotacao" data-id="${ev.id}" style="width:90px"></label>`}
       <button class="btn btn-danger btn-sm" data-action="evento-del" data-id="${ev.id}">Apagar evento</button>
-    </div>
-    <div class="ev-motas-mgr">
-      <div class="ev-motas-h">🏍️ Motas / vagas · <b>${(Array.isArray(ev.motas)?ev.motas:[]).length}</b></div>
-      <div class="ev-motas-list">${(Array.isArray(ev.motas)?ev.motas:[]).map((m,idx)=>`<span class="ev-mota-chip">${esc(m)}<button data-action="evento-mota-del" data-id="${ev.id}" data-idx="${idx}" title="Remover">✕</button></span>`).join('')||'<span class="ev-motas-vazio">Sem motas. Cada mota que adicionares é uma vaga.</span>'}</div>
-      <div class="ev-motas-add"><input id="ev-mota-nova" class="field-input" placeholder="Ex: R 1300 GS · CH33PA" style="flex:1;min-width:150px"><button class="btn btn-dark btn-sm" data-action="evento-mota-add" data-id="${ev.id}">＋ Adicionar mota</button></div>
-    </div>`;
-    return`<div class="ev-wrap">
-      <div class="gpp-card">${seletor}${formNovo}${gestao}</div>
-      ${evtAcessosHTML(ev)}
-      ${eventoCabecalhoHtml(ev)}
-      ${S.inscFicha&&S.inscFicha.evento_id===ev.id?inscFichaHTML(ev):`<button class="btn btn-orange" style="width:100%;margin:12px 0" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`}
-      <div class="ev-sec-h">🏆 Ranking por vendedor</div>
-      ${eventoRankingHtml()}
-      <div class="ev-sec-h">Todas as inscrições · ${inscr.length}</div>
-      ${S.eventoErr?`<div class="error" style="margin-bottom:10px">${esc(S.eventoErr)}</div>`:''}
+    </div>`,{cls:'ev-gestao-card'});
+    const motasCard=eoCard('bike','Motas / vagas',`<div class="ev-motas-list">${mts.map((m,idx)=>`<span class="ev-mota-chip">${esc(m)}<button data-action="evento-mota-del" data-id="${ev.id}" data-idx="${idx}" title="Remover">✕</button></span>`).join('')||'<span class="ev-motas-vazio">Sem motas. Cada mota que adicionares é uma vaga.</span>'}</div>
+      <div class="ev-motas-add"><input id="ev-mota-nova" class="field-input" placeholder="Ex: R 1300 GS · CH33PA" style="flex:1;min-width:150px"><button class="btn btn-dark btn-sm" data-action="evento-mota-add" data-id="${ev.id}">＋ Adicionar mota</button></div>`,{dir:eoTag(mts.length),cls:'ev-motas-card'});
+    const inscrever=S.inscFicha&&S.inscFicha.evento_id===ev.id?'':`<button class="btn btn-orange btn-sm" data-action="insc-ficha-nova" data-ev="${ev.id}">＋ Inscrever cliente</button>`;
+    const inscCard=eoCard('ticket','Todas as inscrições',`${S.eventoErr?`<div class="error" style="margin:14px 16px 0">${esc(S.eventoErr)}</div>`:''}
       <div class="ev-filtros">
         <input id="insc-busca" class="field-input" placeholder="Procurar cliente/telefone" value="${esc(S.inscBusca||'')}" style="flex:1;min-width:160px">
-        <select class="field-input" data-action="insc-vend-filtro" style="max-width:170px">
+        <select class="field-input" data-action="insc-vend-filtro" aria-label="Filtrar por vendedor" style="max-width:210px">
           <option value="">Todos os vendedores</option>
           ${team.map(p=>`<option value="${p.id}" ${vf===p.id?'selected':''}>${esc((p.nome||'').split(' ')[0])}</option>`).join('')}
         </select>
@@ -14585,34 +14575,33 @@ function renderDashboard(){
           <select class="insc-inp evx-quem" data-insc-id="${i.id}" data-insc-f="vendedor_id" aria-label="Registado por (${esc(i.cliente)})">${(S.perfisTodos||[]).filter(p=>['admin','vendedor','assessor','eventos'].includes(p.role)||p.id===i.vendedor_id).map(p=>`<option value="${esc(p.id)}"${p.id===i.vendedor_id?' selected':''}>${esc((p.nome||'?').split(' ')[0])}${p.role==='eventos'?' (ext.)':''}</option>`).join('')}</select>
           <span class="ev-estado-pill" style="color:${estadoCor[i.estado]||'var(--text)'}">${esc(i.estado||'')}</span>
           <button class="btn btn-dark btn-sm" data-action="insc-ficha" data-id="${i.id}" aria-label="Abrir a ficha de ${esc(i.cliente)}">Ficha</button>
-        </div>`).join('')}</div>`}
-      <div style="height:20px"></div>
+        </div>`).join('')}</div>`}`,{b0:true,dir:eoTag(inscr.length),cls:'ev-insc'});
+    return`<div class="eo-page ev-pg">
+      ${eoHead(esc(ev.nome),eventoMetaHtml(ev),`${seletor}${inscrever}`)}
+      ${formNovo}
+      ${eventoCabecalhoHtml(ev)}
+      ${S.inscFicha&&S.inscFicha.evento_id===ev.id?inscFichaHTML(ev):''}
+      <div class="ev-duo">
+        <div class="eo-col">${inscCard}</div>
+        <div class="eo-col">${eoCard('trophy','Ranking por vendedor',eventoRankingHtml(),{b0:true,cls:'ev-rank-card'})}${gestao}${motasCard}${evtAcessosHTML(ev)}</div>
+      </div>
     </div>`;
   }
 
   function exportarView(){
-    return`<div class="gpp-export">
-      <div style="font-size:40px">⬇️</div>
-      <div style="font-size:16px;font-weight:600;margin:8px 0 4px">Exportar todos os dados</div>
-      <div style="font-size:13px;color:var(--text3);max-width:420px;text-align:center;line-height:1.5;margin-bottom:16px">
-        Um único ficheiro <b>Excel</b> com <b>tudo o que existe na plataforma</b> — negócios, stock de usadas, stock norma, eventos, inscrições, histórico e log de status, objetivos de equipa e individuais, NPS, escala e equipa — cada conjunto na sua <b>folha</b>, com todos os campos. Os dados são lidos <b>frescos da base de dados</b>, não do que está aberto no ecrã.
-      </div>
-      ${progBtnHTML('xlsx',{cls:'btn-orange',act:'export-xlsx',lb:'📊 Excel completo (todas as folhas)',busy:'A preparar…',st:'padding:12px 28px'},(S.prog&&S.prog.xlsx)||(S.exportBusy?{p:0,msg:S.exportMsg||'A preparar…',indet:true}:null))}
-      ${S.exportMsg&&!S.exportBusy?`<div style="font-size:12px;color:var(--orange);margin-top:8px;max-width:420px;text-align:center">${esc(S.exportMsg)}</div>`:''}
-      <div style="font-size:12px;color:var(--text3);max-width:420px;text-align:center;line-height:1.5;margin:14px 0 6px;border-top:1px solid var(--border);padding-top:14px">Ou em CSV, só os negócios:</div>
-      <button class="btn btn-dark btn-sm" data-action="export-csv">⬇ CSV completo (${recs.length} registos)</button>
-      <div style="font-size:12px;color:var(--text3);max-width:420px;text-align:center;line-height:1.5;border-top:1px solid var(--border);padding-top:16px;margin-top:20px">
-        O CSV completo inclui <b>NIF, CC, morada, email, contacto</b> e a observação do chefe. Para um ficheiro que possas partilhar sem expor dados pessoais, usa a versão limpa:
-      </div>
-      <button class="btn btn-dark btn-sm" data-action="export-csv-safe" style="margin-top:10px">⬇ CSV sem dados pessoais</button>
-      <div style="border-top:1px solid var(--border);width:100%;max-width:420px;margin:24px 0 0"></div>
-      <div style="font-size:16px;font-weight:700;margin:20px 0 4px">🗄️ Cópia de segurança completa</div>
-      <div style="font-size:12px;color:var(--text3);max-width:420px;text-align:center;line-height:1.55;margin-bottom:14px">
-        O CSV acima só leva os <b>negócios</b>. Isto descarrega <b>tudo</b> — negócios, stock, stock norma, eventos, inscrições, histórico de status, objetivos, escala e equipa — num ficheiro por conjunto. Se um dia perderes o acesso, é isto que te salva.
-      </div>
-      <button class="btn btn-orange" data-action="export-tudo" ${S.loading?'disabled':''} style="padding:12px 28px">${S.loading?'A preparar…':'⬇ Descarregar tudo (9 ficheiros)'}</button>
-      <div style="font-size:11px;color:var(--text3);max-width:400px;text-align:center;line-height:1.5;margin-top:10px">
-        O browser vai pedir autorização para descarregar vários ficheiros — aceita. Conjuntos sem dados não geram ficheiro.
+    return`<div class="eo-page ex-pg">
+      ${eoHead('Exportar todos os dados')}
+      <div class="ex-grid">
+        ${eoCard('file','Excel completo',`<p class="ex-p">Um único ficheiro <b>Excel</b> com <b>tudo o que existe na plataforma</b> — negócios, stock de usadas, stock norma, eventos, inscrições, histórico e log de status, objetivos de equipa e individuais, NPS, escala e equipa — cada conjunto na sua <b>folha</b>, com todos os campos. Os dados são lidos <b>frescos da base de dados</b>, não do que está aberto no ecrã.</p>
+          <div class="ex-acao">${progBtnHTML('xlsx',{cls:'btn-orange',act:'export-xlsx',lb:'📊 Excel completo (todas as folhas)',busy:'A preparar…',st:'padding:12px 28px'},(S.prog&&S.prog.xlsx)||(S.exportBusy?{p:0,msg:S.exportMsg||'A preparar…',indet:true}:null))}</div>
+          ${S.exportMsg&&!S.exportBusy?`<div class="ex-msg">${esc(S.exportMsg)}</div>`:''}`,{cls:'ex-card'})}
+        ${eoCard('download','CSV dos negócios',`<p class="ex-p">Ou em CSV, só os negócios:</p>
+          <div class="ex-acao"><button class="btn btn-dark btn-sm" data-action="export-csv">⬇ CSV completo (${recs.length} registos)</button></div>
+          <p class="ex-p">O CSV completo inclui <b>NIF, CC, morada, email, contacto</b> e a observação do chefe. Para um ficheiro que possas partilhar sem expor dados pessoais, usa a versão limpa:</p>
+          <div class="ex-acao"><button class="btn btn-dark btn-sm" data-action="export-csv-safe">⬇ CSV sem dados pessoais</button></div>`,{cls:'ex-card'})}
+        ${eoCard('package','Cópia de segurança completa',`<p class="ex-p">O CSV acima só leva os <b>negócios</b>. Isto descarrega <b>tudo</b> — negócios, stock, stock norma, eventos, inscrições, histórico de status, objetivos, escala e equipa — num ficheiro por conjunto. Se um dia perderes o acesso, é isto que te salva.</p>
+          <div class="ex-acao"><button class="btn btn-orange" data-action="export-tudo" ${S.loading?'disabled':''}>${S.loading?'A preparar…':'⬇ Descarregar tudo (9 ficheiros)'}</button></div>
+          <p class="ex-n">O browser vai pedir autorização para descarregar vários ficheiros — aceita. Conjuntos sem dados não geram ficheiro.</p>`,{cls:'ex-card ex-copia'})}
       </div>
     </div>`;
   }

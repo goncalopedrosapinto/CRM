@@ -38,6 +38,18 @@ const em=n=>new Date(Date.now()+n*864e5).toISOString();
 const docsCarr=[{id:1,tipo:'cartao_cidadao',caminho:'1/a.pdf',nome:'cartao-cidadao.pdf',tamanho:118000,paginas:1,criado_em:em(-340),criado_por:'v1',exportado_em:null,expira_em:em(10)},
   {id:2,tipo:'carta_conducao',caminho:'1/b.pdf',nome:'carta-conducao.pdf',tamanho:91000,paginas:2,criado_em:em(-20),criado_por:'v1',exportado_em:em(-5),expira_em:em(176)},
   {id:3,tipo:'contrato',caminho:'1/c.pdf',nome:'contrato.pdf',tamanho:902000,paginas:3,criado_em:em(-3),criado_por:'v1',exportado_em:null,expira_em:null}];
+// Onda 4 (23/12/2026): Evento (chefe, vendedor e pessoa de fora), PAC, Leads, Exportar e as vendas do Assessor, agora com dados (um 2.º evento com motas e inscrições em todos os estados,
+// o ranking, linhas de equipamento e leads com campanha) e com os formulários abertos.
+evts.push({id:2,nome:'Experience Day',data:d(-30),local:'Porto',ativo:true,motas:['R 1300 GS · CH33PA','F 900 XR · AA11BB','R 1250 RT · CC22DD'],lotacao:null,created_at:new Date().toISOString()});
+['Ana Santos','Bruno Reis','Carla Dias','Diogo Lopes','Elisa Matos','Fábio Cruz'].forEach((n,i)=>inscs.push({id:10+i,evento_id:2,cliente:n,telefone:i%2?'91 100 00'+i:null,vendedor_id:['v1','c1','e1'][i%3],estado:['Confirmado','Lista de espera','Não veio','Cancelado','Confirmado','Confirmado'][i],
+  funil:['Quente','Morno','Frio',null][i%4],obs:i===0?'Leva malas':null,acompanhantes:i%3===0?1:0,mota:i<3?evts[1].motas[i]:null,pendura:i===1,pendura_nome:i===1?'Pendura Teste':null,docs:[],docs_consentimento:false,created_at:new Date().toISOString()}));
+const rankEv=[{vendedor_id:'v1',nome:'Vera Vendas',total:2,acompanhantes:2},{vendedor_id:'c1',nome:'Chefe Teste',total:2,acompanhantes:0},{vendedor_id:'e1',nome:'Clube Externo',total:2,acompanhantes:0}];
+const equipA=[{id:1,data:d(12),wip:'W1001',fatura:'F-4001',artigo:'7622001',descricao:'Capacete System 7 Carbon',qtd:1,custo:400,venda:699,campanha:'',vendedor_id:'a1',estado_stock:null},
+  {id:2,data:d(8),wip:'W1002',fatura:'F-4002',artigo:'7622002',descricao:'Casaco Rallye',qtd:2,custo:180,venda:329,campanha:'artmes',vendedor_id:'a1',estado_stock:null},
+  {id:3,data:d(5),wip:'',fatura:'F-4003',artigo:'7622003',descricao:'Luvas Pro',qtd:1,custo:90,venda:89,campanha:'dress',vendedor_id:'a1',estado_stock:null},
+  {id:4,data:d(2),wip:'W1005',fatura:'F-4004',artigo:'7622004',descricao:'Botas Tourer',qtd:1,custo:210,venda:349,campanha:'aparte',vendedor_id:'a1',estado_stock:null}].map(l=>Object.assign(l,{data:l.data.slice(0,7)===ym.replace('/','-')?l.data:d(1)}));
+const lead4=(id,v,status,extra)=>R(id,v,status,Object.assign({campanha:'P6 08/26'},extra||{}));
+const LEADS4=JSON.stringify([lead4(40,'v1','Quente',{alert_date:d(3),obs:'Passou na oficina'}),lead4(41,'v2','Morno',{alert_date:d(-4)}),lead4(42,null,'',{status:''}),lead4(43,'v1','Retail',{col_298:d(3)}),lead4(44,'v2','Perdido',{motivo_perda:'Preço'}),lead4(45,'v1','Carteira'),lead4(46,'v2','Frio',{campanha:'P5 05/26'})]);
 async function contexto(b,uid,vp,tema){
   const ctx=await b.newContext({viewport:vp,bypassCSP:true,colorScheme:tema==='escuro'?'dark':'light'});
   await ctx.addInitScript(([t,tm,uid])=>{try{if(uid)localStorage.setItem('bc_session',JSON.stringify({refresh_token:'rt',access_token:t,exp:Date.now()+3600e3}));localStorage.setItem('bm_tema',tm);}catch(e){}},[jwt(uid||'x'),tema,uid]);
@@ -45,6 +57,7 @@ async function contexto(b,uid,vp,tema){
     const json=(x,st)=>r.fulfill({status:st||200,contentType:'application/json',body:JSON.stringify(x)});
     if(u.includes('/auth/v1/token'))return json({access_token:jwt(uid),refresh_token:'x'});
     const t=(u.match(/rest\/v1\/(rpc\/)?([a-z_]+)/)||[])[2];const id=(u.match(/[?&]id=eq\.([^&]+)/)||[])[1];
+    if(t==='inscricoes_ranking')return json(rankEv);
     if(m!=='GET')return json([]);
     if(t==='profiles')return json(id?[P[id]].filter(Boolean):Object.values(P));
     if(t==='baviera_control'||t==='negocios_secretaria')return json(uid==='v1'?recs.filter(x=>x.vendedor_id==='v1'):recs);
@@ -59,7 +72,9 @@ async function contexto(b,uid,vp,tema){
     if(t==='stock_norma')return json(uid==='c1'?normaT:[]);
     if(t==='eventos')return json(evts);
     if(t==='inscricoes')return json(uid==='v1'?inscs.filter(x=>x.vendedor_id==='v1'):inscs);
-    if(t==='evento_acessos')return json([{evento_id:1,user_id:'e1',criado_em:new Date().toISOString()}]);
+    if(t==='inscricoes_publico')return json(inscs);
+    if(t==='equipamento')return json(uid==='a1'?equipA:[]);
+    if(t==='evento_acessos')return json([{evento_id:1,user_id:'e1',criado_em:new Date().toISOString()},{evento_id:2,user_id:'e1',criado_em:new Date().toISOString()}]);
     if(t==='margens')return json(uid==='c1'?[{negocio_id:10,margem:-250}]:[]);
     if(t==='reuniao_compromissos')return json(uid==='c1'?comp:[]);
     if(t==='retomas_valores')return json(uid==='c1'?[{id:1,criado_em:new Date(Date.now()-40*864e5).toISOString(),vendedor_id:'v1',matricula:'11-AA-22',modelo:'R 1250 GS',ano:2020,kms:40000,extras:'Malas',valor_retoma:9000,preparacao:300,valor_venda:12500,venda_minima:11800,estado:'proposta',notas:null},
@@ -115,6 +130,30 @@ const COMD_V=[
   ['Comissões: com margens e equipamento','()=>{S.eoNotas={};S.margens='+JSON.stringify(mgT)+';S.margensErr="";S.equip='+JSON.stringify(equipT.filter(l=>l.vendedor_id==='v1'))+';S.equipErr="";S.comFecho={};S.vMesCom=null;setState({screen:"vcom"});}'],
   ['Comissões: mês lançado pelo chefe','()=>{S.eoNotas={};S.comFecho={"'+ym+'":'+FECHO+'};S.vMesCom=null;setState({screen:"vcom"});}'],
   ['Comissões: a nota «Como se lê» aberta','()=>{S.comFecho={};S.eoNotas={"vc-nota":true};S.vMesCom=null;setState({screen:"vcom"});}']];
+// Onda 4: cada estado repõe o que os outros abriram (formulários, pesquisa, filtro, caixa de colar, notas, mensagens do Exportar)
+const R4='S.eventoAdding=false;S.eventoErr="";S.inscAdding=false;S.inscFicha=null;S.inscBusca="";S.inscVendFiltro="";S.leadAdding=false;S.leadErr="";S.leadOk="";S.campSel=null;S.eqColarAberto=null;S.asTab="vendas";S.exportMsg="";S.prog=null;S.eoNotas={};S.asMes=null;';
+const O4_EV_C=n=>'S.eventoSel='+n+';S.screen="dashboard";S.gppSec="evento";render();await loadRanking('+n+');await loadEvtAcessos();render();';
+const ON4_C1=[
+  ['Evento: com motas, ranking, estados e filtros','async()=>{'+R4+O4_EV_C(2)+'}'],
+  ['Evento: novo evento aberto, com erro','async()=>{'+R4+'S.eventoAdding=true;S.eventoErr="Indica o nome do evento.";'+O4_EV_C(1)+'}'],
+  ['Evento: pesquisa e filtro por vendedor','async()=>{'+R4+'S.inscBusca="a";S.inscVendFiltro="v1";'+O4_EV_C(2)+'}'],
+  ['Evento: ficha de uma inscrição aberta, com o ranking','async()=>{'+R4+O4_EV_C(2)+'inscFichaAbrir(10);}'],
+  ['Leads: campanha com leads','()=>{'+R4+'S.records=S.records.filter(r=>!r.campanha).concat('+LEADS4+');S.screen="dashboard";S.gppSec="leads";render();}'],
+  ['Leads: formulário aberto, com erro','()=>{'+R4+'S.records=S.records.filter(r=>!r.campanha).concat('+LEADS4+');S.leadAdding=true;S.leadErr="Indica o nome do cliente.";S.leadForm={campanha:"P6 08/26",vendedor_id:"v1"};S.screen="dashboard";S.gppSec="leads";render();}'],
+  ['Leads: outra campanha e nota aberta','()=>{'+R4+'S.records=S.records.filter(r=>!r.campanha).concat('+LEADS4+');S.campSel="P5 05/26";S.eoNotas={"ld-nota":true};S.screen="dashboard";S.gppSec="leads";render();}'],
+  ['PAC do trimestre: gravado e já acabado','()=>{'+R4+'fmSairDoNegocio();S._pacCarr=true;S.pac=Object.assign(pacPadrao(new Date(2026,8,22)),{modelos:[{m:"R 1300 GS",v:1260,nota:""},{m:"F 900 GS",v:1080,nota:"por confirmar (visto em 2 fichas)"}]});S.pacEd=null;S.screen="dashboard";S.gppSec="pac";render();}'],
+  ['Exportar: mensagem de erro','()=>{'+R4+'S.exportMsg="Falhou a folha Inscrições. Tenta outra vez.";S.screen="dashboard";S.gppSec="exportar";render();}']];
+const O4_EV_V=n=>'S.eventoSel='+n+';await Promise.all([loadInscricoesAll(),loadRanking('+n+')]);setState({screen:"evento"});';
+const ON4_V=[
+  ['Evento (vendedor): dois eventos ativos, ranking e inscrições da equipa','async()=>{'+R4+O4_EV_V(2)+'}'],
+  ['Evento (vendedor): inscrição rápida aberta, com erro','async()=>{'+R4+'S.inscAdding=true;S.eventoErr="Falta o nome do cliente.";'+O4_EV_V(1)+'}'],
+  ['Evento (vendedor): ficha de uma inscrição aberta','async()=>{'+R4+O4_EV_V(2)+'inscFichaAbrir(10);}']];
+const ON4_A=[
+  ['Assessor: vendas do mês','()=>{'+R4+'S.equip='+JSON.stringify(equipA)+';S.equipErr="";setState({screen:"assessor"});}'],
+  ['Assessor: caixa de colar aberta e nota «Como funciona»','()=>{'+R4+'S.equip='+JSON.stringify(equipA)+';S.equipErr="";S.eqColarAberto="a1";S.eoNotas={"as-nota":true};setState({screen:"assessor"});}']];
+const ON4_E=[
+  ['Eventos (externo): vários eventos e inscrições, com pesquisa','()=>{'+R4+'S.eventoSel=2;S.inscBusca="a";setState({screen:"eventosext"});}'],
+  ['Eventos (externo): lista inteira, sem pesquisa','()=>{'+R4+'S.eventoSel=2;setState({screen:"eventosext"});}']];
 const DIA20='const D=Date;window.Date=class extends D{constructor(...a){if(a.length){super(...a);}else{super();this.setDate(Math.max(this.getDate(),20));}}};try{render();}finally{window.Date=D;}';
 const ECRAS={
   c1:[['Home','()=>{S.screen="dashboard";S.gppSec="home";render();}'],['A tratar','()=>{S.screen="dashboard";S.gppSec="pendentes";render();}'],['Notificações EOT','()=>{S.screen="dashboard";S.gppSec="notificacoes";render();}'],
@@ -209,6 +248,7 @@ const ECRAS={
       ['Home: «A tratar» aberto, com todos os blocos','()=>{S.dashAlertOpen=null;S.faRecusar=null;S.screen="dashboard";S.gppSec="home";S.homeTratar=true;'+DIA20+'}'],
       ['Entregas: negócios prontos, com peças e notas','()=>{S.homeTratar=false;S.eoNotas={};const rs=S.records.slice();const i=rs.findIndex(r=>r.id===4);if(i>=0)rs[i]=Object.assign({},rs[i],{biz:"B100",mat:"AA-11-BB",dmat:"'+d(20)+'"});S.records=rs;const docs={};if(i>=0)entDocsFor(rs[i]).forEach(x=>{docs[x]=true;});S.entregas={4:{prep_pedida:true,pecas_precisa:true,pecas_chegaram:true,pago:true,fs_tratado:true,docs:docs,obs:"Entrega marcada para sábado"},7:{prep_pedida:true,pecas_precisa:true,pecas_chegaram:false,pecas_obs:"Retrovisor esquerdo",docs_obs:"Falta o comprovativo de morada"}};S.screen="dashboard";S.gppSec="entregas";S.perTipo="mes";S.dashMes=null;render();}'],
       ...COMD_C1,
+      ...ON4_C1,
       ['Esqueleto da página a carregar','()=>{'+LIMPA+'S.prog={};setState({screen:"loading"});}']],
   v1:[['Hoje','()=>{S.screen="list";S.statusFilter="_hoje";S.alertFilter=null;render();}'],['Funil','()=>{S.screen="list";S.statusFilter="Funil";render();}'],['Carteira','()=>{S.screen="list";S.statusFilter="Carteira";render();}'],
       ['Negócio (detalhe)','()=>{setState({screen:"detail",selected:S.records.find(r=>r.id===5),openGroups:{INFO:true}});}'],['Negócio (editar)','()=>{const r=S.records.find(x=>x.id===1);setState({selected:r,form:recordToForm(r),screen:"edit",openGroups:{INFO:true,"Identificação":true}});}'],
@@ -254,6 +294,7 @@ const ECRAS={
       ['Negócio novo (vendedor): Adiado com lead e retoma','()=>{S.fmRascunho=null;S.formCompleto=false;setState({encNovoVend:null,selected:null,form:Object.assign(emptyForm(),{status:"Adiado",origin:"Lead",retoma:"Sim"}),screen:"edit",error:"",openGroups:{}});}'],
       ['Negócio novo (vendedor): aviso de erro','()=>{S.fmRascunho=null;S.formCompleto=false;setState({encNovoVend:null,selected:null,form:emptyForm(),screen:"edit",error:"Escreve o nome do cliente.",openGroups:{}});}'],
       ['Hoje: comentários novos do chefe','()=>{S.error=null;S.search="";S.comsRec=[{id:901,negocio_id:1,autor_nome:"Chefe Teste",autor_role:"admin",texto:"Liga ao cliente hoje",criado_em:new Date().toISOString()}];S.statusFilter="_hoje";setState({screen:"list"});}'],
+      ...ON4_V,
       ['Lista de negócios a carregar (esqueleto)','()=>{'+LIMPA+'S.prog={};S.records=[];S.statusFilter="Funil";S.loading=true;setState({screen:"list"});}']],
   s1:[['Secretaria','()=>{setState({screen:"secretaria"});}'],['Secretaria: retail','()=>{S.secTab="retail";setState({screen:"secretaria"});}'],['Secretaria: entregas','()=>{S.secTab="entregas";setState({screen:"secretaria"});}'],
       ['Secretaria: pesquisa sem resultado','()=>{S.secTab="carteira";S.secQ="zzzz";setState({screen:"secretaria"});}'],['Secretaria: com a nota aberta','()=>{S.secQ="";S.eoNotas={secretaria:true};S.secTab="carteira";setState({screen:"secretaria"});}'],
@@ -264,8 +305,8 @@ const ECRAS={
       ['Janela EOT (fase Perdido e temperatura Morno marcadas)','()=>{S.eoNotas={};setState({screen:"financeiro"});eotAbrir("E1");S.eotEd={fase:"Perdido",temperatura:"Morno"};render();}'],
       ['EOTs com a nota explicativa aberta','()=>{S.eotAberto=null;S.eoNotas={fin:true};setState({screen:"financeiro",finTab:"todos",eotQ:""});}'],
       ['EOTs com a pesquisa aberta (o ícone só existe no telemóvel)','()=>{S.eoNotas={};setState({screen:"financeiro",finTab:"todos",eotQ:""});setTimeout(()=>{const i=document.querySelector(".eot-busca-ic");if(i&&getComputedStyle(i).display!=="none")i.click();},250);}']],
-  a1:[['Assessor','()=>{setState({screen:"assessor"});}']],
-  e1:[['Eventos (externo)','()=>{S.inscFicha=null;setState({screen:"eventosext"});}'],['Ficha de inscrição (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(1);}'],['Ficha nova (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(null,1);}']],
+  a1:[['Assessor','()=>{setState({screen:"assessor"});}'],...ON4_A],
+  e1:[['Eventos (externo)','()=>{S.inscFicha=null;setState({screen:"eventosext"});}'],['Ficha de inscrição (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(1);}'],['Ficha nova (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(null,1);}'],...ON4_E],
   '':[['Entrada (login)','()=>{}']]};
 const PERFIL={c1:'Chefe',v1:'Vendedor',s1:'Secretário',f1:'Financeiro',a1:'Assessor',e1:'Eventos (externo)','':'Sem sessão'};
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const res=[];

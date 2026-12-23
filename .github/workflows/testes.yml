@@ -98,6 +98,7 @@ jobs:
       - run: npm run numeros
       - run: npm run stocknovas
       - run: npm run comissoesdemos
+      - run: npm run especiais
       - run: npm run largura
       - run: npm run movimento
       - run: npm run festejos

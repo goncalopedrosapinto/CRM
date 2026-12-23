@@ -65,7 +65,7 @@ const nb=s=>String(s||'').replace(/[\s  ]+/g,' ').trim();
  // ---------- externo ----------
  const E=await abrir('e1');const p=E.p;
  const ecra=await p.evaluate(()=>S.screen);const inicio={titulo:await txt(p,'.hdr-title'),nav:await p.evaluate(()=>document.querySelectorAll('[data-action="gpp-sec"],.gpp-nav-item').length),
-   picker:await p.evaluate(()=>document.querySelectorAll('[data-action="evento-sel-ext"]').length),lista:await txt(p,'.ev-list'),cab:await txt(p,'.ev-head-card')};
+   picker:await p.evaluate(()=>document.querySelectorAll('[data-action="evento-sel-ext"]').length),lista:await txt(p,'.ev-list'),cab:await txt(p,'.eo-head')};
  await p.click('[data-action="insc-ficha-nova"]');await p.waitForTimeout(200);
  const fichaNova=await p.evaluate(()=>({aberta:!!document.getElementById('if-box'),funil:!!document.getElementById('if-funil'),acomp:!!document.getElementById('if-acompanhantes'),quem:!!document.getElementById('if-vendedor_id'),
    docs:document.querySelector('#if-box').textContent.includes('Grava a inscrição para juntar')}));
