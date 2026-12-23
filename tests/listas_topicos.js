@@ -30,7 +30,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  // medidas de uma página: estica? tem barra lateral? onde estão os blocos?
  const medir=p=>p.evaluate(()=>{const d=document.documentElement;const q=s=>document.querySelector(s);
    const bx=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};};
-   return {sh:d.scrollHeight,ih:innerHeight,sw:d.scrollWidth,iw:innerWidth,page:!!q('#app .eo-page'),wide:!!q('#app .eo-page.eo-wide'),
+   return {sh:d.scrollHeight,ih:innerHeight,sw:d.scrollWidth,iw:innerWidth,page:!!q('#app .eo-page'),cheia:(()=>{const g=q('#app .eo-page');if(!g)return false;const a=g.parentElement,c=getComputedStyle(a);return Math.abs(g.getBoundingClientRect().width-(a.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)))<=2;})(),
      cards:[...document.querySelectorAll('#app .eo-page > .eo-top')].map(e=>({t:(e.querySelector('.eo-top-t')||{}).textContent,...bx(e)})),
      bar:bx(q('#app .eo-page > .eo-bar')),head:(q('#app .eo-page .eo-h')||{}).textContent||'',texto:(q('#app .content')||{}).innerText||''};});
  const tx=(p,s)=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\s+/g,' ').trim()),s);
@@ -44,7 +44,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const home=await p.evaluate(()=>{const q=s=>document.querySelector(s);const bx=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width};};
    return {tab:bx(q('.eo-home > .eo-resumo')),col:bx(q('.eo-home > .eo-col')),barMeses:!!q('.eo-bar .per-m'),strip:!!q('.eo-page > .home-tratar,.eo-page > details,.eo-page > .home-faixa,.eo-page > [data-action="home-tratar"]'),
      linhas:[...document.querySelectorAll('.eo-resumo tbody tr')].map(r=>[...r.querySelectorAll('td.gpp-num')].map(td=>parseInt(td.childNodes[0].textContent,10)))};});
- T('Home: página de tópicos, o mês escolhe-se no cartão de filtros e a tabela «Retail e carteira» fica ao lado do objetivo',M.page&&M.wide&&home.barMeses&&home.tab&&home.col&&home.col.x>home.tab.x+home.tab.w-2&&Math.abs(home.col.y-home.tab.y)<4);
+ T('Home: página de tópicos à largura toda do ecrã, o mês escolhe-se no cartão de filtros e a tabela «Retail e carteira» fica ao lado do objetivo',M.page&&M.cheia&&home.barMeses&&home.tab&&home.col&&home.col.x>home.tab.x+home.tab.w-2&&Math.abs(home.col.y-home.tab.y)<4);
  dep('home',home);T('Home: a tabela do mês conta Retail 4 novas e 2 usadas, Carteira 4 novas e 1 usada, e o total',JSON.stringify(home.linhas)==='[[4,2,6],[4,1,5],[8,3,11]]');
  T('Home: não estica a página',M.sh<=M.ih+1&&M.sw<=M.iw);
  await ir(p,`()=>{document.querySelector('.eo-bar .per-m[data-m="${ymProx}"]')&&document.querySelector('.eo-bar .per-m[data-m="${ymProx}"]')?.click();}`);
@@ -121,7 +121,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  ({p,ctx}=await preparar(1440,900,'v1'));
  const vl=js=>ir(p,js);
  await vl(`()=>{S.screen="list";S.statusFilter="Funil";S.search="";S.renderLimit=50;render();}`);
- const v1=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.eo-cartoes .vcard')];const xs=new Set(cs.map(e=>Math.round(e.getBoundingClientRect().x)));return {page:!!document.querySelector('.eo-page.eo-wide > .eo-bar #f-search'),chips:[...document.querySelectorAll('.eo-bar .vchip')].map(e=>e.textContent.trim()),n:cs.length,colunas:xs.size,sh:document.documentElement.scrollHeight,ih:innerHeight};});
+ const v1=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.eo-cartoes .vcard')];const xs=new Set(cs.map(e=>Math.round(e.getBoundingClientRect().x)));return {page:!!document.querySelector('.eo-page > .eo-bar #f-search'),chips:[...document.querySelectorAll('.eo-bar .vchip')].map(e=>e.textContent.trim()),n:cs.length,colunas:xs.size,sh:document.documentElement.scrollHeight,ih:innerHeight};});
  dep('v1',v1);T('Vendedor › Funil: pesquisa e filtros no cartão de filtros, negócios em cartões lado a lado como antes (3 colunas)',v1.page&&v1.chips.length===5&&v1.n===4&&v1.colunas===3);
  await preencher(p,'#f-search','Cliente 3');await p.waitForTimeout(700);
  T('Vendedor › Funil: pesquisar filtra a lista e o campo mantém o foco',await p.evaluate(()=>document.querySelectorAll('.eo-cartoes .vcard').length===1&&document.activeElement.id==='f-search'));

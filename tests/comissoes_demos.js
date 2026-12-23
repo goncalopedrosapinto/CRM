@@ -60,10 +60,10 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const medir=p=>p.evaluate(`(()=>{${bx}
    const ct=document.querySelector('#app .content');const pgs=ct?[...ct.querySelectorAll('.eo-page')]:[];const pg=pgs[0];if(!pg)return {pg:false,n:0};
    const par=pg.parentElement,cs=getComputedStyle(par);
-   return {pg:true,n:pgs.length,cls:pg.className,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),wide:pg.classList.contains('eo-wide'),
+   return {pg:true,n:pgs.length,cls:pg.className,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),
      titulo:tx(pg.querySelector('.eo-h')),sub:tx(pg.querySelector('.eo-h-s')),acoes:[...pg.querySelectorAll('.eo-head-a [data-action]')].map(x=>x.dataset.action),
      notas:[...pg.querySelectorAll('details.eo-nota')].map(e=>({id:e.dataset.nota,t:tx(e.querySelector('summary')),aberta:e.open}))};})()`);
- const larguraCerta=M=>M.pg&&M.wide&&Math.abs(M.box.w-Math.min(1480,M.disp))<=2;
+ const larguraCerta=M=>M.pg&&Math.abs(M.box.w-M.disp)<=2;
  // um cartão do desenho: título, etiqueta, ícone, direita e corpo sem enchimento
  const cartao=`const cart=c=>c?{t:tx(c.querySelector('.eo-top-t')),tag:tx(c.querySelector('.eo-top-d .eo-tag')),dir:tx(c.querySelector('.eo-top-d')),ico:!!c.querySelector('.eo-top-h svg')||!!c.querySelector('.eo-top-h .vtag'),b0:!!c.querySelector('.eo-top-b.eo-b0'),box:bx(c)}:null;`;
 
@@ -87,7 +87,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      botoes:[...pg.querySelectorAll('.eo-head-a [data-action]')].map(x=>x.dataset.action),dots:lis?lis.querySelectorAll('.ndemo-dot').length:0,vendida:lis?lis.querySelectorAll('.ndemo-vend.on').length:0,
      ordem:kids.join(',')};})()`);
  dep('demos',{t:M.titulo,sub:M.sub,cls:M.cls,box:M.box,disp:M.disp,e1});
- T('Demos: página do desenho por tópicos (eo-wide nd-pg), só uma, à largura disponível (até 1480 px), com o título «Demos» e os dois botões de sempre (pedido de autorização e PDF)',larguraCerta(M)&&M.n===1&&/\bnd-pg\b/.test(M.cls)&&M.titulo==='Demos'&&e1.botoes.join()==='ped-aut-abrir,norma-pdf');
+ T('Demos: página do desenho por tópicos (nd-pg), só uma, à largura toda do ecrã (sem limite fixo), com o título «Demos» e os dois botões de sempre (pedido de autorização e PDF)',larguraCerta(M)&&M.n===1&&/\bnd-pg\b/.test(M.cls)&&M.titulo==='Demos'&&e1.botoes.join()==='ped-aut-abrir,norma-pdf');
  T('Demos: o programa é um cartão «Programa de Demos · coluna M» com ícone e a pontuação «6/14» (a vermelho, ainda não cumpre) à direita do título',!!e1.prog&&e1.prog.t==='Programa de Demos · coluna M'&&e1.prog.ico&&e1.score==='6/14'&&/\bbad\b/.test(e1.scoreCls));
  T('Demos: o cartão do programa tem a frase da obrigação (14 demos), a barra de 3 faixas e a legenda «Matriculadas 6 · Encomendadas 2 · Em falta 6»',/Obrigatório: 14 demos matriculadas/.test(e1.s)&&e1.barra===3&&e1.leg.join('|')==='Matriculadas 6|Encomendadas 2|Em falta 6');
  T('Demos: as mensagens do programa (faltam 6 para o mínimo, 3 demos para lá dos 4 meses, 1 a menos de 30 dias dos 4 meses, 1 a menos de 30 dias dos 8 meses) continuam todas e sem margens escritas à mão',e1.msgs.length===4&&/norma-nok: .*Faltam 6 para o mínimo/.test(e1.msgs.join('\n'))&&/norma-nok: .*3 demos já passou dos 4 meses/.test(e1.msgs.join('\n'))&&/norma-warn2.*1 demo a menos de 30 dias dos 4 meses/.test(e1.msgs.join('\n'))&&/8 meses/.test(e1.msgs.join('\n'))&&e1.insl===0);
@@ -154,7 +154,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      nota:pg.querySelector('details.eo-nota[data-nota="com-nota"]')?{aberta:pg.querySelector('details.eo-nota[data-nota="com-nota"]').open,ultimo:pg.lastElementChild.matches('details.eo-nota')}:null,
      ordem:[...pg.children].map(e=>e.matches('section')?'S':(e.className.split(' ')[0]||e.tagName)).join(',')};})()`);
  dep('comissoes',{t:M.titulo,cls:M.cls,box:M.box,c1});
- T('Comissões: página do desenho por tópicos (eo-wide cm-pg), só uma, à largura disponível (até 1480 px), com o título «Comissões»',larguraCerta(M)&&M.n===1&&/\bcm-pg\b/.test(M.cls)&&M.titulo==='Comissões');
+ T('Comissões: página do desenho por tópicos (cm-pg), só uma, à largura toda do ecrã (sem limite fixo), com o título «Comissões»',larguraCerta(M)&&M.n===1&&/\bcm-pg\b/.test(M.cls)&&M.titulo==='Comissões');
  T('Comissões: o subtítulo diz o mês, as motas, o equipamento e o total a verde; os botões de sempre estão no cabeçalho («Marcar como lançadas», «PDF», e o CSV)',/^Dez 26 · motas .* \+ equipamento .* = /.test(M.sub)&&c1.btns.includes('com-fecho')&&c1.pdfwrap&&c1.btns.includes('pdf-menu')&&c1.btns.length>=3);
  T('Comissões: a barra do mês está num cartão por baixo do cabeçalho (eo-bar com o seletor de mês)',!!c1.bar&&c1.bar.per&&c1.bar.y>0);
  T('Comissões: quatro mosaicos «Total a pagar, Motas, Equipamento, Por lançar» e quatro de panorama «Margem libertada, Comissões, Peso na margem, Sobra depois das comissões», cada grupo numa só linha',c1.nSt===2&&/^Total a pagar=/.test(c1.m1[0])&&/^Motas=/.test(c1.m1[1])&&/^Equipamento=/.test(c1.m1[2])&&/^Por lançar=/.test(c1.m1[3])&&c1.m2.length===4&&c1.cols2===4&&/^Margem libertada=/.test(c1.m2[0])&&/^Comissões=/.test(c1.m2[1])&&/^Peso na margem=/.test(c1.m2[2])&&/^Sobra depois das comissões=/.test(c1.m2[3])&&c1.cols===4);
@@ -211,7 +211,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      nota:pg.querySelector('details.eo-nota[data-nota="pm-nota"]')?{t:tx(pg.querySelector('details.eo-nota[data-nota="pm-nota"] summary')),aberta:pg.querySelector('details.eo-nota[data-nota="pm-nota"]').open,ultimo:pg.lastElementChild.matches('details.eo-nota')}:null,
      ordem:kids.join(','),velho:pg.querySelectorAll('.pe-card,.pm-card,.pe-fecho-card,.pm-resumo').length};})()`);
  dep('premios',{t:M.titulo,sub:M.sub,cls:M.cls,box:M.box,m1});
- T('Os meus prémios: página do desenho por tópicos (eo-wide pm-pg), só uma, à largura disponível (até 1480 px), com o título «Os meus prémios» e o mês «Dez 26»',larguraCerta(M)&&M.n===1&&/\bpm-pg\b/.test(M.cls)&&M.titulo==='Os meus prémios'&&M.sub==='Dez 26');
+ T('Os meus prémios: página do desenho por tópicos (pm-pg), só uma, à largura toda do ecrã (sem limite fixo), com o título «Os meus prémios» e o mês «Dez 26»',larguraCerta(M)&&M.n===1&&/\bpm-pg\b/.test(M.cls)&&M.titulo==='Os meus prémios'&&M.sub==='Dez 26');
  T('Os meus prémios: o cabeçalho tem a referência («Referência 400,00 €/mês»), o botão do CSV e o total do mês',/Referência 400,00 €\/mês/.test(m1.ref)&&m1.csv&&/€/.test(m1.total)&&m1.total!=='');
  T('Os meus prémios: a barra do mês (ano e meses) está num cartão por baixo do cabeçalho',!!m1.bar&&m1.bar.per&&m1.bar.y>0);
  T('Os meus prémios: o resumo do mês são 5 mosaicos (Prémios 40,00 €, Ajustes 80,00 €, Comissão do mês 120,00 €, Vencimento base 1 000,00 €, Total do mês 1 120,00 €) e já não uma caixa estreita com espaço vazio ao lado',m1.m.length===5&&m1.cols===5&&/^Prémios=40,00 €$/.test(m1.m[0])&&/^Ajustes=80,00 €$/.test(m1.m[1])&&/^Comissão do mês=120,00 €$/.test(m1.m[2])&&/^Vencimento base=1 000,00 €$/.test(m1.m[3].replace(/\s/g,' '))&&/^Total do mês=/.test(m1.m[4])&&m1.subH==='Dez 26'&&m1.velho===0);
@@ -262,7 +262,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      nota:pg.querySelector('details.eo-nota[data-nota="vc-nota"]')?{t:tx(pg.querySelector('details.eo-nota[data-nota="vc-nota"] summary')),aberta:pg.querySelector('details.eo-nota[data-nota="vc-nota"]').open,ultimo:pg.lastElementChild.matches('details.eo-nota')}:null,
      velho:pg.querySelectorAll('.v-sec,.v-sub').length,tag:!!pg.querySelector('.cf-vtag')};})()`);
  dep('vcom',{t:M.titulo,cls:M.cls,box:M.box,v1});
- T('As minhas comissões: o ecrã da vendedora é uma página do desenho por tópicos (eo-wide vc-pg) à largura disponível, com o título «As minhas comissões» no topo',M.pg&&M.n===1&&/\bvc-pg\b/.test(M.cls)&&larguraCerta(M)&&v1.hdr==='As minhas comissões');
+ T('As minhas comissões: o ecrã da vendedora é uma página do desenho por tópicos (vc-pg) à largura toda do ecrã, com o título «As minhas comissões» no topo',M.pg&&M.n===1&&/\bvc-pg\b/.test(M.cls)&&larguraCerta(M)&&v1.hdr==='As minhas comissões');
  T('As minhas comissões: a barra do mês (seletor com dezembro e novembro) fica num cartão por cima dos números',!!v1.bar&&v1.bar.sel&&v1.bar.opts.length>=2);
  T('As minhas comissões: três mosaicos numa só linha (Total de Dez 26 523,80 €, Motas 360,00 €, Equipamento 163,80 €), a regra das comissões por baixo sem margens à mão',v1.lc3&&v1.cols===3&&v1.m.join('|')==='Total de Dez 26=523,80 €|Motas=360,00 €|Equipamento=163,80 €'&&/Novas 15% · Usadas 25% da margem libertada · Demos 75,00 € · Mínimo 35,00 €/.test(v1.regras)&&v1.insl===0);
  T('As minhas comissões: «Motas» (3) e «Equipamento» (2) são dois cartões com ícone e etiqueta, e cada mota continua a abrir o negócio; a demo diz «Demo — valor fixo» e a de comissão fixa mostra só a margem',v1.cards.length===2&&v1.cards[0].c.t==='Motas'&&v1.cards[0].c.tag==='3'&&v1.cards[0].itens===3&&v1.cards[1].c.t==='Equipamento'&&v1.cards[1].c.tag==='2'&&v1.cards[1].itens===2&&v1.cards.every(x=>x.c.ico)&&v1.abre&&v1.it.some(x=>/Demo — valor fixo/.test(x))&&v1.it.some(x=>/135,00 €/.test(x)&&/15% da margem/.test(x))&&v1.velho===0);

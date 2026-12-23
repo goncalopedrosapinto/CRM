@@ -41,13 +41,13 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const medir=p=>p.evaluate(`(()=>{${bx}
    const ct=document.querySelector('#app .content');const pgs=ct?[...ct.querySelectorAll('.eo-page')]:[];const pg=pgs[0];if(!pg)return {pg:false,n:0};
    const par=pg.parentElement,cs=getComputedStyle(par);
-   return {pg:true,n:pgs.length,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),wide:pg.classList.contains('eo-wide'),
+   return {pg:true,n:pgs.length,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),
      titulo:tx(pg.querySelector('.eo-h')),sub:tx(pg.querySelector('.eo-h-s')),
      cards:[...pg.querySelectorAll('section.eo-top')].map(e=>({t:tx(e.querySelector('.eo-top-t')),tag:tx(e.querySelector('.eo-top-d .eo-tag')),tabela:e.matches('.eo-tabela'),ico:!!e.querySelector('.eo-top-h svg'),box:bx(e)})),
      velho:[...pg.querySelectorAll('.gpp-tot-head,.stock-head,.gpp-pend-desc,.mg-cards,.dz-cab')].length,
      notas:[...pg.querySelectorAll('details.eo-nota')].map(e=>({t:tx(e.querySelector('summary')),aberta:e.open})),
      stats:[...pg.querySelectorAll('.lc-cards .mg-card')].map(e=>({k:tx(e.querySelector('.mg-k')),v:tx(e.querySelector('.mg-v')),box:bx(e)}))};})()`);
- const larguraCerta=M=>M.pg&&M.wide&&Math.abs(M.box.w-Math.min(1480,M.disp))<=2;
+ const larguraCerta=M=>M.pg&&Math.abs(M.box.w-M.disp)<=2;
  const tem=(M,tit)=>M.pg&&M.cards.some(c=>c.t.toLowerCase()===tit.toLowerCase());
 
  try{
@@ -57,7 +57,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  // ---------- Stock ----------
  await ir(p,sec('stock'));
  let M=await medir(p);dep('stock',{t:M.titulo,sub:M.sub,cards:M.cards.map(c=>[c.t,c.tag]),stats:M.stats.map(s=>[s.k,s.v]),box:M.box,disp:M.disp,notas:M.notas});
- T('Stock: página do desenho por tópicos, só uma, à largura disponível (até 1480 px), com o título «Stock de usadas»',larguraCerta(M)&&M.n===1&&/^Stock de usadas$/i.test(M.titulo));
+ T('Stock: página do desenho por tópicos, só uma, à largura toda do ecrã (sem limite fixo), com o título «Stock de usadas»',larguraCerta(M)&&M.n===1&&/^Stock de usadas$/i.test(M.titulo));
  T('Stock: nenhum resto do desenho antigo (cabeçalho solto, nota solta, mosaicos antigos)',M.pg&&M.velho===0);
  T('Stock: três mosaicos com os números certos (2 disponíveis, 1 a negociar, 4 vendidas), lado a lado',M.stats.length===3&&M.stats.map(s=>s.k+':'+s.v).join('|').toLowerCase()==='disponíveis:2|a negociar:1|vendidas:4'&&new Set(M.stats.map(s=>s.box.y)).size===1);
  const st1=await p.evaluate(`(()=>{${bx}const pg=document.querySelector('#app .content .eo-page');const a=pg.querySelector('.eo-head-a');

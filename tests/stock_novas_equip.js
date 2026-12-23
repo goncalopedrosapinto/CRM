@@ -50,11 +50,11 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const medir=p=>p.evaluate(`(()=>{${bx}
    const ct=document.querySelector('#app .content');const pgs=ct?[...ct.querySelectorAll('.eo-page')]:[];const pg=pgs[0];if(!pg)return {pg:false,n:0};
    const par=pg.parentElement,cs=getComputedStyle(par);
-   return {pg:true,n:pgs.length,cls:pg.className,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),wide:pg.classList.contains('eo-wide'),
+   return {pg:true,n:pgs.length,cls:pg.className,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),
      titulo:tx(pg.querySelector('.eo-h')),sub:tx(pg.querySelector('.eo-h-s')),
      velho:[...pg.querySelectorAll('.seq-head,.seq-tit,.seq-sub,.seq-wrap,.enc-wrap')].length,
      notas:[...pg.querySelectorAll('details.eo-nota')].map(e=>({id:e.dataset.nota,t:tx(e.querySelector('summary')),aberta:e.open}))};})()`);
- const larguraCerta=M=>M.pg&&M.wide&&Math.abs(M.box.w-Math.min(1480,M.disp))<=2;
+ const larguraCerta=M=>M.pg&&Math.abs(M.box.w-M.disp)<=2;
 
  try{
  // ============ computador (1536×864, o ThinkPad a 125 %), o chefe ============
@@ -77,7 +77,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      nota:pg.querySelector('details.eo-nota[data-nota="enc-nota"]')?{aberta:pg.querySelector('details.eo-nota[data-nota="enc-nota"]').open,t:tx(pg.querySelector('details.eo-nota[data-nota="enc-nota"] summary')),ultimo:pg.lastElementChild.matches('details.eo-nota')}:null,
      orNota:tx(pg.querySelector('.enc-or-nota')),insl:[...pg.querySelectorAll('.eo-bar [style],.enc-or-nota[style]')].length};})()`);
  dep('enc',{t:M.titulo,sub:M.sub,e1,box:M.box,disp:M.disp,notas:M.notas});
- T('Stock BMW Novas: página do desenho por tópicos (eo-wide enc-pg), só uma, à largura disponível (até 1480 px), com o título «Stock BMW Novas»',larguraCerta(M)&&M.n===1&&/\benc-pg\b/.test(M.cls)&&M.titulo==='Stock BMW Novas');
+ T('Stock BMW Novas: página do desenho por tópicos (enc-pg), só uma, à largura toda do ecrã (sem limite fixo), com o título «Stock BMW Novas»',larguraCerta(M)&&M.n===1&&/\benc-pg\b/.test(M.cls)&&M.titulo==='Stock BMW Novas');
  T('Stock BMW Novas: o subtítulo diz a origem, as 4 motas e quando foi carregado; nenhum resto do desenho antigo (cabeçalho solto, caixa à volta da tabela)',/^Stock Aveiro · 4 motas · carregado a /.test(M.sub)&&M.velho===0);
  T('Stock BMW Novas: o chefe tem no cabeçalho o botão de carregar os ficheiros (Aveiro, Rede, BMW)',e1.upload);
  T('Stock BMW Novas: os quatro separadores de origem (Aveiro 4, Rede 3, BMW 2, Tudo 9), com o de Aveiro escolhido',e1.orig.join('|')==='Stock Aveiro:4:true|Stock Rede:3:false|Stock BMW:2:false|Tudo:9:false');
@@ -147,7 +147,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
      nota:pg.querySelector('details.eo-nota[data-nota="seq-nota"]')?{aberta:pg.querySelector('details.eo-nota[data-nota="seq-nota"]').open,t:tx(pg.querySelector('details.eo-nota[data-nota="seq-nota"] summary')),ultimo:pg.lastElementChild.matches('details.eo-nota')}:null,
      insl:[...pg.querySelectorAll(':scope > .error[style],:scope > .lead-ok[style],:scope > .gpp-card.eot-prev[style]')].length,listaY:lista?bx(lista).y:0};})()`);
  dep('eq',{t:M.titulo,sub:M.sub,q1,box:M.box,disp:M.disp});
- T('Stock Equipamento: página do desenho por tópicos (eo-wide seq-pg), só uma, à largura disponível (até 1480 px), com o título «Stock Equipamento & Lifestyle»',larguraCerta(M)&&M.n===1&&/\bseq-pg\b/.test(M.cls)&&M.titulo==='Stock Equipamento & Lifestyle'&&M.velho===0);
+ T('Stock Equipamento: página do desenho por tópicos (seq-pg), só uma, à largura toda do ecrã (sem limite fixo), com o título «Stock Equipamento & Lifestyle»',larguraCerta(M)&&M.n===1&&/\bseq-pg\b/.test(M.cls)&&M.titulo==='Stock Equipamento & Lifestyle'&&M.velho===0);
  T('Stock Equipamento: o subtítulo diz a data do mapa e as 7 referências em 2 lojas',/^Mapa de \d{2}\/\d{2}\/\d{4} · 7 referências em 2 lojas/.test(M.sub));
  T('Stock Equipamento: o chefe tem no cabeçalho «Venda fora do stock», «Atualizar preços do site» e «Carregar mapa de stock (Excel)»',q1.upload&&['seqf-abrir','seq-site'].every(a=>q1.acoes.includes(a)));
  T('Stock Equipamento: os separadores (Equipamento 5, Stock Lifestyle 1), as listas de loja, ordem, site, antiguidade e desconto, a pesquisa e as categorias estão num só cartão (barra)',!!q1.bar&&q1.bar.paiBar&&q1.bar.abas.join('|').replace(/\s+/g,' ')==='🧥 Equipamento 5|👕 Stock Lifestyle 1'&&q1.bar.sel===5&&q1.bar.q&&q1.bar.chips.length===4&&q1.bar.y<q1.listaY);
@@ -184,13 +184,13 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
    return {upload:!!pg.querySelector('input#enc-file'),orig:pg.querySelectorAll('.enc-origens [role="tab"]').length,bar:!!pg.querySelector(':scope > .eo-bar #enc-q'),card:c?{t:tx(c.querySelector('.eo-top-t')),tag:tx(c.querySelector('.eo-top-d .eo-tag')),linhas:c.querySelectorAll('td.enc-pn').length,neg:[...c.querySelectorAll('td [data-action="enc-escolher"],td [data-action="enc-negociar"]')].length}:null,
      abas:[...document.querySelectorAll('#app .content > .stock-tabs [data-action], #app .content .vstock-tabs [data-action]')].length};})()`);
  dep('vencomendas',{t:M.titulo,sub:M.sub,v1,box:M.box,disp:M.disp});
- T('Vendedor · Stock BMW Novas: a mesma página do desenho por tópicos (eo-wide enc-pg) com o título e o subtítulo «só leitura», sem o botão de carregar ficheiros',larguraCerta(M)&&M.n===1&&/\benc-pg\b/.test(M.cls)&&M.titulo==='Stock BMW Novas'&&/só leitura$/.test(M.sub)&&!v1.upload);
+ T('Vendedor · Stock BMW Novas: a mesma página do desenho por tópicos (enc-pg) com o título e o subtítulo «só leitura», sem o botão de carregar ficheiros',larguraCerta(M)&&M.n===1&&/\benc-pg\b/.test(M.cls)&&M.titulo==='Stock BMW Novas'&&/só leitura$/.test(M.sub)&&!v1.upload);
  T('Vendedor · Stock BMW Novas: os 4 separadores de origem, a barra de pesquisa e o cartão «Motas» com as 4 motas e a etiqueta «4»',v1.orig===4&&v1.bar&&!!v1.card&&v1.card.t==='Motas'&&v1.card.tag==='4'&&v1.card.linhas===4);
  await ir(p,vIr('vstockeq'));
  M=await medir(p);
  const v2=await p.evaluate(`(()=>{${bx}const pg=document.querySelector('#app .content .eo-page');return {upload:!!pg.querySelector('input#seq-file'),site:!!pg.querySelector('[data-action="seq-site"]'),fora:!!pg.querySelector('.eo-head-a [data-action="seqf-abrir"]'),itens:pg.querySelectorAll('.seq-list .seq-item').length,bar:!!pg.querySelector(':scope > .eo-bar #seq-q'),vender:pg.querySelectorAll('.seq-vbtn').length};})()`);
  dep('vstockeq',{t:M.titulo,v2,box:M.box});
- T('Vendedor · Stock Equipamento: a mesma página (eo-wide seq-pg) com «Venda fora do stock», a lista dos 5 artigos e a barra de filtros, sem os botões do chefe (carregar mapa e atualizar preços)',larguraCerta(M)&&M.n===1&&/\bseq-pg\b/.test(M.cls)&&M.titulo==='Stock Equipamento & Lifestyle'&&v2.fora&&v2.itens===5&&v2.bar&&!v2.upload&&!v2.site);
+ T('Vendedor · Stock Equipamento: a mesma página (seq-pg) com «Venda fora do stock», a lista dos 5 artigos e a barra de filtros, sem os botões do chefe (carregar mapa e atualizar preços)',larguraCerta(M)&&M.n===1&&/\bseq-pg\b/.test(M.cls)&&M.titulo==='Stock Equipamento & Lifestyle'&&v2.fora&&v2.itens===5&&v2.bar&&!v2.upload&&!v2.site);
  await ir(p,vIr('stockvend'));
  M=await medir(p);
  const v3=await p.evaluate(`(()=>{${bx}const pg=document.querySelector('#app .content .eo-page');const g=pg.querySelector('.stock-grid');const tb=pg.querySelector('.stock-tabs');const cs=g?getComputedStyle(g):null;
@@ -207,20 +207,20 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  ({p,ctx}=await preparar(390,844,'chefe'));
  const mv={};
  for(const [k,js] of [['enc',encIr('aveiro')],['encTudo',encIr('tudo')],['encFiltros',encIr('aveiro','S.encPainel=true;')],['eq',eqIr()],['eqVender',eqIr('S.seqVender=4;')],['eqFora',eqIr('S.seqFora=true;')]]){
-   await ir(p,js);const P=await pag(p);const m=await medir(p);mv[k]={sw:P.sw,iw:P.iw,gr:P.gr,pg:m.pg,n:m.n,wide:m.wide};}
+   await ir(p,js);const P=await pag(p);const m=await medir(p);mv[k]={sw:P.sw,iw:P.iw,gr:P.gr,pg:m.pg,n:m.n};}
  await ir(p,encIr('aveiro'));
  mv.cab=await p.evaluate(`(()=>{${bx}const c=document.querySelector('section.enc-cartao');const h=c.querySelector('.eo-top-h'),t=c.querySelector('.eo-top-t'),dd=c.querySelector('.eo-top-d');const tg=dd.querySelector('.eo-tag'),rs=dd.querySelector('.seq-res');
    return {h:bx(h),t:bx(t),d:bx(dd),tag:bx(tg),res:bx(rs),lido:dd.innerText.replace(/\\s+/g,' ').trim(),disp:getComputedStyle(dd).display,wrap:getComputedStyle(h).flexWrap,tw:bx(c.querySelector('.enc-tw'))};})()`);
  dep('movel',mv);
- T('Telemóvel: Stock BMW Novas (Aveiro, Tudo, com filtros) e Stock Equipamento (lista, venda aberta, venda fora do stock) usam a página do desenho por tópicos e nenhum sai pelo lado',['enc','encTudo','encFiltros','eq','eqVender','eqFora'].every(k=>mv[k].pg&&mv[k].n===1&&mv[k].wide&&mv[k].sw<=mv[k].iw&&mv[k].gr<=mv[k].iw+1));
+ T('Telemóvel: Stock BMW Novas (Aveiro, Tudo, com filtros) e Stock Equipamento (lista, venda aberta, venda fora do stock) usam a página do desenho por tópicos e nenhum sai pelo lado',['enc','encTudo','encFiltros','eq','eqVender','eqFora'].every(k=>mv[k].pg&&mv[k].n===1&&mv[k].sw<=mv[k].iw&&mv[k].gr<=mv[k].iw+1));
  T('Telemóvel: no cartão «Motas» a etiqueta e o resumo descem para uma linha por baixo do título, à largura do cartão, em vez de ficarem espremidos ao lado',mv.cab.wrap==='wrap'&&mv.cab.disp==='block'&&mv.cab.d.y>=mv.cab.t.b-2&&mv.cab.d.w>=mv.cab.h.w-60&&mv.cab.tag.y<=mv.cab.res.y+2&&mv.cab.tw.y>=mv.cab.d.b-1&&mv.cab.lido==='4 de 4 motas no Stock Aveiro · ST 1 · US 1 · DE 1 · CS 1');
  await ctx.close();
  ({p,ctx}=await preparar(390,844,'vend'));
  const mw={};
  for(const [k,js] of [['venc',vIr('vencomendas')],['vstock',vIr('vstockeq')],['vusadas',vIr('stockvend')],['vdemos',vIr('stockvend','S.stockCat="demo";')]]){
-   await ir(p,js);const P=await pag(p);const m=await medir(p);mw[k]={sw:P.sw,iw:P.iw,gr:P.gr,pg:m.pg,n:m.n,wide:m.wide};}
+   await ir(p,js);const P=await pag(p);const m=await medir(p);mw[k]={sw:P.sw,iw:P.iw,gr:P.gr,pg:m.pg,n:m.n};}
  dep('movelV',mw);
- T('Telemóvel (vendedor): Stock BMW Novas, Stock Equipamento, Usadas e Demos usam a página do desenho por tópicos e nenhum sai pelo lado',['venc','vstock','vusadas','vdemos'].every(k=>mw[k].pg&&mw[k].n===1&&mw[k].wide&&mw[k].sw<=mw[k].iw&&mw[k].gr<=mw[k].iw+1));
+ T('Telemóvel (vendedor): Stock BMW Novas, Stock Equipamento, Usadas e Demos usam a página do desenho por tópicos e nenhum sai pelo lado',['venc','vstock','vusadas','vdemos'].every(k=>mw[k].pg&&mw[k].n===1&&mw[k].sw<=mw[k].iw&&mw[k].gr<=mw[k].iw+1));
  await ctx.close();
  }catch(e){erros.push('exceção: '+e.message+' '+(e.stack||'').split('\n')[1]);}
 
