@@ -89,7 +89,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
   const SEL='input[data-fm="retoma_valor"]';const antes=await p.evaluate(()=>({fim:!!document.querySelector('tr.fm-ret-fim')}));
   await p.fill(SEL,'25000');await p.dispatchEvent(SEL,'change');await p.waitForTimeout(250);
   const tela=await p.evaluate(()=>{const N=s=>String(s==null?'':s).replace(/[\u00a0\u202f\u2009\u2060]/g,' ').replace(/\s+/g,' ').trim();const f=document.querySelector('tr.fm-ret-fim');
-    const t=document.querySelector('.fm-tbl'),ult=t&&[...t.querySelectorAll('tbody tr')].pop(),pen=t&&[...t.querySelectorAll('tbody tr')].slice(-2,-1)[0];
+    const t=[...document.querySelectorAll('.fm-tbl')].pop(),ult=t&&[...t.querySelectorAll('tbody tr')].pop(),pen=t&&[...t.querySelectorAll('tbody tr')].slice(-2,-1)[0];
     const cs=f?getComputedStyle(f.firstElementChild):null;
     return {fim:f?N(f.textContent):null,valor:document.querySelector('input[data-fm="retoma_valor"]').value,ultima:ult===f,penultimaRetoma:!!pen&&!!pen.querySelector('input[data-fm="retoma_valor"]'),
       alinhado:cs&&cs.textAlign,tamanho:cs&&parseFloat(cs.fontSize),guardada:(JSON.parse(localStorage.getItem('bc_fm')||'{}')||{}).retoma_valor,
@@ -101,7 +101,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
   await t.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.fulfill({status:200,contentType:'application/json',body:'[]'}));
   await t.goto('file://'+FILE);await t.waitForTimeout(300);
   const tel=await t.evaluate(()=>{S.me={id:'u',role:'vendedor',nome:'T'};S.screen='ficha';S.fmNeg=null;S.fm={natureza:'MN',iva:23,modo:'civa',fv:2,pvb:'35000',isv:'0',sgpu:'0',mg_fixa_pct:'6',mg_var_pct:'3.5',preco_venda:'30000',retoma_valor:'25000'};render();
-    const f=document.querySelector('tr.fm-ret-fim'),w=document.querySelector('.fm-tbl'),i=document.querySelector('input[data-fm="retoma_valor"]');
+    const f=document.querySelector('tr.fm-ret-fim'),w=[...document.querySelectorAll('.fm-tbl')].pop(),i=document.querySelector('input[data-fm="retoma_valor"]');
     const fr=f.getBoundingClientRect(),wr=(w.parentElement||w).getBoundingClientRect();
     return {larg:document.documentElement.scrollWidth<=document.documentElement.clientWidth,dentro:fr.right<=wr.right+1&&fr.left>=wr.left-1,input:i.getBoundingClientRect().width>40};});
   const E=R.exemplo;

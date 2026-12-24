@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-23-b">
+<meta name="app-version" content="2026-12-23-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -726,8 +726,21 @@ html,body{overflow-x:hidden;max-width:100vw}
 .tri-in:hover,.tri-in:focus{border-color:var(--orange);background:var(--surface);outline:none}
 .fm-id{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 16px 12px}
 .fm-id label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
-.fm-card{margin:0 16px 10px;padding:0;overflow-x:auto}
-.fm-tbl{width:100%;border-collapse:collapse;min-width:520px}
+.fm-card{margin:0 0 14px;padding:0;overflow-x:auto}
+.fm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(540px,100%),1fr));gap:0 14px;align-items:start;margin:0 16px}
+.fm-col{min-width:0}.fm-lado.preso{position:sticky;top:var(--fm-top,0px)}
+.fm-grid .fm-esf{margin:0 0 14px}
+.fm-civa .fm-iva.civa{display:none}
+.fm-zero{color:var(--text3)}
+.fm-grid .fm-sep td{background:var(--surface);color:var(--text);font-size:12px;padding:11px 12px}.fm-grid .fm-sep span{color:var(--text3)}
+.fm-grid .fm-card,.fm-grid .fm-esf{border-radius:14px}
+.fm-grid .fm-tbl tr.fm-dest>td{border-top:0!important;border-bottom:1px solid var(--border)!important}
+.fm-venda .fm-tbl tr.fm-dest>td{background:var(--surface)}
+.fm-venda .fm-tbl tr.fm-dest:has([data-fm=preco_venda])>td{background:var(--orange-bg)}
+.fm-venda .fm-tbl [data-fm=preco_venda]{border:2px solid var(--orange)}
+.fm-grid .fm-tbl tbody tr:last-child>td{border-bottom:0}
+.content>div>.fm-id{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.fm-tbl{width:100%;border-collapse:collapse}
 .fm-tbl td{border-bottom:1px solid var(--border);padding:5px 12px;font-size:13px}
 .fm-h td{background:var(--text);color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
 .fm-l{width:52%}.fm-c{width:20%;text-align:right;white-space:nowrap}.fm-v{width:28%;text-align:right;white-space:nowrap}
@@ -823,7 +836,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .fm-prop-falta{font-size:13px;color:var(--text);margin:12px 0 0;font-weight:600}
 .fm-prop-b{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .stock-inp.fm-pdf{background:var(--blue-bg);box-shadow:inset 0 0 0 1px var(--blue)}
-@media(max-width:700px){.fm-prop{margin:0 12px 12px;padding:12px}.hdr-btn[data-action="fm-ler-proposta"] span{display:none}}
+@media(max-width:700px){.fm-grid{margin:0 12px}.fm-prop{margin:0 12px 12px;padding:12px}.hdr-btn[data-action="fm-ler-proposta"] span{display:none}}
 /* régua de leitura: a linha da ficha por baixo do rato (só com rato; no toque não há hover) */
 @media(hover:hover) and (pointer:fine){.fm-tbl tbody tr:not(.fm-h):not(.fm-sep):not(.fm-dest):hover>td{background:var(--surface2)}}
 /* o título da secção fica preso por baixo da faixa de números enquanto se rola a ficha (PC e tablet deitado) */
@@ -884,6 +897,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .fm-dc{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .fm-dc.ab{background:#fee2e2;color:#b91c1c}
 .fm-dc.ac{background:var(--green-bg);color:#15803d}
+:root[data-theme="dark"] .fm-dc.ac,:root[data-theme="dark"] .fm-ok-b,:root[data-theme="dark"] .fm-dcli.acima{color:var(--green)}
 .fm-neg{color:var(--red)}.fm-ok{color:var(--green)}
 .fm-iva{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.3px;background:var(--bg3);color:var(--text3);border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:middle}
 .fm-iva.civa{background:var(--orange-bg);color:var(--orange)}
@@ -1859,6 +1873,11 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
   .fm-tbl tr.fm-t{background:var(--bg3)}.fm-tbl tr.fm-pvp{background:#1F3864}.fm-tbl tr.fm-pvp2{background:#DBEAFE}
   .fm-tbl tr.fm-dest{background:var(--bg3);border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
   .fm-tbl tr.fm-big{background:var(--text)}
+  .fm-grid .fm-tbl tr.fm-sep{background:var(--surface)}
+  .fm-grid .fm-tbl tr.fm-dest{border-top:0;border-bottom:1px solid var(--border)}
+  .fm-venda .fm-tbl tr.fm-dest{background:var(--surface)}
+  .fm-grid .fm-lado{display:contents}.fm-grid .fm-esf{order:-1}
+  .fm-venda .fm-tbl tr.fm-dest:has([data-fm=preco_venda]){background:var(--orange-bg)}
 }
 .vmeses{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:thin}
 .vmes{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;border:1px solid var(--border2);background:var(--surface);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;color:var(--text);cursor:pointer;font-family:inherit}
@@ -2156,7 +2175,7 @@ a{color:var(--blue)}
 :root[data-theme="dark"] .eotd-tag.mais{color:var(--amber)}
 :root[data-theme="dark"] .fm-aprov{background:var(--red-bg);color:var(--red)}
 :root[data-theme="dark"] .norma-ok{background:var(--green-bg);border-color:#1C4A30;color:var(--green)}
-@media(max-width:700px){.fm-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fm-kpis .kpi-c{padding:6px 8px;border-radius:var(--r)}.fm-kpis .kpi-k{font-size:11px}.fm-kpis .kpi-v{font-size:13.5px}.hdr-btn[data-action="fm-pdf"] span{display:none}.hdr-btn[data-action="fm-pdf"]{width:44px;padding:0}}
+@media(max-width:700px){.fm-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.fm-kpis .kpi-c{grid-column:span 2}.fm-kpis .kpi-c:nth-child(-n+2){grid-column:span 3}.fm-kpis .kpi-c{padding:6px 8px;border-radius:var(--r)}.fm-kpis .kpi-k{font-size:11px}.fm-kpis .kpi-v{font-size:13.5px}.hdr-btn[data-action="fm-pdf"] span{display:none}.hdr-btn[data-action="fm-pdf"]{width:44px;padding:0}}
 .fm-kpis .kpi-k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* --- ronda 2 --- */
@@ -3789,7 +3808,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-23-b';
+const APP_VERSION='2026-12-23-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4615,7 +4634,10 @@ async function fichaRecusar(fid){
     toast('Não consegui gravar: '+(/PGRST202|could not find the function|schema cache/i.test(m)?'falta correr o SQL "2026-11-02_fichas_recusar" no Supabase.':erroTexto(e)),'erro');}
 }
 // título da secção preso: fica logo abaixo da faixa de números (que também está presa)
-function fmStickyAplicar(){const k=document.querySelector('.fm-kpis'),c=document.querySelector('.fm-card');if(!k||!c)return;c.style.setProperty('--fm-top',k.offsetHeight+'px');}
+function fmStickyAplicar(){const k=document.querySelector('.fm-kpis'),g=document.querySelector('.fm-grid');if(!k||!g)return;g.style.setProperty('--fm-top',k.offsetHeight+'px');
+  // a coluna da venda só fica presa quando há duas colunas e cabe inteira no ecrã (senão rola com a ficha)
+  const l=g.querySelector('.fm-lado'),a=g.querySelector('.fm-col'),c=g.closest('.content');if(!l||!a||!c)return;l.classList.remove('preso');
+  l.classList.toggle('preso',l.offsetLeft>a.offsetLeft&&l.offsetHeight<=Math.min(c.clientHeight,window.innerHeight)-k.offsetHeight);}
 window.addEventListener('resize',()=>{try{fmStickyAplicar();}catch(e){}},{passive:true});
 // ---- Números da ficha de margem (tipografia) ----
 // Milhares sempre agrupados (o pt-PT não agrupa números de 4 algarismos), sinal de menos verdadeiro, casas decimais
@@ -4659,7 +4681,8 @@ function fmEsforcoPassos(c){
 function fmEsfAberto(){try{return localStorage.getItem('bm_fm_esf')==='1';}catch(e){return false;}}
 function fmEsfToggle(btn){const sec=btn&&btn.closest('.fm-esf');if(!sec)return;const ab=!sec.classList.contains('ab');
   sec.classList.toggle('ab',ab);btn.setAttribute('aria-expanded',ab?'true':'false');const corpo=sec.querySelector('.fm-esf-b');if(corpo)corpo.hidden=!ab;
-  try{localStorage.setItem('bm_fm_esf',ab?'1':'0');}catch(e){}}
+  try{localStorage.setItem('bm_fm_esf',ab?'1':'0');}catch(e){}
+  fmStickyAplicar();}
 function fmEsforcoHTML(c,pc,fE0){
   const P=fmEsforcoPassos(c);if(!P)return'';
   const ab=fmEsfAberto(),tem=!!c.venda&&c.esforcoPct!=null;
@@ -5172,14 +5195,17 @@ function renderFichaMargem(){
       if(fa&&fa.aprovada_em){const q=nomePerfil(fa.aprovada_por)||'chefia';const d=new Date(fa.aprovada_em);return`<div class="fm-aprov ok">✓ <b>Aprovada por ${esc(q)}</b> a ${esc(d.toLocaleDateString('pt-PT'))} às ${esc(d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}))}: ${esc(fmAprovTxt(c,pc))}. Se mudares a ficha, a aprovação cai.${isAdmin()?` <button class="btn btn-ghost btn-sm" data-action="fa-retirar" data-id="${esc(fa.id)}">Retirar aprovação</button>`:''}</div>`;}
       const ab=fa&&isAdmin()&&String(S.faRecusar)===String(fa.id);
       return`<div class="fm-aprov">⚠️ <b>Necessário aprovação da chefia</b>: ${esc(fmAprovTxt(c,pc))}.${fa?(isAdmin()?` <button class="btn btn-green btn-sm" data-action="fa-aprovar" data-id="${esc(fa.id)}">Aprovar agora</button> <button class="btn btn-outline btn-sm" data-action="fa-recusar" data-id="${esc(fa.id)}" aria-expanded="${!!ab}">Não aprovar</button>`:(fichaElegivelAprov(fa,(S.fmFichas||[]).filter(f=>f.estado!=='arquivada').length)?' Já aparece ao chefe para aprovar.':' Com várias fichas, só vai ao chefe a que for escolhida como a mota vendida (ao passar a Carteira).')):''}${ab?faRecusarHTML(fa,c):''}</div>`;})()}
-    ${fmEsforcoHTML(c,p1,fE0)}
+    <div class="fm-grid"><div class="fm-col">
     <div class="gpp-card fm-card">
       <table class="fm-tbl"><tbody>
-        <tr class="fm-h"><td>Rúbrica</td><td>%</td><td>€</td></tr>
         ${sep('Painel direito da plataforma','— sem IVA')}
         ${tr('','ISV'+tag('s')+onde('o valor do Modelo com IVA já inclui o ISV'),'',inE('isv'))}
         ${tr('','SGPU'+tag('s'),'',inE('sgpu'))}
         ${tr('','IVA',inP('iva'),'')}
+      </tbody></table>
+    </div>
+    <div class="gpp-card fm-card fm-civa">
+      <table class="fm-tbl"><tbody>
         ${sep('Como na plataforma','— com IVA, de cima para baixo')}
         ${lIn('pvb','Modelo','')}
         ${lIn('opc','Equipamento Opcional','')}
@@ -5189,25 +5215,44 @@ function renderFichaMargem(){
         ${FM_DIV.map(([key,l])=>tr('fm-sub','<span class="fm-ind">'+esc(l)+'</span>'+tag('c'),'',inE(key))).join('')}
         ${tr('fm-t','PVP (c/ impostos)'+tag('c')+onde(c.platSem.length?'modelo + opcionais + impostos + diversos, antes '+semDo:'= o PVP que a plataforma mostra (sem apoios nem margens)'),'',`<b>${fE(c.pvpTab)}</b>`)}
         ${c.platSem.length?tr('fm-t fm-plat','PVP na plataforma'+tag('c')+onde('a plataforma já desconta '+semO+' ao PVP e mostra este valor · daqui conta o desconto ao cliente'),'',`<b>${fE(c.pvpPlat)}</b>`):''}
-        ${sep('Descontos e apoios',`(% sobre Model and Options sem IVA = ${fE(c.base)})`)}
-        ${c.dl.map(x=>tr(x.marg?'fm-marg':'',esc(x.l)+tag('c')+(x.marg?onde('margem do concessionário · não mexe no PVP'):'')+(x.k==='apoio'?onde('a plataforma já o desconta ao PVP: não é desconto ao cliente · não conta para o esforço, como o PAC'):'')+(x.k==='pac'?pacSugHTML(c)+(fmN('pac')>0||(S.fm||{}).pac_troca?`<label class="fm-pac-tr"><input type="checkbox" data-fm-chk="pac_troca"${(S.fm||{}).pac_troca?' checked':''}><span>O cliente trocou o BMSI por outra oferta (desconto, equipamento ou acessórios): o PAC fica como apoio da BMW e não sai do PVP</span></label>`:''):''),x.pct?inP(x.k+'_pct'):'',x.pct?`<span class="fm-neg">${fE(-x.valor*k)}</span>`:inE(x.k))).join('')}
+      </tbody></table>
+    </div>
+    <div class="gpp-card fm-card fm-civa">
+      <table class="fm-tbl"><tbody>
+        ${sep('Descontos e apoios',`com IVA (% sobre Model and Options sem IVA = ${fE(c.base)})`)}
+        ${c.dl.map(x=>tr(x.marg?'fm-marg':'',esc(x.l)+tag('c')+(x.marg?onde('margem do concessionário · não mexe no PVP'):'')+(x.k==='apoio'?onde('a plataforma já o desconta ao PVP: não é desconto ao cliente · não conta para o esforço, como o PAC'):'')+(x.k==='pac'?pacSugHTML(c)+(fmN('pac')>0||(S.fm||{}).pac_troca?`<label class="fm-pac-tr"><input type="checkbox" data-fm-chk="pac_troca"${(S.fm||{}).pac_troca?' checked':''}><span>O cliente trocou o BMSI por outra oferta (desconto, equipamento ou acessórios): o PAC fica como apoio da BMW e não sai do PVP</span></label>`:''):''),x.pct?inP(x.k+'_pct'):'',x.pct?`<span class="${Math.abs(x.valor)<0.005?'fm-zero':'fm-neg'}">${fE(-x.valor*k)}</span>`:inE(x.k))).join('')}
         ${tr('fm-t','DESC. TOTAL'+tag('c'),`<span class="fm-hint">${pc(c.descPct)}</span>`,`<b class="fm-neg">−${fE(c.desc*k)}</b>`)}
         ${tr('fm-dest','PVP com apoios'+tag('c')+onde('PVP menos os apoios da marca (PAC, protocolo, apoios…) · daqui conta o esforço'),'',`<b>${fE(c.pvpDesc)}</b>`)}
         ${tr('fm-ver','<span class="fm-ver-l">Confirmar com a plataforma</span>'+tag('c')+(verif?`<div style="margin-top:3px">${verif}</div>`:onde('escreve o PVP que a plataforma mostra'+(c.platSem.length?' (já sem '+semO+')':''))),'',inE('pvp_plat','PVP da BMW'))}
-        ${sep('Custos internos','— não aparecem na plataforma')}
+      </tbody></table>
+    </div>
+    <div class="gpp-card fm-card fm-civa">
+      <table class="fm-tbl"><tbody>
+        ${sep('Custos internos','— não aparecem na plataforma · com IVA, salvo s/IVA')}
         ${FM_INT.map(([key,l])=>FM_SIVA.includes(key)?tr('',esc(l)+tag('s')+onde('escreve-se sem IVA'),c.sivaPct[key]!=null?`<span class="fm-cpc" title="${esc(l)} com IVA a dividir pelo preço de custo">${(c.sivaPct[key]*100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})} %<small>do preço de custo</small></span>`:'',inE(key)):lIn(key,l,'')).join('')}
         ${tr('fm-t','PREÇO CUSTO'+tag('c'),'',`<b>${fE(c.custo)}</b>`)}
+      </tbody></table>
+    </div>
+    </div><div class="fm-col fm-lado">
+    <div class="gpp-card fm-card fm-venda">
+      <table class="fm-tbl"><tbody>
         ${sep('Venda','')}
         ${tr('fm-dest','Valor proposto de venda'+tag('c')+custoTxt,'',inE('preco_venda','preço acordado'))}
         ${c.descCli!=null?tr('fm-dest','Desconto ao cliente'+tag('s')+onde(c.platSem.length?'o que a plataforma BMW mostra: sobre o PVP já sem '+semO:'o valor que a plataforma BMW mostra'),`<b>${(c.descCliPct*100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})} %</b>`,`<b>${c.descCli>0?'−':''}${fE(Math.abs(c.descCli))}</b>`):''}
         ${tr('','Valor proposto'+tag('s'),'',fE(c.vendaS))}
         ${tr('fm-dest','Margem'+tag('s'),`<b>${pc(c.margemPct)}</b>`,`<b class="${c.margem<0?'fm-neg':''}">${fE(c.margem)}</b>`)}
         ${tr('fm-dest','Comissão'+onde(c.regraCom),'',`<b>${c.com==null?'—':fE(c.com)}</b>`)}
+      </tbody></table>
+    </div>
+    ${fmEsforcoHTML(c,p1,fE0)}
+    <div class="gpp-card fm-card">
+      <table class="fm-tbl"><tbody>
         ${sep('Retoma','— só para ler: não entra na margem nem na comissão')}
         ${tr('fm-ret','Valor da retoma'+onde(RT.dica),'',inE('retoma_valor',RT.ph))}
         ${RT.linha?`<tr class="fm-ret-fim"><td colspan="3">${RT.linha}</td></tr>`:''}
       </tbody></table>
     </div>
+    </div></div>
     <div class="gpp-pend-desc" style="margin:0 16px 16px">Escreve os valores <b>com IVA</b>, tal como aparecem na plataforma BMW. Só o ISV, o SGPU (painel direito), a Comparticipação e a Subvenção Concessionário são sem IVA. A margem e a comissão são calculadas sem IVA. A ficha fica guardada neste dispositivo; usa <b>⬇ PDF</b> para anexar ao negócio.</div>
   </div></div></div></div>`;
 }
