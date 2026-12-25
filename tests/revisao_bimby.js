@@ -6,6 +6,7 @@
 // - saíram 4 alertas de encomendas/CME; ficam a encomenda repetida e a entrega do mês sem encomenda;
 // - usadas paradas há +90 dias com preço sugerido, uma vez por semana;
 // - escala: os vendedores preenchem e submetem; o chefe valida ou devolve com comentário.
+// - escala em cartões: o mês no título, só as células com alguém têm cor, dois resumos lado a lado, no telemóvel tudo cabe.
 const {chromium}=require('playwright');const {ligarAvisos}=require('./_avisos');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const PORTA=8795;
@@ -118,6 +119,21 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  await q.fill('#esc-coment','Falta o sábado dia 6');await q.click('.esc-st [data-action="escala-devolver"]');await q.waitForTimeout(600);
  const dev=est.rpc.find(x=>x[0]==='escala_decidir');
  const escC=await q.evaluate(()=>(document.querySelector('.esc-st')||{}).textContent||'');
+ // escala em cartões (computador e telemóvel)
+ await q.evaluate(()=>{const d=escalaDias().find(x=>!x.dom);S.escala[d.iso+'|v1']={estado:'Stand'};render();});await q.waitForTimeout(300);
+ const medirEsc=()=>q.evaluate(()=>{const T=e=>e?e.textContent.trim():'';const bg=e=>e?getComputedStyle(e).backgroundColor:'';
+   const cels=[...document.querySelectorAll('.esc-gc')];const duo=[...document.querySelectorAll('.es-duo>.eo-top')].map(x=>x.getBoundingClientRect());
+   const bts=[...document.querySelectorAll('.es-pg .eo-head-a button')];const tit=document.querySelector('.hdr-title').getBoundingClientRect();
+   return {titulo:T(document.querySelector('.es-pg .eo-h')),mes:escalaMesLabel(),cartoes:[...document.querySelectorAll('.es-pg .eo-top-t')].map(T),
+     vazia:bg(cels.find(c=>!c.textContent.trim())),cheia:bg(cels.find(c=>c.textContent.trim())),ladoALado:duo.length===2&&Math.abs(duo[0].top-duo[1].top)<2,empilhados:duo.length===2&&duo[1].top>=duo[0].bottom,
+     botoes:bts.map(b=>b.getAttribute('aria-label')||T(b)),dentro:bts.every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),
+     largTitulo:Math.round(tit.width),semLado:document.documentElement.scrollWidth<=document.documentElement.clientWidth,
+     fixas:getComputedStyle(document.querySelector('.esc-grid td.esc-dia')).position,
+     desliza:(w=>w.scrollWidth>w.clientWidth&&getComputedStyle(w).overflowX==='auto')(document.querySelector('.es-mapa .esc-wrap'))};});
+ const escPc=await medirEsc();
+ await q.click('.es-pg [data-action="escala-next"]');await q.waitForTimeout(500);const escSeg=await medirEsc();
+ await q.click('.es-pg [data-action="escala-prev"]');await q.waitForTimeout(500);const escAnt=await medirEsc();
+ await q.setViewportSize({width:390,height:844});await q.waitForTimeout(400);const escTel=await medirEsc();
  await C.ctx.close();
  // vendedor vê a devolução e volta a poder mexer
  const V2=await abrir('v1');const p2=V2.p;
@@ -151,6 +167,11 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
   'devolver sem comentário é recusado':semComent===0,
   'devolver com comentário grava':!!dev&&dev[1].p_validar===false&&dev[1].p_comentario==='Falta o sábado dia 6'&&/Devolvida/.test(escC),
   'vendedor vê a devolução e volta a mexer':escV3.ed>0&&/Devolvida pelo chefe.*Falta o sábado dia 6/.test(escV3.st),
+  'escala em cartões: o mês no título, três cartões e os botões de sempre':escPc.titulo===escPc.mes&&JSON.stringify(escPc.cartoes)==='["Escala do mês","Resumo do mês","Folgas por gozar"]'&&JSON.stringify(escPc.botoes)==='["Mês anterior","Mês seguinte","⬇ Excel","⬇ PDF"]',
+  'escala: só as células com alguém têm a cor do estado':escPc.vazia==='rgba(0, 0, 0, 0)'&&!!escPc.cheia&&escPc.cheia!=='rgba(0, 0, 0, 0)',
+  'escala: mês seguinte e anterior mudam o título':escSeg.titulo===escSeg.mes&&escSeg.titulo!==escPc.titulo&&escAnt.titulo===escPc.titulo,
+  'escala: resumos lado a lado no computador, um por baixo do outro no telemóvel':escPc.ladoALado&&escTel.empilhados,
+  'escala no telemóvel: título à vista, botões dentro do ecrã, a grelha desliza por dentro e as colunas do dia ficam fixas':escTel.largTitulo>=40&&escTel.dentro&&escTel.semLado&&escTel.fixas==='sticky'&&escTel.desliza,
   'sem erros na página':erros.length===0,
  };
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}
