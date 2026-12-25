@@ -5,6 +5,8 @@
 // 4) Conduzir: um ponto de cada vez, relógio total e do ponto (fica vermelho quando passa), dinâmica sugerida como compromisso,
 //    resumo para a equipa sem margens, terminar e retomar (o estado fica guardado neste computador).
 // 5) Antes do SQL: aviso no ponto dos compromissos e sem formulário. 6) Telemóvel sem scroll lateral.
+// 7) Desenho por tópicos: índice ao lado (barra no telemóvel) que salta para o ponto e marca o que está à vista, perguntas ao lado
+//    dos números (por baixo no telemóvel) e nenhum texto cortado nas listas.
 const {chromium}=require('playwright');const {ligarAvisos}=require('./_avisos');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const PORTA=8776;
@@ -205,6 +207,33 @@ const nb=s=>String(s||'').replace(/[  ]/g,' ').replace(/[ \t]+/g,' ').trim();
  await ctx.clock.setFixedTime(new Date('2026-10-27T13:30:00Z'));await entrar(p);T.semanaSeguinte=await bloco(p,'compromissos');
  await ctx.close();
 
+ // ---------- 7) desenho por tópicos (computador e telemóvel)
+ const medir=(pg)=>pg.evaluate(()=>{const c=document.querySelector('#app .content').getBoundingClientRect(),ix=document.querySelector('.reu-agenda'),r=ix.getBoundingClientRect();
+   const blocos=[...document.querySelectorAll('.reu-bloco[aria-labelledby]')];
+   const lados=blocos.map(b=>{const m=b.querySelector('.reu-bm'),q=b.querySelector('.reu-perg');if(!m||!q)return null;const a=m.getBoundingClientRect(),z=q.getBoundingClientRect();return z.left>=a.right?'lado':(z.top>=a.bottom?'baixo':'sobreposto');}).filter(Boolean);
+   const cortado=[...document.querySelectorAll('.reu-rn,.reu-rs,.reu-rv')].filter(e=>e.scrollWidth>e.clientWidth+1||getComputedStyle(e).textOverflow==='ellipsis').map(e=>e.textContent.slice(0,30));
+   const on=[...ix.querySelectorAll('[aria-current="true"]')].map(b=>b.dataset.k);const bo=ix.querySelector('.reu-ix.on');const br=bo&&bo.getBoundingClientRect();
+   const stock=[...document.querySelectorAll('.reu-bloco[aria-labelledby="reu-h-stock"] .reu-lista')].map(l=>Math.round(l.getBoundingClientRect().width));
+   return{n:ix.querySelectorAll('button.reu-ix').length,on,lados,cortado,stock,dir:getComputedStyle(ix).flexDirection,topo:Math.round(r.top-c.top),
+     aEsquerda:r.right<=document.querySelector('.reu-main').getBoundingClientRect().left,marcadoAVista:!!br&&br.left>=r.left-1&&br.right<=r.right+1,
+     alvo:blocos.reduce((o,b)=>(o[b.getAttribute('aria-labelledby').slice(6)]=Math.round(b.getBoundingClientRect().top-c.top),o),{}),barra:Math.round(r.bottom-c.top),
+     foco:(document.activeElement||{}).id||'',larg:document.documentElement.scrollWidth<=document.documentElement.clientWidth};});
+ const espera=pg=>pg.waitForTimeout(1500);
+ const t7=await contexto({width:1536,height:864},base());await entrar(t7.p);
+ T.idx={ini:await medir(t7.p)};
+ await t7.p.click('.reu-ix[data-k="stock"]');await espera(t7.p);T.idx.salto=await medir(t7.p);
+ await t7.p.evaluate(()=>{const sc=document.querySelector('#app .content'),b=document.querySelector('.reu-bloco[aria-labelledby="reu-h-carteira"]');sc.scrollTop+=b.getBoundingClientRect().top-sc.getBoundingClientRect().top-5;});
+ await espera(t7.p);T.idx.rolado=await medir(t7.p);
+ // lido no mesmo instante do redesenho: a marca não pode passar pelo 1.º ponto enquanto o evento de rolar não chega
+ T.idx.redesenhado=await t7.p.evaluate(()=>{render();return[...document.querySelectorAll('.reu-agenda [aria-current="true"]')].map(b=>b.dataset.k);});
+ await t7.p.setViewportSize({width:1920,height:1080});await t7.p.waitForTimeout(400);T.idx.grande=await medir(t7.p);
+ await t7.p.setViewportSize({width:1280,height:720});await t7.p.waitForTimeout(400);T.idx.pequeno=await medir(t7.p);
+ await t7.ctx.close();
+ const t8=await contexto({width:390,height:844},base());await entrar(t8.p);
+ T.idxTel={ini:await medir(t8.p)};
+ await t8.p.evaluate(()=>document.querySelector('.reu-ix[data-k="equip"]').click());await espera(t8.p);T.idxTel.salto=await medir(t8.p);
+ await t8.ctx.close();
+
  // ---------- 5) antes de correr o SQL
  const db2=base();db2.semSql=true;const s2=await contexto({width:1440,height:1000},db2);await entrar(s2.p);
  T.semSql={comp:await bloco(s2.p,'compromissos'),form:await s2.p.evaluate(()=>!!document.getElementById('reu-c-texto')),resultados:((await bloco(s2.p,'resultados'))||{frases:[]}).frases[0]};
@@ -284,6 +313,12 @@ const nb=s=>String(s||'').replace(/[  ]/g,' ').replace(/[ \t]+/g,' ').trim();
   'antes do SQL: aviso nos compromissos, sem formulário, o resto funciona':/falta correr o SQL «2026-10-25_reuniao_compromissos»/.test(T.semSql.comp.aviso)&&!T.semSql.form&&!T.semSql.comp.comp.length&&T.semSql.resultados==='Retail novas: 3 de 10 (30%) — faltam 7 em 11 dias.',
   'telemóvel: preparação e condução sem scroll lateral':T.tel.prep&&T.tel.stock&&T.tel.fecho,
   'acessibilidade (claro e escuro): axe sem violações e contraste medido certo, também no vermelho do relógio':[T.a11y.prepClaro,T.a11y.prepEscuro,T.a11yCond.claro,T.a11yCond.escuro].every(x=>!x.axe.length&&!x.contraste.length&&x.medidos>5),
+  'índice: 8 pontos ao lado dos cartões, o primeiro marcado':T.idx.ini.n===8&&T.idx.ini.aEsquerda&&T.idx.ini.dir==='column'&&JSON.stringify(T.idx.ini.on)==='["compromissos"]',
+  'índice: escolher um ponto leva ao cartão, marca-o, põe o foco no título e o índice fica à vista':T.idx.salto.alvo.stock>=0&&T.idx.salto.alvo.stock<=30&&JSON.stringify(T.idx.salto.on)==='["stock"]'&&T.idx.salto.foco==='reu-h-stock'&&T.idx.salto.topo>=0&&T.idx.salto.topo<=30,
+  'índice: rolar à mão marca o que está à vista, e sobrevive a um redesenho':JSON.stringify(T.idx.rolado.on)==='["carteira"]'&&JSON.stringify(T.idx.redesenhado)==='["carteira"]',
+  'perguntas ao lado dos números no computador, também a 1280':[T.idx.ini,T.idx.pequeno].every(x=>x.lados.length===7&&x.lados.every(l=>l==='lado')),
+  'listas sem texto cortado; as duas do stock à largura toda':[T.idx.ini,T.idx.pequeno,T.idx.grande,T.idxTel.ini].every(x=>!x.cortado.length&&x.stock.length===2&&x.stock[0]===x.stock[1]),
+  'telemóvel: índice em barra no topo, salta para baixo da barra com o ponto à vista, perguntas por baixo':T.idxTel.ini.dir==='row'&&T.idxTel.ini.lados.every(l=>l==='baixo')&&T.idxTel.salto.topo===0&&T.idxTel.salto.alvo.equip>=T.idxTel.salto.barra-1&&T.idxTel.salto.alvo.equip<=T.idxTel.salto.barra+30&&JSON.stringify(T.idxTel.salto.on)==='["equip"]'&&T.idxTel.salto.marcadoAVista&&T.idxTel.salto.larg,
   'sem erros JS nem perguntas (apagar tem «Anular»)':!erros.length&&dialogos.length===0};
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}
  console.log(f?`FALHOU (${f})`:'Reunião semanal correta');await b.close();srv.close();process.exit(f?1:0);})();

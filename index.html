@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-23-c">
+<meta name="app-version" content="2026-12-25-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2655,73 +2655,90 @@ body.a-gravar [data-action]{cursor:progress}
 .gpp-delta-nota{padding:0 14px 10px;font-size:11px;color:var(--text3)}
 @media(max-width:760px) and (pointer:coarse){.vh-novo .field-input{font-size:16px}}
 
-/* ---- Reunião semanal (chefe) ---- */
-.reu{padding:4px 16px 24px}
-.reu-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
-.reu-topo>div:first-child{flex:1;min-width:220px}
-.reu-t{font-size:20px;font-weight:800;letter-spacing:-.3px}
-.reu-sub{font-size:12px;color:var(--text3);margin-top:2px}
-.reu-carga{font-size:12px;color:var(--text3);margin:0 0 10px}
+/* ---- Reunião semanal (chefe): um cartão por ponto, índice ao lado, perguntas junto aos números ---- */
+.reu .reu-t{font:inherit;letter-spacing:inherit}
+.reu-sub{display:block}
+.reu-carga{font-size:12px;color:var(--text3)}
 .reu-fim{color:var(--green);font-weight:600}
-.reu-agenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text2);margin:0 0 12px}
-.reu-agenda small{color:var(--text3)}
-.reu-bloco{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--elev1);padding:14px 16px;margin:0 0 12px}
-.reu-bh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.reu-bh h3{flex:1;margin:0;font-size:15px;font-weight:700}
+.reu-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.reu-agenda{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:4px 0;min-width:0}
+.reu-ix{display:flex;align-items:center;min-height:38px;padding:5px 10px;border:0;border-left:3px solid transparent;border-radius:var(--r);background:none;color:var(--text2);font-size:13px;font-weight:600;line-height:1.35;text-align:left}
+.reu-ix>span{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.reu-ix small{color:var(--text3);font-weight:500;white-space:nowrap}
+.reu-ix.on{background:var(--orange-bg);border-left-color:var(--orange);color:var(--orange)}
+.reu-ix.on small{color:inherit}
+@media(hover:hover){.reu-ix:hover{background:var(--surface2);color:var(--text)}.reu-ix.on:hover{background:var(--orange-bg);color:var(--orange)}}
+.reu-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.reu-bloco{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--elev1);scroll-margin-top:10px}
+.reu-bh{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border)}
+.reu-bh h3{flex:1;margin:0;min-width:0;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.reu-bh h3:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
 .reu-bn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--surface2);color:var(--text2);font-size:12px;font-weight:700;flex-shrink:0}
-.reu-bmin{font-size:12px;font-weight:600;color:var(--text3)}
-.reu-frases{margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.55}
-.reu-frases li{margin:3px 0}
+.reu-bmin{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:var(--rp);padding:2px 9px;white-space:nowrap}
+.reu-bb{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;padding:6px 16px 16px}
+.reu-bm{flex:2 1 420px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.reu-frases{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.55}
+.reu-frases li{padding:6px 0;border-bottom:1px solid var(--border)}
+.reu-frases li:last-child{border-bottom:0;padding-bottom:0}
 .reu-priv{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-right:4px;border-radius:var(--rp);background:var(--purple-bg);color:var(--purple);font-size:11px;font-weight:700}
-.reu-corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.reu-corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:10px;align-items:start}
+.reu-corpo>.reu-comp,.reu-corpo>.reu-resumo,.reu-corpo>.reu-larga{grid-column:1/-1}
 .reu-lista{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;min-width:0}
 .reu-lt{padding:8px 10px;background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+/* nada de texto cortado com reticências: o que não cabe passa à linha de baixo */
 .reu-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--border);font-size:13px}
 .reu-row[data-action]{cursor:pointer}.reu-row[data-action]:hover{background:var(--surface2)}
-.reu-rn{flex:0 1 auto;min-width:0;max-width:45%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reu-rs{flex:1;min-width:0;color:var(--text3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reu-rn{flex:0 1 auto;min-width:0;max-width:45%;font-weight:600;overflow-wrap:break-word}
+.reu-rs{flex:1;min-width:0;color:var(--text3);font-size:12px;overflow-wrap:break-word}
 .reu-rv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .reu-vazio{padding:10px;font-size:12px;color:var(--text3)}
 .reu-usada.velha .reu-rs b{color:var(--red)}
 .reu-preco{display:flex;flex-direction:column;gap:2px;width:96px;flex-shrink:0;font-size:11px;font-weight:600;color:var(--text3)}
 .reu-preco input{padding:5px 8px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-.reu-perg{margin-top:10px;padding:0 0 6px;border-left:3px solid var(--orange);border-radius:var(--r);background:var(--orange-bg)}
+.reu-perg{flex:1 1 280px;min-width:0;margin-top:8px;padding:0 0 8px;border-left:3px solid var(--orange);border-radius:var(--r);background:var(--orange-bg)}
 .reu-perg .reu-lt{background:none;color:var(--orange)}
-.reu-perg ul{margin:0;padding:0 12px 0 28px;font-size:13px;line-height:1.5}
+.reu-perg ul{margin:0;padding:0 12px 0 28px;font-size:13.5px;line-height:1.5}
+.reu-perg li{margin:5px 0}
 .reu-comp{display:flex;flex-direction:column;gap:6px}
 .reu-c{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px}
-.reu-c.atras{border-color:var(--red)}
+.reu-c.atras{border-left:4px solid var(--red);padding-left:7px}
 .reu-c.feito .reu-c-t{color:var(--text3)}.reu-c.feito .reu-c-tx{text-decoration:line-through}
 .reu-c-ok{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;border:2px solid var(--text3);border-radius:7px;background:var(--surface);color:var(--green);font-weight:800}
 .reu-c.feito .reu-c-ok{border-color:var(--green);background:var(--green-bg)}
 .reu-c-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .reu-c-t small{font-size:11px;color:var(--text3)}
 .reu-c.atras small{color:var(--red)}
-.reu-c.repetido{border-width:2px;padding:7px 9px}
 .reu-c-rep{min-width:0}
 .reu-c-data{display:flex;flex-direction:column;gap:2px;flex-shrink:0;width:150px;font-size:11px;font-weight:600;color:var(--text3)}
 .reu-c-data input{padding:5px 8px;font-size:12px}
 .reu-c-x{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:var(--r);background:none;color:var(--text3)}
 .reu-c-x:hover{background:var(--surface2);color:var(--red)}
-.reu-cform{display:grid;grid-template-columns:160px minmax(0,1fr) 150px auto;gap:8px;align-items:center;margin-top:12px}
+.reu-cform{display:grid;grid-template-columns:160px minmax(0,1fr) 150px auto;gap:8px;align-items:center;padding:12px 16px 14px}
+.reu-bb+.reu-cform{border-top:1px solid var(--border)}
 .reu-cform select.norma-inp{padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29E' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
-.reu-resumo{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.reu-resumo{display:flex;flex-direction:column;gap:8px}
 .reu-resumo textarea{font-family:inherit;font-size:12px;line-height:1.5}
 .reu-resumo .btn{align-self:flex-start}
-.reu-conduzir .reu-bloco.passo{padding:18px 20px}
 .reu-relogios{display:flex;gap:10px}
 .reu-rel{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text2);font-variant-numeric:tabular-nums}
 #reu-total.over,#reu-passo-t.over{color:var(--red)}
-.reu-passos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.reu-passos{display:flex;flex-wrap:wrap;gap:6px}
 .reu-pt{width:30px;height:30px;border:1.5px solid var(--border2);border-radius:50%;background:var(--surface);color:var(--text2);font-size:12px;font-weight:700}
 .reu-pt.feito{background:var(--surface2);color:var(--text3)}
 .reu-pt.on{background:var(--orange);border-color:var(--orange);color:#fff}
 :root[data-theme="dark"] .reu-pt.on{color:#0B1220}
-.reu-ptempo{margin:0 0 8px;font-size:12px;color:var(--text3)}
+.reu-ptempo{font-size:12px;color:var(--text3)}
 .reu-ptempo b{color:var(--text2);font-variant-numeric:tabular-nums}
 .reu-nav{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
 .reu-nav .btn{display:inline-flex;align-items:center;gap:6px}
-@media(max-width:700px){.reu{padding:4px 10px 90px}.reu-cform{grid-template-columns:1fr}.reu-corpo{grid-template-columns:1fr}.reu-rn{max-width:none}.reu-usada{flex-wrap:wrap}.reu-usada .reu-rn{flex:1}.reu-c{flex-wrap:wrap}.reu-c-t{flex:1 1 180px}.reu-c-data{width:auto;flex:1 1 140px}.reu-usada .reu-rs{order:3;flex-basis:100%;white-space:normal}.reu-nav .btn span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:900px){.reu-grid{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .reu-agenda{z-index:20;flex-direction:row;gap:6px;overflow-x:auto;margin:0 -12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none}
+  .reu-agenda::-webkit-scrollbar{display:none}
+  .reu-ix{flex:0 0 auto;min-height:40px;padding:0 14px;border:1px solid var(--border2);border-radius:var(--rp);background:var(--surface);white-space:nowrap}
+  .reu-ix.on{border-color:var(--orange)}
+  .reu-bloco{scroll-margin-top:62px}}
+@media(pointer:coarse){.reu-ix{min-height:44px}}
+@media(max-width:700px){.reu.eo-page{padding:12px 12px 90px}.reu-bh{padding:10px 12px}.reu-bb{padding:4px 12px 12px}.reu-cform{padding:12px}.reu-cform{grid-template-columns:1fr}.reu-corpo{grid-template-columns:1fr}.reu-rn{max-width:none}.reu-usada{flex-wrap:wrap}.reu-usada .reu-rn{flex:1}.reu-c{flex-wrap:wrap}.reu-c-t{flex:1 1 180px}.reu-c-data{width:auto;flex:1 1 140px}.reu-usada .reu-rs{order:3;flex-basis:100%;white-space:normal}.reu-nav .btn span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* ===== EOTs por tópicos: ficha, avisos e listas com o desenho do editar negócio ===== */
 .eo{display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-areas:"idx main";gap:16px 24px}
 .eo-main{grid-area:main;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -3808,7 +3825,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-23-c';
+const APP_VERSION='2026-12-25-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -10466,7 +10483,7 @@ function reuDados(){
 // ---------- texto de cada ponto: frases, listas e perguntas ----------
 function reuBloco(k,d){
   const row=(attrs,a,b,c)=>`<div class="reu-row"${attrs?' '+attrs:''}><span class="reu-rn">${a}</span><span class="reu-rs">${b||''}</span>${c!=null?`<span class="reu-rv">${c}</span>`:''}</div>`;
-  const lista=(tit,itens,vazio)=>`<div class="reu-lista"><div class="reu-lt">${tit}</div>${itens.length?itens.join(''):`<div class="reu-vazio">${vazio}</div>`}</div>`;
+  const lista=(tit,itens,vazio,cls)=>`<div class="reu-lista${cls?' '+cls:''}"><div class="reu-lt">${tit}</div>${itens.length?itens.join(''):`<div class="reu-vazio">${vazio}</div>`}</div>`;
   const negAttr=r=>`data-action="open-record-from-dash" data-id="${esc(r.id)}" role="button" tabindex="0"`;
   const F=[],P=[],A=[];let corpo='';
   if(k==='compromissos'){
@@ -10512,8 +10529,8 @@ function reuBloco(k,d){
     F.push(`Novas livres em stock em Aveiro: <b>${d.novasStock.length}</b>${n90?`, <b>${n90}</b> há 90 dias ou mais`:''}${d.stUs.length?` · <b>${d.stUs.length}</b> para mudar de ST para US`:''}.`);
     F.push(`Usadas à venda: <b>${d.usadas.length}</b> (${reuEur(d.usadasValor)} anunciados${d.usadasMedia!=null?`, ${d.usadasMedia} dias em média`:''})${d.usadas90.length?` · <b>${d.usadas90.length}</b> há 90 dias ou mais: rever preço`:''}${d.demos?` · ${d.demos} demo${d.demos!==1?'s':''}`:''}.`);
     const inPreco=(m,campo,lb)=>`<label class="reu-preco"><span>${lb}</span><input class="norma-inp" inputmode="decimal" data-reu-preco="${esc(m.id)}" data-campo="${campo}" value="${m[campo]!=null&&m[campo]!==''?esc(String(Math.round(Number(m[campo])))):''}" aria-label="${esc(lb+' de '+(m.modelo||''))}"></label>`;
-    corpo=lista('Novas livres há mais tempo em stock',d.novasStock.slice(0,5).map(({x,dias})=>row('',esc(x.model_desc||x.model_code||'—'),esc([x.color_code,x.processing_type].filter(Boolean).join(' · ')),`${dias} d`)),'Sem novas em stock.')
-      +`<div class="reu-lista"><div class="reu-lt">Usadas à venda (mais antigas primeiro) · preços alteram-se aqui</div>${d.usadas.length?d.usadas.slice(0,10).map(({m,dias})=>`<div class="reu-row reu-usada${(dias||0)>=90?' velha':''}"><span class="reu-rn">${esc(m.modelo||'—')}</span><span class="reu-rs">${esc([m.matricula,m.ano,m.kms!=null?Number(m.kms).toLocaleString('pt-PT')+' km':''].filter(Boolean).join(' · '))}${dias!=null?' · <b>'+dias+' d</b>':''}</span>${inPreco(m,'valor_anunciado','Anunciado')}${inPreco(m,'valor_campanha','Campanha')}</div>`).join(''):'<div class="reu-vazio">Sem usadas à venda.</div>'}</div>`;
+    corpo=lista('Novas livres há mais tempo em stock',d.novasStock.slice(0,5).map(({x,dias})=>row('',esc(x.model_desc||x.model_code||'—'),esc([x.color_code,x.processing_type].filter(Boolean).join(' · ')),`${dias} d`)),'Sem novas em stock.','reu-larga')
+      +`<div class="reu-lista reu-larga"><div class="reu-lt">Usadas à venda (mais antigas primeiro) · preços alteram-se aqui</div>${d.usadas.length?d.usadas.slice(0,10).map(({m,dias})=>`<div class="reu-row reu-usada${(dias||0)>=90?' velha':''}"><span class="reu-rn">${esc(m.modelo||'—')}</span><span class="reu-rs">${esc([m.matricula,m.ano,m.kms!=null?Number(m.kms).toLocaleString('pt-PT')+' km':''].filter(Boolean).join(' · '))}${dias!=null?' · <b>'+dias+' d</b>':''}</span>${inPreco(m,'valor_anunciado','Anunciado')}${inPreco(m,'valor_campanha','Campanha')}</div>`).join(''):'<div class="reu-vazio">Sem usadas à venda.</div>'}</div>`;
     d.usadas90.slice(0,2).forEach(({m,dias})=>P.push(`${esc(m.modelo||'—')}${m.matricula?' ('+esc(m.matricula)+')':''} está há ${dias} dias a ${reuEur(m.valor_anunciado)}: baixamos, fazemos campanha ou vai para comerciante?`));
     if(d.stUs.length)P.push(`Quem pede à BMW a passagem de ST para US ${d.stUs.length===1?'da mota':'das '+d.stUs.length+' motas'} com 90 dias ou mais?`);
   }else if(k==='equip'){
@@ -10569,12 +10586,39 @@ function reuBlocoHTML(p,i,d,emPasso){
   const b=reuBloco(p.k,d);
   return`<section class="reu-bloco${emPasso?' passo':''}" aria-labelledby="reu-h-${p.k}">
     <div class="reu-bh"><span class="reu-bn">${i+1}</span><h3 id="reu-h-${p.k}">${esc(p.lb)}</h3><span class="reu-bmin">${p.min} min</span></div>
-    ${b.F.length?`<ul class="reu-frases">${b.F.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}
-    ${(b.A||[]).map(a=>`<div class="mg-aviso">${esc(a)}</div>`).join('')}
-    ${b.corpo?`<div class="reu-corpo">${b.corpo}</div>`:''}
-    ${b.P.length?`<div class="reu-perg"><div class="reu-lt">Perguntas para fazer</div><ul>${b.P.map(q=>`<li>${q}</li>`).join('')}</ul></div>`:''}
+    <div class="reu-bb">
+      <div class="reu-bm">
+        ${b.F.length?`<ul class="reu-frases">${b.F.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}
+        ${(b.A||[]).map(a=>`<div class="mg-aviso">${esc(a)}</div>`).join('')}
+        ${b.corpo?`<div class="reu-corpo">${b.corpo}</div>`:''}
+      </div>
+      ${b.P.length?`<div class="reu-perg"><div class="reu-lt">Perguntas para fazer</div><ul>${b.P.map(q=>`<li>${q}</li>`).join('')}</ul></div>`:''}
+    </div>
     ${emPasso&&p.k!=='compromissos'?reuCompFormHTML(p.k):''}
   </section>`;}
+// índice dos pontos na preparação: saltar para o cartão e marcar o que está à vista (quem rola é a .content)
+let _reuRaf=0,_reuLock=null;
+function reuMarcar(k){const ix=document.querySelector('#app .reu-agenda');if(!ix)return;
+  ix.querySelectorAll('.reu-ix').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  const b=ix.querySelector('.reu-ix.on');if(b&&ix.scrollWidth>ix.clientWidth&&(b.offsetLeft<ix.scrollLeft||b.offsetLeft+b.offsetWidth>ix.scrollLeft+ix.clientWidth))ix.scrollLeft=Math.max(0,b.offsetLeft-12);}
+function reuSpy(){
+  const sc=document.querySelector('#app .content'),ix=document.querySelector('#app .reu-agenda');if(!sc||!ix){_reuLock=null;return;}
+  const L=REU_PASSOS.map(p=>({k:p.k,el:sc.querySelector(`.reu-bloco[aria-labelledby="reu-h-${p.k}"]`)})).filter(x=>x.el);if(!L.length)return;
+  const barra=ix.offsetWidth>=sc.clientWidth-30?ix.offsetHeight:0;   // no telemóvel o índice é uma barra por cima do conteúdo
+  const lim=sc.getBoundingClientRect().top+barra+28;
+  const fundo=sc.scrollTop>0&&sc.scrollHeight>sc.clientHeight+8&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6;
+  let a=L[0];for(const t of L){if(t.el.getBoundingClientRect().top<=lim)a=t;else break;}
+  if(fundo)a=L[L.length-1];
+  if(_reuLock){const al=L.find(t=>t.k===_reuLock.k);
+    if(al&&(Date.now()<_reuLock.ate||(fundo&&al.el.getBoundingClientRect().top<sc.getBoundingClientRect().bottom-40&&al.el.getBoundingClientRect().top>=sc.getBoundingClientRect().top-2)))a=al;else _reuLock=null;}
+  reuMarcar(a.k);}
+function reuIr(k){const sc=document.querySelector('#app .content'),alvo=sc&&sc.querySelector(`.reu-bloco[aria-labelledby="reu-h-${k}"]`);if(!alvo)return;
+  const margem=parseFloat(getComputedStyle(alvo).scrollMarginTop)||0,suave=!movReduzido();
+  const y=Math.max(0,Math.min(sc.scrollTop+(alvo.getBoundingClientRect().top-sc.getBoundingClientRect().top)-margem,sc.scrollHeight-sc.clientHeight));
+  _reuLock={k,ate:Date.now()+(suave?900:50)};reuMarcar(k);
+  if(suave&&sc.scrollTo)sc.scrollTo({top:y,behavior:'smooth'});else sc.scrollTop=y;
+  const h=alvo.querySelector('h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('content')&&S.screen==='dashboard'&&S.gppSec==='reuniao'){cancelAnimationFrame(_reuRaf);_reuRaf=requestAnimationFrame(reuSpy);}},true);
 let _reuIv=null;
 function reuRelogio(){clearInterval(_reuIv);_reuIv=null;const R0=S.reu;if(!R0||R0.modo!=='conduzir')return;
   const tick=()=>{const R=S.reu;if(S.screen!=='dashboard'||S.gppSec!=='reuniao'||!R||R.modo!=='conduzir'){clearInterval(_reuIv);_reuIv=null;return;}
@@ -10595,10 +10639,9 @@ function reuniaoView(){
     if(!_reuIv)setTimeout(reuRelogio,0);
     const p=REU_PASSOS[R.passo]||REU_PASSOS[0];const ult=R.passo===REU_PASSOS.length-1;
     const ag=Date.now(),tT=R.t0?ag-R.t0:0,tP=R.tp?ag-R.tp:0;
-    return`<div class="reu reu-conduzir">
-      <div class="reu-topo"><div><div class="reu-t">Reunião semanal</div><div class="reu-sub">${esc(quando)}</div></div>
-        <div class="reu-relogios"><span class="reu-rel" title="Tempo total da reunião">${ico('clock','ic-sm')}<b id="reu-total"${tT>REU_DURACAO*60000?' class="over"':''}>${reuMMSS(tT)} / ${REU_DURACAO}:00</b></span></div>
-        <button type="button" class="btn btn-ghost btn-sm" data-action="reu-sair">Ver preparação</button></div>
+    return`<div class="reu eo-page reu-conduzir">
+      ${eoHead('<span class="reu-t">Reunião semanal</span>',`<span class="reu-sub">${esc(quando)}</span>`,`<div class="reu-relogios"><span class="reu-rel" title="Tempo total da reunião">${ico('clock','ic-sm')}<b id="reu-total"${tT>REU_DURACAO*60000?' class="over"':''}>${reuMMSS(tT)} / ${REU_DURACAO}:00</b></span></div>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="reu-sair">Ver preparação</button>`)}
       <nav class="reu-passos" aria-label="Pontos da reunião">${REU_PASSOS.map((x,i)=>`<button type="button" class="reu-pt${i===R.passo?' on':''}${i<R.passo?' feito':''}" data-action="reu-passo" data-p="${i}" ${i===R.passo?'aria-current="step"':''} title="${esc(x.lb)}" aria-label="Ponto ${i+1}: ${esc(x.lb)}">${i+1}</button>`).join('')}</nav>
       ${aviso}
       <div class="reu-ptempo">Ponto ${R.passo+1} de ${REU_PASSOS.length} · <b id="reu-passo-t"${tP>p.min*60000?' class="over"':''}>${reuMMSS(tP)} / ${p.min}:00</b></div>
@@ -10609,13 +10652,17 @@ function reuniaoView(){
       </div>
     </div>`;
   }
-  return`<div class="reu">
-    <div class="reu-topo"><div><div class="reu-t">Reunião semanal</div><div class="reu-sub">${esc(quando)} · ${esc(desde)}</div>${R.fim&&R.t0?`<div class="reu-sub reu-fim">Terminada às ${new Date(R.fim).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} · durou ${reuMMSS(R.fim-R.t0)}</div>`:''}</div>
-      <button type="button" class="btn ${R.fim?'btn-outline':'btn-orange'}" data-action="reu-comecar">${R.fim?'Retomar a reunião':(R.t0?'Continuar a reunião':'Começar a reunião')}</button></div>
+  return`<div class="reu eo-page">
+    ${eoHead('<span class="reu-t">Reunião semanal</span>',`<span class="reu-sub">${esc(quando)} · ${esc(desde)}</span>${R.fim&&R.t0?`<span class="reu-sub reu-fim">Terminada às ${new Date(R.fim).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} · durou ${reuMMSS(R.fim-R.t0)}</span>`:''}`,
+      `<button type="button" class="btn ${R.fim?'btn-outline':'btn-orange'}" data-action="reu-comecar">${R.fim?'Retomar a reunião':(R.t0?'Continuar a reunião':'Começar a reunião')}</button>`)}
     ${aviso}
-    <div class="reu-agenda">${REU_PASSOS.map((p,i)=>`<span>${i+1}. ${esc(p.lb)} <small>${p.min} min</small></span>`).join('')}</div>
-    ${REU_PASSOS.map((p,i)=>reuBlocoHTML(p,i,d,false)).join('')}
-    <div class="reu-bloco"><div class="reu-bh"><h3>Registar um compromisso</h3></div>${reuCompFormHTML('')}</div>
+    <div class="reu-grid">
+      <nav class="reu-agenda" aria-label="Agenda da reunião">${REU_PASSOS.map((p,i)=>`<button type="button" class="reu-ix${i?'':' on'}" data-action="reu-ir" data-k="${p.k}"${i?'':' aria-current="true"'}><span>${i+1}. ${esc(p.lb)} <small>${p.min} min</small></span></button>`).join('')}</nav>
+      <div class="reu-main">
+        ${REU_PASSOS.map((p,i)=>reuBlocoHTML(p,i,d,false)).join('')}
+        <div class="reu-bloco"><div class="reu-bh"><h3>Registar um compromisso</h3></div>${reuCompFormHTML('')}</div>
+      </div>
+    </div>
   </div>`;
 }
 
@@ -14766,7 +14813,7 @@ function render0(){
   try{tecladoAplicar();}catch(e){}
   try{numAplicar();}catch(e){}
   try{fmStickyAplicar();}catch(e){}
-  try{neSpy();neErroVer();}catch(e){}
+  try{neSpy();neErroVer();if(S.gppSec==='reuniao')reuSpy();}catch(e){}
   try{eoSpy();}catch(e){}
   movAposRender(app,_mh);
 }
@@ -15109,6 +15156,7 @@ function bindEvents(){
       case'fm-guardar-novo':fmGuardarNovo();break;
       case'fm-associar':fmAssociar(el.dataset.id);break;
       case'reu-comecar':{const R=reuEstado();const ag=Date.now();if(!R.t0)R.t0=ag;if(R.fim){R.t0+=ag-R.fim;R.fim=null;}R.modo='conduzir';R.tp=ag;reuGuardar();render();break;}
+      case'reu-ir':reuIr(el.dataset.k);break;
       case'reu-passo':reuIrPasso(Number(el.dataset.p));break;
       case'reu-prox':reuIrPasso(reuEstado().passo+1);break;
       case'reu-ant':reuIrPasso(reuEstado().passo-1);break;
