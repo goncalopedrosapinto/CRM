@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-25-b">
+<meta name="app-version" content="2026-12-25-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -64,6 +64,9 @@ input,select,textarea{font:inherit;-webkit-appearance:none;appearance:none}
 .content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-b)+88px)}
 .center-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:32px 24px}
 .center-box{width:100%;max-width:360px}
+.center-box.cx-card{max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--elev1);padding:28px 28px 24px}
+.content.cx-entrada{height:100%;padding-bottom:0}
+@media(max-width:480px){.center-screen{padding-left:14px;padding-right:14px}.center-box.cx-card{padding:20px 18px 18px}}
 
 .field{margin-bottom:14px}
 .field-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
@@ -3833,7 +3836,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-25-b';
+const APP_VERSION='2026-12-25-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -6923,7 +6926,7 @@ function renderPassword(){
   </div>
   <div class="content">
     <div class="center-screen" style="min-height:auto;padding-top:24px">
-      <div class="center-box">
+      <div class="center-box cx-card">
         <div style="font-size:13px;color:var(--text2);margin-bottom:20px">
           Sessão de <b>${esc(myEmail)}</b>
         </div>
@@ -6954,7 +6957,7 @@ function renderPassword(){
 }
 
 function renderLogin(){return`
-<div class="content"><div class="center-screen"><div class="center-box">
+<div class="content cx-entrada"><div class="center-screen"><div class="center-box cx-card">
   <div style="display:flex;align-items:center;gap:11px;margin-bottom:28px">
     ${logoSVG(40,'login')}
     <div><div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Bimby Motorrad</div>
@@ -6981,7 +6984,8 @@ function renderLogin(){return`
 function renderViewSelector(){
   const vendedores=S.team.filter(p=>p.role==='vendedor');
   const cur=S.viewVendedor;
-  const curLabel=S.screen==='dashboard'?'GPP (Chefe de Vendas)':(cur?esc(vendName(cur)):'—');
+  const naGPP=S.screen==='dashboard'||(S.screen==='escala'&&isAdmin());
+  const curLabel=naGPP?'GPP (Chefe de Vendas)':(cur?esc(vendName(cur)):'—');
   return`<div class="vsel">
     <div class="vsel-head" data-action="toggle-vsel">
       <div>
@@ -6991,8 +6995,8 @@ function renderViewSelector(){
       <span class="vsel-arrow ${S.vselOpen?'open':''}">&#8250;</span>
     </div>
     ${S.vselOpen?`<div class="vsel-menu">
-      ${vendedores.map(p=>`<div class="vsel-opt ${S.screen!=='dashboard'&&cur===p.id?'active':''}" data-action="view-vendedor" data-id="${p.id}">&#128100;&nbsp; ${esc(p.nome||'?')}${S.screen!=='dashboard'&&cur===p.id?' <span style="margin-left:auto;color:var(--orange)">&#10003;</span>':''}</div>`).join('')}
-      <div class="vsel-opt ${S.screen==='dashboard'?'active':''}" data-action="go-dashboard">&#128188;&nbsp; GPP (Chefe de Vendas)${S.screen==='dashboard'?' <span style="margin-left:auto;color:var(--orange)">&#10003;</span>':''}</div>
+      ${vendedores.map(p=>`<div class="vsel-opt ${!naGPP&&cur===p.id?'active':''}" data-action="view-vendedor" data-id="${p.id}">&#128100;&nbsp; ${esc(p.nome||'?')}${!naGPP&&cur===p.id?' <span style="margin-left:auto;color:var(--orange)">&#10003;</span>':''}</div>`).join('')}
+      <div class="vsel-opt ${naGPP?'active':''}" data-action="go-dashboard">&#128188;&nbsp; GPP (Chefe de Vendas)${naGPP?' <span style="margin-left:auto;color:var(--orange)">&#10003;</span>':''}</div>
     </div>`:''}
   </div>`}
 
@@ -12400,18 +12404,7 @@ function renderEscala(){
     vendedores.forEach(v=>{const e=S.escala[dia+'|'+v.id];if(e&&map[e.estado])map[e.estado].push(v)});
     return map;
   };
-  return`
-  <div class="app-layout">
-  ${admin?renderViewSelector():''}
-  <div class="main-panel" style="width:100%">
-  <div class="hdr">
-    ${admin?'':`<button class="hdr-back" data-action="back-to-list">←</button>`}
-    <div class="hdr-accent"></div>
-    <div class="hdr-title" style="flex:1">Escala</div>
-    <button class="hdr-btn" data-action="go-password" title="Alterar password">🔑</button>
-    <button class="hdr-btn" data-action="logout">Sair</button>
-  </div>
-  <div class="content"><div class="eo-page es-pg">
+  const corpo=`<div class="eo-page es-pg">
     ${S.error?`<div class="error">${esc(S.error)}</div>`:''}
     ${(()=>{const pode=admin||escalaVendPode(escalaMesRef());return eoHead(esc(escalaMesLabel()),`Escala <b>${esc(linhaLabel(linhaAtiva))}</b> · ${pode?'Toca numa célula para pôr ou tirar um vendedor desse estado.':'Vista de consulta.'}`,
       `<button type="button" class="btn btn-outline btn-sm es-mes" data-action="escala-prev" aria-label="Mês anterior" title="Mês anterior">‹</button><button type="button" class="btn btn-outline btn-sm es-mes" data-action="escala-next" aria-label="Mês seguinte" title="Mês seguinte">›</button>
@@ -12497,9 +12490,24 @@ function renderEscala(){
       </table>
     </div></section>
     </div>`}
-  </div></div>
+  </div>`;
+  const modal=S.escalaPicker?renderEscalaPicker():'';
+  // o chefe fica com o menu lateral; o vendedor recebe o dele por vEnvolver
+  if(admin)return renderDashboard({corpo,modal});
+  return`
+  <div class="app-layout">
+  <div class="main-panel" style="width:100%">
+  <div class="hdr">
+    <button class="hdr-back" data-action="back-to-list">←</button>
+    <div class="hdr-accent"></div>
+    <div class="hdr-title" style="flex:1">Escala</div>
+    <button class="hdr-btn" data-action="go-password" title="Alterar password">🔑</button>
+    <button class="hdr-btn" data-action="logout">Sair</button>
   </div>
-  ${S.escalaPicker?renderEscalaPicker():''}
+  <div class="content">${corpo}
+  </div>
+  </div>
+  ${modal}
   </div>`;
 }
 function renderEscalaPicker(){
@@ -13285,11 +13293,12 @@ function exportCSV(incluirPessoais){
   a.href=url;a.download=`baviera_${incluirPessoais?'completo':'sem_dados_pessoais'}_${new Date().toISOString().slice(0,10)}.csv`;a.click();
   URL.revokeObjectURL(url);
 }
-function renderDashboard(){
+function renderDashboard(escala){
   // Vista GPP (Chefe de Vendas) — navegação por tópicos
+  // escala = {corpo,modal}: o ecrã da Escala (screen 'escala') desenhado dentro desta moldura, com o menu
   const recs=S.records;
   const team=S.team||[];
-  const sec=S.gppSec||'home';
+  const sec=escala?'escala':(S.gppSec||'home');
   const isNovas=r=>r.type==='MN'||r.type==='MD';
   const isUsadas=r=>r.type==='MU';
 
@@ -14769,6 +14778,7 @@ function renderDashboard(){
   else if(sec==='comissoes')body=comissoesView();
   else if(sec==='evento')body=eventoView();
   else if(sec==='exportar')body=exportarView();
+  else if(sec==='escala')body=escala?escala.corpo:'';
   else{const _t=tabelaResumo();body=`<div class="eo-page eo-wide">${_t.tab}${_t.obj}</div>`;}
 
   return`
@@ -14787,6 +14797,7 @@ function renderDashboard(){
   ${tabbar}
   </div>
   ${sheet}
+  ${escala?escala.modal:''}
   </div>`;
 }
 function render(){
@@ -15341,7 +15352,7 @@ function bindEvents(){
       case'nav-menos':{try{localStorage.setItem('bm_nav_menos',navMenosAberto()?'0':'1');}catch(e){}render();break;}
       case'gpp-mais':setState({gppMais:!S.gppMais});break;
       case'gpp-mais-close':setState({gppMais:false});break;
-      case'gpp-sec':{let s=el.dataset.s;if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
+      case'gpp-sec':{let s=el.dataset.s;if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
       else if(s==='premios'){setState({gppSec:s,dashAlertOpen:null});loadPremiosMes().then(()=>render());}
       else if(s==='entregas'){setState({gppSec:s,dashAlertOpen:null});loadEntregas().then(()=>render());}
       else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else{setState({gppSec:s,dashAlertOpen:null});}break}
@@ -15386,7 +15397,7 @@ function bindEvents(){
       case'view-vendedor':{const id=el.dataset.id||null;setState({viewVendedor:id,screen:'list',vselOpen:false,statusFilter:'all',alertFilter:null,alertIds:[],search:'',monthFilter:[],renderLimit:50});break}
       case'save-nps':{e.stopPropagation();const vid=el.dataset.id;const gi=s=>{const x=document.querySelector(`[${s}="${vid}"]`);return x&&x.value!==''?parseFloat(x.value):null};const patch={num_inqueritos:gi('data-nps-inq')||0,nps:gi('data-nps-nps'),csi:gi('data-nps-csi')};el.textContent='\u2026';saveNps(vid,patch).then(()=>render()).catch(err=>{avisoErro('Erro: '+err.message);render()});break}
       case'save-objetivo':{e.stopPropagation();const vid=el.dataset.id;const inp=document.querySelector(`[data-obj-input="${vid}"]`);const val=parseInt(inp&&inp.value?inp.value:'0')||0;el.textContent='\u2026';saveObjetivo(vid,val).then(()=>render()).catch(err=>{avisoErro('Erro: '+err.message);render()});break}
-      case'refresh':{if(isAdmin()||isVendedor())loadComsRecentes();const p=isAdmin()?Promise.all([loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot()]):((isVendedor()||isFinanceiro())?loadEot():Promise.resolve());p.then(()=>Promise.all([recarregarEvento(),loadRecords()]));break}
+      case'refresh':{if(isAdmin()||isVendedor())loadComsRecentes();const p=isAdmin()?Promise.all([loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot()]):((isVendedor()||isFinanceiro())?loadEot():Promise.resolve());p.then(()=>Promise.all([recarregarEvento(),loadRecords(),S.screen==='escala'?loadEscala():Promise.resolve()])).then(()=>{if(S.screen==='escala')render();});break}
       case'open-sidebar':setState({sidebarOpen:!S.sidebarOpen});break;
       case'toggle-sidebar':setState({sidebarOpen:!S.sidebarOpen});break;
       case'fm-esf-toggle':fmEsfToggle(el);break;

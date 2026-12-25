@@ -7,6 +7,7 @@
 // - usadas paradas há +90 dias com preço sugerido, uma vez por semana;
 // - escala: os vendedores preenchem e submetem; o chefe valida ou devolve com comentário.
 // - escala em cartões: o mês no título, só as células com alguém têm cor, dois resumos lado a lado, no telemóvel tudo cabe.
+// - escala do chefe com o menu lateral; Entrada e Palavra-passe em cartão.
 const {chromium}=require('playwright');const {ligarAvisos}=require('./_avisos');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const PORTA=8795;
@@ -134,10 +135,36 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  await q.click('.es-pg [data-action="escala-next"]');await q.waitForTimeout(500);const escSeg=await medirEsc();
  await q.click('.es-pg [data-action="escala-prev"]');await q.waitForTimeout(500);const escAnt=await medirEsc();
  await q.setViewportSize({width:390,height:844});await q.waitForTimeout(400);const escTel=await medirEsc();
+ // a Escala do chefe tem o menu: marcado, a pesquisa funciona, o quadro de uma célula abre, atualizar relê e sai-se pelo menu
+ await q.setViewportSize({width:1400,height:1000});await q.waitForTimeout(400);
+ const menuE=await q.evaluate(()=>{const s=document.querySelector('.gpp-side');const a=document.querySelector('.gpp-nav-item.active');
+   return {lado:!!s&&s.getBoundingClientRect().width>100,marcado:a?a.dataset.s:'',vista:(document.querySelector('.vsel-head')||{}).textContent||''};});
+ await q.click('.es-pg .esc-gc.esc-editable');await q.waitForTimeout(300);
+ const quadro=await q.evaluate(()=>{const m=document.querySelector('.esc-modal');if(!m)return false;const r=m.getBoundingClientRect();const alvo=document.elementFromPoint(r.left+r.width/2,r.top+20);return !!alvo&&m.contains(alvo);});
+ await q.evaluate(()=>{S.escalaPicker=null;render();});
+ await q.fill('#gpp-search','Cliente');await q.waitForTimeout(300);
+ const procura=await q.evaluate(()=>({res:/Resultados para/.test(document.querySelector('#app .content').textContent),grelha:!!document.querySelector('.es-pg')}));
+ await q.fill('#gpp-search','');await q.waitForTimeout(300);
+ let lidas=0;const conta=r=>{if(/\/rest\/v1\/escala\?/.test(r.url()))lidas++;};q.on('request',conta);
+ await q.click('.hdr [data-action="refresh"]');await q.waitForTimeout(900);q.off('request',conta);
+ await q.click('.gpp-nav-item[data-s="funil"]');await q.waitForTimeout(600);
+ const saiu=await q.evaluate(()=>({ecra:S.screen,sec:S.gppSec,grelha:!!document.querySelector('.es-pg'),marcado:(document.querySelector('.gpp-nav-item.active')||{dataset:{}}).dataset.s}));
+ // Palavra-passe em cartão
+ await q.evaluate(()=>setState({screen:'password'}));await q.waitForTimeout(300);
+ const medirCartao=pg=>pg.evaluate(()=>{const k=document.querySelector('.center-box');const c=document.querySelector('#app .content');if(!k)return null;const e=getComputedStyle(k);c.scrollTop=1e5;const fundo=k.getBoundingClientRect().bottom<=innerHeight+1;c.scrollTop=0;const r=k.getBoundingClientRect();
+   return {cartao:e.backgroundColor!=='rgba(0, 0, 0, 0)'&&parseFloat(e.borderTopWidth)>0&&parseFloat(e.borderTopLeftRadius)>0&&parseFloat(e.paddingLeft)>=16,topo:r.top,baixo:innerHeight-r.bottom,meio:Math.abs((r.left+r.right)/2-innerWidth/2),fundo,semLado:document.documentElement.scrollWidth<=document.documentElement.clientWidth};});
+ const pwC=await medirCartao(q);
  await C.ctx.close();
+ // Entrada (sem sessão): cartão ao meio; num ecrã baixo chega-se ao fim
+ const E=await b.newContext({viewport:{width:1400,height:1000}});await E.route('**/*',rota('c1'));const e=await E.newPage();e.on('pageerror',x=>erros.push('entrada: '+x.message));
+ await e.goto(`http://localhost:${PORTA}/`);await e.waitForTimeout(1200);const entPc=await medirCartao(e);
+ await e.setViewportSize({width:740,height:360});await e.click('[data-action="rec-toggle"]');await e.waitForTimeout(400);const entBaixo=await medirCartao(e);
+ await e.setViewportSize({width:390,height:844});await e.waitForTimeout(400);const entTel=await medirCartao(e);
+ await E.close();
  // vendedor vê a devolução e volta a poder mexer
  const V2=await abrir('v1');const p2=V2.p;
  await p2.evaluate(async()=>{await loadEscala();setState({screen:'escala'});});await p2.waitForTimeout(400);
+ const menuV=await p2.evaluate(()=>({chefe:!!document.querySelector('.gpp-side,.gpp-tabbar'),vend:!!document.querySelector('.app-layout [data-action="open-sidebar"]')}));
  const escV3=await p2.evaluate(()=>({ed:document.querySelectorAll('.esc-gc.esc-editable').length,st:(document.querySelector('.esc-st')||{}).textContent||''}));
  await V2.ctx.close();
  const R0={nif,hojeV,rpcEnt,f298,camp,bloq,patch5,patch7,opcoes,vend6,patch6,escV,sub,escV2,passado,vend8,al,home,upDepois,fa,semComent,dev,escC,escV3,alertas,erros};console.log(JSON.stringify(R0,null,1));
@@ -172,6 +199,16 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
   'escala: mês seguinte e anterior mudam o título':escSeg.titulo===escSeg.mes&&escSeg.titulo!==escPc.titulo&&escAnt.titulo===escPc.titulo,
   'escala: resumos lado a lado no computador, um por baixo do outro no telemóvel':escPc.ladoALado&&escTel.empilhados,
   'escala no telemóvel: título à vista, botões dentro do ecrã, a grelha desliza por dentro e as colunas do dia ficam fixas':escTel.largTitulo>=40&&escTel.dentro&&escTel.semLado&&escTel.fixas==='sticky'&&escTel.desliza,
+  'escala do chefe: menu ao lado com a Escala marcada e a vista no GPP':menuE.lado&&menuE.marcado==='escala'&&/GPP/.test(menuE.vista),
+  'escala do chefe: tocar numa célula abre o quadro por cima':quadro===true,
+  'escala do chefe: a pesquisa do menu mostra resultados':procura.res&&!procura.grelha,
+  'escala do chefe: atualizar volta a ler a escala':lidas>0,
+  'escala do chefe: sai-se pelo menu para outro ecrã':saiu.ecra==='dashboard'&&saiu.sec==='funil'&&!saiu.grelha&&saiu.marcado==='funil',
+  'escala do vendedor: fica com o menu do vendedor':!menuV.chefe&&menuV.vend,
+  'palavra-passe: formulário em cartão, ao centro':!!pwC&&pwC.cartao&&pwC.meio<4,
+  'entrada: cartão ao centro, na largura e na altura':!!entPc&&entPc.cartao&&entPc.meio<2&&Math.abs(entPc.topo-entPc.baixo)<4,
+  'entrada num ecrã baixo: chega-se ao fim do cartão':!!entBaixo&&entBaixo.fundo&&entBaixo.topo>=0,
+  'entrada no telemóvel: cartão dentro do ecrã':!!entTel&&entTel.cartao&&entTel.semLado,
   'sem erros na página':erros.length===0,
  };
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}

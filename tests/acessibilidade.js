@@ -310,7 +310,7 @@ const ECRAS={
       ['EOTs com a pesquisa aberta (o ícone só existe no telemóvel)','()=>{S.eoNotas={};setState({screen:"financeiro",finTab:"todos",eotQ:""});setTimeout(()=>{const i=document.querySelector(".eot-busca-ic");if(i&&getComputedStyle(i).display!=="none")i.click();},250);}']],
   a1:[['Assessor','()=>{setState({screen:"assessor"});}'],...ON4_A],
   e1:[['Eventos (externo)','()=>{S.inscFicha=null;setState({screen:"eventosext"});}'],['Ficha de inscrição (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(1);}'],['Ficha nova (externo)','()=>{setState({screen:"eventosext"});inscFichaAbrir(null,1);}'],...ON4_E],
-  '':[['Entrada (login)','()=>{}']]};
+  '':[['Entrada (login)','()=>{}'],['Entrada: recuperar acesso aberta','()=>{setState({recAberto:true});}']]};
 const PERFIL={c1:'Chefe',v1:'Vendedor',s1:'Secretário',f1:'Financeiro',a1:'Assessor',e1:'Eventos (externo)','':'Sem sessão'};
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});const res=[];
  for(const [vpN,vp] of [['computador',{width:1440,height:900}],['telemovel',{width:390,height:844}]])for(const tema of ['claro','escuro'])for(const uid of Object.keys(ECRAS)){
