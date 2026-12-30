@@ -119,9 +119,10 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('A tratar hoje (ações): clicar outra vez fecha a lista',await p.evaluate(()=>!document.querySelector('.gpp-alerta-lista')));
  T('Maxterauto: o cartão «Tirar do Maxterauto» aponta para o stock e nomeia a mota',await p.evaluate(()=>{const c=document.querySelector('.tr-mx');return !!c&&/ainda no Maxterauto/.test(c.textContent)&&/ZZ-11-ZZ/.test(c.textContent)&&!!c.querySelector('[data-action="gpp-sec"][data-s="stock"]');}));
  T('Comentários: «Marcar como vistos» está no cabeçalho do cartão e tira-o da página',await (async()=>{const antes=await p.evaluate(()=>!!document.querySelector('.vh-coms .eo-top-d [data-action="coms-vistos"]'));await ir(p,`()=>{document.querySelector('.vh-coms [data-action="coms-vistos"]')?.click();}`);return antes&&await p.evaluate(()=>!document.querySelector('.vh-coms'));})());
- // clicar numa linha dos pendentes abre o negócio
+ // numa janela larga, clicar num cliente abre o negócio ao lado (painel) e a página continua lá
+ const aoLado=()=>p.evaluate(()=>{const t=document.querySelector('.pn .pn-tit'),l=document.querySelector('.main-panel .pn-on');return S.screen==='dashboard'&&!!t&&t.getClientRects().length>0&&!!l&&l.textContent.includes(t.textContent);});
  await ir(p,`()=>{document.querySelector('.tr-card.eo-tabela tbody tr[data-action="open-record-from-dash"]')?.click();}`);
- T('Pendentes: clicar numa linha abre o negócio',await p.evaluate(()=>S.screen==='detail'&&!!S.selected));
+ T('Pendentes: clicar numa linha abre o negócio ao lado',await aoLado());
 
  // ============ CHEFE, computador: Home com a faixa «A tratar» aberta ============
  await ir(p,sec('home'));await ir(p,`()=>{S.homeTratar=true;render();}`);
@@ -171,7 +172,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('Entregas: o aviso de erro continua a aparecer por cima dos grupos, com o texto de sempre',await p.evaluate(()=>{const a=document.querySelector('.en-pg > .mg-aviso');return !!a&&/Não consegui ler a tabela de entregas \(relation does not exist\)/.test(a.textContent)&&/SQL da tabela entregas/.test(a.textContent);}));
  await ir(p,`()=>{S.entregasErr="";S.screen="dashboard";S.gppSec="entregas";render();}`);
  await ir(p,`()=>{document.querySelector('.en-card .en-tit[data-action="open-record-from-dash"]')?.click();}`);
- T('Entregas: clicar no nome do cliente abre o negócio',await p.evaluate(()=>S.screen==='detail'&&!!S.selected));
+ T('Entregas: clicar no nome do cliente abre o negócio ao lado',await aoLado());
 
  // ============ CHEFE, computador: Novo negócio ============
  await ir(p,novo({}));

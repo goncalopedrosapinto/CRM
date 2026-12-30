@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-f">
+<meta name="app-version" content="2026-12-30-g">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -674,7 +674,7 @@ html,body{overflow-x:hidden;max-width:100vw}
 .per-seg{display:inline-flex;background:var(--bg3);border-radius:8px;padding:2px;gap:2px}
 .per-b{border:0;background:none;padding:6px 11px;border-radius:6px;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;font-family:inherit}
 .per-b.on{background:var(--surface);color:var(--orange);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.per-meses{display:grid;grid-template-columns:repeat(12,minmax(34px,1fr));gap:3px;flex:1;min-width:280px}
+.per-meses{display:grid;grid-template-columns:repeat(12,minmax(34px,1fr));gap:3px;flex:1;min-width:min(441px,100%)}
 .per-m{border:1px solid var(--border);background:var(--surface);padding:5px 0;border-radius:6px;font-size:11px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit}
 .per-m.vazio{color:var(--text3);font-weight:500;background:transparent}
 .per-m.on{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -1256,7 +1256,7 @@ html,body{overflow-x:hidden;max-width:100vw}
   .gpp-obj-sub{font-size:11px;line-height:1.3}
   .home-ritmo-legend{font-size:11px;gap:8px}
   .home-ritmo-legend span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .home-acts,.home-inat,.perd-brek{margin-left:12px;margin-right:12px}
+  .home-acts,.perd-brek{margin-left:12px;margin-right:12px}
   .gpp-tot-head{padding:14px 14px 4px;font-size:13px}
   .gpp-sub-h{margin-left:12px;margin-right:12px}
   .gpp-empty{margin-left:12px;margin-right:12px}
@@ -1298,10 +1298,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .home-act-lb{flex:1;font-weight:600;color:var(--text)}
 .home-act-more{padding:9px 14px;font-size:12px;font-weight:600;color:var(--orange);cursor:pointer;text-align:center}
 .home-act-more:hover{text-decoration:underline}
-/* --- Equipa inativa --- */
-.home-inat{margin:0 16px;display:flex;flex-direction:column;gap:6px}
-.home-inat-row{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:9px 14px;font-size:13px}
-.home-inat-d{font-size:12px;font-weight:700;color:var(--amber)}
 .perd-blabel{flex:0 0 160px;font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .perd-bbar{flex:1;height:10px;background:var(--border);border-radius:6px;overflow:hidden}
 .perd-bfill{height:100%;border-radius:6px;transition:width .3s}
@@ -2825,6 +2821,55 @@ body.a-gravar [data-action]{cursor:progress}
 .vs-chip.al{border-color:var(--red);background:var(--red-bg);color:var(--red)}
 .vs-chip.am{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
 @media(max-width:700px){.vs-nome{flex-basis:100%;min-height:44px}.vs-chip{min-height:44px}}
+/* Painel ao lado (chefe, janela larga): o negócio à direita, a lista continua à esquerda. Abaixo de 1240 px não existe (PN_LARG no código) */
+.pn{display:none}
+@media(min-width:1240px){.pn{display:flex;flex-direction:column;flex:0 0 clamp(340px,26vw,420px);min-width:0;min-height:0;border-left:1px solid var(--border2);background:var(--surface)}}
+.pn-h{display:flex;align-items:flex-start;gap:8px;padding:14px 10px 12px 18px;border-bottom:1px solid var(--border)}
+.pn-ht{flex:1;min-width:0}
+.pn-tit{margin:0 -4px;padding:0 4px;border-radius:6px;font-size:17px;font-weight:700;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.pn-tit:focus:not(:focus-visible){outline:none}
+.pn-sub{margin-top:1px;color:var(--text2);font-size:13px;overflow-wrap:anywhere}
+.pn-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:9px;color:var(--text2);font-size:12.5px}
+.pn-id .ne-tel{display:inline-flex;align-items:center;gap:6px}.pn-id .wa-btn{padding:4px 7px}.pn-id .wa-btn span{display:none}
+.pn-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 8px}
+.pn-b{padding:14px 0;border-top:1px solid var(--border)}.pn-b:first-child{border-top:0}
+.pn-bh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.pn-bt{flex:1;margin:0;font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2)}
+.pn-lk{padding:2px 0;border:0;background:none;color:var(--orange);font-size:12.5px;font-weight:600;cursor:pointer}
+.pn-lk:hover{text-decoration:underline}
+.pn-forte{margin:0;font-size:14.5px;font-weight:700;color:var(--text)}.pn-forte span{margin-left:4px;color:var(--text2);font-size:12.5px;font-weight:500}
+.pn-forte.al{color:var(--red)}.pn-forte.am{color:var(--amber)}
+.pn-ok{margin:0;color:var(--green);font-size:13px;font-weight:600}
+.pn-falta{list-style:none;margin:0 -8px;padding:0}
+.pn-fb{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 8px;border:0;border-radius:var(--r);background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer}
+.pn-fb:hover{background:var(--surface2)}
+.pn-fb::before{content:'';flex:0 0 7px;height:7px;border-radius:50%;background:var(--red)}
+.pn-fb.espera::before{background:var(--text4)}
+.pn-fb b{font-weight:600}.pn-fb span{flex:1;min-width:0;color:var(--text2);font-size:12.5px;overflow-wrap:anywhere}
+.pn-fb .ic{flex-shrink:0;width:16px;height:16px;color:var(--text3)}
+.pn-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pn .vh-painel{margin-top:8px;padding:9px 10px;border:1px solid var(--border);border-radius:var(--r)}
+.pn .eoth{margin-top:0}
+.pn-cit p{margin:0;font-size:13.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}.pn-cit small{display:block;margin-top:3px;color:var(--text2);font-size:12px}
+.pn-com{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.pn-com textarea{flex:1;min-width:0;min-height:36px;height:36px;padding:8px 10px;font-size:13px;line-height:1.4;resize:vertical}
+.pn-com textarea:focus,.pn-com textarea:not(:placeholder-shown){height:74px}
+.pn-com .btn{min-height:36px}
+.pn-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0;font-size:13.5px}
+.pn-dl dt{color:var(--text2);font-size:12.5px;line-height:1.5}.pn-dl dd{margin:0;color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.pn-dl .pn-txt{grid-column:1/-1}.pn-dl dd.pn-txt{margin-top:-5px;font-weight:400;white-space:pre-line}
+.pn-foot{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--border)}
+.pn-foot .btn:first-child{flex:1}
+/* a linha do negócio que está no painel, e as tabelas mais juntas nas janelas em que a lista fica curta */
+@media(min-width:1240px){
+  tr.pn-on>td,.pn-on:not(tr){background:var(--orange-bg)!important}
+  tr.pn-on>td:first-child,.pn-on:not(tr){box-shadow:inset 3px 0 0 var(--orange)}
+}
+@media(min-width:1240px) and (max-width:1440px){
+  .com-pn .gpp-ltable th,.com-pn .gpp-ltable td{padding-left:7px;padding-right:7px}
+  .com-pn .gpp-obs-cell{min-width:0;width:26%}
+  .com-pn .gpp-ltable td[style*="text-align:right"],.com-pn .gpp-ltable td.gpp-dt{white-space:nowrap}
+}
 .ind-f .card-status{flex-shrink:0;min-width:56px;text-align:center}
 .ind-f-t{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:1px}
 .ind-f-t .ind-sub b{color:var(--red)}
@@ -3406,6 +3451,10 @@ const ICO={
 };
 function ico(n,cls){const p=ICO[n];if(!p)return'';return`<svg class="ic${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;}
 const EMO_IC={'👥':'user','🔔':'bell','🏭':'factory','🏠':'home','📋':'inbox','✅':'check','🔻':'filter','📦':'package','🔁':'repeat','☰':'more','🎯':'target','🏍️':'bike','🏍':'bike','🧥':'shirt','⭐':'star','🎟️':'ticket','🎟':'ticket','📅':'calendar','🧮':'calc','💰':'coins','💶':'coins','⬇️':'download','⬇':'download','🚚':'truck','✕':'xcircle','❌':'xcircle','🔑':'key','🚪':'logout','🤝':'store','📉':'trend','🏁':'flag','❤️':'heart','🏆':'trophy','⚠️':'alert','📐':'chart','🧾':'receipt','🔒':'lock','🏷️':'euro','🏷':'euro'};
+// Esc fecha o painel ao lado, se não houver nada aberto por cima nem se estiver a escrever noutro sítio
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||typeof S==='undefined'||!painelNeg()||!painelCabe())return;
+  if(S.vhAcao||S.faRecusar!=null||S.fmGuardar||S.eotAberto||S.eotImgVer||S.negImgVer||S.contaAberto||S.gppMais||S.encEscolher||S.railAberto||document.getElementById('cel'))return;
+  const t=e.target;if(t&&t.matches&&t.matches('input,select,textarea')&&!t.closest('.pn'))return;painelFechar();});
 // Enter no registo rápido regista; Esc fecha os painéis em linha (Hoje e ficha)
 document.addEventListener('keydown',e=>{if(typeof S==='undefined')return;const t=e.target;
   if(e.key==='Enter'&&t&&t.dataset&&t.dataset.vhnovo){e.preventDefault();vhNovoRegistar();return;}
@@ -3427,8 +3476,8 @@ document.addEventListener('paste',e=>{if(typeof S==='undefined'||!S.eotAberto||S
 document.addEventListener('paste',e=>{if(typeof S==='undefined'||S.eotAberto||S.screen==='login')return;const box=document.getElementById('neg-com');if(!box)return;const t=e.target;
   if(t&&t.matches&&t.matches('input,select,textarea')&&t.id!=='neg-com')return; // colar texto noutros campos fica como sempre
   const fs=imgsDoEvento(e.clipboardData);if(!fs.length)return;e.preventDefault();S.negCom=box.value;negImgJuntar(negImgAlvo(),fs);});
-document.addEventListener('dragover',e=>{if(typeof S!=='undefined'&&!S.eotAberto&&e.target&&e.target.closest&&e.target.closest('.neg-hist'))e.preventDefault();});
-document.addEventListener('drop',e=>{if(typeof S==='undefined'||S.eotAberto||!(e.target&&e.target.closest&&e.target.closest('.neg-hist')))return;const fs=imgsDoEvento(e.dataTransfer);if(!fs.length)return;e.preventDefault();const box=document.getElementById('neg-com');if(box)S.negCom=box.value;negImgJuntar(negImgAlvo(),fs);});
+document.addEventListener('dragover',e=>{if(typeof S!=='undefined'&&!S.eotAberto&&e.target&&e.target.closest&&e.target.closest('.neg-hist,.pn'))e.preventDefault();});
+document.addEventListener('drop',e=>{if(typeof S==='undefined'||S.eotAberto||!(e.target&&e.target.closest&&e.target.closest('.neg-hist,.pn')))return;const fs=imgsDoEvento(e.dataTransfer);if(!fs.length)return;e.preventDefault();const box=document.getElementById('neg-com');if(box)S.negCom=box.value;negImgJuntar(negImgAlvo(),fs);});
 document.addEventListener('dragover',e=>{if(typeof S!=='undefined'&&S.eotAberto&&e.target&&e.target.closest&&e.target.closest('.eotm'))e.preventDefault();});
 document.addEventListener('drop',e=>{if(typeof S==='undefined'||!S.eotAberto||!(e.target&&e.target.closest&&e.target.closest('.eotm')))return;const fs=imgsDoEvento(e.dataTransfer);if(!fs.length)return;e.preventDefault();const ta=document.getElementById('eotm-com');if(ta)S.eotCom=ta.value;eotImgJuntar(fs);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof S!=='undefined'&&S.eotImgVer){S.eotImgVer=null;render();return;}if(e.key==='Escape'&&typeof S!=='undefined'&&S.negImgVer){S.negImgVer=null;S.negImgZoom=false;render();return;}if(e.key==='Escape'&&typeof S!=='undefined'&&S.eotAberto){eotFechar();return;}if(e.key==='Escape'&&typeof S!=='undefined'&&(S.contaAberto||S.gppMais)){S.contaAberto=false;S.gppMais=false;render();}});
@@ -3930,7 +3979,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-f';
+const APP_VERSION='2026-12-30-g';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3944,6 +3993,7 @@ function rascunhoAtual(){
   if(S.screen==='ficha'&&S.fmNeg){r.fmNeg=S.fmNeg;r.fmFicha=S.fmFicha!=null?S.fmFicha:null;r.fmVolta=S.fmVolta||null;if(S.fmNeg==='novo'){if(S.form)r.form=S.form;r.formCompleto=!!S.formCompleto;r.openGroups=S.openGroups;r.fmRascunho=S.fm||S.fmRascunho||null;}}
   if(S.eotAberto){r.eotAberto=S.eotAberto;r.eotEd=S.eotEd||{};r.eotCom=S.eotCom||'';}
   if(S.negCom)r.negCom=S.negCom;
+  if(S.painel)r.painel=S.painel;if(S.voltarGpp)r.voltarGpp=S.voltarGpp;if(S.editDaLista)r.editDaLista=true;
   if(S.seqFora)r.seqFora=S.seqFora;
   return r;
 }
@@ -3962,6 +4012,7 @@ function restaurarRascunho(){
   if(r.screen==='ficha'&&r.fmNeg==='novo'&&r.form){S.form=r.form;S.formCompleto=r.formCompleto;S.openGroups=r.openGroups||S.openGroups;S.fmRascunho=r.fmRascunho||null;S.screen='edit';fmAbrirNegocio('novo');return;}
   if(r.eotAberto&&(S.eot||[]).some(x=>String(x.contrato)===String(r.eotAberto))){S.eotAberto=r.eotAberto;S.eotEd=r.eotEd||{};S.eotCom=r.eotCom||'';loadEotHist(r.eotAberto);}
   if(r.negCom)S.negCom=r.negCom;
+  if(r.painel)S.painel=r.painel;if(r.voltarGpp)S.voltarGpp=r.voltarGpp;S.editDaLista=!!r.editDaLista;
   if(r.seqFora)S.seqFora=r.seqFora;
   render();
   if(r.scroll){setTimeout(()=>{const c=document.querySelector('#app .content');if(c)c.scrollTop=r.scroll;},30);}
@@ -6707,7 +6758,7 @@ async function saveRecord(){
   }
   // Ficha de margem: mota nova ou demo só passa a Carteira com ficha; ao fechar fica marcada a ficha da mota vendida
   const _fv=await fichaAoFechar();if(_fv===false)return;
-  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState({screen:'list',selected:null,loading:false});if(_cel)celebrar(_cel);if(_nota)setTimeout(()=>notaDeNegocio(_nota),450);celObjAgendar(1500,true);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
+  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState(Object.assign(negVolta(),{loading:false}));if(_cel)celebrar(_cel);if(_nota)setTimeout(()=>notaDeNegocio(_nota),450);celObjAgendar(1500,true);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
 async function syncStockComNegocio(stockId,status){
   // Estado da mota acompanha o negocio: funil=A negociar; carteira/retail=Vendida; perdido=Disponivel
   if(!stockId)return;
@@ -6726,7 +6777,7 @@ function podeApagar(r){if(isAdmin())return true;if(!r)return false;if(r.status==
 async function apagarNegocioPerguntar(){const r=S.selected;if(!r)return;
   const ok=await confirmar('Apagar o negócio de «'+(r.id_cliente||'—')+'»?\nIsto não se pode desfazer.',{ok:'Apagar',perigo:true,segurar:true});if(!ok||!S.selected||String(S.selected.id)!==String(r.id))return;
   deleteRecord();}
-async function deleteRecord(){const _id=S.selected.id;setState({loading:true,error:''});try{await supabaseApi('DELETE',`/baviera_control?id=eq.${_id}`);await loadRecords();if(S.records.some(x=>String(x.id)===String(_id))){setState({confirmDelete:false,loading:false,error:'Este negócio já esteve em Carteira ou Retail — só o chefe o pode apagar.'});return;}setState({screen:'list',selected:null,confirmDelete:false,loading:false})}catch(e){setState({error:'Erro: '+erroTexto(e),loading:false})}}
+async function deleteRecord(){const _id=S.selected.id;setState({loading:true,error:''});try{await supabaseApi('DELETE',`/baviera_control?id=eq.${_id}`);await loadRecords();if(S.records.some(x=>String(x.id)===String(_id))){setState({confirmDelete:false,loading:false,error:'Este negócio já esteve em Carteira ou Retail — só o chefe o pode apagar.'});return;}setState(Object.assign(negVolta(),{painel:null,confirmDelete:false,loading:false}))}catch(e){setState({error:'Erro: '+erroTexto(e),loading:false})}}
 
 function fmtDate(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'})}catch{return d}}
 function emptyForm(){const f={};ALL_FIELDS.forEach(fd=>f[fd.k]=fd.t==='toggle'?0:'');
@@ -6865,17 +6916,6 @@ function ritmoMes(){
   const h=new Date();const ini=new Date(h.getFullYear(),h.getMonth(),1);const fim=new Date(h.getFullYear(),h.getMonth()+1,0);
   const total=diasUteis(ini,fim);const passados=diasUteis(ini,h);
   return{total,passados,restantes:Math.max(0,total-passados),pct:total?Math.round(passados/total*100):0};
-}
-// Vendedores sem qualquer registo criado/atualizado nos últimos N dias
-function vendedoresInativos(records,dias){
-  dias=dias||7;const lim=Date.now()-dias*86400000;const res=[];
-  (S.team||[]).forEach(p=>{
-    const meus=records.filter(r=>r.vendedor_id===p.id);
-    if(!meus.length){res.push({id:p.id,nome:p.nome,dias:null});return;}
-    const ult=Math.max(...meus.map(r=>new Date(r.updated_at||r.created_at||0).getTime()).filter(n=>!isNaN(n)));
-    if(ult<lim)res.push({id:p.id,nome:p.nome,dias:Math.floor((Date.now()-ult)/86400000)});
-  });
-  return res;
 }
 function negToMonth(r){if(!r.neg)return'';try{const d=new Date(r.neg);return`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}`}catch{return''}}
 function getMonth(r){return S.statusFilter==='Fechados'?negToMonth(r):(r.mes1||'')}
@@ -8131,7 +8171,7 @@ function encNovoNegocio(pn,vendId){
   if(typeof sugereAlerta==='function')f.alert_date=sugereAlerta('Quente');
   let alvo=null;if(isAdmin()&&vendId){alvo=String(vendId);const p=(S.team||[]).find(t=>String(t.id)===alvo)||(S.me&&String(S.me.id)===alvo?S.me:null);if(p&&p.nome)f.resp=p.nome;}
   S.fmRascunho=null;S.formCompleto=false;
-  setState({encEscolher:null,encResErr:'',encNovoVend:alvo?{pn:String(pn),v:alvo}:null,selected:null,form:f,screen:'edit',error:'',openGroups:{INFO:true}});
+  setState({encEscolher:null,encResErr:'',encNovoVend:alvo?{pn:String(pn),v:alvo}:null,selected:null,form:f,voltarGpp:S.screen==='dashboard'?(S.gppSec||'home'):null,screen:'edit',error:'',openGroups:{INFO:true}});
 }
 // o vendedor escolhido pelo chefe só vale para o negócio desta mota
 function encNovoVendDe(F){const n=S.encNovoVend;return n&&String((F||{}).enc||'').trim()===n.pn?n.v:null;}
@@ -8418,8 +8458,8 @@ function vhAcoesHTML(r){
       <button type="button" class="vh-act${a==='perdido'?' on':''}" data-action="vh-acao" data-t="perdido" data-id="${r.id}" aria-expanded="${a==='perdido'}" aria-label="Marcar ${cli} como perdido">Perdido</button>
     </span>`;
 }
-function vhPainelHTML(r){
-  const a=S.vhAcao;if(!a||String(a.id)!==String(r.id))return'';const cli=esc(r.id_cliente||'');
+function vhPainelHTML(r,onde){
+  const a=S.vhAcao;if(!a||String(a.id)!==String(r.id)||(a.onde||'')!==(onde||''))return'';const cli=esc(r.id_cliente||'');
   const fechar=`<button type="button" class="vh-pfechar" data-action="vh-acao-fechar">Cancelar</button>`;
   if(a.t==='adiar')return`<div class="vh-painel" role="group" aria-label="Adiar o contacto com ${cli}"><span class="vh-p-t">Voltar a lembrar daqui a</span>${VH_ADIAR.map(([d,l])=>`<button type="button" class="vh-pchip" data-action="vh-adiar" data-id="${r.id}" data-dias="${d}">${l}</button>`).join('')}${fechar}</div>`;
   return`<div class="vh-painel" role="group" aria-label="Motivo da perda de ${cli}"><span class="vh-p-t">Porque se perdeu? <span class="vh-p-def">${esc(FUNIL_DEF.Perdido)}</span></span>${MOTIVOS_PERDA.map(m=>`<button type="button" class="vh-pchip" data-action="vh-perdido" data-id="${r.id}" data-m="${esc(m)}">${esc(m)}</button>`).join('')}
@@ -10346,6 +10386,11 @@ document.addEventListener('mouseup',()=>{clearTimeout(_ratoT);setTimeout(()=>{_n
 document.addEventListener('focusout',e=>{const t=e.target;if(!t||!t._repostoSujo||_aRedesenhar)return;t._repostoSujo=false;
   if(t.isConnected&&t.value!==t._valFoco)t.dispatchEvent(new Event('change',{bubbles:true}));},true);
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))t._valFoco=t.value;},true);
+// Uma data escrita no teclado avisa a cada algarismo (o ano passa por 0002, 0020…): só conta ao sair do campo ou com Enter, e nunca a meio. Escolhida no calendário conta logo
+function dataMeia(t){return !!((t.validity&&t.validity.badInput)||(t.value&&!/^(19|20)\d\d-/.test(t.value)));}
+function dataContar(t){if(!t._porContar||_aRedesenhar||dataMeia(t))return;t._teclado=t._porContar=t._repostoSujo=false;if(t.isConnected)t.dispatchEvent(new Event('change',{bubbles:true}));}
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||t.type!=='date')return;if(e.key==='Enter')dataContar(t);else if(!['Tab','Escape','Shift','Control','Alt','Meta'].includes(e.key))t._teclado=true;},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.type==='date')dataContar(t);},true);
 function campoSeletor(a){
   if(a.id)return'#'+CSS.escape(a.id);
   const ks=Object.keys(a.dataset||{}).filter(k=>k!=='label'&&k!=='num');if(!ks.length)return null;
@@ -10928,7 +10973,7 @@ function indCartHTML(r,D){
     </div>
   </div>`;}
 function indFunilHTML(r){
-  const d=r.alert_date?indAtraso(r):null,a=S.vhAcao&&String(S.vhAcao.id)===String(r.id)?S.vhAcao.t:'',cli=esc(r.id_cliente||'negócio');
+  const d=r.alert_date?indAtraso(r):null,a=S.vhAcao&&!S.vhAcao.onde&&String(S.vhAcao.id)===String(r.id)?S.vhAcao.t:'',cli=esc(r.id_cliente||'negócio');
   const quando=d==null?'sem próximo contacto':(d<=0?'contactar hoje':`contacto vencido há ${d} dia${d!==1?'s':''}`);
   return`<div class="ind-f"><span class="card-status s-${esc(r.status)}">${esc(r.status)}</span>
       <span class="ind-f-t"><button type="button" class="ind-nome" data-action="open-record-from-dash" data-id="${r.id}">${cli}</button><span class="ind-sub">${esc([r.model,r.version].filter(Boolean).join(' '))} · <b>${quando}</b>${Number(r.pvp)?'':' · sem preço'}</span></span>
@@ -12679,6 +12724,126 @@ function renderDetail(){
   </div></div>
   </div></div>`}
 
+// ===== Painel ao lado (chefe, janela larga): ver um negócio sem sair da lista =====
+// S.painel={id,sec} vale só na secção onde se abriu. Abaixo de PN_LARG a lista ficaria apertada: o negócio abre na página inteira, como sempre
+const PN_LARG=1240;
+function painelCabe(){return window.innerWidth>=PN_LARG;}
+function painelNeg(){const P=S.painel;if(!P||!isAdmin()||S.screen!=='dashboard'||P.sec!==(S.gppSec||'home'))return null;
+  return (S.records||[]).find(x=>String(x.id)===String(P.id))||null;}
+function painelLinhas(id){return[...document.querySelectorAll('#app .main-panel .content [data-action="open-record-from-dash"]')].filter(e=>e.dataset.id===String(id));}
+// um negócio que se abre começa sem o que se abriu no anterior; o comentário por acabar volta quando se volta a ele
+function negAbrirPreparar(id){const k=String(id);S.negCom=(S.negComDe||{})[k]||'';S.negHistTudo=null;S.negHistReq=null;S.negAltAberto=null;S.negAltTudo=null;if(S.negHist)delete S.negHist[k];}
+function negComGuardar(){if(!S.painel)return;const c=document.querySelector('.pn #neg-com');if(!c)return;const k=String(S.painel.id);S.negComDe=Object.assign({},S.negComDe);
+  if(c.value.trim())S.negComDe[k]=c.value;else delete S.negComDe[k];}
+let _pnDepois=null;   // o que falta fazer mal o ecrã se redesenhe: com o rato, só acontece no instante seguinte ao clique
+function painelAbrir(r,el){
+  // a lista estreita-se: a linha em que se tocou volta à altura em que estava, para não fugir do rato
+  const i=painelLinhas(r.id).indexOf(el),y=i>=0?el.getBoundingClientRect().top:null;
+  negComGuardar();negAbrirPreparar(r.id);S.vhAcao=null;S.painel={id:r.id,sec:S.gppSec||'home'};
+  if(r.status==='Carteira')docnCarregar(r.id,true);
+  _pnDepois=()=>{painelFixar(r.id,i,y);const t=document.querySelector('.pn-tit');if(t)t.focus({preventScroll:true});};
+  setState({gppMais:false});
+}
+function painelFixar(id,i,y){const c=document.querySelector('#app .content'),a=painelLinhas(id)[i];if(c&&a&&y!=null)c.scrollTop+=a.getBoundingClientRect().top-y;}
+function painelFechar(){
+  const P=S.painel;if(!P)return;
+  const L=painelLinhas(P.id),i=Math.max(0,L.findIndex(e=>{const b=e.getBoundingClientRect();return b.height>0&&b.top>=0&&b.bottom<=window.innerHeight;})),y=L[i]?L[i].getBoundingClientRect().top:null;
+  negComGuardar();if(S.vhAcao&&S.vhAcao.onde)S.vhAcao=null;S.negCom='';S.painel=null;
+  _pnDepois=()=>{painelFixar(P.id,i,y);const a=painelLinhas(P.id)[i];if(a)a.focus({preventScroll:true});};
+  render();
+}
+// Dois cliques seguidos num cliente abrem a página inteira. O primeiro já mudou o ecrã debaixo do rato: o segundo não pode carregar no que lá apareceu (Editar, Cliente pagou, o telefone)
+let _pnToque=null;
+['mousedown','click'].forEach(ev=>document.addEventListener(ev,e=>{const q=_pnToque;
+  if(!q||!(e.detail>1)||Date.now()-q.t>1000||Math.abs(e.clientX-q.x)>8||Math.abs(e.clientY-q.y)>8)return;
+  e.preventDefault();if(ev==='click'){e.stopPropagation();const r=painelNeg();if(r)negAbrirPagina(r);}},true));
+// a página inteira do negócio; a partir do painel não perde o que se escreveu nem volta a ler os comentários
+function negAbrirPagina(r,topico){
+  if(painelNeg()&&String(S.painel.id)===String(r.id)){const c=document.querySelector('.pn #neg-com');if(c)S.negCom=c.value;}else{negComGuardar();S.painel=null;negAbrirPreparar(r.id);}
+  if(topico)_pnDepois=()=>setTimeout(()=>{const b=document.querySelector('.ne-ix[data-t="'+topico+'"]');if(b)b.click();},0);
+  setState({selected:r,screen:'detail',gppMais:false,voltarGpp:S.gppSec||'home'});
+}
+// «Editar» a partir do painel: ao gravar ou ao voltar atrás fica-se outra vez na lista; com `campo`, abre já nesse campo
+function painelEditar(r,campo){
+  negComGuardar();
+  if(campo)_pnDepois=()=>{const c=document.getElementById('ne-f-'+campo);if(c){neRolarPara(c.closest('.ne-f')||c,'centro',false);c.focus({preventScroll:true});}};
+  setState({selected:r,form:recordToForm(r),screen:'edit',error:'',openGroups:{INFO:true},voltarGpp:S.gppSec||'home',editDaLista:true});
+}
+// para onde se volta depois de gravar, apagar ou desistir: a secção do chefe onde se abriu o negócio, ou a lista do vendedor
+function negVolta(){const sec=S.voltarGpp;return Object.assign({selected:null,voltarGpp:null,editDaLista:false},sec?{screen:'dashboard',gppSec:sec}:{screen:'list'});}
+// o que falta, conforme a fase. c: o campo que se abre para o resolver; aqui: um campo do próprio painel; t: o tópico da página inteira
+const PN_CAMPO={telefone:'contacto',NIF:'nif','NIF inválido':'nif',email:'email',morada:'morada','código postal':'local','valor da retoma':'retoma_valor'};
+function painelFaltas(r){
+  const f=[],st=r.status,direta=r.venda_direta||r.automatricula;
+  if(st==='Carteira'){
+    docnCarregar(r.id);if(!S.entregas&&!S._entVoo){S._entVoo=true;loadEntregas().finally(()=>{S._entVoo=false;if(aEscrever())S._renderPend=true;else renderSeguro();});}
+    const D=(S.docn||{})[String(r.id)],K={Bizagi:{l:'Bizagi',c:'biz'},chassis:{l:'Chassis',c:'chas'},'data de entrega':{l:'Data de entrega',aqui:'data_entrega'},pagamento:{l:'Pagamento do cliente',aqui:'pago'}};
+    eqFaltas(r,null).forEach(x=>{if(K[x]&&(S.entregas||!K[x].aqui))f.push(K[x]);});
+    if(!direta){
+      if(!D)f.push({l:'Documentos',n:'a ler…',t:'docs',espera:true});
+      else if(!D.erro){const ped=DOCN_TIPOS.filter(d=>!d.quando||d.quando(r)),tem=new Set((D.L||[]).map(x=>x.tipo)),falta=ped.filter(d=>!tem.has(d.t));
+        if(falta.length)f.push({l:'Documentos',n:`faltam ${falta.length} de ${ped.length}`,t:'docs',tit:falta.map(d=>d.l).join(', ')});}
+      const c=negFaltas(r);if(c.length)f.push({l:'Dados do cliente',n:c.join(', '),c:PN_CAMPO[c[0]]});}
+  }else if(st==='Retail'){
+    if(!negTxt(r.biz)&&String(r.mes1||'')>='2026')f.push({l:'Bizagi',c:'biz'});
+    if(!r.col_298)f.push({l:'Data 298',c:'col_298'});
+  }else if(st==='Perdido'){if(!negTxt(r.motivo_perda))f.push({l:'Motivo da perda',c:'motivo_perda'});}
+  else{
+    if(!negTxt(r.contacto))f.push({l:'Telefone',c:'contacto'});
+    if(!negTxt(r.model))f.push({l:'Modelo',c:'model'});
+    if(!Number(r.pvp))f.push({l:'Preço',c:'pvp'});}
+  return f;}
+function painelBloco(k,tit,corpo,dir){return`<section class="pn-b" aria-labelledby="pn-t-${k}"><div class="pn-bh"><h3 class="pn-bt" id="pn-t-${k}">${tit}</h3>${dir||''}</div>${corpo}</section>`;}
+function painelProximoHTML(r){
+  const st=r.status,cli=esc(r.id_cliente||'negócio'),dias=n=>n+' dia'+(n!==1?'s':'');
+  if(FUNIL.includes(st)){
+    const d=r.alert_date?indAtraso(r):null,a=S.vhAcao&&S.vhAcao.onde==='pn'&&String(S.vhAcao.id)===String(r.id)?S.vhAcao.t:'';
+    const bt=(t,lb,ar)=>`<button type="button" class="vh-act${a===t?' on':''}" data-action="vh-acao" data-onde="pn" data-t="${t}" data-id="${r.id}" aria-expanded="${a===t}" aria-label="${ar} ${cli}">${lb}</button>`;
+    return painelBloco('prox','Próximo contacto',`<p class="pn-forte${d==null||d===0?' am':(d>0?' al':'')}">${d==null?'Sem data marcada':(d>0?'Vencido há '+dias(d):(d===0?'Hoje':'Daqui a '+dias(-d)))}${r.alert_date?`<span>${esc(fmtDate(String(r.alert_date).slice(0,10)))}</span>`:''}</p>
+      <div class="pn-acts">${bt('adiar','Nova data','Nova data de contacto de')}${bt('perdido','Adiado ou Perdido','Marcar como adiado ou perdido:')}</div>${vhPainelHTML(r,'pn')}`);}
+  if(st==='Adiado'||st==='Perdido'){const c=recontData(r),d=c?indDiasEntre(c):null;
+    return painelBloco('prox',st==='Perdido'?'Perdido':'Voltar a contactar',`<p class="pn-forte${st==='Adiado'&&(d==null||d>=0)?' al':''}">${st==='Perdido'?esc(negTxt(r.motivo_perda)||'Sem motivo'):(c?(d>0?'Vencido há '+dias(d):(d===0?'Hoje':'Daqui a '+dias(-d))):'Sem data marcada')}${c?`<span>${st==='Perdido'?'voltar a contactar a ':''}${esc(fmtDate(c))}</span>`:''}</p>`);}
+  if(st==='Carteira'){const e=entOf(r.id)||{},m=String(r.mes1||'').match(/^(\d{4})\/(\d{2})$/),atr=m&&r.mes1<curYM();
+    return painelBloco('prox','Entrega',`<p class="pn-forte${atr?' al':(m?'':' am')}">${m?esc(new Date(+m[1],+m[2]-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'})):'Sem mês marcado'}${atr?'<span>em atraso</span>':''}</p>
+      <div class="pn-acts"><label class="ind-dt">Data de entrega <input class="norma-inp" type="date" data-pn-ent="data_entrega" data-id="${r.id}" value="${e.data_entrega?esc(String(e.data_entrega).slice(0,10)):''}"></label>
+      <button type="button" class="ind-t" data-pn-ent="pago" data-action="ent-toggle" data-id="${r.id}" data-k="pago" aria-pressed="${!!e.pago}">${e.pago?'✓':'○'} Cliente pagou</button></div>`);}
+  if(st==='Retail')return painelBloco('prox','Entregue',`<p class="pn-forte">${r.col_298?esc(fmtDate(String(r.col_298).slice(0,10))):'Sem data 298'}</p>`);
+  return'';}
+function painelComent(h){const d=new Date(h.criado_em),p=n=>String(n).padStart(2,'0'),I=Array.isArray(h.imagens)?h.imagens:[];
+  return`<div class="pn-cit">${negTxt(h.texto)?`<p>${esc(negTxt(h.texto)).replace(/\n/g,'<br>')}</p>`:''}${negImgsHTML(I)}<small>${esc(h.autor_nome||'?')}${isNaN(d)?'':` · ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} às ${p(d.getHours())}:${p(d.getMinutes())}`}</small></div>`;}
+function painelComentHTML(r){
+  const id=String(r.id),H=(S.negHist||{})[id];
+  if(!H&&S.negHistReq!==id){S.negHistReq=id;setTimeout(()=>loadNegHist(id),0);}
+  const C=(H||[]).filter(h=>h.tipo==='comentario');
+  return painelBloco('com','Último comentário',`<div class="eoth">${!H?'<div class="eoth-v">A ler…</div>':(C.length?painelComent(C[0]):(S.negHistErr?`<div class="mg-aviso">${esc(S.negHistErr)}</div>`:'<div class="eoth-v">Ainda sem comentários.</div>'))}</div>
+    <div class="pn-com"><textarea class="norma-inp" id="neg-com" rows="1" aria-label="Novo comentário (o vendedor vê)" placeholder="Escrever ao vendedor…">${esc(S.negCom||'')}</textarea>${negComBtn(id)}</div>${negPendHTML(id)}`,
+    C.length>1?`<button type="button" class="pn-lk" data-action="pn-abrir" data-t="coment">Ver os ${C.length}</button>`:'');}
+function painelNegocioHTML(r){
+  const ret=r.retoma==='Sim'?[negTxt(r.retoma_modelo),Number(r.retoma_valor)?fmtEur(r.retoma_valor,0):''].filter(Boolean).join(' · ')||'Sim':'';
+  const L=[['Valor',Number(r.pvp)?fmtEur(r.pvp,0):''],['Matrícula',r.mat],['Encomenda',r.enc],['Status da mota',r.status_mota],['Retoma',ret],['Financiamento',r.fin],['Origem',r.origin],['Data do negócio',r.neg?fmtDate(String(r.neg).slice(0,10)):'']].filter(x=>negTxt(x[1]));
+  const T=[['Observações',r.obs],['A tua nota',r.obs_gestor]].filter(x=>negTxt(x[1]));
+  return L.length+T.length?painelBloco('neg','Negócio',`<dl class="pn-dl">${L.map(([k,v])=>`<dt>${k}</dt><dd>${esc(negTxt(v))}</dd>`).join('')}${T.map(([k,v])=>`<dt class="pn-txt">${k}</dt><dd class="pn-txt">${esc(negTxt(v))}</dd>`).join('')}</dl>`):'';}
+function painelHTML(){
+  const r=painelNeg();if(!r)return'';
+  const cli=esc(r.id_cliente||'Registo'),F=painelFaltas(r),cart=r.status==='Carteira';
+  const falta=F.length||cart?painelBloco('falta','O que falta',F.length?`<ul class="pn-falta">${F.map(x=>`<li><button type="button" class="pn-fb${x.espera?' espera':''}" data-action="pn-falta"${x.c?` data-c="${x.c}"`:''}${x.aqui?` data-aqui="${x.aqui}"`:''}${x.t?` data-t="${x.t}"`:''}${x.tit?` title="${esc('Falta: '+x.tit)}"`:''}><b>${esc(x.l)}</b><span>${esc(x.n||'')}</span>${ico('chevr')}</button></li>`).join('')}</ul>`:'<p class="pn-ok">✓ Nada em falta</p>'):'';
+  return`<aside class="pn" aria-label="Negócio de ${cli}">
+    <div class="pn-h"><div class="pn-ht"><h2 class="pn-tit" tabindex="-1">${cli}</h2><div class="pn-sub">${esc([r.model,r.version].filter(Boolean).join(' ')||'Sem modelo')}</div>
+      <div class="pn-id"><span class="card-status s-${esc(r.status)}">${esc(r.status)}</span><span>${vendTag(r.vendedor_id)}</span>${negTxt(r.contacto)?`<span class="ne-tel">${telHTML(r.contacto)}</span>`:''}</div></div>
+      <button type="button" class="eotm-x" data-action="pn-fechar" aria-label="Fechar o painel" title="Fechar (Esc)">${ico('x')}</button></div>
+    <div class="pn-corpo" data-id="${r.id}">
+      ${negAvisosHTML(r)}${cart?falta:''}${painelProximoHTML(r)}${cart?'':falta}${painelComentHTML(r)}${painelNegocioHTML(r)}
+    </div>
+    <div class="pn-foot"><button type="button" class="btn btn-dark" data-action="pn-abrir">Abrir completo</button><button type="button" class="btn btn-outline" data-action="pn-editar">Editar</button></div>
+  </aside>`;}
+// o foco dentro do painel não se perde quando o ecrã se redesenha (comentários que chegam, um botão que muda)
+function painelFocoLer(){const a=document.activeElement;if(!a||!a.closest||!a.closest('.pn')||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return null;
+  return'.pn '+(['action','t','c','aqui','dias','m','meses'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('')||'.pn-tit');}
+function painelFocoRepor(q){if(!q||(document.activeElement&&document.activeElement!==document.body))return;const n=document.querySelector(q)||document.querySelector('.pn-tit');if(n)n.focus({preventScroll:true});}
+// a linha do negócio que está no painel fica marcada na lista
+function painelMarcar(){const r=painelNeg();if(!r)return;
+  painelLinhas(r.id).forEach(e=>{const l=e.closest('tr,.fq-item,.mr-row,.reu-row,.vh-row,.gpp-alerta-item,.en-card,.ind-deal,.ind-f')||e;l.classList.add('pn-on');if(e.tabIndex>=0)e.setAttribute('aria-current','true');});}
+
 function renderStockPick(){
   // Seletor de mota do stock para MD/MU: modelo + matricula, so Disponivel/A negociar
   if(!S.stockLoaded){
@@ -12727,20 +12892,24 @@ async function negComentar(id){const ta=document.getElementById('neg-com');if(ta
       _negImgUrl.set(path,im.url);} // a pré-visualização passa a servir de imagem já carregada
     const body={negocio_id:Number(id),tipo:'comentario',texto:t||null};if(feitos.length)body.imagens=feitos;
     await supabaseApi('POST','/negocio_historico',body);
-    S.negImgs=null;S.negCom='';await loadNegHist(id);
+    if(S.negImgs&&String(S.negImgs.id)===String(id))S.negImgs=null;if(S.negComDe)delete S.negComDe[String(id)];if(String(negImgAlvo()||id)===String(id))S.negCom='';await loadNegHist(id);
   }catch(e){
     for(const p of feitos){_negImgUrl.delete(p);try{await storagePedido('DELETE',NEG_IMG_BUCKET,p);}catch(_){}}
     const m=(e&&e.message)||String(e);const semSql=/PGRST204|42703|bucket not found|negocio_imagens/i.test(m);
     avisoErro('Erro ao gravar o comentário: '+(semSql?'falta correr o SQL "2026-10-26_negocio_imagens" no Supabase.':(/^Não tens permissão/.test(m)?m:erroTexto(e))));
   }finally{S._negEnviando=false;render();}}
+function negImgsHTML(L){return L.length?`<div class="eoth-imgs">${L.map((p,i)=>`<button type="button" class="eoth-img" data-action="neg-img-ver" data-p="${esc(p)}" aria-label="Abrir imagem ${i+1}"><img data-neg-img="${esc(p)}" alt="Imagem ${i+1} do comentário"></button>`).join('')}</div>`:'';}
 function negHistItem(h){const d=new Date(h.criado_em);const p=n=>String(n).padStart(2,'0');
   const quando=isNaN(d)?'':`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   const quem=`${esc(h.autor_nome||'?')}${h.autor_role?` (${esc(EOT_ROLE_LB[h.autor_role]||h.autor_role)})`:''}`;
-  const imgs=h.tipo==='comentario'&&Array.isArray(h.imagens)&&h.imagens.length?`<div class="eoth-imgs">${h.imagens.map((p,i)=>`<button type="button" class="eoth-img" data-action="neg-img-ver" data-p="${esc(p)}" aria-label="Abrir imagem ${i+1}"><img data-neg-img="${esc(p)}" alt="Imagem ${i+1} do comentário"></button>`).join('')}</div>`:'';
+  const imgs=h.tipo==='comentario'&&Array.isArray(h.imagens)?negImgsHTML(h.imagens):'';
   const txt=h.tipo==='comentario'?`<span class="eoth-com">${esc(h.texto||'').replace(/\n/g,'<br>')}</span>${imgs}`:(h.tipo==='criacao'?esc(h.texto||'criou o negócio'):
     `alterou <b>${esc(negCampoLb(h.campo))}</b>: ${esc(negValor(h.campo,h.valor_antes))} → <b>${esc(negValor(h.campo,h.valor_depois))}</b>`);
   return`<div class="eoth-it ${h.tipo==='criacao'?'sistema':esc(h.tipo)}"><div class="eoth-q">${esc(quando)}${h.tipo==='comentario'?' · comentário':''}</div><div class="eoth-t">${quem}: ${txt}</div></div>`;}
 const NEG_COM_RAPIDOS=['Liguei — não atendeu','Falei com o cliente','Enviei proposta','Marcou test-ride','Aguarda financiamento','Pediu para ligar mais tarde','Vem ao stand'];
+function negComBtn(id){const n=negImgsDe(id).length;return`<button class="btn btn-dark btn-sm" data-action="neg-comentar" data-id="${id}" ${S._negEnviando?'disabled':''}>${S._negEnviando?(n?'A enviar imagens…':'A gravar…'):'Comentar'}</button>`;}
+function negPendHTML(id){const pend=negImgsDe(id);
+  return pend.length?`<div class="eot-pend" aria-label="Imagens por enviar">${pend.map(i=>`<div class="eot-pend-i"><img src="${esc(i.url)}" alt="Imagem por enviar"><button type="button" class="eot-pend-x" data-action="neg-img-tirar" data-id="${esc(i.id)}" aria-label="Tirar imagem">${ico('x')}</button><small>${Math.max(1,Math.round(i.blob.size/1024))} KB</small></div>`).join('')}<div class="eot-pend-n">${pend.length} imagem${pend.length>1?'ns':''} por enviar: carrega em Comentar.</div></div>`:'';}
 function negHistHTML(r){
   const id=String(r.id);const H=(S.negHist||{})[id];
   if(!H&&S.negHistReq!==id){S.negHistReq=id;setTimeout(()=>loadNegHist(id),0);}
@@ -12751,14 +12920,13 @@ function negHistHTML(r){
   const comsVer=S.negHistTudo===id?coms:coms.slice(0,5);
   const altAberto=S.negAltAberto===id;
   const altVer=S.negAltTudo===id?alts:alts.slice(0,15);
-  const pend=negImgsDe(id);
   return`<div class="neg-hist">
     <div class="neg-hist-h"><span>${ico('inbox','ic-sm')} Comentários</span>${H?`<span class="neg-hist-n">${coms.length} comentário${coms.length!==1?'s':''}</span>`:''}</div>
     <div class="neg-chips">${NEG_COM_RAPIDOS.map(t=>`<button class="vchip" data-action="neg-com-chip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="eotm-com"><textarea class="norma-inp" id="neg-com" rows="2" aria-label="Novo comentário" placeholder="Escreve um comentário ou cola um print (Ctrl+V) — fica registado com o teu nome e a hora${isAdmin()?' (o vendedor vê)':' (o chefe vê)'}">${esc(S.negCom||'')}</textarea>
       <div class="eotm-com-b"><label class="btn btn-outline btn-sm eot-anexo" title="Anexar imagens (também podes colar com Ctrl+V)">${ico('plus','ic-sm')}<span>Imagem</span><input type="file" id="neg-img-file" accept="image/*" multiple hidden></label>
-      <button class="btn btn-dark btn-sm" data-action="neg-comentar" data-id="${id}" ${S._negEnviando?'disabled':''}>${S._negEnviando?(pend.length?'A enviar imagens…':'A gravar…'):'Comentar'}</button></div></div>
-    ${pend.length?`<div class="eot-pend" aria-label="Imagens por enviar">${pend.map(i=>`<div class="eot-pend-i"><img src="${esc(i.url)}" alt="Imagem por enviar"><button type="button" class="eot-pend-x" data-action="neg-img-tirar" data-id="${esc(i.id)}" aria-label="Tirar imagem">${ico('x')}</button><small>${Math.max(1,Math.round(i.blob.size/1024))} KB</small></div>`).join('')}<div class="eot-pend-n">${pend.length} imagem${pend.length>1?'ns':''} por enviar: carrega em Comentar.</div></div>`:''}
+      ${negComBtn(id)}</div></div>
+    ${negPendHTML(id)}
     ${S.negHistErr?`<div class="mg-aviso" style="margin:8px 0 0">${esc(S.negHistErr)}</div>`:''}
     <div class="eoth">${!H?'<div class="eoth-v">A carregar…</div>':(comsVer.length?comsVer.map(negHistItem).join(''):(S.negHistErr?'':'<div class="eoth-v">Ainda sem comentários.</div>'))}</div>
     ${coms.length>5&&S.negHistTudo!==id?`<button class="btn btn-ghost btn-sm" data-action="neg-hist-tudo" data-id="${id}">Ver todos os comentários (${coms.length})</button>`:''}
@@ -14080,9 +14248,6 @@ function renderDashboard(escala){
         </div>`).join('')}
         ${ord.length>3?`<div class="home-act-more" data-action="gpp-sec" data-s="pendentes">+ ${ord.length-3} outro${ord.length-3>1?'s':''} em Pendentes →</div>`:''}
       </div>`,{b0:true,cls:'tr-card'}):eoCard('inbox','A tratar hoje','<div class="gpp-empty">Nada pendente. ✓</div>',{cls:'tr-card'});
-    // ---- Equipa inativa ----
-    const inat=vendedoresInativos(recs,7);
-    const inatHtml=inat.length?eoCard('user','Equipa sem atividade',`<div class="home-inat">${inat.map(v=>`<div class="home-inat-row"><span>${esc((v.nome||'?').split(' ').slice(0,2).join(' '))}</span><span class="home-inat-d">${v.dias==null?'sem registos':`há ${v.dias} dias`}</span></div>`).join('')}</div>`,{dir:eoTag(inat.length)}):'';
     const _mxU=(S.stock||[]).filter(m=>m.maxterauto&&m.estado==='Vendida');
     const _mxD=(S.norma||[]).filter(n=>n.maxterauto&&n.vendida);
     const _mxL=(l,f)=>l.map(f).filter(Boolean).join(', ');
@@ -14091,7 +14256,7 @@ function renderDashboard(escala){
       +(_mxD.length?`<div class="home-act"><div class="home-act-h" data-action="gpp-sec" data-s="demos"><span class="home-act-ic">🔴</span><span class="home-act-lb"><b>${_mxD.length}</b> demo${_mxD.length!==1?'s':''} vendida${_mxD.length!==1?'s':''} ainda no Maxterauto — ${esc(_mxL(_mxD,n=>n.matricula||n.modelo))}</span><span class="gpp-alerta-arrow">›</span></div></div>`:'')
       +`</div>`,{b0:true,cls:'tr-card tr-mx'}):'';
     S._acoesHtml=mxHtml+acoesHtml+(comsNovos().length?`<div class="coms-chefe">${comsRecentesHTML('Comentários da equipa')}</div>`:'');
-    return{ritmo:ritmoHtml,inat:inatHtml};
+    return{ritmo:ritmoHtml};
   }
   function tabelaResumo(){
     const retail=recs.filter(r=>r.status==='Retail'&&retailYM(r)===mesSel);
@@ -14166,7 +14331,7 @@ function renderDashboard(escala){
   }
 
   // ---- Lista de negócios com tabela (Carteira / Retail): página no desenho por tópicos ----
-  // o.pre = cartões antes da barra do período (a previsão da carteira), o.tabs = separadores do Retail (por mês / de sempre), o.pos = formulários entre a barra e as listas
+  // o.tabs = separadores do Retail (por mês / de sempre), o.pos = formulários entre a barra e as listas, o.fim = cartões por baixo das listas (a previsão da carteira)
   function listaEstado(status,dataFn,o){
     o=o||{};
     const arr=recs.filter(r=>r.status===status&&noPer(dataFn(r)));
@@ -14186,11 +14351,11 @@ function renderDashboard(escala){
       :eoCard(ic,titulo,'<div class="gpp-empty">Sem registos.</div>',{b0:true,dir:eoTag(0)});
     return`<div class="eo-page eo-wide">
       ${eoHead(status,`${esc(perLbl)} · <b>${arr.length}</b> mota${arr.length!==1?'s':''}`,o.acoes)}
-      ${o.pre||''}
       <div class="eo-bar">${o.tabs||''}${mesBar}</div>
       ${o.pos||''}
       ${bloco('Novas (MN+MD)','bike',novas)}
       ${bloco('Usadas (MU)','store',usadas)}
+      ${o.fim||''}
     </div>`;
   }
 
@@ -14218,7 +14383,7 @@ function renderDashboard(escala){
     // lista completa
     const badge=s=>s==='Retail'?'<span class="gpp-tipo-badge" style="background:var(--green);color:#fff">Retail</span>':'<span class="gpp-tipo-badge" style="background:var(--blue);color:#fff">Carteira</span>';
     const linha=r=>`<tr class="gpp-lrow2">
-      <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${r.neg?esc(String(r.neg).slice(0,10)):'—'}</td>
+      <td class="gpp-lclick gpp-dt" data-action="open-record-from-dash" data-id="${r.id}">${r.neg?esc(String(r.neg).slice(0,10)):'—'}</td>
       <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${esc(r.id_cliente||'—')}${r.venda_direta?'<span class="vd-badge">🤝</span>':''}</td>
       <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${esc(r.model||'')} ${esc(r.version||'')}</td>
       <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}"><span class="gpp-tipo-badge">${esc(r.type||'?')}</span></td>
@@ -14262,7 +14427,7 @@ function renderDashboard(escala){
       if(marg!=null){tVenda+=venda;tCusto+=custo;tCom+=com;tMargem+=marg;nOk++;}else{nSem++;}
       const falta=ent==null?((m||r.venda_direta)?'sem valor de entrada':'sem mota associada'):(venda==null?'sem PVP':'');
       return`<tr class="gpp-lrow2">
-        <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${r.neg?esc(String(r.neg).slice(0,10)):'—'}</td>
+        <td class="gpp-lclick gpp-dt" data-action="open-record-from-dash" data-id="${r.id}">${r.neg?esc(String(r.neg).slice(0,10)):'—'}</td>
         <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${esc(r.id_cliente||'—')}${r.venda_direta?'<span class="vd-badge">🤝</span>':''}</td>
         <td>${esc((m&&m.modelo)||r.model||'—')}</td>
         <td>${esc(r.mat||(m&&m.matricula)||'—')}${via==='matrícula'?'<span class="mg-via" title="Ligada por matrícula, não pelo campo Mota do Stock">~</span>':''}</td>
@@ -15255,9 +15420,9 @@ function renderDashboard(escala){
       </table></div>`}`;
   }
   else if(sec==='home'){
-    // números primeiro: os avisos ficam numa só faixa «A tratar (N)» que abre ao tocar
+    // números primeiro: os avisos ficam numa só faixa «A tratar (N)» que abre ao tocar; os vendedores a ver ficam sempre à vista, por baixo dos números
     const n298=recs.filter(r=>r.status==='Retail'&&!r.col_298).length;
-    const blocos=lembretesHTML()+vendAVerHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
+    const blocos=lembretesHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
     const pl=(n,a,b)=>n+' '+(n===1?a:b);
     const res=[[lembretesChefe().length,'lembrete','lembretes'],[nNotif,'indicação nas EOTs','indicações nas EOTs'],[fichasAprovarLista().length,'ficha por aprovar','fichas por aprovar'],[encStParaUs().length,'ST para pedir US','ST para pedir US'],
       [mesRefLista().length,'mês de entrega por validar','meses de entrega por validar'],[n298,'Retail sem 298','Retail sem 298'],[escalaPorValidar().length,'escala por validar','escalas por validar'],[usadasParadasPend().length,'usada parada há +90 dias','usadas paradas há +90 dias'],[negIncompletos(recs).length,'Carteira com dados em falta (vendedores)','Carteiras com dados em falta (vendedores)'],[vendAVer().length,'vendedor a ver','vendedores a ver']].filter(x=>x[0]).map(x=>pl(x[0],x[1],x[2]));
@@ -15267,7 +15432,7 @@ function renderDashboard(escala){
     const _t=tabelaResumo(),_h=homeAcoes();
     body=`<div class="eo-page eo-wide">${faixa}<div class="eo-bar">${mesBar}</div>
       <div class="eo-duo eo-home">${_t.tab}<div class="eo-col">${_t.obj}${_h.ritmo}</div></div>
-      ${_h.inat}
+      ${vendAVerHTML()}
     </div>`;
   }
   else if(sec==='funil')body=funilView();
@@ -15285,7 +15450,7 @@ function renderDashboard(escala){
   else if(sec==='margem')body=margemView();
   else if(sec==='premios')body=premiosView();
   else if(sec==='perdidos')body=perdidosView();
-  else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{pre:carteiraChart()});
+  else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{fim:carteiraChart()});
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
   else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+vendAVerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
@@ -15303,7 +15468,7 @@ function renderDashboard(escala){
   else{const _t=tabelaResumo();body=`<div class="eo-page eo-wide">${_t.tab}${_t.obj}</div>`;}
 
   return`
-  <div class="app-layout ${S.gppSideOff?'side-off':''} ${S.railAberto?'rail-open':''}">
+  <div class="app-layout ${S.gppSideOff?'side-off':''} ${S.railAberto?'rail-open':''} ${painelNeg()?'com-pn':''}">
   <div class="rail-bd" data-action="gpp-toggle-side"></div>
   <div class="gpp-side"><button class="rail-exp" data-action="gpp-toggle-side" aria-label="Abrir menu" title="Abrir menu">${ico('menu')}</button>${renderViewSelector()}${nav}<div class="gpp-foot">
     ${pushItemHTML('fb')}
@@ -15317,6 +15482,7 @@ function renderDashboard(escala){
   <div class="content">${secTabs}${body}</div>
   ${tabbar}
   </div>
+  ${painelHTML()}
   ${sheet}
   ${escala?escala.modal:''}
   </div>`;
@@ -15341,11 +15507,18 @@ function render0(){
   if(S.eotBuscaAberta&&!['veot','vnotif','financeiro','notificacoes'].includes(S.screen))S.eotBuscaAberta=false;   // a pesquisa das EOTs não passa para outros ecrãs
   const fn=screens[S.screen];
   const mb=app.querySelector('.eotm-body'),mst=mb?mb.scrollTop:0;
+  if(S.painel&&(S.screen==='dashboard'?S.painel.sec!==(S.gppSec||'home'):!['detail','edit','ficha'].includes(S.screen))){negComGuardar();S.negCom='';S.painel=null;}   // mudar de secção fecha o painel
+  const pb=app.querySelector('.pn-corpo'),pst=pb?{id:pb.dataset.id,t:pb.scrollTop}:null,pfoco=painelFocoLer();
+  // ver ou editar um negócio e voltar: a lista fica na altura em que estava; outra lista (ou uma pesquisa) começa no topo
+  const lk0=app.dataset.lista||'',lk=S.screen==='dashboard'?'d:'+(S.gppSec||'home')+(String(S.gppBusca||'').trim()?'?':''):(S.screen==='list'?'l:'+S.statusFilter+':'+(S.viewVendedor||''):''),neg=x=>x==='detail'||x==='edit';
+  if(lk0&&neg(S.screen))S._listaAlt={k:lk0,t:st};
   appEscrever(app,(typeof fn==='function'?(V_SHELL[S.screen]&&S.me&&!isAdmin()?vEnvolver(fn(),V_SHELL[S.screen]):fn()):fn)+(S.eotAberto&&S.me?eotModalHTML():'')+(S.negImgVer&&S.me&&!S.eotAberto?negImgLbHTML():'')+(S.me?novaVersaoHTML():''),ps===S.screen);
   try{const nN=S.me?notifLista().length:0;const tt=(nN?'('+nN+') ':'')+'Bimby Motorrad';if(document.title!==tt)document.title=tt;}catch(e){}
   if(mb&&S.eotAberto){const nb=app.querySelector('.eotm-body');if(nb)nb.scrollTop=mst;}
-  app.dataset.screen=S.screen;
-  if(ps===S.screen){const nc=app.querySelector('.content');if(nc)nc.scrollTop=st}
+  if(pst){const nb=app.querySelector('.pn-corpo');if(nb&&nb.dataset.id===pst.id)nb.scrollTop=pst.t;}
+  app.dataset.screen=S.screen;app.dataset.lista=lk;
+  const nc=app.querySelector('.content'),A=S._listaAlt,alt=ps===S.screen?(lk===lk0?st:0):(neg(ps)&&A&&A.k===lk?A.t:null);
+  if(nc&&alt!=null)nc.scrollTop=alt;
   bindEvents();
   try{tblAplicar();}catch(e){}
   try{secTabsVer();}catch(e){}
@@ -15353,6 +15526,8 @@ function render0(){
   try{negImgsAplicar();}catch(e){}
   try{cardsAplicar();}catch(e){}
   try{tecladoAplicar();}catch(e){}
+  if(nc&&alt!=null&&nc.scrollTop!==alt)nc.scrollTop=alt;   // a barra «Pesquisar nesta tabela» entra depois: sem isto a lista descia 53 px a cada redesenho
+  try{painelMarcar();const f=_pnDepois;_pnDepois=null;if(f)f();else painelFocoRepor(pfoco);}catch(e){}
   try{numAplicar();}catch(e){}
   try{fmStickyAplicar();}catch(e){}
   try{neSpy();neErroVer();if(S.gppSec==='reuniao')reuSpy();}catch(e){}
@@ -15426,6 +15601,7 @@ function bindEvents(){
   };
   app.onchange=function(e){
     const el=e.target;
+    if(el.type==='date'&&(el._teclado||dataMeia(el))){el._porContar=true;return;}
     if(el.id==='fm-prop-inp'){const f=el.files&&el.files[0];fmLerProposta(f);return;}
     if(el.dataset&&el.dataset.fmChk){fmSet(el.dataset.fmChk,el.checked?'1':'');return;}
     if(el.dataset&&el.dataset.pacFlex&&S.pacEd){const g=el.dataset.pacFlex,F=new Set(S.pacEd.flex||[]);if(el.checked)F.add(g);else F.delete(g);S.pacEd.flex=[...F].sort();return;}
@@ -15457,6 +15633,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.peCfg){peCfg(el.dataset.peCfg,el.value);return;}
     if(el.dataset&&el.dataset.mrgId){saveMargem(el.dataset.mrgId,el.value);return;}
     if(el.dataset&&el.dataset.comfixaId){saveMargem(el.dataset.comfixaId,el.value,'comissao_fixa');return;}
+    if(el.dataset&&el.dataset.pnEnt){saveEntrega(el.dataset.id,{[el.dataset.pnEnt]:el.value||null});return;}
     if(el.dataset&&el.dataset.entId){const v=el.value;saveEntrega(el.dataset.entId,{[el.dataset.entF]:(v===''?null:v)});return;}
     if(el.id==='neg-img-file'){const fs=[...(el.files||[])];el.value='';const ta=document.getElementById('neg-com');if(ta)S.negCom=ta.value;negImgJuntar(negImgAlvo(),fs);return;}
     if(el.id==='eot-img-file'){const fs=[...(el.files||[])];el.value='';const ta=document.getElementById('eotm-com');if(ta)S.eotCom=ta.value;eotImgJuntar(fs);return;}
@@ -15578,13 +15755,23 @@ function bindEvents(){
           .catch(e=>setState({pwLoading:false,pwErr:e.message,pwMsg:''}));
         break;
       }
-      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.vhFoto=null;S.eqDados=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
+      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.vhFoto=null;S.eqDados=null;S.painel=null;S.negComDe=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
       case'toggle-vsel':_movMenu=S.vselOpen?null:{s:'.vsel-menu',t:'.vsel-head',alt:true};setState({vselOpen:!S.vselOpen});break;
       case'dash-linha':setState({dashLinha:el.dataset.linha});break;
       case'dash-periodo':setState({dashPeriodo:el.dataset.p});break;
       case'dash-section':setState({dashSection:el.dataset.s,dashAlertOpen:null});break;
       case'dash-alert-toggle':setState({dashAlertOpen:S.dashAlertOpen===el.dataset.id?null:el.dataset.id});break;
-      case'open-record-from-dash':{const r=S.records.find(x=>String(x.id)===String(el.dataset.id));if(el.dataset.com)comsMarcar([el.dataset.com]);S.negCom='';S.negHistTudo=null;S.negHistReq=null;S.negAltAberto=null;S.negAltTudo=null;if(S.negHist)delete S.negHist[String(el.dataset.id)];if(r)setState({selected:r,screen:'detail',gppMais:false,voltarGpp:S.gppSec||'home'});break}
+      case'open-record-from-dash':{
+        // janela larga: o negócio abre ao lado da lista; uma janela estreita (ou dois cliques seguidos: _pnToque) abre a página inteira
+        const r=S.records.find(x=>String(x.id)===String(el.dataset.id));if(el.dataset.com)comsMarcar([el.dataset.com]);
+        if(!r)break;_pnToque={t:Date.now(),x:e.clientX,y:e.clientY};
+        if(isAdmin()&&S.screen==='dashboard'&&painelCabe())painelAbrir(r,el);else negAbrirPagina(r);break}
+      case'pn-fechar':painelFechar();break;
+      case'pn-abrir':{const r=painelNeg();if(r)negAbrirPagina(r,el.dataset.t);break;}
+      case'pn-editar':{const r=painelNeg();if(r)painelEditar(r);break;}
+      case'pn-falta':{const r=painelNeg();if(!r)break;
+        if(el.dataset.aqui){const c=document.querySelector('.pn [data-pn-ent="'+el.dataset.aqui+'"]');if(c)c.focus();}
+        else if(el.dataset.t)negAbrirPagina(r,el.dataset.t);else painelEditar(r,el.dataset.c);break;}
       case'export-csv':{if(!S.stockLoaded){loadStock().then(()=>exportCSV(true));}else exportCSV(true);break}
       case'export-csv-safe':{if(!S.stockLoaded){loadStock().then(()=>exportCSV(false));}else exportCSV(false);break}
       case'export-tudo':exportarTudo();break;
@@ -15691,7 +15878,7 @@ function bindEvents(){
       case'vh-novo-fase':S.vhNovo=Object.assign(vhNovoVals(),{fase:el.dataset.f});render();break;
       case'vh-novo-registar':vhNovoRegistar();break;
       case'vh-contactei':vhContactei(el.dataset.id);break;
-      case'vh-acao':{const t=el.dataset.t,id=el.dataset.id;S.vhAcao=(S.vhAcao&&String(S.vhAcao.id)===String(id)&&S.vhAcao.t===t)?null:{id,t};render();break;}
+      case'vh-acao':{const t=el.dataset.t,id=el.dataset.id,onde=el.dataset.onde||'';S.vhAcao=(S.vhAcao&&String(S.vhAcao.id)===String(id)&&S.vhAcao.t===t&&(S.vhAcao.onde||'')===onde)?null:{id,t,onde};render();break;}
       case'vh-acao-fechar':S.vhAcao=null;render();break;
       case'vh-adiar':vhAdiar(el.dataset.id,el.dataset.dias);break;
       case'vh-perdido':vhPerdido(el.dataset.id,el.dataset.m);break;
@@ -15882,7 +16069,7 @@ function bindEvents(){
       case'nav-menos':{try{localStorage.setItem('bm_nav_menos',navMenosAberto()?'0':'1');}catch(e){}render();break;}
       case'gpp-mais':setState({gppMais:!S.gppMais});break;
       case'gpp-mais-close':setState({gppMais:false});break;
-      case'gpp-sec':{let s=el.dataset.s;S.stockAberto=null;if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='demos'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
+      case'gpp-sec':{let s=el.dataset.s;S.stockAberto=null;if(S.painel){negComGuardar();S.negCom='';S.painel=null;}if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='demos'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
       else if(s==='premios'){setState({gppSec:s,dashAlertOpen:null});loadPremiosMes().then(()=>render());}
       else if(s==='entregas'){setState({gppSec:s,dashAlertOpen:null});loadEntregas().then(()=>render());}
       else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){S.indIr=null;reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else{setState({gppSec:s,dashAlertOpen:null});}break}
@@ -16005,13 +16192,10 @@ function bindEvents(){
         break;
       }
       case'open-detail':{const id=parseInt(el.dataset.id),r=S.records.find(x=>x.id===id);if(el.dataset.com)comsMarcar([el.dataset.com]);S.negCom='';S.negHistTudo=null;S.negHistReq=null;S.negAltAberto=null;S.negAltTudo=null;if(S.negHist)delete S.negHist[String(id)];if(r)setState({selected:r,screen:'detail',confirmDelete:false,openGroups:{INFO:true},voltarGpp:null});break}
-      case'back-to-list':{
-        if(S.voltarGpp){const sec=S.voltarGpp;setState({screen:'dashboard',gppSec:sec,selected:null,voltarGpp:null});}
-        else setState({screen:'list',selected:null});
-        break;}
-      case'open-edit':setState({form:recordToForm(S.selected||{}),screen:'edit',error:'',openGroups:{INFO:true}});break;
-      case'open-add':S.fmRascunho=null;S.formCompleto=false;setState({encNovoVend:null,selected:null,form:emptyForm(),screen:'edit',error:'',openGroups:{INFO:true}});break;
-      case'back-from-edit':setState({screen:S.selected?'detail':'list',error:''});break;
+      case'back-to-list':setState(negVolta());break;
+      case'open-edit':setState({form:recordToForm(S.selected||{}),screen:'edit',error:'',openGroups:{INFO:true},editDaLista:false});break;
+      case'open-add':S.fmRascunho=null;S.formCompleto=false;setState({encNovoVend:null,selected:null,form:emptyForm(),voltarGpp:S.screen==='dashboard'?(S.gppSec||'home'):null,screen:'edit',error:'',openGroups:{INFO:true}});break;
+      case'back-from-edit':setState(Object.assign(S.selected&&!S.editDaLista?{screen:'detail'}:negVolta(),{error:''}));break;
       case'save-record':collectFormData();saveRecord();break;
       case'toggle-section':{const g=el.dataset.group;S.openGroups[g]=!S.openGroups[g];if(S.screen==='edit')collectFormData();render();break}
       case'toggle-flag':{collectFormData();S.form[el.dataset.field]=S.form[el.dataset.field]?false:true;render();neFoco('.toggle-btn[data-field="'+el.dataset.field+'"]');break}

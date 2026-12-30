@@ -35,9 +35,9 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  // escrever a entrada que faltava, na própria linha (número à portuguesa)
  await p.fill('tr[data-id="5"] input[data-mg-f="valor_entrada"]','4 800');await p.press('tr[data-id="5"] input[data-mg-f="valor_entrada"]','Tab');await p.waitForTimeout(500);
  const B=await ver();
- // clicar no campo não abre o negócio; clicar no resto da linha abre
- await p.click('tr[data-id="2"] input[data-mg-f="valor_entrada"]');await p.waitForTimeout(150);const naoAbriu=await p.evaluate(()=>S.screen);
- await p.click('tr[data-id="3"] td.com-mg');await p.waitForTimeout(300);const abriu=await p.evaluate(()=>({ecra:S.screen,id:S.selected&&S.selected.id}));
+ // clicar no campo não abre o negócio; clicar no resto da linha abre-o ao lado (janela larga)
+ await p.click('tr[data-id="2"] input[data-mg-f="valor_entrada"]');await p.waitForTimeout(150);const naoAbriu=await p.evaluate(()=>S.screen+(document.querySelector('.pn')?' com painel':''));
+ await p.click('tr[data-id="3"] td.com-mg');await p.waitForTimeout(300);const abriu=await p.evaluate(()=>{const t=document.querySelector('.pn .pn-tit');return{ecra:S.screen,id:S.painel&&S.painel.id,tit:t&&t.getClientRects().length?t.textContent:'',linha:document.querySelectorAll('tr[data-id="3"] td').length};});
  // Usadas › Margem: vendas a comerciante com a mesma conta; venda normal igual a antes (com garantia e comissão)
  const U=await p.evaluate(()=>{S.screen='dashboard';S.gppSec='margem';S.dashMes='2026/10';S.perTipo='mes';render();
    const tx=e=>e?e.textContent.replace(/[\s  ]+/g,' ').trim():'';
@@ -57,7 +57,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
   'sem valor de entrada: diz o que falta e nome do comerciante escapado':L(A,5).margem==='sem valor de entrada'&&A.nomeHtml,
   'nota explica a conta':/Margem = saída − entrada/.test(A.nota)&&/sem garantia nem comissão/.test(A.nota),
   'escrever a entrada na linha grava no negócio e atualiza a margem':JSON.stringify(patches.map(x=>[x[0],x[1].valor_entrada]))==='[["5",4800]]'&&/^\+200 €/.test(L(B,5).margem)&&/margem \+500 €/.test(B.topo)&&!/sem valor de entrada/.test(B.topo),
-  'clicar no campo não abre o negócio; o resto da linha abre':naoAbriu==='dashboard'&&abriu.ecra==='detail'&&abriu.id===3,
+  'clicar no campo não abre o negócio; o resto da linha abre':naoAbriu==='dashboard'&&abriu.ecra==='dashboard'&&abriu.id===3&&!!abriu.tit&&abriu.linha>0,
   'Usadas › Margem: vendas a comerciante com a mesma conta':/\+?200,00 €|200,00 €/.test((U.lin.find(l=>/Motos Alfa/.test(l.cli)&&/200/.test(l.margem))||{}).margem||'')&&
     !!U.lin.find(l=>/Comércio Beta/.test(l.cli)&&l.margem===eur(600)&&l.prep===eur(400))&&!!U.lin.find(l=>/Comércio Beta/.test(l.cli)&&l.margem===eur(-500)),
   'Usadas › Margem: venda normal igual a antes (garantia e comissão contam)':!!U.lin.find(l=>/Cliente final/.test(l.cli)&&l.margem===eur(U.esperadoNormal)),

@@ -1,6 +1,6 @@
 // «A tratar» do chefe: o bloco «Vendedores a ver» junta, por vendedor, só o que pede atenção; um toque abre a individual nesse ponto.
 // Dados fictícios, relógio parado numa quarta (21/10/2026, 15:30).
-// 1) Sem página à parte; o bloco no «A tratar» e na faixa da Home, a ordem (o que pede mais primeiro) e o contador.
+// 1) Sem página à parte; o bloco no «A tratar» e, sempre à vista, na Home; a ordem (o que pede mais primeiro) e o contador.
 // 2) Os pontos: contactos vencidos, parados, motas do mês, compromissos, dias de trabalho sem registar, individual em atraso.
 // 3) Os pedidos: o último registo por tabela e os ficheiros só das motas do mês. 4) Relê sozinho e no botão «Atualizar».
 // 5) Tocar num ponto abre a individual no sítio certo. 6) Falhas de leitura, antes do SQL e sem apagar o que se escreve.
@@ -114,12 +114,13 @@ const SEL=['.vs-box .eo-top-t','.vs-box .eo-tag','.vs-box .tr-desc','.vs-nome b'
  await p.waitForTimeout(1500);T.parado=db.gets.length-T.pedidos.length;
  T.v=await ver(p);
  T.menu=await p.evaluate(()=>({itens:[...document.querySelectorAll('.gpp-nav .gpp-nav-item')].slice(0,3).map(x=>x.dataset.s),pagina:document.querySelectorAll('[data-s="equipa"]').length,fn:typeof equipaView}));
- // a faixa da Home diz quantos são e o contador conta-os
+ // a Home mostra o bloco sem se tocar em nada; a faixa diz quantos são e o contador conta-os
  await irHome(p);
  T.faixa=await p.evaluate(()=>{const n=()=>Number((document.querySelector('.ht-n')||{}).textContent||0);const a=n(),res=(document.querySelector('.ht-res')||{}).textContent||'';
    const o=window.vendAVer;window.vendAVer=()=>[];render();const b=n();window.vendAVer=o;render();return{a,b,res};});
+ T.home=await p.evaluate(()=>{const b=document.querySelector('.vs-box').getBoundingClientRect(),n=document.querySelector('.eo-home').getBoundingClientRect();return{n:document.querySelectorAll('.vs-row').length,porBaixo:b.top>=n.bottom,inat:/sem atividade/i.test(document.querySelector('.eo-page').textContent)};});
  await tocar(p,'[data-action="home-tratar"]');await p.waitForTimeout(400);
- T.aberta=await p.evaluate(()=>document.querySelectorAll('.ht-b .vs-row').length);
+ T.aberta=await p.evaluate(()=>({faixa:document.querySelectorAll('.ht-b .vs-row').length,todos:document.querySelectorAll('.vs-row').length}));
  // ---------- 4) relê sozinho e no botão «Atualizar»
  await irTratar(p);
  db.gets.length=0;db.reg.negocio_historico.v1='2026-10-21T09:00:00+00:00';
@@ -155,8 +156,8 @@ const SEL=['.vs-box .eo-top-t','.vs-box .eo-tag','.vs-box .tr-desc','.vs-nome b'
    const fora=[...document.querySelectorAll('.vs-box *')].filter(e=>e.getClientRects().length&&!e.classList.contains('sr-only')&&e.getBoundingClientRect().right>W+1).map(e=>e.className||e.tagName).slice(0,6);
    return{ok:document.documentElement.scrollWidth<=W,fora,n:document.querySelectorAll('.vs-row').length,baixo:Math.min(...[...document.querySelectorAll('.vs-chip')].map(c=>c.getBoundingClientRect().height)),
      sobra:box?Math.round(pg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-box.getBoundingClientRect().width):999};});
- const m=await contexto({width:390,height:844},base());await irHome(m.p);await tocar(m.p,'[data-action="home-tratar"]');await m.p.waitForTimeout(400);
- T.telFaixa=await m.p.evaluate(()=>document.querySelectorAll('.ht-b .vs-row').length);
+ const m=await contexto({width:390,height:844},base());await irHome(m.p);
+ T.telHome=await largura(m.p);await tocar(m.p,'[data-action="home-tratar"]');await m.p.waitForTimeout(400);
  await tocar(m.p,'.ht-ir');await m.p.waitForTimeout(900);T.tel=await largura(m.p);await m.ctx.close();
  const g=await contexto({width:1280,height:720},base());await irTratar(g.p);
  T.larg=[];for(const [w,h] of [[1280,720],[1920,1080],[2560,1440]]){await g.p.setViewportSize({width:w,height:h});await g.p.waitForTimeout(500);T.larg.push(Object.assign(await largura(g.p),{w}));}
@@ -184,7 +185,7 @@ const SEL=['.vs-box .eo-top-t','.vs-box .eo-tag','.vs-box .tr-desc','.vs-nome b'
   'sem escala conta de segunda a sábado; quem nunca registou e nunca teve individual fica a vermelho':de(T.v,'Ana Reis')===J([['al','5 dias de trabalho sem registar','ind-desde'],['al','Ainda sem individual','']])&&de(T.v,'Zé Novo')===J([['al','Nunca registou nada','ind-desde'],['al','Ainda sem individual','']]),
   'pede um só registo por tabela e vendedor, os ficheiros só das motas do mês, uma vez e sem ciclo':['negocio_historico\\?autor_id','eot_historico\\?autor_id','documentos_carregados\\?criado_por','documentos_emitidos\\?criado_por','fichas_margem\\?updated_by'].every(x=>T.pedidos.filter(u=>new RegExp('^'+x+'=eq\\.v\\d&select=\\w+&order=\\w+\\.desc&limit=1$').test(u)).length===4)&&
     J(T.pedidos.filter(u=>/^documentos_carregados\?negocio_id=in/.test(u)))===J(['documentos_carregados?negocio_id=in.(111,122,110,121,201)&select=negocio_id,tipo'])&&T.pedidos.filter(u=>/^escala\?dia=gte\.2026-09-20&dia=lt\.2026-10-21/.test(u)).length===1&&T.parado===0,
-  'a faixa da Home diz quantos vendedores há a ver, o contador conta-os e o bloco abre lá dentro':/4 vendedores a ver/.test(T.faixa.res)&&T.faixa.a-T.faixa.b===4&&T.aberta===4,
+  'a Home mostra os vendedores a ver sem se tocar em nada, por baixo dos números; a faixa e o contador contam-nos e, aberta, não os repete':T.home.n===4&&T.home.porBaixo&&!T.home.inat&&/4 vendedores a ver/.test(T.faixa.res)&&T.faixa.a-T.faixa.b===4&&T.aberta.faixa===0&&T.aberta.todos===4,
   'a atualização silenciosa volta a ler':T.silencio.pediu===1&&de(T.silencio.v,'Felipe Gomes')===semDesde,
   'o botão «Atualizar» volta a ler':T.botao.pediu===1&&de(T.botao.v,'Felipe Gomes')===J(FELIPE),
   'a leitura que chega a meio de um campo não o apaga; o bloco atualiza ao sair dele':T.foco.fica&&T.foco.pendente&&T.foco.lido&&!T.foco2.fica&&de(T.foco2.v,'Felipe Gomes')===J(FELIPE),
@@ -193,7 +194,7 @@ const SEL=['.vs-box .eo-top-t','.vs-box .eo-tag','.vs-box .tr-desc','.vs-nome b'
   'tocar no nome abre a individual no topo':T.irRui.sec==='reuniao'&&T.irRui.aba==='ind'&&T.irRui.vend==='v2'&&T.irRui.rolou<5,
   'uma leitura que falha não inventa alarmes nem pede em ciclo; antes do SQL das individuais não há esse ponto':J(T.falha.linhas.map(l=>l.nome))===J(['Felipe Gomes','Rui Costa'])&&de(T.falha,'Felipe Gomes')===semDesde&&
     de(T.falha,'Rui Costa')===J([['am','1 contacto vencido','ind-funil'],['am','1 de 1 mota do mês com algo em falta','ind-cart']])&&T.semCiclo===0,
-  'telemóvel: na faixa e no «A tratar», sem scroll lateral, nada cortado, pontos com altura de dedo':T.telFaixa===4&&T.tel.ok&&!T.tel.fora.length&&T.tel.n===4&&T.tel.baixo>=44,
+  'telemóvel: na Home e no «A tratar», sem scroll lateral, nada cortado, pontos com altura de dedo':[T.telHome,T.tel].every(x=>x.ok&&!x.fora.length&&x.n===4&&x.baixo>=44),
   '1280, 1920 e 2560: o bloco ocupa a largura':T.larg.length===3&&T.larg.every(x=>x.ok&&!x.fora.length&&x.n===4&&Math.abs(x.sobra)<=2),
   'acessibilidade (claro e escuro): axe sem violações e contraste medido certo':T.a11y.every(x=>!x.axe.length&&!x.contraste.length&&x.medidos>=14),
   'o vendedor não vê o bloco nem pede esses dados':T.vend.bloco===0&&T.vend.html===''&&T.vend.n===0&&T.vend.pedidos===0,
