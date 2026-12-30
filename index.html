@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-25-c">
+<meta name="app-version" content="2026-12-30-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2750,6 +2750,52 @@ body.a-gravar [data-action]{cursor:progress}
   .reu-bloco{scroll-margin-top:62px}}
 @media(pointer:coarse){.reu-ix{min-height:44px}}
 @media(max-width:700px){.reu.eo-page{padding:12px 12px 90px}.reu-bh{padding:10px 12px}.reu-bb{padding:4px 12px 12px}.reu-cform{padding:12px}.reu-cform{grid-template-columns:1fr}.reu-corpo{grid-template-columns:1fr}.reu-rn{max-width:none}.reu-usada{flex-wrap:wrap}.reu-usada .reu-rn{flex:1}.reu-c{flex-wrap:wrap}.reu-c-t{flex:1 1 180px}.reu-c-data{width:auto;flex:1 1 140px}.reu-usada .reu-rs{order:3;flex-basis:100%;white-space:normal}.reu-nav .btn span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* ===== Reunião individual ===== */
+.ind-aba{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--border2);border-radius:var(--rp);background:var(--surface)}
+.ind-aba button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border:0;border-radius:var(--rp);background:none;color:var(--text2);font-size:13px;font-weight:700}
+.ind-aba button.on{background:var(--orange);color:#fff}:root[data-theme="dark"] .ind-aba button.on{color:#0B1220}
+.ind-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:var(--rp);background:var(--red);color:#fff;font-size:11px}:root[data-theme="dark"] .ind-n{color:#0B1220}
+.ind-vends{display:flex;flex-wrap:wrap;gap:8px}
+.ind-v{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1.5px solid var(--border2);border-radius:var(--rp);background:var(--surface);color:var(--text);font-size:13.5px;font-weight:700}
+.ind-v small{font-size:12px;font-weight:600;color:var(--text3)}.ind-v small.late{color:var(--red)}
+.ind-v.on{border-color:var(--orange);background:var(--orange-bg);color:var(--orange)}.ind-v.on small:not(.late){color:var(--orange)}
+.ind-pg .reu-bm{flex-basis:100%}
+.ind-pg .reu-c-t>b{display:none}.ind-atr{color:var(--red)}
+.ind-larga{grid-column:1/-1}
+.ind-deal{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
+.ind-deal-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ind-nome{padding:0;border:0;background:none;color:var(--text);font-size:13.5px;font-weight:700;text-align:left;cursor:pointer}
+.ind-nome:hover{color:var(--orange);text-decoration:underline}
+.ind-sub{min-width:0;color:var(--text3);font-size:12px;overflow-wrap:break-word}
+.ind-mini{margin-left:auto;min-height:28px;padding:0 10px;border:1px solid var(--border2);border-radius:var(--rp);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600}
+.ind-mini:hover{border-color:var(--orange);color:var(--orange)}
+.ind-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ind-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--rp);border:1px solid var(--border);font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.ind-chip.ok{background:var(--green-bg);color:var(--green)}.ind-chip.falta{background:var(--red-bg);color:var(--red)}.ind-chip.av{background:var(--amber-bg);color:var(--amber)}.ind-chip.na{background:var(--surface2);color:var(--text2)}
+.ind-man{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ind-dt{display:inline-flex;align-items:center;gap:6px;color:var(--text2);font-size:12px;font-weight:600}
+.ind-dt input{width:150px;padding:5px 8px;font-size:12px}
+.ind-t{min-height:32px;padding:0 11px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600}
+.ind-t[aria-pressed="true"]{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.ind-nota{flex:1 1 180px;min-width:0;padding:5px 8px;font-size:12px}
+.ind-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 12px;border-top:1px solid var(--border)}
+.ind-f .card-status{flex-shrink:0;min-width:56px;text-align:center}
+.ind-f-t{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ind-f-t .ind-sub b{color:var(--red)}
+.ind-f+.vh-painel{padding-left:12px}
+.ind-pior{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 0}
+.ind-perg{flex:none;margin-top:0}
+.ind-cform{grid-template-columns:minmax(0,1fr) 150px auto;padding:10px 0 0}
+.ind-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ind-sug .reu-lt{flex-basis:100%;padding:0;background:none}
+.ind-sug .qf-chip{height:auto;min-height:32px;text-align:left;white-space:normal;font-size:12.5px;font-weight:600}
+.ind-obs{margin:0;color:var(--text3);font-size:12px}
+.vh-ind{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13.5px}
+.vh-ind:last-child{border-bottom:0}
+.vh-ind small{color:var(--text3);font-size:12px}
+.vh-ind.atras{border-left:4px solid var(--red);padding-left:10px}.vh-ind.atras small{color:var(--red)}
+@media(max-width:700px){.ind-cform{grid-template-columns:1fr}.ind-mini{margin-left:0}.ind-aba button{min-height:40px}}
+@media(pointer:coarse){.ind-t,.ind-mini,.ind-aba button{min-height:40px}}
 /* ===== EOTs por tópicos: ficha, avisos e listas com o desenho do editar negócio ===== */
 .eo{display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-areas:"idx main";gap:16px 24px}
 .eo-main{grid-area:main;display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -3316,6 +3362,7 @@ const EMO_IC={'👥':'user','🔔':'bell','🏭':'factory','🏠':'home','📋':
 // Enter no registo rápido regista; Esc fecha os painéis em linha (Hoje e ficha)
 document.addEventListener('keydown',e=>{if(typeof S==='undefined')return;const t=e.target;
   if(e.key==='Enter'&&t&&t.dataset&&t.dataset.vhnovo){e.preventDefault();vhNovoRegistar();return;}
+  if(e.key==='Enter'&&t&&t.id==='ind-texto'){e.preventDefault();indAdd();return;}
   if(e.key==='Enter'&&t&&t.id==='reu-c-texto'){e.preventDefault();const b=document.querySelector('[data-action="reu-comp-add"]');reuCompAdd(b?b.dataset.p:'');return;}
   if(e.key==='Enter'&&t&&t.id==='fa-motivo'){e.preventDefault();fichaRecusar(t.dataset.id);return;}
   if(e.key==='Enter'&&t&&t.tagName==='INPUT'&&t.dataset&&t.dataset.eotn){e.preventDefault();eotCriarManual();return;}
@@ -3836,7 +3883,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-25-c';
+const APP_VERSION='2026-12-30-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3880,8 +3927,8 @@ window.addEventListener('beforeunload',guardarRascunho);
 async function atualizarDadosSilencioso(){
   if(!S.me||!S.token)return;
   const rl=S.me.role;const L=[];
-  if(isAdmin())L.push(loadEscalaMeses(),loadFichasIdx(),loadFichasAprovar(),loadEnc(),loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot(),loadEntregas(),loadMargens(),loadEquipamento(),loadComsRecentes(),loadComFecho());
-  else if(isVendedor())L.push(loadEnc(),loadTeam(),loadEot(),loadEntregas(),loadMargens(),loadEquipamento(),loadComsRecentes(),loadComFecho());
+  if(isAdmin())L.push(loadEscalaMeses(),loadFichasIdx(),loadFichasAprovar(),loadEnc(),loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot(),loadEntregas(),loadMargens(),loadEquipamento(),loadComsRecentes(),loadComFecho(),loadIndSess(),loadReuComp());
+  else if(isVendedor())L.push(loadEnc(),loadTeam(),loadEot(),loadEntregas(),loadMargens(),loadEquipamento(),loadComsRecentes(),loadComFecho(),loadIndicacoes());
   else if(rl==='secretario')L.push(loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[]));
   else if(rl==='eventos')L.push(loadEventos(),loadInscricoes());
   if(!isAdmin()&&temArea('previsao'))L.push(loadObjEquipa());
@@ -4092,7 +4139,7 @@ window.addEventListener('unhandledrejection',function(ev){const r=ev&&ev.reason;
 document.addEventListener('securitypolicyviolation',function(ev){erroRegistar('csp','Bloqueado pela política de segurança: '+(ev.violatedDirective||'')+' '+(function(u){try{return new URL(u).origin}catch(e){return String(u||'').slice(0,40)}})(ev.blockedURI),'',(ev.sourceFile||'').split('?')[0]);});
 async function supabaseApi0(m,path,body,_retry){const h={'apikey':S.config.key,'Authorization':`Bearer ${S.token}`,'Content-Type':'application/json'};if(m==='POST'||m==='PATCH')h['Prefer']='return=representation';const o={method:m,headers:h};if(body)o.body=JSON.stringify(body);let r;try{r=await fetchT(`${S.config.url}/rest/v1${path}`,o,m==='GET'?20000:45000);}catch(e){if(m==='GET'&&!o._rep){o._rep=1;r=await fetchT(`${S.config.url}/rest/v1${path}`,o,25000).catch(()=>{throw new Error('Failed to fetch: o servidor demorou demasiado a responder')});}else throw new Error(e&&e.name==='AbortError'?'Failed to fetch: o servidor demorou demasiado a responder':String(e&&e.message||e));}if(r.status===401&&!_retry){const nt=await refreshSession();if(nt){S.token=nt;return supabaseApi(m,path,body,true)}}if(!r.ok){const e=await r.text();throw new Error(e)}const t=await r.text();if(m!=='GET'&&!_retry_silencio(path))toastGravado(m);return t?JSON.parse(t):null}
 // sem o aviso «Gravado»: leituras feitas por RPC (POST) e gravações com estado próprio no ecrã
-function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|rpc\/documentos_|rpc\/push_|rpc\/celebracao_)/.test(String(p||''));}
+function _retry_silencio(p){return /^\/(precos_ref|rpc\/inscricoes_ranking|rpc\/encomendas_reservas|comissoes_fecho|fichas_margem|eot_notif_lidas|acordos_venda|documentos_emitidos|documentos_carregados|reuniao_individual|rpc\/documentos_|rpc\/push_|rpc\/celebracao_)/.test(String(p||''));}
 let _tgT=null;function toastGravado(m){clearTimeout(_tgT);_tgT=setTimeout(()=>{try{toast(m==='DELETE'?'Apagado':'Gravado')}catch(e){}},250);}
 const LINHA_LABELS={motorrad:'Motorrad',auto:'Equipa Teste'};
 const LINHA_ICONS={motorrad:'\u{1F3CD}',auto:'\u{1F697}'};
@@ -8325,6 +8372,7 @@ function vHoje(){
       ${kpi('sidebar-filter','Funil','Funil',fun.length,`<span style="color:var(--red)">${nQ} quentes</span> · ${nM} mornos · ${nF} frios`)}
       ${!isAdmin()?kpi('go-vcom','','Comissão do mês',fE(comTot),semMg?`${semMg} à espera de margem`:'estimativa do retail do mês'):''}
     </div>
+    ${vhIndicacoesHTML()}
     ${vhNovoHTML()}
     ${evs.map(ev=>`<div class="vh-ev" data-action="go-evento" data-id="${ev.id}">🎟️ <b>${esc(ev.nome)}</b> — inscreve os teus clientes <span class="vh-chev">›</span></div>`).join('')}
     ${comsRecentesHTML('Comentários novos nos teus negócios')}
@@ -10316,7 +10364,7 @@ function travar(nome){const fn=window[nome];if(typeof fn!=='function'||fn._trava
   const w=async function(...a){let k;try{k=nome+'|'+JSON.stringify(a);}catch(_){k=nome;}if(_emCurso.has(k))return;_emCurso.add(k);document.body.classList.add('a-gravar');
     try{return await fn.apply(this,a);}finally{_emCurso.delete(k);if(!_emCurso.size)document.body.classList.remove('a-gravar');}};
   w._travado=true;window[nome]=w;}
-['mrConfirmar','mrRecusar','dmsConfirmar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir','docnEscolher','docnApagar','docnTudo'].forEach(n=>{try{travar(n);}catch(e){}});
+['mrConfirmar','mrRecusar','dmsConfirmar','addStockMotaFull','addStockMota','comissaoAdd','premioAdd','saveInscricaoNova','saveEventoNovo','saveLead','saveAutomatricula','saveVendaDireta','saveRecord','deleteRecord','seqConfirmar','seqRegistar','seqForaRegistar','recontReabrir','recontAdiar','eotConfirmar','eotGuardar','eotModalGuardar','eotAtribuirLote','eotCriarNegocio','eotComentar','eqAdd','eqColar','comFechoToggle','negComentar','vhNovoRegistar','indAdd','indTerminar','vhContactei','vhAdiar','vhPerdido','fmGuardarNovo','fmAssociar','reuCompAdd','reuCompFeito','reuCompApagar','reuCompNovaData','fichaAprovar','fichaRecusar','eotCriarManual','eotApagarManual','retRegistar','retApagar','acordoDescarregar','folhaDescarregar','docAbrir','docnEscolher','docnApagar','docnTudo'].forEach(n=>{try{travar(n);}catch(e){}});
 // ---- Teclado: tudo o que é clicável recebe foco e abre com Enter/Espaço; campos ganham nome para leitores de ecrã ----
 function tecladoAplicar(){
   const raiz=document.getElementById('app');if(!raiz)return;
@@ -10413,12 +10461,12 @@ async function reuCompFeito(id){const c=(S.reuComp||[]).find(x=>String(x.id)===S
   try{await supabaseApi('PATCH','/reuniao_compromissos?id=eq.'+encodeURIComponent(id),{feito:v,feito_em:c.feito_em});}
   catch(e){Object.assign(c,antes);render();toast('Não gravei: '+erroTexto(e),'erro');}}
 async function reuCompApagar(id){const c=(S.reuComp||[]).find(x=>String(x.id)===String(id));if(!c)return;
-  apagarComAnular('Compromisso apagado'+(c.texto?': «'+String(c.texto).slice(0,60)+'»':''),()=>{S.reuComp=(S.reuComp||[]).filter(x=>x!==c);render();},
+  apagarComAnular((c.ponto==='individual'?'Indicação apagada':'Compromisso apagado')+(c.texto?': «'+String(c.texto).slice(0,60)+'»':''),()=>{S.reuComp=(S.reuComp||[]).filter(x=>x!==c);render();},
     ()=>supabaseApi('DELETE','/reuniao_compromissos?id=eq.'+encodeURIComponent(id)),async()=>{await loadReuComp();render();});}
 // nova data: se já estava por cumprir conta um adiamento (uma vez por reunião)
 async function reuCompNovaData(el){const id=el.dataset.reuPrazo,v=String(el.value||'');const c=(S.reuComp||[]).find(x=>String(x.id)===String(id));if(!c)return;
-  const dia=reuISO(reuData()),atual=String(c.prazo||'').slice(0,10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<=dia){el.value=atual;toast(`A nova data tem de ser depois da reunião (${reuDM(dia)}).`,'erro');return;}
+  const dia=el.dataset.dia||reuISO(reuData()),atual=String(c.prazo||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<=dia){el.value=atual;toast(el.dataset.dia?'A nova data tem de ser depois de hoje.':`A nova data tem de ser depois da reunião (${reuDM(dia)}).`,'erro');return;}
   if(v===atual)return;
   const conta=!c.feito&&!!atual&&atual<=dia;
   const body={prazo:v};if(conta&&!S.reuSemAdiam){body.adiamentos=(Number(c.adiamentos)||0)+1;body.adiado_em=dia;}
@@ -10486,7 +10534,7 @@ function reuDados(){
   const ontem=new Date(hoje);ontem.setDate(ontem.getDate()-1);const oISO=reuISO(ontem);
   d.eventos=(S.eventos||[]).filter(e=>e.ativo||(e.data&&String(e.data).slice(0,10)>=oISO)).sort((a,b)=>String(a.data||'9999').localeCompare(String(b.data||'9999')));
   // compromissos
-  const C=S.reuComp||[],dia=reuISO(reuData());
+  const C=(S.reuComp||[]).filter(c=>c.ponto!=='individual'),dia=reuISO(reuData());   // as da individual ficam entre o chefe e o vendedor
   d.compAnt=C.filter(c=>c.reuniao<dia&&(!c.feito||reuNaJanela(c.feito_em,J)));
   d.compHoje=C.filter(c=>c.reuniao===dia);
   return d;
@@ -10567,14 +10615,14 @@ function reuBloco(k,d){
   }
   return{F,P,A,corpo};
 }
-function reuCompHTML(c,est,rot){const dia=reuISO(reuData());est=est||reuCompEstado(c,dia);const pc=est.k==='falhou'||est.k==='repetido';
+function reuCompHTML(c,est,rot,diaRef){const dia=diaRef||reuISO(reuData());est=est||reuCompEstado(c,dia);const pc=est.k==='falhou'||est.k==='repetido';
   const amanha=new Date(dia+'T12:00:00');amanha.setDate(amanha.getDate()+1);
   const info=c.feito?(c.feito_em?'feito a '+reuDM(c.feito_em):'feito'):(pc?'por cumprir'+(est.k==='repetido'?` pela ${est.vez}.ª vez`:'')+(String(c.prazo||'').slice(0,10)<=dia?' desde '+reuDM(c.prazo):' · nova data dada hoje'):'');
   return`<div class="reu-c${c.feito?' feito':''}${pc?' atras':''}${est.k==='repetido'?' repetido':''}"><button type="button" class="reu-c-ok" data-action="reu-comp-feito" data-id="${esc(c.id)}" aria-pressed="${!!c.feito}" aria-label="Feito: ${esc(c.texto)}">${c.feito?'✓':''}</button>
     <span class="reu-c-t"><b>${esc(reuNome(c.vendedor_id))}</b><span class="reu-c-tx">${esc(c.texto)}</span>${info?`<small>${esc(info)}</small>`:''}</span>
     ${est.k==='repetido'?`<span class="atag atag-al reu-c-rep">Repetido · ${est.vez}.ª vez</span>`:''}
-    ${c.feito?'':`<label class="reu-c-data"><span>${esc(rot||'Prazo')}</span><input type="date" class="norma-inp" data-reu-prazo="${esc(c.id)}" value="${esc(String(c.prazo||'').slice(0,10))}" min="${reuISO(amanha)}" aria-label="${esc((rot||'Prazo')+': '+c.texto)}"></label>`}
-    <button type="button" class="reu-c-x" data-action="reu-comp-apagar" data-id="${esc(c.id)}" aria-label="Apagar compromisso" title="Apagar">${ico('x','ic-sm')}</button></div>`;}
+    ${c.feito?'':`<label class="reu-c-data"><span>${esc(rot||'Prazo')}</span><input type="date" class="norma-inp" data-reu-prazo="${esc(c.id)}"${diaRef?` data-dia="${esc(diaRef)}"`:''} value="${esc(String(c.prazo||'').slice(0,10))}" min="${reuISO(amanha)}" aria-label="${esc((rot||'Prazo')+': '+c.texto)}"></label>`}
+    <button type="button" class="reu-c-x" data-action="reu-comp-apagar" data-id="${esc(c.id)}" aria-label="Apagar ${c.ponto==='individual'?'indicação':'compromisso'}" title="Apagar">${ico('x','ic-sm')}</button></div>`;}
 function reuResumoTexto(d){
   const dia=reuData();const L=[`Reunião comercial · ${dia.toLocaleDateString('pt-PT',{weekday:'long',day:'2-digit',month:'2-digit'})}`,''];
   L.push(`Resultados: retail novas ${d.rN}${d.obj?'/'+d.obj+' ('+Math.round(d.rN/d.obj*100)+'%)':''} · usadas ${d.rU} · Carteira do mês ${d.cartMes.length}`);
@@ -10615,7 +10663,7 @@ function reuMarcar(k){const ix=document.querySelector('#app .reu-agenda');if(!ix
   const b=ix.querySelector('.reu-ix.on');if(b&&ix.scrollWidth>ix.clientWidth&&(b.offsetLeft<ix.scrollLeft||b.offsetLeft+b.offsetWidth>ix.scrollLeft+ix.clientWidth))ix.scrollLeft=Math.max(0,b.offsetLeft-12);}
 function reuSpy(){
   const sc=document.querySelector('#app .content'),ix=document.querySelector('#app .reu-agenda');if(!sc||!ix){_reuLock=null;return;}
-  const L=REU_PASSOS.map(p=>({k:p.k,el:sc.querySelector(`.reu-bloco[aria-labelledby="reu-h-${p.k}"]`)})).filter(x=>x.el);if(!L.length)return;
+  const L=[...ix.querySelectorAll('.reu-ix')].map(b=>({k:b.dataset.k,el:sc.querySelector(`.reu-bloco[aria-labelledby="reu-h-${b.dataset.k}"]`)})).filter(x=>x.el);if(!L.length)return;
   const barra=ix.offsetWidth>=sc.clientWidth-30?ix.offsetHeight:0;   // no telemóvel o índice é uma barra por cima do conteúdo
   const lim=sc.getBoundingClientRect().top+barra+28;
   const fundo=sc.scrollTop>0&&sc.scrollHeight>sc.clientHeight+8&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6;
@@ -10639,10 +10687,11 @@ function reuRelogio(){clearInterval(_reuIv);_reuIv=null;const R0=S.reu;if(!R0||R
     if(b){b.textContent=reuMMSS(now-R.tp)+' / '+p.min+':00';b.classList.toggle('over',now-R.tp>p.min*60000);}};
   tick();_reuIv=setInterval(tick,1000);}
 function reuIrPasso(n){const R=reuEstado();R.passo=Math.max(0,Math.min(REU_PASSOS.length-1,n));R.tp=Date.now();reuGuardar();render();}
-function reuCarregar(forcar){if(S._reuCarga&&!forcar)return;S._reuCarga=true;S._reuCargaOk=false;
-  Promise.all([loadStock(),loadStockEq(),loadEventos(),loadInscricoes(),loadReuComp(),loadEntregas(),loadNotif(),loadEot(),loadEquipamento(),loadMargens(),loadComFecho(),loadEnc()].map(x=>Promise.resolve(x).catch(()=>{}))).finally(()=>{S._reuCargaOk=true;render();});}
+function reuCarregar(forcar){if(S._reuCarga&&!forcar)return;S._reuCarga=true;S._reuCargaOk=false;S.indDados=null;
+  Promise.all([loadIndSess(),loadStock(),loadStockEq(),loadEventos(),loadInscricoes(),loadReuComp(),loadEntregas(),loadNotif(),loadEot(),loadEquipamento(),loadMargens(),loadComFecho(),loadEnc()].map(x=>Promise.resolve(x).catch(()=>{}))).finally(()=>{S._reuCargaOk=true;render();});}
 function reuniaoView(){
   reuCarregar(false);
+  if(S.reuAba==='ind'&&reuEstado().modo!=='conduzir')return individualView();
   const R=reuEstado();const d=reuDados();const dia=reuData();
   const quando=`${dia.toLocaleDateString('pt-PT',{weekday:'long',day:'2-digit',month:'2-digit'})} às ${REU_HORA}:00 · ${REU_DURACAO} min`;
   const desde=`números desde ${d.J.ini.toLocaleDateString('pt-PT',{weekday:'long',day:'2-digit',month:'2-digit'})} às ${REU_HORA}:00`;
@@ -10666,7 +10715,7 @@ function reuniaoView(){
   }
   return`<div class="reu eo-page">
     ${eoHead('<span class="reu-t">Reunião semanal</span>',`<span class="reu-sub">${esc(quando)} · ${esc(desde)}</span>${R.fim&&R.t0?`<span class="reu-sub reu-fim">Terminada às ${new Date(R.fim).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} · durou ${reuMMSS(R.fim-R.t0)}</span>`:''}`,
-      `<button type="button" class="btn ${R.fim?'btn-outline':'btn-orange'}" data-action="reu-comecar">${R.fim?'Retomar a reunião':(R.t0?'Continuar a reunião':'Começar a reunião')}</button>`)}
+      `${indAbaHTML()}<button type="button" class="btn ${R.fim?'btn-outline':'btn-orange'}" data-action="reu-comecar">${R.fim?'Retomar a reunião':(R.t0?'Continuar a reunião':'Começar a reunião')}</button>`)}
     ${aviso}
     <div class="reu-grid">
       <nav class="reu-agenda" aria-label="Agenda da reunião">${REU_PASSOS.map((p,i)=>`<button type="button" class="reu-ix${i?'':' on'}" data-action="reu-ir" data-k="${p.k}"${i?'':' aria-current="true"'}><span>${i+1}. ${esc(p.lb)} <small>${p.min} min</small></span></button>`).join('')}</nav>
@@ -10676,6 +10725,224 @@ function reuniaoView(){
       </div>
     </div>
   </div>`;
+}
+
+// ---- Reunião individual (30/12/2026): o chefe com cada vendedor, sem dia fixo. A carteira do mês (o que a Bimby já sabe, mais o que se pergunta),
+// o funil a pôr em dia, três perguntas sobre o pior negócio e indicações com prazo, que o vendedor vê no Hoje. ----
+const IND_ALERTA=8;   // mais de 8 dias sem individual com um vendedor = aviso
+const IND_PONTOS=[['ind-desde','Desde a última'],['ind-comp','Indicações por cumprir'],['ind-cart','Carteira do mês'],['ind-funil','Funil a pôr em dia'],['ind-pior','Pior negócio'],['ind-nova','Indicações até à próxima']];
+async function loadIndSess(){
+  try{S.indSess=(await supabaseApi('GET','/reuniao_individual?select=*&order=dia.desc,id.desc'))||[];S.indSemSql=false;S.indErr='';}
+  catch(e){S.indSess=[];const m=String((e&&e.message)||e);S.indSemSql=/reuniao_individual|42P01|PGRST20[05]|schema cache/i.test(m);S.indErr=S.indSemSql?'':erroTexto(e);}
+}
+function indHoje(){return reuISO(new Date());}
+function indDiasEntre(dia){return Math.round((new Date(indHoje()+'T12:00:00')-new Date(String(dia).slice(0,10)+'T12:00:00'))/864e5);}
+function indSessoes(vid){return (S.indSess||[]).filter(x=>String(x.vendedor_id)===String(vid)).sort((a,b)=>String(b.dia).localeCompare(String(a.dia)));}
+function indCompsDe(vid){return (S.reuComp||[]).filter(c=>c.ponto==='individual'&&String(c.vendedor_id)===String(vid));}
+// a última individual registada; antes do SQL das sessões, o dia da última indicação dada serve
+function indUltima(vid){const L=indSessoes(vid);if(L.length)return L[0];const d=indCompsDe(vid).map(c=>String(c.reuniao).slice(0,10)).sort().pop();return d?{dia:d,resumo:null}:null;}
+// de quando contam os números: a individual anterior a hoje; sem nenhuma, os últimos 7 dias
+function indDesde(vid){const h=indHoje(),s=indSessoes(vid).find(x=>String(x.dia).slice(0,10)<h);
+  const dia=s?String(s.dia).slice(0,10):indCompsDe(vid).map(c=>String(c.reuniao).slice(0,10)).filter(d=>d<h).sort().pop();
+  if(dia)return{dia,iso:(s&&s.criado_em)||new Date(dia+'T00:00:00').toISOString(),resumo:(s&&s.resumo)||null,ant:true};
+  const d=new Date();d.setDate(d.getDate()-7);d.setHours(0,0,0,0);return{dia:reuISO(d),iso:d.toISOString(),resumo:null,ant:false};}
+function indEmFalta(){return reuVendedores().map(p=>{const u=indUltima(p.id);return{p,d:u?indDiasEntre(u.dia):null};}).filter(x=>x.d==null||x.d>IND_ALERTA);}
+// fora da Reunião só se avisa depois de haver a primeira individual registada (antes disso o aviso seria só ruído)
+function indAvisos(){if(!isAdmin()||S.indSemSql||!(S.indSess||[]).length)return[];return indEmFalta();}
+function indHaTxt(d){return d==null?'nunca':(d<=0?'hoje':(d===1?'ontem':'há '+d+' dias'));}
+function indRecs(vid){return (S.records||[]).filter(r=>String(r.vendedor_id)===String(vid)&&!r.venda_direta&&!r.automatricula);}
+function indCarteira(vid){const ym=curYM(),[y,m]=ym.split('/').map(Number),prox=m===12?(y+1)+'/01':y+'/'+String(m+1).padStart(2,'0');
+  const L=indRecs(vid).filter(r=>r.status==='Carteira').sort((a,b)=>String(a.mes1||'').localeCompare(String(b.mes1||''))||String(a.id_cliente||'').localeCompare(String(b.id_cliente||''),'pt'));
+  return{ym,prox,todos:L,agora:L.filter(r=>!r.mes1||r.mes1<=ym),seg:L.filter(r=>r.mes1===prox),depois:L.filter(r=>r.mes1&&r.mes1>prox).length};}
+// dias desde a data em que devia ter sido contactado (sem data marcada, desde que está parado)
+function indAtraso(r){return r.alert_date?indDiasEntre(r.alert_date):(funilParadoDias(r)||0);}
+function indFunil(vid){const L=indRecs(vid),P={Quente:3,Morno:2,Frio:1},F=L.filter(r=>FUNIL.includes(r.status)),h=indHoje();
+  const venc=F.filter(funilAtrasado).sort((a,b)=>(P[b.status]||0)-(P[a.status]||0)||indAtraso(b)-indAtraso(a));
+  return{F,venc,q:F.filter(r=>r.status==='Quente').length,mn:F.filter(r=>r.status==='Morno').length,fr:F.filter(r=>r.status==='Frio').length,
+    parados:F.filter(r=>{const t=r.updated_at||r.status_updated_at||r.created_at;return t&&vDiasDesde(t)>=14;}).length,
+    semPvp:F.filter(r=>!Number(r.pvp)).length,
+    adiados:L.filter(r=>r.status==='Adiado'&&r.recontactar_em&&String(r.recontactar_em).slice(0,10)<=h)};}
+// o que a Bimby não sabe sozinha e, na individual, se pergunta ao vendedor: conta para o «pior negócio» da carteira
+function indFaltasCart(r){const e=entOf(r.id)||{};return [!negTxt(r.biz),r.type!=='MU'&&!negTxt(r.chas),!e.data_entrega,!e.pago].filter(Boolean).length;}
+function indPior(F,C){
+  if(F.venc.length){const r=F.venc[0],d=r.alert_date?indAtraso(r):null;
+    return{r,tipo:'funil',porque:`${r.status} no funil, ${d==null?'sem próximo contacto marcado':(d<=0?'com o contacto marcado para hoje':'com o contacto vencido há '+d+' dia'+(d!==1?'s':''))}`};}
+  const L=C.agora.map(r=>({r,n:indFaltasCart(r)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  return L.length?{r:L[0].r,tipo:'carteira',porque:`em Carteira para este mês com ${L[0].n} coisa${L[0].n!==1?'s':''} em falta`}:null;}
+function indPerguntas(p){const c=esc(p.r.id_cliente||'este cliente');
+  return p.tipo==='funil'?[`O que te disse ${c} da última vez, e quando?`,'O que é que ainda o impede: preço, retoma, financiamento ou prazo?','Se não houver um passo dele em 7 dias, passa para Adiado ou para Perdido?']
+    :[`O que falta para ${c} levantar a mota, e quem é que o tem de fazer?`,'Que data de entrega lhe disseste?','Se a entrega escorregar para o mês seguinte, o cliente espera?'];}
+function indNomes(L){const n=L.slice(0,3).map(r=>r.id_cliente||'—').join(', ');return L.length>3?`${n} e mais ${L.length-3}`:n;}
+function indSugestoes(F,C,D){const s=[];
+  if(F.venc.length)s.push(F.venc.length===1?`Pôr próxima data (ou Adiado/Perdido) no negócio vencido do funil: ${indNomes(F.venc)}`:`Pôr próxima data (ou Adiado/Perdido) nos ${F.venc.length} negócios vencidos do funil`);
+  const semData=C.agora.filter(r=>!(entOf(r.id)||{}).data_entrega);if(semData.length)s.push('Confirmar a data de entrega de '+indNomes(semData));
+  const semChas=C.agora.concat(C.seg).filter(r=>r.type!=='MU'&&!negTxt(r.chas));if(semChas.length)s.push('Confirmar a encomenda e o chassis de '+indNomes(semChas));
+  if(D&&D.ok&&D.docs){const sem=C.agora.filter(r=>!D.docs.some(x=>String(x.negocio_id)===String(r.id)));if(sem.length)s.push('Carregar os documentos de '+indNomes(sem));}
+  return s;}
+// o que a Bimby já sabe de cada negócio em Carteira (sem perguntar a ninguém)
+function indChips(r,D){
+  const out=[],chip=(cls,txt,tit)=>out.push(`<span class="ind-chip ${cls}"${tit?` title="${esc(tit)}"`:''}>${txt}</span>`),k=String(r.id),biz=negTxt(r.biz);
+  chip(biz?'ok':'falta',biz?'✓ Bizagi '+esc(biz):'✕ Sem Bizagi');
+  if(D&&D.ok){
+    if(D.fichas){const L=D.fichas.filter(x=>String(x.negocio_id)===k&&x.estado!=='arquivada');
+      if(L.some(x=>x.aprovada_em))chip('ok','✓ Ficha aprovada');else if(L.length)chip('av','○ Ficha por aprovar');else chip('falta','✕ Sem ficha de margem');}
+    if(D.emit){const[t,nome]=r.type==='MU'?['acordo_venda','acordo']:['folha_negocio','folha'],tem=D.emit.some(x=>String(x.negocio_id)===k&&x.tipo===t);
+      chip(tem?'ok':'falta',tem?`✓ ${r.type==='MU'?'Acordo emitido':'Folha emitida'}`:`✕ Sem ${nome}`);}
+    if(D.docs){const ped=DOCN_TIPOS.filter(d=>!d.quando||d.quando(r)),tem=new Set(D.docs.filter(x=>String(x.negocio_id)===k).map(x=>x.tipo)),falta=ped.filter(d=>!tem.has(d.t));
+      chip(!falta.length?'ok':(falta.length<ped.length?'av':'falta'),`${!falta.length?'✓':(falta.length<ped.length?'○':'✕')} Ficheiros ${ped.length-falta.length} de ${ped.length}`,falta.length?'Falta: '+falta.map(d=>d.l).join(', '):'');}
+  }else chip('na','A ler fichas e ficheiros…');
+  if(r.type!=='MU')chip(negTxt(r.chas)?'ok':'falta',negTxt(r.chas)?'✓ Chassis':'✕ Sem chassis');
+  if(r.type==='MN'&&r.dmat)chip('ok','✓ Matriculada');
+  if(r.type==='MU'&&!negTxt(r.mat))chip('falta','✕ Sem matrícula');
+  const f=negFaltas(r);if(f.length)chip('falta','✕ Cliente sem '+esc(f.join(', ')));
+  return out.join('');}
+function indCartHTML(r,D){
+  const e=entOf(r.id)||{},cli=esc(r.id_cliente||'—');
+  const tog=(k,lb)=>`<button type="button" class="ind-t" data-action="ent-toggle" data-id="${r.id}" data-k="${k}" aria-pressed="${!!e[k]}" aria-label="${esc(lb+': '+(r.id_cliente||''))}">${e[k]?'✓':'○'} ${lb}</button>`;
+  return`<div class="ind-deal">
+    <div class="ind-deal-h"><button type="button" class="ind-nome" data-action="open-record-from-dash" data-id="${r.id}">${cli}</button><span class="ind-sub">${esc([r.model,r.version].filter(Boolean).join(' '))} · ${esc(r.type||'?')} · entrega em ${esc(mrTxt(r.mes1))}${r.mes1&&r.mes1<curYM()?' · <b class="ind-atr">em atraso</b>':''}</span>
+      <button type="button" class="ind-mini" data-action="ind-usar" data-t="${esc((r.id_cliente||'')+': ')}" aria-label="Dar uma indicação sobre ${cli}">+ Indicação</button></div>
+    <div class="ind-chips">${indChips(r,D)}</div>
+    <div class="ind-man">
+      <label class="ind-dt">Data de entrega <input class="norma-inp" type="date" data-ent-id="${r.id}" data-ent-f="data_entrega" value="${e.data_entrega?esc(String(e.data_entrega).slice(0,10)):''}" aria-label="Data de entrega de ${cli}"></label>
+      ${tog('pago','Cliente pagou')}${entFsAplica(r)?tog('fs_tratado','BMW FS tratado'):''}${tog('prep_pedida','Preparação pedida')}${entMatAplica(r)&&!r.dmat?tog('pedido_matricula','Matrícula pedida'):''}
+      <input class="norma-inp ind-nota" data-ent-id="${r.id}" data-ent-f="obs" value="${esc(e.obs||'')}" placeholder="Nota (só tu a vês)" aria-label="Nota sobre a entrega de ${cli}">
+    </div>
+  </div>`;}
+function indFunilHTML(r){
+  const d=r.alert_date?indAtraso(r):null,a=S.vhAcao&&String(S.vhAcao.id)===String(r.id)?S.vhAcao.t:'',cli=esc(r.id_cliente||'negócio');
+  const quando=d==null?'sem próximo contacto':(d<=0?'contactar hoje':`contacto vencido há ${d} dia${d!==1?'s':''}`);
+  return`<div class="ind-f"><span class="card-status s-${esc(r.status)}">${esc(r.status)}</span>
+      <span class="ind-f-t"><button type="button" class="ind-nome" data-action="open-record-from-dash" data-id="${r.id}">${cli}</button><span class="ind-sub">${esc([r.model,r.version].filter(Boolean).join(' '))} · <b>${quando}</b>${Number(r.pvp)?'':' · sem preço'}</span></span>
+      <span class="vh-acts"><button type="button" class="vh-act${a==='adiar'?' on':''}" data-action="vh-acao" data-t="adiar" data-id="${r.id}" aria-expanded="${a==='adiar'}" aria-label="Nova data de contacto de ${cli}">Nova data</button>
+      <button type="button" class="vh-act${a==='perdido'?' on':''}" data-action="vh-acao" data-t="perdido" data-id="${r.id}" aria-expanded="${a==='perdido'}" aria-label="Marcar ${cli} como adiado ou perdido">Adiado ou Perdido</button></span></div>${vhPainelHTML(r)}`;}
+let _indVoo={};
+// o que só se lê quando se abre a individual de alguém: fichas, documentos e o que o vendedor mexeu desde a última
+function indCarregar(vid,forcar){
+  if(!vid||!S.token)return;
+  const des=indDesde(vid),ids=indCarteira(vid).todos.map(r=>r.id).join(','),key=[vid,des.iso,ids].join('|'),D=(S.indDados||{})[vid];
+  if((!forcar&&D&&D.key===key)||_indVoo[key])return;_indVoo[key]=true;
+  S.indDados=Object.assign({},S.indDados,{[vid]:Object.assign({},D||{},{key})});
+  const q=p=>supabaseApi('GET',p).then(d=>d||[]).catch(()=>null),dz=encodeURIComponent(des.iso),vz=encodeURIComponent(vid);
+  Promise.all([ids?q('/documentos_carregados?negocio_id=in.('+ids+')&select=negocio_id,tipo'):[],
+    ids?q('/documentos_emitidos?negocio_id=in.('+ids+')&select=negocio_id,tipo'):[],
+    ids?q('/fichas_margem?negocio_id=in.('+ids+')&select=negocio_id,aprovada_em,estado'):[],
+    q('/negocio_historico?autor_id=eq.'+vz+'&criado_em=gte.'+dz+'&select=negocio_id,tipo,campo&order=criado_em.desc&limit=1000'),
+    q('/documentos_carregados?criado_por=eq.'+vz+'&criado_em=gte.'+dz+'&select=id')
+  ]).then(([docs,emit,fichas,hist,meus])=>{_indVoo[key]=false;const at=(S.indDados||{})[vid];if(at&&at.key!==key)return;
+    S.indDados=Object.assign({},S.indDados,{[vid]:{key,ok:true,docs,emit,fichas,hist,meus}});render();});
+}
+function indDesdeFrases(vid,des,D,F){
+  const n=indDiasEntre(des.dia),f=[];
+  if(!D||!D.ok)return['A ler o que mudou…'];
+  if(D.hist){const H=D.hist,dist=fn=>new Set(H.filter(fn).map(x=>x.negocio_id)).size;
+    const c=dist(x=>x.tipo==='alteracao'&&x.campo==='alert_date'),e=dist(x=>x.tipo==='alteracao'&&x.campo==='status'),co=H.filter(x=>x.tipo==='comentario').length,no=H.filter(x=>x.tipo==='criacao').length;
+    f.push(`${esc(reuNome(vid))} mudou a data de contacto em <b>${c}</b> negócio${c!==1?'s':''} e a fase em <b>${e}</b>, escreveu <b>${co}</b> comentário${co!==1?'s':''} e registou <b>${no}</b> negócio${no!==1?'s':''} novo${no!==1?'s':''}.`);}
+  else f.push('Não consegui ler o histórico de alterações.');
+  const ret=indRecs(vid).filter(r=>r.status==='Retail'&&r.col_298&&String(r.col_298).slice(0,10)>=des.dia).length;
+  f.push(`<b>${(D.meus||[]).length}</b> ficheiro${(D.meus||[]).length!==1?'s':''} carregado${(D.meus||[]).length!==1?'s':''} · <b>${ret}</b> retail.`);
+  const v=des.resumo&&des.resumo.vencidos!=null?Number(des.resumo.vencidos):null;
+  f.push(`Contactos vencidos no funil: <b>${F.venc.length}</b>${v!=null?` (na individual de ${reuDM(des.dia)} eram ${v})`:''}.`);
+  return f;}
+// indicações da individual: fora de prazo = prazo antes de hoje (o de hoje ainda está a tempo). Sem dia fixo de reunião, as semanas não contam:
+// só é «repetido» o que já levou nova data e voltou a passar o prazo.
+function indCompEstado(c){if(c.feito)return{k:'feito',vez:0};const p=String(c.prazo||'').slice(0,10);if(!p||p>=indHoje())return{k:'aberto',vez:0};
+  const vez=(Number(c.adiamentos)||0)+1;return{k:vez>=2?'repetido':'falhou',vez};}
+function indPrazoDef(){const d=new Date();d.setDate(d.getDate()+7);return reuISO(d);}
+function indAbaHTML(){const ind=S.reuAba==='ind',n=S.indSemSql?0:indEmFalta().length;
+  return`<span class="ind-aba" role="group" aria-label="Tipo de reunião"><button type="button" class="${ind?'':'on'}" data-action="reu-aba" data-a="equipa" aria-pressed="${!ind}">Equipa</button><button type="button" class="${ind?'on':''}" data-action="reu-aba" data-a="ind" aria-pressed="${ind}">Individual${n?` <span class="ind-n" title="Vendedores sem individual há mais de ${IND_ALERTA} dias">${n}</span>`:''}</button></span>`;}
+// bloco «Individuais por fazer» no «A tratar»
+function indAtrasoHTML(){const L=indAvisos();if(!L.length)return'';
+  return trBloco('ind-atraso','user','Individuais por fazer',L.length,`Mais de ${IND_ALERTA} dias sem reunião individual.`,L.map(x=>`<div class="mr-row"><span class="mr-txt"><b>${esc(x.p.nome||'?')}</b><span class="mr-sub">${x.d==null?'nunca registada':'a última foi '+indHaTxt(x.d)}</span></span><span class="mr-acts"><button type="button" class="btn btn-orange btn-sm" data-action="ind-abrir" data-v="${esc(x.p.id)}" aria-label="Abrir a individual de ${esc(x.p.nome||'?')}">Abrir</button></span></div>`).join(''));}
+async function indAdd(){
+  const vid=S.indVend,t=document.getElementById('ind-texto'),p=document.getElementById('ind-prazo');
+  const texto=String((t?t.value:(S.indC&&S.indC.texto))||'').trim(),prazo=(p&&p.value)||indPrazoDef();
+  if(!vid)return;if(!texto){toast('Escreve a indicação antes de a dar.','erro');return;}
+  const body={reuniao:indHoje(),vendedor_id:vid,ponto:'individual',texto,prazo};
+  try{const r=await supabaseApi('POST','/reuniao_compromissos',body);const row=(Array.isArray(r)&&r[0])||Object.assign({id:'tmp'+Date.now(),feito:false,criado_em:new Date().toISOString(),adiamentos:0},body);
+    S.reuComp=[...(S.reuComp||[]),row];S.indC=null;const el=document.getElementById('ind-texto');if(el){el.value='';el._valFoco='';}
+    render();setTimeout(()=>toast('Indicação dada a '+reuNome(vid)),450);}
+  catch(e){S.indC={texto,prazo};toast('Não gravei a indicação: '+erroTexto(e),'erro');}
+}
+async function indTerminar(){
+  const vid=S.indVend;if(!vid||!isAdmin())return;
+  const F=indFunil(vid),C=indCarteira(vid),dia=indHoje(),ja=indSessoes(vid).find(x=>String(x.dia).slice(0,10)===dia);
+  const resumo={vivos:F.F.length,vencidos:F.venc.length,sem_preco:F.semPvp,carteira:C.agora.length,sem_data:C.agora.filter(r=>!(entOf(r.id)||{}).data_entrega).length};
+  try{
+    const r=ja?await supabaseApi('PATCH','/reuniao_individual?id=eq.'+encodeURIComponent(ja.id),{resumo}):await supabaseApi('POST','/reuniao_individual',{vendedor_id:vid,dia,resumo});
+    const row=(Array.isArray(r)&&r[0])||Object.assign({},ja||{id:'tmp'+Date.now()},{vendedor_id:vid,dia,resumo});
+    S.indSess=[row,...(S.indSess||[]).filter(x=>x!==ja)];S.indSemSql=false;render();
+    setTimeout(()=>toast('Individual com '+reuNome(vid)+' registada'),450);
+  }catch(e){const m=String((e&&e.message)||e);
+    toast(/reuniao_individual|42P01|PGRST20[05]|schema cache/i.test(m)?'Ainda não dá para registar: falta correr o SQL «2026-12-30_reuniao_individual» no Supabase.':'Não registei: '+erroTexto(e),'erro');
+    if(/duplicate|23505/i.test(m)){await loadIndSess();render();}}
+}
+function individualView(){
+  const V=reuVendedores();
+  const cab=(sub,dir)=>eoHead('<span class="reu-t">Reunião individual</span>',`<span class="reu-sub">${sub}</span>`,dir);
+  if(!V.length)return`<div class="reu eo-page">${cab('Sem vendedores na equipa.',indAbaHTML())}</div>`;
+  if(!V.some(p=>p.id===S.indVend)){const d=p=>{const u=indUltima(p.id);return u?indDiasEntre(u.dia):1e9;};S.indVend=V.slice().sort((a,b)=>d(b)-d(a))[0].id;}
+  const vid=S.indVend,des=indDesde(vid),C=indCarteira(vid),F=indFunil(vid),ult=indUltima(vid),hojeFeita=indSessoes(vid).some(x=>String(x.dia).slice(0,10)===indHoje());
+  if(S._reuCargaOk)indCarregar(vid,false);
+  const D=(S.indDados||{})[vid];
+  const bloco=(k,i,lb,extra,corpo)=>`<section class="reu-bloco" aria-labelledby="reu-h-${k}"><div class="reu-bh"><span class="reu-bn">${i}</span><h3 id="reu-h-${k}">${esc(lb)}</h3>${extra||''}</div>${corpo}</section>`;
+  const corpoDe=h=>`<div class="reu-bb"><div class="reu-bm">${h}</div></div>`;
+  const frases=L=>`<ul class="reu-frases">${L.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  const vends=`<div class="ind-vends" role="group" aria-label="Vendedor">${V.map(p=>{const u=indUltima(p.id),d=u?indDiasEntre(u.dia):null;
+    return`<button type="button" class="ind-v${p.id===vid?' on':''}" data-action="ind-vend" data-v="${esc(p.id)}" aria-pressed="${p.id===vid}">${esc(p.nome||'?')}<small class="${d==null||d>IND_ALERTA?'late':''}">${d==null?'sem individual':indHaTxt(d)}</small></button>`;}).join('')}</div>`;
+  const aviso=(S._reuCargaOk?'':'<div class="reu-carga" role="status">A carregar os dados…</div>')
+    +(S.indSemSql?'<div class="mg-aviso">Para registar as individuais e o vendedor ver as indicações falta correr o SQL «2026-12-30_reuniao_individual» no Supabase.</div>':'')
+    +(S.indErr?`<div class="mg-aviso">Não consegui ler as individuais (${esc(S.indErr)}).</div>`:'')
+    +(S.reuCompErr?`<div class="mg-aviso">${S.reuCompErr==='sem-sql'?'Para dar indicações falta correr o SQL «2026-10-25_reuniao_compromissos» no Supabase.':'Não consegui ler as indicações ('+esc(S.reuCompErr)+').'}</div>`:'')
+    +(S.entregasErr?`<div class="mg-aviso">Não consegui ler as datas de entrega (${esc(S.entregasErr)}).</div>`:'');
+  const comps=indCompsDe(vid).filter(c=>!c.feito||(c.feito_em&&String(c.feito_em)>=des.iso)).sort((a,b)=>Number(a.feito)-Number(b.feito)||String(a.prazo||'').localeCompare(String(b.prazo||'')));
+  const nAtr=comps.filter(c=>!c.feito&&indCompEstado(c).k!=='aberto').length;
+  const cart=[[C.agora,`Este mês e em atraso (${esc(ymCurto(C.ym))})`],[C.seg,`Próximo mês (${esc(ymCurto(C.prox))})`]].filter(x=>x[0].length)
+    .map(([L,tit])=>`<div class="reu-lista ind-larga"><div class="reu-lt">${tit} · ${L.length}</div>${L.map(r=>indCartHTML(r,D)).join('')}</div>`).join('')
+    ||'<div class="reu-vazio">Sem negócios em Carteira para este mês nem para o próximo.</div>';
+  const funil=(F.venc.length?`<div class="reu-lista ind-larga"><div class="reu-lt">Contacto vencido (quentes primeiro) · cada um sai com nova data, Adiado ou Perdido</div>${F.venc.map(indFunilHTML).join('')}</div>`:'<div class="reu-vazio">✓ Nenhum contacto vencido no funil.</div>')
+    +(F.adiados.length?`<div class="reu-lista ind-larga"><div class="reu-lt">Adiados a voltar a contactar · ${F.adiados.length}</div>${F.adiados.map(r=>`<div class="reu-row" data-action="open-record-from-dash" data-id="${r.id}" role="button" tabindex="0"><span class="reu-rn">${esc(r.id_cliente||'—')}</span><span class="reu-rs">${esc([r.model,r.version].filter(Boolean).join(' '))}</span><span class="reu-rv">${reuDM(r.recontactar_em)}</span></div>`).join('')}</div>`:'');
+  const pior=indPior(F,C);
+  const sug=indSugestoes(F,C,D),I=Object.assign({texto:'',prazo:''},S.indC||{});
+  const nova=`${S.reuCompErr==='sem-sql'?'':`<div class="reu-cform ind-cform" role="group" aria-label="Dar uma indicação">
+      <input class="norma-inp" id="ind-texto" value="${esc(I.texto)}" placeholder="Indicação (ex: fechar a data de entrega do cliente)" aria-label="Indicação para ${esc(reuNome(vid))}" autocomplete="off">
+      <input class="norma-inp" type="date" id="ind-prazo" value="${esc(I.prazo||indPrazoDef())}" aria-label="Prazo da indicação">
+      <button type="button" class="btn btn-orange btn-sm" data-action="ind-add">Dar indicação</button></div>`}
+    ${sug.length?`<div class="ind-sug"><span class="reu-lt">Sugestões da Bimby (toca para escrever)</span>${sug.map(t=>`<button type="button" class="qf-chip" data-action="ind-usar" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+    <p class="ind-obs">${S.indSemSql?'Depois do SQL, o vendedor vê estas indicações no ecrã Hoje.':esc(reuNome(vid))+' vê estas indicações no ecrã Hoje.'}</p>`;
+  return`<div class="reu eo-page ind-pg">
+    ${cab(`Sem dia fixo · ${ult?'a última com '+esc(reuNome(vid))+' foi '+indHaTxt(indDiasEntre(ult.dia)):'ainda sem individual com '+esc(reuNome(vid))} · aviso ao fim de ${IND_ALERTA} dias`,
+      `${indAbaHTML()}<button type="button" class="btn ${hojeFeita?'btn-outline':'btn-orange'}" data-action="ind-terminar">${hojeFeita?'Atualizar o registo de hoje':'Registar a individual de hoje'}</button>`)}
+    ${vends}
+    ${aviso}
+    <div class="reu-grid">
+      <nav class="reu-agenda" aria-label="Agenda da individual">${IND_PONTOS.map(([k,lb],i)=>`<button type="button" class="reu-ix${i?'':' on'}" data-action="reu-ir" data-k="${k}"${i?'':' aria-current="true"'}><span>${i+1}. ${esc(lb)}</span></button>`).join('')}</nav>
+      <div class="reu-main">
+        ${bloco('ind-desde',1,des.ant?`Desde a última individual (${reuDM(des.dia)})`:'Nos últimos 7 dias','',corpoDe(frases(indDesdeFrases(vid,des,D,F))))}
+        ${bloco('ind-comp',2,'Indicações por cumprir',nAtr?`<span class="atag atag-al">${nAtr} fora de prazo</span>`:'',corpoDe(comps.length?`<div class="reu-comp">${comps.map(c=>reuCompHTML(c,indCompEstado(c),'Prazo',indHoje())).join('')}</div>`:'<div class="reu-vazio">Nada por cumprir.</div>'))}
+        ${bloco('ind-cart',3,'Carteira do mês',`<span class="reu-bmin">${C.agora.length} este mês · ${C.seg.length} no próximo${C.depois?` · ${C.depois} depois`:''}</span>`,corpoDe(cart))}
+        ${bloco('ind-funil',4,'Funil a pôr em dia',`<span class="reu-bmin">${F.venc.length} vencido${F.venc.length!==1?'s':''}</span>`,corpoDe(frases([`<b>${F.F.length}</b> negócio${F.F.length!==1?'s':''} vivo${F.F.length!==1?'s':''}: ${F.q} quente${F.q!==1?'s':''}, ${F.mn} morno${F.mn!==1?'s':''} e ${F.fr} frio${F.fr!==1?'s':''}.`,`<b>${F.venc.length}</b> com o contacto vencido · <b>${F.parados}</b> sem mexer há 14 dias ou mais · <b>${F.semPvp}</b> sem preço.`])+funil))}
+        ${bloco('ind-pior',5,'Pior negócio','',corpoDe(pior?`<p class="ind-pior"><button type="button" class="ind-nome" data-action="open-record-from-dash" data-id="${pior.r.id}">${esc(pior.r.id_cliente||'—')}</button><span class="ind-sub">${esc([pior.r.model,pior.r.version].filter(Boolean).join(' '))} · ${esc(pior.porque)}</span></p>
+          <div class="reu-perg ind-perg"><div class="reu-lt">Perguntas para fazer</div><ul>${indPerguntas(pior).map(q=>`<li>${q}</li>`).join('')}</ul></div>`:'<div class="reu-vazio">✓ Nada urgente no funil nem na Carteira deste mês.</div>'))}
+        ${bloco('ind-nova',6,'Indicações até à próxima','',corpoDe(nova))}
+      </div>
+    </div>
+  </div>`;
+}
+// ---- o vendedor: as indicações que o chefe lhe deu na individual ----
+// o vendedor recebe só as suas, na entrada e em cada atualização; o chefe, a ver o ecrã dele, já as tem todas
+async function loadIndicacoes(){
+  const vid=S.me&&S.me.id;if(!vid)return;
+  try{const d=await supabaseApi('GET','/reuniao_compromissos?select=id,texto,prazo,feito,vendedor_id,reuniao&ponto=eq.individual&feito=is.false&vendedor_id=eq.'+encodeURIComponent(vid)+'&order=prazo.asc');S.minhasInd={vid,L:d||[]};}
+  catch(e){S.minhasInd={vid,L:(S.minhasInd&&S.minhasInd.vid===vid&&S.minhasInd.L)||[]};}
+}
+function vhIndicacoesHTML(){
+  const adm=isAdmin(),vid=adm?S.viewVendedor:(S.me&&S.me.id);if(!vid)return'';
+  const L=(adm?indCompsDe(vid):((S.minhasInd&&S.minhasInd.vid===vid&&S.minhasInd.L)||[])).filter(c=>!c.feito).sort((a,b)=>String(a.prazo||'').localeCompare(String(b.prazo||'')));
+  if(!L.length)return'';
+  const h=indHoje();
+  return eoCard('bell','Indicações do chefe',L.map(c=>{const p=String(c.prazo||'').slice(0,10),atr=p&&p<h;
+    return`<div class="vh-ind${atr?' atras':''}"><span class="vh-ind-t">${esc(c.texto)}</span>${p?`<small>${atr?'passou o prazo de ':'até '}${reuDM(p)}</small>`:''}</div>`;}).join(''),{b0:true,cls:'vh-box vh-inds',dir:eoTag(L.length)});
 }
 
 // ===== Acordo de venda (só motas usadas): o PDF oficial preenchido com os dados do negócio =====
@@ -13028,6 +13295,8 @@ function EXPORT_FOLHAS(){
       {c:'valor_retoma',l:'Valor oferecido'},{c:'preparacao',l:'Preparação estimada'},{c:'valor_venda',l:'Venda prevista'},{c:'venda_minima',l:'Venda mínima'},
       {c:'estado',l:'Estado',f:v=>retEstadoLb(v)},{c:'notas',l:'Notas'},{c:'criado_por',l:'Registado por',f:nome},{c:'updated_at',l:'Atualizado',f:dt},
     ]},
+    {nome:'Reunião individual',path:'/reuniao_individual?select=*&order=dia.asc,id.asc',cols:[
+      {c:'dia',l:'Dia',f:d},{c:'vendedor_id',l:'Vendedor',f:v=>v?(vendName(v)||v):''},{c:'resumo',l:'Números nesse dia',f:v=>v?JSON.stringify(v):''},{c:'criado_em',l:'Registada em',f:d}]},
     {nome:'Reunião compromissos',path:'/reuniao_compromissos?select=*&order=id.asc',cols:[
       {c:'reuniao',l:'Reunião',f:d},{c:'vendedor_id',l:'Quem',f:v=>v?(vendName(v)||v):'Equipa'},{c:'ponto',l:'Ponto'},{c:'texto',l:'Compromisso'},{c:'prazo',l:'Prazo',f:d},
       {c:'feito',l:'Feito',f:sn},{c:'feito_em',l:'Feito em',f:dt},{c:'adiamentos',l:'Novas datas'},{c:'adiado_em',l:'Última nova data em',f:d},{c:'criado_em',l:'Registado em',f:dt},
@@ -13361,7 +13630,7 @@ function renderDashboard(escala){
 
   const alertasNav=calcAlerts(recs);
   const nSem298=recs.filter(r=>r.status==='Retail'&&!r.col_298).length;
-  const nPend=alertasNav.filter(x=>!String(x.id).startsWith('funil_')).reduce((a,x)=>a+(x.count||0),0)+nSem298+lembretesChefe().length+mesRefLista().length+fichasAprovarLista().length+encStParaUs().length+escalaPorValidar().length+usadasParadasPend().length;
+  const nPend=alertasNav.filter(x=>!String(x.id).startsWith('funil_')).reduce((a,x)=>a+(x.count||0),0)+nSem298+lembretesChefe().length+mesRefLista().length+fichasAprovarLista().length+encStParaUs().length+escalaPorValidar().length+usadasParadasPend().length+indAvisos().length;
   const nPerd=recs.filter(r=>r.status==='Perdido').length;const nNotif=notifLista().length;
   // vermelho = já passou o prazo (matrícula há +2 dias, entrega em atraso); o resto do que há a tratar fica a âmbar
   const nAtras=alertasNav.filter(x=>ALERTAS_ATRASO.includes(String(x.id))).reduce((a,x)=>a+(x.count||0),0);const corT=nAtras?'alert':'hoje';
@@ -14736,10 +15005,10 @@ function renderDashboard(escala){
   else if(sec==='home'){
     // números primeiro: os avisos ficam numa só faixa «A tratar (N)» que abre ao tocar
     const n298=recs.filter(r=>r.status==='Retail'&&!r.col_298).length;
-    const blocos=lembretesHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
+    const blocos=lembretesHTML()+indAtrasoHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
     const pl=(n,a,b)=>n+' '+(n===1?a:b);
     const res=[[lembretesChefe().length,'lembrete','lembretes'],[nNotif,'indicação nas EOTs','indicações nas EOTs'],[fichasAprovarLista().length,'ficha por aprovar','fichas por aprovar'],[encStParaUs().length,'ST para pedir US','ST para pedir US'],
-      [mesRefLista().length,'mês de entrega por validar','meses de entrega por validar'],[n298,'Retail sem 298','Retail sem 298'],[escalaPorValidar().length,'escala por validar','escalas por validar'],[usadasParadasPend().length,'usada parada há +90 dias','usadas paradas há +90 dias'],[negIncompletos(recs).length,'Carteira com dados em falta (vendedores)','Carteiras com dados em falta (vendedores)']].filter(x=>x[0]).map(x=>pl(x[0],x[1],x[2]));
+      [mesRefLista().length,'mês de entrega por validar','meses de entrega por validar'],[n298,'Retail sem 298','Retail sem 298'],[escalaPorValidar().length,'escala por validar','escalas por validar'],[usadasParadasPend().length,'usada parada há +90 dias','usadas paradas há +90 dias'],[negIncompletos(recs).length,'Carteira com dados em falta (vendedores)','Carteiras com dados em falta (vendedores)'],[indAvisos().length,'individual por fazer','individuais por fazer']].filter(x=>x[0]).map(x=>pl(x[0],x[1],x[2]));
     const nT=nPend+nNotif,ab=!!S.homeTratar;
     const faixa=nT?`<div class="ht${ab?' on':''}"><button type="button" class="ht-h" data-action="home-tratar" aria-expanded="${ab?'true':'false'}"><span class="ht-n${nAtras?' red':''}">${nT}</span><span class="ht-t"><b>A tratar</b>${nAtras||res.length?`<span class="ht-res">${nAtras?`<b class="ht-atr">${nAtras} em atraso</b>${res.length?' · ':''}`:''}${esc(res.join(' · '))}</span>`:''}</span><span class="ht-s">${ab?'▾':'▸'}</span></button>
       ${ab?`<div class="ht-b">${blocos}<button type="button" class="btn btn-outline btn-sm ht-ir" data-action="gpp-sec" data-s="atratar">Abrir «A tratar» com tudo ›</button></div>`:''}</div>`:'';
@@ -14767,7 +15036,7 @@ function renderDashboard(escala){
   else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{pre:carteiraChart()});
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
-  else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
+  else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+indAtrasoHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
   else if(sec==='notificacoes')body=notifView();
   else if(sec==='stock')body=stockView('usada');
   else if(sec==='depreciacao')body=depreciacaoView();
@@ -14846,6 +15115,7 @@ function bindEvents(){
     {const el=e.target;if(el&&el.dataset&&S.pacEd){if(el.dataset.pac){const k=el.dataset.pac;S.pacEd[k]=k==='sem'?el.value.split(',').map(x=>x.trim()).filter(Boolean):el.value;return;}
       if(el.dataset.pacRow!=null&&el.dataset.pacK){const r=S.pacEd.modelos[Number(el.dataset.pacRow)];if(r)r[el.dataset.pacK]=el.value;return;}}}
     const el=e.target;
+    if(el.id==='ind-texto'){S.indC=Object.assign({texto:'',prazo:''},S.indC||{},{texto:el.value});return;}
     if(el.id==='reu-c-texto'){S.reuC=Object.assign({texto:'',vend:'',prazo:''},S.reuC||{},{texto:el.value});return;}
     if(el.id==='fa-motivo'){S.faMotivo=el.value;return;}
     if(el.dataset&&el.dataset.ac){acordoInput(el);return;}
@@ -14913,6 +15183,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.retNotas){const x=(S.retomas||[]).find(y=>String(y.id)===String(el.dataset.retNotas));const nv=eotTxt(el.value);if(x&&(x.notas||null)!==nv)retMudar(el.dataset.retNotas,{notas:nv});return;}
     if(el.dataset&&el.dataset.retFiltro){S.retF=el.value;render();return;}
     if(el.dataset&&el.dataset.dz){dzMudar(el);return;}
+    if(el.id==='ind-prazo'){S.indC=Object.assign({texto:'',prazo:''},S.indC||{},{prazo:el.value});return;}
     if(el.id==='reu-c-vend'||el.id==='reu-c-prazo'){S.reuC=Object.assign({texto:'',vend:'',prazo:''},S.reuC||{},{[el.id==='reu-c-vend'?'vend':'prazo']:el.value});return;}
     if(el.dataset&&el.dataset.reuPreco){reuPrecoGuardar(el);return;}
     if(el.dataset&&el.dataset.reuPrazo){reuCompNovaData(el);return;}
@@ -15178,6 +15449,12 @@ function bindEvents(){
       case'fm-associar':fmAssociar(el.dataset.id);break;
       case'reu-comecar':{const R=reuEstado();const ag=Date.now();if(!R.t0)R.t0=ag;if(R.fim){R.t0+=ag-R.fim;R.fim=null;}R.modo='conduzir';R.tp=ag;reuGuardar();render();break;}
       case'reu-ir':reuIr(el.dataset.k);break;
+      case'reu-aba':{S.reuAba=el.dataset.a==='ind'?'ind':'equipa';if(S.reuAba==='ind'){S.indDados=null;S.vhAcao=null;}render();break;}
+      case'ind-vend':{S.indVend=el.dataset.v;S.indC=null;S.vhAcao=null;if(S.indDados)delete S.indDados[S.indVend];render();break;}
+      case'ind-usar':{S.indC={texto:el.dataset.t,prazo:(document.getElementById('ind-prazo')||{}).value||''};const i=document.getElementById('ind-texto');if(i){i.value=el.dataset.t;i._valFoco='';}render();const n=document.getElementById('ind-texto');if(n){n.focus();try{n.scrollIntoView({block:'center',behavior:movReduzido()?'auto':'smooth'});n.setSelectionRange(n.value.length,n.value.length);}catch(e){}}break;}
+      case'ind-add':indAdd();break;
+      case'ind-terminar':indTerminar();break;
+      case'ind-abrir':{S.reuAba='ind';S.indVend=el.dataset.v;S.indDados=null;S.vhAcao=null;S.gppTab=Object.assign({},S.gppTab||{});S.gppBusca='';S.gppMais=false;reuCarregar(true);setState({gppSec:'reuniao',dashAlertOpen:null});break;}
       case'reu-passo':reuIrPasso(Number(el.dataset.p));break;
       case'reu-prox':reuIrPasso(reuEstado().passo+1);break;
       case'reu-ant':reuIrPasso(reuEstado().passo-1);break;
@@ -15493,7 +15770,7 @@ function bindEvents(){
 
 function collectFormData(){document.querySelectorAll('input[data-field],select[data-field],textarea[data-field]').forEach(el=>{const k=el.dataset.field;let v=el.value;if(el.dataset.fmt==='month'&&v)v=v.replace('-','/');S.form[k]=v})}
 
-function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();pushSincronizar();celObjAgendar(2200);})}
+function afterAuth(){return loadMe().then(function(){const extra=isAdmin()?Promise.all([loadStock(),loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadObjetivos(),loadObjEquipa(),loadNps(),loadEventos(),loadInscricoes(),loadTransicoes(),loadNorma(),loadFichasIdx(),loadFichasAprovar(),loadEot(),loadComFecho(),loadIndSess(),loadReuComp()]):(isVendedor()?Promise.all([loadEscalaMeses(),loadComsRecentes(),loadTeam(),loadEventos(),loadInscricoes(),loadInscricoesAll(),loadMargens(),loadEntregas(),loadEquipamento(),loadFichasIdx(),loadEot(),loadComFecho(),loadIndicacoes()]):(S.me&&S.me.role==='secretario'?Promise.all([loadTeam(),loadEntregas(),...(isFinanceiro()?[loadEot()]:[])]):(S.me&&S.me.role==='assessor'?Promise.all([loadTeam(),loadEquipamento(),...(isSecretaria()?[loadEntregas()]:[])]):(S.me&&S.me.role==='financeiro'?Promise.all([loadTeam(),loadEot()]):(S.me&&S.me.role==='eventos'?Promise.all([loadEventos(),loadInscricoes()]):Promise.all([loadTeam()]))))));return Promise.all([extra,(!isAdmin()&&temArea('previsao'))?loadObjEquipa():null])}).then(function(){return loadRecords()}).then(function(){/* notificações e stock não atrasam a entrada */const _rs=function(){if(S.screen&&S.screen!=='loading'){if(typeof aEscrever==='function'&&aEscrever())S._renderPend=true;else renderSeguro();}};loadNotif().then(_rs);if(isAdmin()&&!S.encLoaded&&!S._encLoading){S._encLoading=true;loadEnc().finally(function(){S._encLoading=false;_rs();});}}).then(function(){const ev=eventoAtivo();return loadRanking(ev?ev.id:null)}).then(function(){setState({screen:ecraInicial(),loading:false,statusFilter:isAdmin()?S.statusFilter:'_hoje'});_ultimoAuto=Date.now();restaurarRascunho();pushSincronizar();celObjAgendar(2200);})}
 (function(){
   S.screen='loading';render();
   // Link de recuperacao do Supabase: #access_token=...&type=recovery

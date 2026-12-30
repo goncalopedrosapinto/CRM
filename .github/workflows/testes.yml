@@ -105,6 +105,7 @@ jobs:
       - run: npm run festejos
       - run: npm run hoje
       - run: npm run reuniao
+      - run: npm run individual
       - run: npm run stus
       - run: npm run equip
       - run: npm run stockdms
