@@ -53,13 +53,13 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
    const pg=document.querySelector(${JSON.stringify(raiz||'#app .eo-page.tr-pg')});if(!pg)return {pg:false};const kids=[...pg.children].flatMap(e=>e.matches('.coms-chefe')?[...e.children]:[e]);
    const cards=kids.filter(e=>e.matches('section.eo-top')).map(e=>{const t=e.querySelector('.eo-top-t'),tag=e.querySelector('.eo-top-d .eo-tag'),desc=e.querySelector('.tr-desc');
      const n=e.matches('.lemb-box')?e.querySelectorAll('.lemb-row').length:(e.querySelector('.inc-vends')?[...e.querySelectorAll('.inc-v b')].reduce((a,x)=>a+parseInt(x.textContent,10),0)
-       :(e.matches('.eo-tabela')?e.querySelectorAll('tbody tr').length:(e.matches('.vh-coms')?e.querySelectorAll('.vh-row').length:e.querySelectorAll(':scope > .mr-row').length)));
+       :(e.matches('.eo-tabela')?e.querySelectorAll('tbody tr').length:(e.matches('.vh-coms')?e.querySelectorAll('.vh-row').length:(e.matches('.vs-box')?e.querySelectorAll(':scope > .vs-row').length:e.querySelectorAll(':scope > .mr-row').length))));
      return {t:tx(t),tag:tag?parseInt(tx(tag),10):null,n,ico:!!e.querySelector('.eo-top-h svg'),desc:desc?Object.assign({txt:tx(desc)},bx(desc)):null,tit:bx(t),box:bx(e),cls:e.className,tabela:e.matches('.eo-tabela'),
-       sombra:getComputedStyle(e).boxShadow,transbordo:[...e.querySelectorAll('.mr-row,.lemb-row')].filter(r=>r.scrollWidth>r.clientWidth+1).length};});
+       sombra:getComputedStyle(e).boxShadow,transbordo:[...e.querySelectorAll('.mr-row,.lemb-row,.vs-row')].filter(r=>r.scrollWidth>r.clientWidth+1).length};});
    const sub=pg.querySelector(':scope > .tr-sub');
    const par=pg.parentElement,cs=getComputedStyle(par);
    return {pg:true,box:bx(pg),disp:Math.round(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),cards,sub:tx(sub),subIdx:sub?kids.indexOf(sub):-1,nKids:kids.length,sw:pg.scrollWidth,cw:pg.clientWidth};})()`);
- const ORDEM_RICA=['Lembretes','Escala por validar','Fichas à espera da tua aprovação','Mudar de ST para US','Mês de referência a validar','Usadas paradas há mais de 90 dias','Carteiras com dados em falta','Tirar do Maxterauto','A tratar hoje','Comentários da equipa'];
+ const ORDEM_RICA=['Lembretes','Vendedores a ver','Escala por validar','Fichas à espera da tua aprovação','Mudar de ST para US','Mês de referência a validar','Usadas paradas há mais de 90 dias','Carteiras com dados em falta','Tirar do Maxterauto','A tratar hoje','Comentários da equipa'];
 
  try{
  // ============ CHEFE, computador: A tratar hoje ============
@@ -67,17 +67,17 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  await ir(p,sec('pendentes'));
  let M=await medirTr(p);const P=await pag(p);dep('tr',{titulos:M.cards&&M.cards.map(c=>[c.t,c.tag,c.n]),sub:M.sub,box:M.box});
  T('A tratar hoje: é uma página de tópicos (cartões, como as EOTs) e não estica',M.pg&&P.sh<=P.ih+1&&P.sw<=P.iw);
- T('A tratar hoje: os dez cartões de cima, pela ordem de sempre (lembretes, escala, fichas, ST→US, mês de referência, usadas paradas, dados em falta, Maxterauto, ações de hoje, comentários)',M.pg&&JSON.stringify(M.cards.slice(0,10).map(c=>c.t))===JSON.stringify(ORDEM_RICA));
- const emCima=M.pg?M.cards.slice(0,10):[];const comTag=emCima.filter(c=>c.tag!=null);
- T('A tratar hoje: cada cartão tem o ícone, o título e (os que contam) a etiqueta com o nº de linhas certo',emCima.length===10&&emCima.every(c=>c.ico&&c.t)&&comTag.length===8&&comTag.every(c=>c.tag===c.n&&c.n>0));
+ T('A tratar hoje: os onze cartões de cima, pela ordem de sempre (lembretes, vendedores a ver, escala, fichas, ST→US, mês de referência, usadas paradas, dados em falta, Maxterauto, ações de hoje, comentários)',M.pg&&JSON.stringify(M.cards.slice(0,11).map(c=>c.t))===JSON.stringify(ORDEM_RICA));
+ const emCima=M.pg?M.cards.slice(0,11):[];const comTag=emCima.filter(c=>c.tag!=null);
+ T('A tratar hoje: cada cartão tem o ícone, o título e (os que contam) a etiqueta com o nº de linhas certo',emCima.length===11&&emCima.every(c=>c.ico&&c.t)&&comTag.length===9&&comTag.every(c=>c.tag===c.n&&c.n>0));
  dep('tags',comTag.map(c=>[c.t,c.tag,c.n]));
  T('A tratar hoje: contagens certas (2 lembretes, 1 escala, 2 fichas por aprovar, 1 ST→US, 2 meses, 2 usadas paradas, 2 comentários)',M.pg&&[['Lembretes',2],['Escala por validar',1],['Fichas à espera da tua aprovação',2],['Mudar de ST para US',1],['Mês de referência a validar',2],['Usadas paradas há mais de 90 dias',2],['Comentários da equipa',2]].every(([t,n])=>{const c=M.cards.find(x=>x.t===t);return c&&c.tag===n;}));
- const comDesc=emCima.filter(c=>/Fichas|ST para US|Mês de referência|Usadas paradas|dados em falta|Escala por/.test(c.t));
- T('A tratar hoje: a explicação de cada bloco está sempre à vista, por baixo do título (não recolhida)',comDesc.length===6&&comDesc.every(c=>c.desc&&c.desc.txt.length>30&&c.desc.h>8&&c.desc.y>=c.tit.b-3));
+ const comDesc=emCima.filter(c=>/Vendedores a ver|Fichas|ST para US|Mês de referência|Usadas paradas|dados em falta|Escala por/.test(c.t));
+ T('A tratar hoje: a explicação de cada bloco está sempre à vista, por baixo do título (não recolhida)',comDesc.length===7&&comDesc.every(c=>c.desc&&c.desc.txt.length>30&&c.desc.h>8&&c.desc.y>=c.tit.b-3));
  T('A tratar hoje: a página ocupa a largura toda do ecrã (como as listas e a faixa «A tratar» da Home), sem margens vazias dos lados, e os cartões têm todos a mesma largura, dentro dela',M.pg&&Math.abs(M.box.w-M.disp)<=2&&M.cards.every(c=>Math.abs(c.box.w-M.cards[0].box.w)<=1&&Math.abs(c.box.x-M.cards[0].box.x)<=1&&c.box.x>=M.box.x&&c.box.r<=M.box.r)&&M.cards[0].box.w>=M.box.w-60);
  T('A tratar hoje: nenhuma linha dos blocos transborda',M.cards.every(c=>c.transbordo===0)&&M.sw<=M.cw+1);
  // os pendentes por baixo
- const pend=M.cards.slice(10);const somaPend=pend.reduce((a,c)=>a+(c.tag||0),0);
+ const pend=M.cards.slice(11);const somaPend=pend.reduce((a,c)=>a+(c.tag||0),0);
  T('Pendentes: o título soma as etiquetas dos cartões de baixo e o primeiro é «Retail sem data 298» com 1',M.subIdx>0&&/^Pendentes · \d+ a precisar de atenção$/.test(M.sub)&&parseInt(M.sub.match(/\d+/)[0],10)===somaPend&&pend[0]&&pend[0].t==='Retail sem data 298'&&pend[0].tag===1);
  T('Pendentes: cada cartão é uma tabela com a etiqueta igual ao nº de linhas e a explicação do primeiro está à vista',pend.length>=4&&pend.every(c=>c.tabela&&c.tag===c.n&&c.ico)&&pend[0].desc&&/matrícula \(298\)/.test(pend[0].desc.txt)&&pend[0].desc.h>8);
  dep('pendentes',pend.map(c=>[c.t,c.tag,c.n]));
@@ -222,7 +222,7 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  ({p,ctx}=await preparar(390,844,'c1',recsC));
  await ir(p,sec('pendentes'));M=await medirTr(p);let PM=await pag(p);
  T('Telemóvel · A tratar hoje: não sai pelo lado, não estica e todos os cartões cabem no ecrã',M.pg&&PM.sw<=PM.iw&&PM.sh<=PM.ih+1&&M.cards.every(c=>c.box.x>=0&&c.box.r<=PM.iw)&&M.cards.every(c=>c.transbordo===0));
- T('Telemóvel · A tratar hoje: os mesmos cartões, pela mesma ordem, com as etiquetas',JSON.stringify(M.cards.slice(0,10).map(c=>c.t))===JSON.stringify(ORDEM_RICA)&&M.cards.slice(0,10).filter(c=>c.tag!=null).every(c=>c.tag===c.n));
+ T('Telemóvel · A tratar hoje: os mesmos cartões, pela mesma ordem, com as etiquetas',JSON.stringify(M.cards.slice(0,11).map(c=>c.t))===JSON.stringify(ORDEM_RICA)&&M.cards.slice(0,11).filter(c=>c.tag!=null).every(c=>c.tag===c.n));
  const tm=await p.evaluate(()=>{const r=document.querySelector('.fa-box > .mr-row');const bt=[...r.querySelectorAll('.mr-acts button')].map(b=>{const x=b.getBoundingClientRect();return {w:Math.round(x.width),h:Math.round(x.height),r:Math.round(x.right)};});
    const desc=document.querySelector('.fa-box .tr-desc').getBoundingClientRect();return {bt,descW:Math.round(desc.width),iw:innerWidth};});
  T('Telemóvel · A tratar hoje: os botões das linhas cabem no ecrã e a explicação ocupa a largura do cartão',tm.bt.length===3&&tm.bt.every(x=>x.r<=tm.iw&&x.h>=28)&&tm.descW>250);
