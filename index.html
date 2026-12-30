@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-d">
+<meta name="app-version" content="2026-12-30-e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1625,7 +1625,7 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .vh-novo .qf-chip{min-height:38px;padding:0 12px;font-size:12.5px}
 .vh-n-ok{min-height:38px;padding:0 18px;font-weight:700}
 .vh-n-err{margin:6px 2px 0;font-size:12px;font-weight:600;color:var(--red)}
-.vh-novo-abrir{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;min-height:44px;border:1.5px dashed var(--border2);border-radius:var(--r2);background:var(--surface);color:var(--orange);font-size:13.5px;font-weight:700}
+.vh-novo-abrir,.vh-foto-abrir{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;min-height:44px;border:1.5px dashed var(--border2);border-radius:var(--r2);background:var(--surface);color:var(--orange);font-size:13.5px;font-weight:700}
 .vh-crow{flex-wrap:wrap}
 .vh-acts{display:flex;gap:6px;flex-shrink:0}
 .vh-act{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600;white-space:nowrap}
@@ -2692,7 +2692,7 @@ body.a-gravar [data-action]{cursor:progress}
 .vcard-nome,.vcard-pvp{font-weight:600}
 .vcard-mod,.vcard-meta,.vcard-mat{font-size:12px}
 .vh .card-status,.vh .atag,.vcard .card-status,.vcard .tag{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:var(--rp);font-size:11px;font-weight:700;line-height:1;letter-spacing:.2px;white-space:nowrap}
-.vh-novo .field-input,.vh-novo-abrir{font-size:13px}
+.vh-novo .field-input,.vh-novo-abrir,.vh-foto-abrir{font-size:13px}
 .vh-novo .qf-chip{font-size:12px}
 .vh-resumo{line-height:1.5}
 .vh-resumo b{font-weight:600;color:var(--text)}
@@ -3075,7 +3075,13 @@ body.a-gravar [data-action]{cursor:progress}
 .eo-page .vh-kpi{padding:12px 14px;border-radius:var(--r2)}
 .eo-page .vh-k{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2)}
 .eo-page .vh-v{margin:2px 0;font-size:22px;font-weight:700;letter-spacing:-.02em}
-.vh>.vh-novo-abrir,.vh>.vh-ev{margin:0}
+.vh>.vh-novo-abrir,.vh>.vh-foto-abrir,.vh>.vh-ev{margin:0}
+.vh-foto{display:flex;flex-direction:column;gap:10px}
+.vh-foto-l{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--text2)}
+.vh-foto-l .field-input{width:100%;min-height:44px;font-size:16px}
+.vh-foto-ac{display:flex;flex-wrap:wrap;gap:8px}
+.vh-foto-ac .btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.vh-foto-fechar{align-self:flex-end;min-height:44px;padding:0 10px;border:0;background:none;color:var(--text2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .vh-box .vh-row,.vh-box .vh-crow{padding-left:16px;padding-right:16px}
 .vh-box .vh-ok{padding:14px 16px}
 .vh-box .vh-mais{padding:12px 16px}
@@ -3376,6 +3382,7 @@ const ICO={
   calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
   coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
   truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
   xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
@@ -3934,7 +3941,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-d';
+const APP_VERSION='2026-12-30-e';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -8350,6 +8357,34 @@ function vhEntregasHTML(recs){const L=vEntregasPendentes(recs);const falta=L.fil
   return eoCard('truck','Entregas',L.length?`<div class="en-list">${L.map(r=>entCartaoHTML(r,true)).join('')}</div>`:'<div class="vh-ok">✓ Sem entregas previstas para este mês nem para o próximo.</div>',{b0:true,cls:'vh-box vh-ent',dir:falta.length?eoTag(falta.length):''});}
 function vhNovoVals(){const N=Object.assign({nome:'',tel:'',modelo:'',fase:'Morno'},S.vhNovo||{});
   ['nome','tel','modelo'].forEach(k=>{const el=document.querySelector('[data-vhnovo="'+k+'"]');if(el)N[k]=el.value;});return N;}
+// ===== «Fotografar um documento»: no telemóvel, do Hoje direto para o negócio (o mesmo caminho dos Documentos do negócio) =====
+const vhFotoNegs=recs=>{const ym=curYM();return recs.filter(r=>r.status==='Carteira'||(r.status==='Retail'&&retailYM(r)===ym))
+  .sort((a,b)=>String(a.mes1||'9').localeCompare(String(b.mes1||'9'))||String(a.id_cliente||'').localeCompare(String(b.id_cliente||''),'pt'));};
+function vhFotoHTML(recs){
+  if(isAdmin()||window.innerWidth>700)return'';
+  const L=vhFotoNegs(recs);if(!L.length)return'';
+  const F=S.vhFoto;
+  if(!F)return`<button type="button" class="vh-foto-abrir" data-action="vh-foto-abrir">${ico('camera','ic-sm')}<span>Fotografar um documento</span></button>`;
+  const r=L.find(x=>String(x.id)===String(F.neg));
+  let c=`<label class="vh-foto-l">Negócio<select class="field-input" data-vhfoto="neg"><option value="">Escolhe o negócio…</option>${L.map(x=>`<option value="${esc(x.id)}"${r===x?' selected':''}>${esc([x.id_cliente||'—',x.model,x.status==='Retail'?'Retail':''].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>`;
+  if(r){
+    const st=(S.docn||{})[String(r.id)];
+    if(!st){docnCarregar(r.id);c+='<div class="vh-ok" role="status">A ver o que este negócio já tem…</div>';}
+    else if(st.erro)c+=`<div class="vh-n-err" role="alert">${esc(st.erro)}</div>`;
+    else{
+      const tipos=DOCN_TIPOS.filter(d=>!d.quando||d.quando(r)),tem=new Set(st.L.map(x=>x.tipo));
+      const d=tipos.find(x=>x.t===F.tipo)||tipos.find(x=>!tem.has(x.t))||tipos[0];
+      const est=(S.docnEst||{})[r.id+'|'+d.t];
+      c+=`<label class="vh-foto-l">Documento<select class="field-input" data-vhfoto="tipo">${tipos.map(x=>`<option value="${x.t}"${x===d?' selected':''}>${tem.has(x.t)?'✓ ':''}${esc(x.l)}</option>`).join('')}</select></label>`;
+      const btn=(modo,txt,cls)=>`<button type="button" class="btn ${cls}" data-action="vh-foto-tirar" data-tipo="${d.t}" data-modo="${modo}"${S._docnAtivo?' disabled':''}>${ico('camera','ic-sm')}<span>${txt}</span></button>`;
+      c+=`<div class="vh-foto-ac">${tem.has(d.t)?btn('juntar','Juntar foto','btn-orange')+btn('subst','Substituir','btn-outline'):btn('novo','Tirar fotografia','btn-orange')}</div>`;
+      if(est)c+=`<div class="${est.fase==='erro'?'vh-n-err':'vh-ok'}" role="${est.fase==='erro'?'alert':'status'}">${esc(est.msg)}</div>`;
+      else if(F.msg)c+=`<div class="vh-ok" role="status">✓ ${esc(F.msg)}</div>`;
+      else if(tem.has(d.t))c+='<div class="vh-ok">Este negócio já tem este documento.</div>';
+    }
+  }
+  return eoCard('camera','Fotografar um documento',`<div class="vh-foto">${c}<button type="button" class="vh-foto-fechar" data-action="vh-foto-fechar">Fechar</button></div>`,{cls:'vh-foto-c'});
+}
 function vhNovoHTML(){
   if(isAdmin())return'';
   const N=Object.assign({nome:'',tel:'',modelo:'',fase:'Morno'},S.vhNovo||{});
@@ -8467,6 +8502,7 @@ function vHoje(){
     </div>
     ${vhIndicacoesHTML()}
     ${vhNovoHTML()}
+    ${vhFotoHTML(recs)}
     ${evs.map(ev=>`<div class="vh-ev" data-action="go-evento" data-id="${ev.id}">🎟️ <b>${esc(ev.nome)}</b> — inscreve os teus clientes <span class="vh-chev">›</span></div>`).join('')}
     ${comsRecentesHTML('Comentários novos nos teus negócios')}
     ${eoCard('inbox','A tratar',tRows.length?tRows.join(''):'<div class="vh-ok">✓ Nada pendente nos teus negócios.</div>',{b0:true,cls:'vh-box',dir:tRows.length?eoTag(tRows.length):''})}
@@ -11575,8 +11611,8 @@ async function docnCarregar(id,forcar){
   render();}
 function docnUltimo(L,t){return (L||[]).find(x=>x.tipo===t)||null;}
 // ---- carregar / juntar / substituir ----
-async function docnEscolher(tipo,files,modo){
-  const def=docnTipo(tipo),r=S.selected;if(!def||!r||S._docnAtivo)return;
+async function docnEscolher(tipo,files,modo,neg){
+  const def=docnTipo(tipo),r=neg?(S.records||[]).find(x=>String(x.id)===String(neg)):S.selected;if(!def||!r||S._docnAtivo)return;
   const id=r.id,ch=id+'|'+tipo,pk='docn:'+ch,aqui=()=>!!S.selected&&String(S.selected.id)===String(id);S._docnAtivo=ch;S.docnMsg='';S.docnEst=Object.assign({},S.docnEst||{},{[ch]:{fase:'comprimir',msg:'A comprimir…'}});progIni(pk,'A comprimir…',false);_docnPg=(p,m)=>progPasso(pk,p,m);render();
   try{
     const st=(S.docn||{})[String(id)]||{L:[]};const antigos=(st.L||[]).filter(x=>x.tipo===tipo);let base=null;
@@ -11591,6 +11627,7 @@ async function docnEscolher(tipo,files,modo){
     const dif=base?'':(p.antes>p.depois*1.15?' (as fotografias tinham '+docnTam(p.antes)+')':'');
     const msg=def.l+' guardado: '+docnTam(p.depois)+', '+p.paginas+' página'+(p.paginas!==1?'s':'')+dif+'.';
     S.docnEst=Object.assign({},S.docnEst);delete S.docnEst[ch];if(aqui())S.docnMsg=msg;
+    if(neg&&S.vhFoto&&String(S.vhFoto.neg)===String(id))S.vhFoto=Object.assign({},S.vhFoto,{tipo,msg});
     await docnCarregar(id,true);toast(msg);if(aqui())neFoco(`[data-docn="${tipo}"] [data-action="docn-abrir"]`);
   }catch(e){const m=docnErro(e);S.docnEst=Object.assign({},S.docnEst,{[ch]:{fase:'erro',msg:m}});toast(def.l+': '+m,'erro');}
   finally{_docnPg=null;progAcabar(pk,false);S._docnAtivo=null;render();}}
@@ -11652,12 +11689,14 @@ function docnPrazo(x){
   return{txt:(x.exportado_em?'pasta descarregada a '+docnData(x.exportado_em)+' · ':'')+'apaga-se a '+docnData(x.expira_em),aviso:!x.exportado_em&&dias<=30};}
 // O ecrã redesenha-se sozinho (dados que chegam, atualização automática) e levaria consigo um campo de ficheiro com o seletor aberto: ficaria sem
 // efeito a escolha feita no telemóvel. Por isso há UM só campo, fora do ecrã, que nunca se redesenha; os botões só o abrem e dizem para que documento.
-function docnInput(){let i=document.getElementById('docn-file');if(i)return i;
-  i=document.createElement('input');i.type='file';i.id='docn-file';i.multiple=true;i.accept='image/*,application/pdf';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
+function docnInput(camara){const nome=camara?'docn-foto':'docn-file';let i=document.getElementById(nome);if(i)return i;
+  i=document.createElement('input');i.type='file';i.id=nome;i.tabIndex=-1;i.setAttribute('aria-hidden','true');
+  if(camara){i.accept='image/*';i.setAttribute('capture','environment');}else{i.multiple=true;i.accept='image/*,application/pdf';}
   i.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
-  i.addEventListener('change',()=>{const fs=[...(i.files||[])],a=S._docnPick||{};i.value='';S._docnPick=null;if(a.tipo&&fs.length)docnEscolher(a.tipo,fs,a.modo);});
+  i.addEventListener('change',()=>{const fs=[...(i.files||[])],a=S._docnPick||{};i.value='';S._docnPick=null;if(a.tipo&&fs.length)docnEscolher(a.tipo,fs,a.modo,a.neg);});
   document.body.appendChild(i);return i;}
-function docnPedirFicheiros(tipo,modo){if(S._docnAtivo||!docnTipo(tipo))return;S._docnPick={tipo,modo:modo||'novo'};docnInput().click();}
+// neg: o negócio escolhido no Hoje (abre logo a câmara); sem ele é o negócio aberto
+function docnPedirFicheiros(tipo,modo,neg){if(S._docnAtivo||!docnTipo(tipo))return;S._docnPick={tipo,modo:modo||'novo',neg:neg||null};docnInput(!!neg).click();}
 function docnBotaoFicheiro(d,modo,txt,cls){
   const aria=modo==='novo'?'Carregar '+d.l:(modo==='juntar'?'Juntar páginas, '+d.l:'Substituir '+d.l);
   return`<button type="button" class="btn ${cls} btn-sm" data-action="docn-escolher" data-tipo="${esc(d.t)}" data-modo="${modo}" aria-label="${esc(aria)}"${S._docnAtivo?' disabled':''}>${esc(txt)}</button>`;}
@@ -15428,6 +15467,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.propOp&&S.fmProp){const o=S.fmProp.opc.find(x=>x.k===el.dataset.propOp);if(o)o.on=el.checked;return;}
     if(el.dataset&&el.dataset.ac&&el.type==='checkbox'){acordoInput(el);return;}
     if(el.dataset&&el.dataset.retEstado){retMudar(el.dataset.retEstado,{estado:el.value});return;}
+    if(el.dataset&&el.dataset.vhfoto&&S.vhFoto){S.vhFoto=Object.assign({},S.vhFoto,{[el.dataset.vhfoto]:el.value,msg:''},el.dataset.vhfoto==='neg'?{tipo:''}:{});if(el.dataset.vhfoto==='neg'&&el.value)docnCarregar(el.value,true);render();neFoco(`[data-vhfoto="${el.dataset.vhfoto}"]`);return;}
     if(el.dataset&&el.dataset.retNotas){const x=(S.retomas||[]).find(y=>String(y.id)===String(el.dataset.retNotas));const nv=eotTxt(el.value);if(x&&(x.notas||null)!==nv)retMudar(el.dataset.retNotas,{notas:nv});return;}
     if(el.dataset&&el.dataset.retFiltro){S.retF=el.value;render();return;}
     if(el.dataset&&el.dataset.dz){dzMudar(el);return;}
@@ -15573,7 +15613,7 @@ function bindEvents(){
           .catch(e=>setState({pwLoading:false,pwErr:e.message,pwMsg:''}));
         break;
       }
-      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
+      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.vhFoto=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
       case'toggle-vsel':_movMenu=S.vselOpen?null:{s:'.vsel-menu',t:'.vsel-head',alt:true};setState({vselOpen:!S.vselOpen});break;
       case'dash-linha':setState({dashLinha:el.dataset.linha});break;
       case'dash-periodo':setState({dashPeriodo:el.dataset.p});break;
@@ -15884,6 +15924,9 @@ function bindEvents(){
       case'stock-cat':setState({stockCat:el.dataset.c,stockAdding:false});break;
       case'stock-vend-toggle':setState({stockVendOpen:!S.stockVendOpen});break;
       case'carregar-abrir':carregarAbrir();break;
+      case'vh-foto-abrir':{const L=vhFotoNegs(recsInContext());S.vhFoto={neg:L.length===1?String(L[0].id):'',tipo:'',msg:''};if(S.vhFoto.neg)docnCarregar(S.vhFoto.neg,true);render();neFoco('[data-vhfoto="neg"]');break;}
+      case'vh-foto-fechar':S.vhFoto=null;render();neFoco('.vh-foto-abrir');break;
+      case'vh-foto-tirar':{const F=S.vhFoto;if(!F||!F.neg)break;S.vhFoto=Object.assign({},F,{tipo:el.dataset.tipo,msg:''});docnPedirFicheiros(el.dataset.tipo,el.dataset.modo,F.neg);break;}
       case'stock-abrir':{const id=el.dataset.id;S.stockAberto=String(S.stockAberto)===String(id)?null:id;render();neFoco(`.st-nome[data-id="${id}"]`);break;}
       case'stock-add':setState({stockAdding:true,stockFormMax:false});break;
       case'stock-toggle-max':{const m=S.stock.find(x=>String(x.id)===String(el.dataset.id));if(m)saveStockField(el.dataset.id,'maxterauto',!m.maxterauto);break;}

@@ -348,6 +348,32 @@ const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d
   T.movel[quem+'-'+tema].letra=await letraMin(mp);
   if(quem==='c1'){await mp.setViewportSize({width:390,height:1900});await mp.evaluate(()=>{document.querySelector('#ne-t-docs').scrollIntoView({block:'start'});});await mp.waitForTimeout(300);await mp.evaluate(()=>{document.querySelectorAll('#bm-toast').forEach(t=>t.style.display='none');});await mp.screenshot({path:path.join(__dirname,'documentos_telemovel.png')});}
   await M.ctx.close();}
+ // ============ vendedor, telemóvel: «Fotografar um documento» no Hoje ============
+ zerar();est.recs.find(x=>x.id===3).col_298=dias(-70);est.recs.push(R(7,'Retail',{id_cliente:'Zeca Retail Hoje',col_298:dias(0)}));
+ {const hoje=async(pg)=>{await pg.evaluate(()=>{setState({screen:'list',statusFilter:'_hoje'});});await pg.waitForSelector('.vh',{timeout:15000});await pg.waitForTimeout(250);};
+  const D=await abrir('v1');await hoje(D.p);const semPc=await D.p.evaluate(()=>!document.querySelector('.vh-foto-abrir'));await D.ctx.close();
+  const A=await abrir('c1',{vp:{width:390,height:844},movel:true,reduzir:true});await A.p.evaluate(()=>{S.viewVendedor='v1';});await hoje(A.p);const semChefe=await A.p.evaluate(()=>!document.querySelector('.vh-foto-abrir'));await A.ctx.close();
+  const V=await abrir('v1',{vp:{width:390,height:844},movel:true,reduzir:true});const vp=V.p;await hoje(vp);
+  const cartao=()=>vp.evaluate(()=>{const c=document.querySelector('.vh-foto');if(!c)return null;const q=s=>c.querySelector(s),txt=e=>(e?e.textContent:'').trim();const neg=q('[data-vhfoto="neg"]'),tp=q('[data-vhfoto="tipo"]');
+    return {neg:neg&&neg.value,negs:neg?[...neg.options].map(o=>o.value).filter(Boolean):[],tipo:tp&&tp.value,tipos:tp?[...tp.options].map(o=>o.value):[],marcados:tp?[...tp.options].filter(o=>o.textContent.startsWith('✓')).map(o=>o.value):[],
+      botoes:[...c.querySelectorAll('[data-action="vh-foto-tirar"]')].map(x=>x.dataset.modo),ok:txt(q('.vh-ok')),erro:txt(q('.vh-n-err[role="alert"]')),
+      largo:document.documentElement.scrollWidth>window.innerWidth+1,baixo:[...c.querySelectorAll('select,button')].filter(e=>e.getBoundingClientRect().height<44).length};});
+  const T1=T.foto={semPc,semChefe,botao:await vp.evaluate(()=>{const b=document.querySelector('.vh-foto-abrir');return b?{txt:b.textContent.trim(),h:b.getBoundingClientRect().height}:null;})};
+  await vp.click('.vh-foto-abrir');await vp.waitForTimeout(250);T1.aberto=await cartao();
+  await vp.selectOption('[data-vhfoto="neg"]','2');await vp.waitForSelector('[data-vhfoto="tipo"]',{timeout:15000});await vp.waitForTimeout(250);T1.escolhido=await cartao();
+  const tirar=async(modo,buf)=>{const [fc]=await Promise.all([vp.waitForEvent('filechooser',{timeout:15000}),vp.click(`[data-action="vh-foto-tirar"][data-modo="${modo}"]`)]);
+    const campo=await fc.element().evaluate(x=>({id:x.id,cap:x.getAttribute("capture"),acc:x.accept,varios:x.multiple}));if(buf){await fc.setFiles([ficheiro('foto.jpg','image/jpeg',buf)]);await livre(vp);}return campo;};
+  const f1=await foto(vp,1600,1000,'FRENTE'),f2=await foto(vp,1600,1000,'VERSO');
+  T1.campo=await tirar('novo',f1);T1.frente=await cartao();T1.docs1=est.docs.map(d=>d.negocio_id+':'+d.tipo+':'+d.criado_por+':'+d.paginas);T1.toast=(await toastTxt(vp)||{}).txt||'';
+  await tirar('juntar',f2);T1.verso=await cartao();T1.docs2=est.docs.map(d=>d.negocio_id+':'+d.tipo+':'+d.paginas);const c2=est.docs[0]&&est.obj.get(est.docs[0].caminho);T1.imagens=c2?(await paginasImagens(c2)).join():'';T1.objetos=est.obj.size;
+  await vp.selectOption('[data-vhfoto="tipo"]','carta_conducao');await vp.waitForTimeout(200);T1.outro=await cartao();
+  est.falhas.storage=true;await tirar('novo',f1);T1.falha=await cartao();T1.docsFalha=est.docs.length;est.falhas.storage=false;
+  await vp.selectOption('[data-vhfoto="neg"]','7');await vp.waitForSelector('[data-vhfoto="tipo"]',{timeout:15000});await vp.waitForTimeout(250);T1.mudou=await cartao();
+  // carregado noutro aparelho entretanto: ao escolher o negócio outra vez, volta a ler
+  est.docs.push({id:900,negocio_id:7,tipo:'cartao_cidadao',caminho:'7/x.pdf',nome:'x.pdf',tamanho:1000,paginas:1,criado_em:new Date().toISOString(),criado_por:'v1'});
+  await vp.selectOption('[data-vhfoto="neg"]','2');await vp.waitForTimeout(400);await vp.selectOption('[data-vhfoto="neg"]','7');await vp.waitForTimeout(900);T1.relido=await cartao();
+  await vp.click('[data-action="vh-foto-fechar"]');await vp.waitForTimeout(200);T1.fechado=await vp.evaluate(()=>!document.querySelector('.vh-foto')&&!!document.querySelector('.vh-foto-abrir'));
+  await V.ctx.close();}
  console.log(JSON.stringify(Object.assign(T,{erros,dialogos,contrastes:Object.fromEntries(Object.entries(contrastes).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([e,L])=>[e,{n:L.length,min:Math.min.apply(null,L.map(x=>x.r)),pior:L.slice().sort((a,c)=>a.r-c.r).slice(0,3)}]))]))}),(k,v)=>k==='dados'?undefined:v,1));
  // ---------- verificações ----------
 const BIZ9=['Cartão Cidadão','Carta Condução','Comprovativo Morada','Comprovativo Profissão','Declaração PEP - Assinada','Comprovativo Pagamento Sinal','Fatura Sinal','Contrato Compra e Venda','Contrato Compra e Venda - Assinado'];
@@ -395,6 +421,13 @@ const BIZ9=['Cartão Cidadão','Carta Condução','Comprovativo Morada','Comprov
   'teclado: o botão de carregar é um botão com nome acessível, fica focável com anel visível e abre o seletor com Enter e com Espaço (o campo de ficheiro está fora do ecrã que se redesenha)':/Carregar Declaração PEP - Assinada/.test(T.teclado.rotulo)&&T.teclado.tag==='BUTTON'&&T.teclado.tipo==='button'&&T.teclado.sr&&!T.teclado.campoDentroDoEcra&&T.tecladoFoco.foco&&T.tecladoFoco.anel!=='none'&&T.tecladoEnter.docs.join()==='pep'&&T.tecladoEspaco.docs.join()==='pep,comprovativo_morada',
   'escuro e claro: textos e botões do tópico com contraste de pelo menos 4,5:1 (vazio, com erro e com retoma)':CNT.length===6&&CNT.every(L=>L.length>8&&Math.min.apply(null,L.map(x=>x.r))>=4.5),
   'telemóvel (390 px): sem scroll de lado, linhas dentro do cartão, letra de pelo menos 11 px, botões com área de toque de 44 px (o de carregar também)':Object.values(T.movel).every(r=>r.larg&&r.contLarg&&r.dentro&&r.coarse&&r.letra.min>=11&&r.textoLongo&&r.hitBtn==='44px'&&r.carregar&&r.hitLabel==='44px'),
+  'Hoje do vendedor no telemóvel: botão «Fotografar um documento» (área de toque de 44 px); não aparece no computador nem ao chefe a ver o Hoje de um vendedor':T.foto.semPc&&T.foto.semChefe&&!!T.foto.botao&&T.foto.botao.txt==='Fotografar um documento'&&T.foto.botao.h>=44,
+  'fotografar: não escolhe negócio por ele e só mostra as Carteiras e os Retail deste mês do próprio vendedor; sem negócio não há câmara':T.foto.aberto.neg===''&&T.foto.aberto.negs.slice().sort().join()==='2,7'&&T.foto.aberto.botoes.length===0,
+  'fotografar: escolhido o negócio, propõe o primeiro documento em falta, com os da retoma e sem os do financiamento':T.foto.escolhido.tipo==='cartao_cidadao'&&T.foto.escolhido.tipos.includes('dua_retoma')&&!T.foto.escolhido.tipos.includes('irs')&&T.foto.escolhido.botoes.join()==='novo'&&!T.foto.escolhido.largo&&T.foto.escolhido.baixo===0,
+  'fotografar: abre logo a câmara de trás (uma fotografia de cada vez) e o PDF vai para o negócio escolhido, gravado pelo vendedor':T.foto.campo.id==='docn-foto'&&T.foto.campo.cap==='environment'&&T.foto.campo.acc==='image/*'&&!T.foto.campo.varios&&T.foto.docs1.join()==='2:cartao_cidadao:v1:1'&&/Cartão Cidadão guardado/.test(T.foto.toast)&&T.foto.frente.tipo==='cartao_cidadao'&&T.foto.frente.marcados.join()==='cartao_cidadao'&&/Cartão Cidadão guardado/.test(T.foto.frente.ok)&&T.foto.frente.botoes.join()==='juntar,subst',
+  'fotografar: «Juntar foto» põe o verso na mesma folha e continua a haver um só ficheiro':T.foto.docs2.join()==='2:cartao_cidadao:1'&&T.foto.imagens==='2'&&T.foto.objetos===1,
+  'fotografar: mudar de documento ou de negócio limpa a mensagem; um erro aparece no cartão e não grava nada':T.foto.outro.tipo==='carta_conducao'&&!/guardado/.test(T.foto.outro.ok)&&T.foto.outro.botoes.join()==='novo'&&!!T.foto.falha.erro&&T.foto.docsFalha===1&&T.foto.mudou.neg==='7'&&T.foto.mudou.tipo==='cartao_cidadao'&&T.foto.mudou.marcados.length===0&&!T.foto.mudou.erro&&T.foto.fechado,
+  'fotografar: ao escolher um negócio volta a ler o que ele já tem (carregado noutro aparelho)':T.foto.relido.neg==='7'&&T.foto.relido.marcados.join()==='cartao_cidadao'&&T.foto.relido.tipo!=='cartao_cidadao'&&T.foto.relido.botoes.join()==='novo',
   'sem erros JS nem janelas do browser':erros.length===0&&dialogos.length===0};
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}
  console.log(f?`FALHOU (${f})`:'Documentos do negócio corretos');await b.close();srv.close();process.exit(f?1:0);})();
