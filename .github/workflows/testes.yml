@@ -85,6 +85,7 @@ jobs:
       - run: npm run topicos
       - run: npm run documentos
       - run: npm run ver
+      - run: npm run empresa
       - run: npm run polimento
       - run: npm run alertas
       - run: npm run notificacoes
