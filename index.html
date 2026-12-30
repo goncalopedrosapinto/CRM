@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-c">
+<meta name="app-version" content="2026-12-30-d">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1472,6 +1472,13 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .stock-max-badge{font-size:11px;font-weight:700;color:var(--green);background:var(--green-bg,#e8f5e9);padding:3px 8px;border-radius:8px}
 
 .gpp-nav-search{padding:12px 12px 6px}
+.gpp-carregar-w{padding:2px 12px 4px}
+.gpp-carregar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:0 10px;border-radius:var(--r);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#E2E8F0;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gpp-carregar:hover{background:rgba(255,255,255,.14)}
+.gpp-carregar:disabled{opacity:.7;cursor:default}
+.gpp-carregar svg{width:18px;height:18px;flex-shrink:0}
+.gpp-sheet-search .gpp-carregar{margin-top:8px;background:var(--surface);color:var(--text);border-color:var(--border2)}
+.gpp-sheet-search .gpp-carregar .gpp-nav-lb{display:inline}
 .gpp-search-inp{width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px}
 .gpp-search-inp::placeholder{color:rgba(255,255,255,.4)}
 .gpp-search-inp:focus{outline:none;border-color:var(--orange);background:rgba(255,255,255,.12)}
@@ -3369,6 +3376,7 @@ const ICO={
   calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
   coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
   truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
   xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
   key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
@@ -3623,7 +3631,7 @@ function celLigada(){try{return localStorage.getItem('bm_cel')!=='nao';}catch(e)
 function celPode(){return!!S.me&&(isAdmin()||isVendedor());}
 function celItemHTML(tipo){if(!celPode())return'';const on=celLigada(),lb=on?'Celebrações ligadas':'Celebrações desligadas';
   if(tipo==='menu')return`<button class="conta-it${on?' on':''}" role="menuitemcheckbox" aria-checked="${on}" data-action="cel-toggle">${ico('star')}<span>${lb}</span></button>`;
-  if(tipo==='sheet')return`<button class="gpp-sheet-item${on?' on':''}" role="menuitemcheckbox" aria-checked="${on}" data-action="cel-toggle"><span class="gpp-sheet-ic">${ico('star')}</span><span class="gpp-sheet-lb">${lb}</span></button>`;
+  if(tipo==='sheet')return`<button class="gpp-sheet-item${on?' on':''}" aria-pressed="${on}" data-action="cel-toggle"><span class="gpp-sheet-ic">${ico('star')}</span><span class="gpp-sheet-lb">${lb}</span></button>`;
   return`<button class="vnav-fb${on?' on':''}" data-action="cel-toggle" title="${lb}" aria-label="${lb}" aria-pressed="${on}">${ico('star')}</button>`;}
 function celToggle(){const on=!celLigada();try{localStorage.setItem('bm_cel',on?'sim':'nao');}catch(e){}render();
   if(on)setTimeout(()=>celebrar({para:'Carteira',cli:'Assim é a celebração',modelo:'',org:movOrigem(),previa:true}),80);else toast('Celebrações desligadas neste dispositivo');}
@@ -3926,7 +3934,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-c';
+const APP_VERSION='2026-12-30-d';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -6140,6 +6148,46 @@ function dmsCorpoNova(l,temSQL){
   if(temSQL)DMS_NOVOS.forEach(k=>{o[k]=l[k]==null?null:l[k];});
   return o;
 }
+// ===== «Carregar»: um só botão no menu do chefe. Reconhece o ficheiro pelos cabeçalhos e abre o ecrã certo, já com a pré-visualização de sempre =====
+const CARREGAR_TIPOS={portal:{sec:'encomendas',lb:'as encomendas do portal BMW'},equip:{sec:'stockeq',lb:'o mapa de equipamento'},eot:{sec:'eots',lb:'o mapa das EOTs'},dms:{sec:'stock',lb:'o stock de usadas do DMS'}};
+// a mesma regra de cabeçalhos que cada leitor usa; a ordem conta (o mapa das EOTs também tem matrícula e modelo)
+function carregarReconhecer(rows){
+  const acha=(max,norma,cab)=>rows.slice(0,max).some(r=>{const k=(r||[]).map(norma);return cab(x=>k.includes(x));});
+  if(acha(rows.length,encChave,t=>t('productionnumber')&&t('modelcode')))return'portal';
+  if(acha(30,eotNorm,t=>t('ref. peca')&&t('descricao peca')))return'equip';
+  if(acha(25,eotNorm,t=>t('contrato')&&t('marca')))return'eot';
+  if(acha(30,eotNorm,t=>t('matricula')&&t('modelo')&&(t('vin')||t('valor compra'))))return'dms';
+  return null;}
+async function carregarLinhas(f){
+  const buf=new Uint8Array(await f.arrayBuffer());
+  // .xlsx (zip), .xls (binário) ou um «.xls» que por dentro é uma página HTML; o resto é CSV
+  const livro=(buf[0]===0x50&&buf[1]===0x4B)||(buf[0]===0xD0&&buf[1]===0xCF)||buf[0]===0x3C||(buf[0]===0xEF&&buf[3]===0x3C);
+  if(!livro)return encLerCSV(encDecodificar(buf));
+  const X=await eotCarregarXLSX();const wb=X.read(buf,{type:'array',cellDates:true});
+  return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null});}
+function carregarAbrir(){
+  let i=document.getElementById('carregar-file');
+  if(!i){i=document.createElement('input');i.type='file';i.id='carregar-file';i.multiple=true;i.accept='.xls,.xlsx,.csv';i.hidden=true;
+    i.addEventListener('change',()=>{const fs=[...(i.files||[])];i.value='';carregarFicheiros(fs);});document.body.appendChild(i);}
+  i.click();}
+function carregarIr(sec){S.screen='dashboard';S.viewVendedor=null;S.gppSec=sec;S.gppBusca='';S.gppMais=false;S.stockAberto=null;{const g=grupoDe(sec);if(g)S.gppTab=Object.assign({},S.gppTab||{},{[g]:sec});}render();}
+async function carregarFicheiros(fs){
+  if(!fs||!fs.length||!isAdmin()||S.carregarBusy)return;
+  setState({carregarBusy:true,gppMais:false});
+  const R=[],outros=[];
+  for(const f of fs){let t=null;try{t=carregarReconhecer(await carregarLinhas(f));}catch(e){}if(t)R.push({f,t});else outros.push(f.name);}
+  setState({carregarBusy:false});
+  if(!R.length){avisoErro(`Não reconheci ${fs.length===1?'o ficheiro «'+fs[0].name+'»':'nenhum destes ficheiros'}.\nSei ler o stock de usadas do DMS, o mapa de equipamento, as encomendas do portal BMW e o mapa das EOTs. Não gravei nada.`);return;}
+  const tipo=R[0].t,T=CARREGAR_TIPOS[tipo],meus=R.filter(x=>x.t===tipo).map(x=>x.f);
+  const usar=tipo==='portal'?meus:meus.slice(0,1);   // só o portal BMW aceita vários ficheiros de uma vez
+  outros.push(...meus.slice(usar.length).concat(R.filter(x=>x.t!==tipo).map(x=>x.f)).map(f=>f.name));
+  carregarIr(T.sec);
+  if(outros.length)avisoErro(`Li ${usar.length===1?'«'+usar[0].name+'»':usar.length+' ficheiros'} como ${T.lb}. Falta: ${outros.join(', ')}. Carrega um de cada vez.`);
+  else toast('Reconheci '+T.lb+'. Confere antes de gravar.');
+  if(tipo==='dms')await dmsFicheiro(usar[0]);
+  else if(tipo==='equip'){await loadStockEq();await seqFicheiro(usar[0]);}
+  else if(tipo==='portal'){await loadEnc();await encFicheiros(usar);}
+  else await eotFicheiro(usar[0]);}
 async function dmsFicheiro(f){
   if(!f||!isAdmin())return;
   setState({dmsBusy:true,dmsErr:'',dmsMsg:'',dmsPrev:null});
@@ -13883,6 +13931,7 @@ function renderDashboard(escala){
     ['Ferramentas',['ficha','depreciacao','retomas','pac','comissoesg']],
     ['Menos usadas',['leads','escala','exportar']]
   ];
+  function carregarBtn(){return`<button type="button" class="gpp-carregar" data-action="carregar-abrir" title="Carregar um ficheiro: stock do DMS, equipamento, portal BMW ou mapa das EOTs"${S.carregarBusy?' disabled':''}>${ico('upload')}<span class="gpp-nav-lb">${S.carregarBusy?'A reconhecer…':'Carregar ficheiro'}</span></button>`;}
   const NAV_MENOS='Menos usadas';const menosIds=(NAV_GRUPOS.find(g=>g[0]===NAV_MENOS)||[,[]])[1];
   const menosAberto=navMenosAberto()||menosIds.includes(grupoDe(sec)||sec);
   const secLabel=(()=>{const g=grupoDe(sec);const t=(TOPICOS.find(t=>t[0]===sec)||[,,'Home'])[2];return g?GRUPOS_SEC[g].lb+' · '+t:t;})();
@@ -13910,6 +13959,7 @@ function renderDashboard(escala){
     <div class="gpp-nav-search">
       <input class="gpp-search-inp" id="gpp-search" placeholder="Pesquisar… (Ctrl+P)" aria-label="Pesquisar cliente, telemóvel, modelo ou matrícula" title="Cliente, telemóvel, modelo, matrícula, chassis ou encomenda" value="${esc(S.gppBusca||'')}" data-action="gpp-search-input">
     </div>
+    <div class="gpp-carregar-w">${carregarBtn()}</div>
     ${NAV_GRUPOS.map(([titulo,ids])=>titulo===NAV_MENOS
       ?`<button type="button" class="gpp-nav-grupo gpp-nav-menos-h" data-action="nav-menos" aria-expanded="${menosAberto?'true':'false'}"><span>${titulo}</span><span class="gpp-nav-menos-s">${menosAberto?'▾':'▸'}</span></button><div class="gpp-nav-menos${menosAberto?' on':''}">${ids.map(itemNav).join('')}</div>`
       :`<div class="gpp-nav-grupo">${titulo}</div>${ids.map(itemNav).join('')}`).join('')}
@@ -13932,6 +13982,7 @@ function renderDashboard(escala){
       <div class="gpp-sheet-grip"></div>
       <div class="gpp-sheet-search">
         <input class="gpp-search-inp" id="gpp-search-m" placeholder="Pesquisar cliente, telemóvel, matrícula…" aria-label="Pesquisar" value="${esc(S.gppBusca||'')}">
+        ${carregarBtn()}
       </div>
       <div class="gpp-sheet-scroll">
         ${(S.gppBusca||'').trim()?(()=>{
@@ -15832,6 +15883,7 @@ function bindEvents(){
       else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){S.indIr=null;reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else if(s==='equipa'){setState({gppSec:s,dashAlertOpen:null});eqCarregar().then(()=>render());}else{setState({gppSec:s,dashAlertOpen:null});}break}
       case'stock-cat':setState({stockCat:el.dataset.c,stockAdding:false});break;
       case'stock-vend-toggle':setState({stockVendOpen:!S.stockVendOpen});break;
+      case'carregar-abrir':carregarAbrir();break;
       case'stock-abrir':{const id=el.dataset.id;S.stockAberto=String(S.stockAberto)===String(id)?null:id;render();neFoco(`.st-nome[data-id="${id}"]`);break;}
       case'stock-add':setState({stockAdding:true,stockFormMax:false});break;
       case'stock-toggle-max':{const m=S.stock.find(x=>String(x.id)===String(el.dataset.id));if(m)saveStockField(el.dataset.id,'maxterauto',!m.maxterauto);break;}
