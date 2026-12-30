@@ -34,10 +34,10 @@ for(const scr of SCREENS)for(let run=0;run<RUNS;run++){if(process.env.ONLY&&+pro
     S.margens={};S.equip=[];S.comFecho={};S.assessores=[];
     if(scr==='ficha'){S.records.push({id:5,status:'Carteira'});S.fmNeg='5';S.fmGravado='2026-10-01T10:00:00.000Z';S.fm={natureza:'MN',iva:23,modo:'civa'};S.screen='ficha';}
     if(scr==='margens'){S.screen='dashboard';S.gppSec='comissoes';S.dashMes=ym;S.perTipo='mes';}
-    if(scr==='stock'){S.stock=Array.from({length:4},(_,i)=>({id:i+1,categoria:'usada',modelo:'F 900 R',matricula:'XX-0'+i,estado:'Disponível',data_rececao:iso}));S.stockLoaded=true;S.screen='dashboard';S.gppSec='stock';}
+    if(scr==='stock'){S.stock=Array.from({length:4},(_,i)=>({id:i+1,categoria:'usada',modelo:'F 900 R',matricula:'XX-0'+i,estado:'Disponível',data_rececao:iso}));S.stockLoaded=true;S.screen='dashboard';S.gppSec='stock';S.stockAberto=1;}   // os valores estão na ficha da mota
     render();},scr);
   await p.waitForTimeout(150);
-  const sel={ficha:'input[data-fm].stock-num',margens:'input[data-mrg-id]',stock:'input[data-stock-f="valor_min"],input[data-stock-f="valor_anunciado"],input[data-stock-f="valor_entrada"]'}[scr];
+  const sel={ficha:'input[data-fm].stock-num',margens:'input[data-mrg-id]',stock:'input[data-stock-f="valor_min"],input[data-stock-f="valor_anunciado"],input[data-stock-f="valor_campanha"],input[data-stock-f="valor_entrada"]'}[scr];
   const campos=await p.evaluate(sel=>[...document.querySelectorAll(sel)].map(e=>{const ks=Object.keys(e.dataset).filter(k=>k!=='num'&&k!=='label');return ks.map(k=>'[data-'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+'="'+e.dataset[k]+'"]').join('');}),sel);
   const N=Math.min(campos.length,scr==='stock'?6:7);const esperado=[];
   // a navegação por Tab só é fiável entre campos seguidos; escolhe campos consecutivos

@@ -108,11 +108,16 @@ const COLUNAS_NOVAS=['vin','cor','potencia','data_matricula','tipo_compra'];
  R_.msg=await p.evaluate(()=>({msg:S.dmsMsg,err:S.dmsErr,prev:!!S.dmsPrev}));
  R_.posts=est.escritas.filter(w=>w.m==='POST');R_.patches=est.escritas.filter(w=>w.m==='PATCH');
  // tabela: as colunas novas e o XSS
- R_.tabela=await p.evaluate(()=>{const lin=m=>[...document.querySelectorAll('.stock-tbl tbody tr')].find(tr=>(tr.querySelector('[data-stock-f="matricula"]')||{}).value===m);
-   const v=(m,f)=>{const tr=lin(m);const i=tr&&tr.querySelector('[data-stock-f="'+f+'"]');return i?i.value:null;};
-   return {cab:[...document.querySelectorAll('.stock-tbl thead th')].map(t=>t.textContent.trim()),vin:v('AA11BB','vin'),cor:v('AA11BB','cor'),pot:v('AA11BB','potencia'),mat:v('AA11BB','data_matricula'),tc:v('AA11BB','tipo_compra'),ano:v('AA11BB','ano'),rec:v('AA11BB','data_rececao'),ent:v('AA11BB','valor_entrada'),
-     corXss:v('MM77NN','cor'),x:!!document.querySelector('img[src="x"]'),xssFlag:window.__xss===1,dias:(lin('AA11BB').querySelectorAll('td')[5]||{}).textContent,
-     completada:{vin:v('EE-33-FF','vin'),km:v('EE-33-FF','kms'),ent:v('EE-33-FF','valor_entrada'),ano:v('EE-33-FF','ano'),rec:v('EE-33-FF','data_rececao'),tc:v('EE-33-FF','tipo_compra')}};});
+ // os campos de cada mota estão na ficha que abre por baixo da linha (um toque na mota)
+ await p.evaluate(()=>{window.__abrir=async m=>{const tr=[...document.querySelectorAll('.stock-tbl tr.st-row')].find(tr=>(tr.querySelector('.st-mat')||{}).textContent===m);if(!tr)return null;
+   if(!tr.classList.contains('on')){tr.querySelector('.st-nome').click();await new Promise(r=>setTimeout(r,120));}return document.querySelector('.stock-tbl .st-det');};});
+ R_.tabela=await p.evaluate(async()=>{const vals=async(m,L)=>{const d=await window.__abrir(m);const o={};for(const [k,f] of L){const i=d&&d.querySelector('[data-stock-f="'+f+'"]');o[k]=i?i.value:null;}return o;};
+   const A=await vals('AA11BB',[['vin','vin'],['cor','cor'],['pot','potencia'],['mat','data_matricula'],['tc','tipo_compra'],['ano','ano'],['rec','data_rececao'],['ent','valor_entrada']]);
+   const rot=[...document.querySelectorAll('.stock-tbl .st-det .st-f>span:first-child')].map(t=>t.textContent.trim());
+   const dias=[...document.querySelectorAll('.stock-tbl tr.st-row.on .st-dias')].map(t=>t.textContent)[0];
+   const X=await vals('MM77NN',[['cor','cor']]);
+   const C=await vals('EE-33-FF',[['vin','vin'],['km','kms'],['ent','valor_entrada'],['ano','ano'],['rec','data_rececao'],['tc','tipo_compra']]);
+   return {cab:[...document.querySelectorAll('.stock-tbl thead th')].map(t=>t.textContent.trim()).filter(Boolean),rot,...A,corXss:X.cor,x:!!document.querySelector('img[src="x"]'),xssFlag:window.__xss===1,dias,completada:C};});
 
  // ================== 3) importar o mesmo ficheiro outra vez: nada se duplica ==================
  await carregar(p,XLS);const P2=await lerPrev(p);R_.segunda=P2&&P2.linhas.map(l=>l.mat+':'+l.acao+(l.marcada?'+':'-'));R_.segundaBotao=P2&&P2.botao;
@@ -120,7 +125,7 @@ const COLUNAS_NOVAS=['vin','cor','potencia','data_matricula','tipo_compra'];
  R_.totalDepois=est.stock.length;
 
  // ================== 4) editar os campos novos na tabela ==================
- const mudar=async(mat,f,val)=>{await p.evaluate(([m,f,val])=>{const tr=[...document.querySelectorAll('.stock-tbl tbody tr')].find(tr=>(tr.querySelector('[data-stock-f="matricula"]')||{}).value===m);const i=tr.querySelector('[data-stock-f="'+f+'"]');i.value=val;i.dispatchEvent(new Event('change',{bubbles:true}));},[mat,f,val]);await p.waitForTimeout(400);};
+ const mudar=async(mat,f,val)=>{await p.evaluate(async([m,f,val])=>{const d=await window.__abrir(m);const i=d.querySelector('[data-stock-f="'+f+'"]');i.value=val;i.dispatchEvent(new Event('change',{bubbles:true}));},[mat,f,val]);await p.waitForTimeout(400);};
  const n0=est.escritas.length;
  await mudar('AA11BB','cor','  Preto fosco ');await mudar('AA11BB','vin','wb1 teste 00000001a');await mudar('AA11BB','potencia','150');await mudar('AA11BB','data_matricula','2026-05-20');await mudar('AA11BB','tipo_compra','');
  R_.edicoes=est.escritas.slice(n0).map(w=>w.corpo&&Object.fromEntries(Object.entries(w.corpo).filter(([k])=>k!=='updated_at')));
@@ -179,13 +184,13 @@ const COLUNAS_NOVAS=['vin','cor','potencia','data_matricula','tipo_compra'];
   'a mota que já existia leva só o que estava vazio (km e entrada escritos à mão não mudam)':R_.patches.length===1&&!!patch&&patch.id===1&&JSON.stringify(Object.keys(patch.corpo).filter(k=>k!=='updated_at').sort())===JSON.stringify(['ano','cor','data_matricula','potencia','tipo_compra','vin']),
   'a vendida, a demo e a já completa não levam nenhuma escrita':!est.escritas.some(w=>(w.m==='PATCH'&&[2,3,4].includes(w.id))),
   'mensagem final diz o que foi feito':/Importado: 3 motas novas e 1 mota completada\./.test(R_.msg.msg||'')&&!R_.msg.err&&!R_.msg.prev,
-  'a tabela mostra as colunas novas (Matriculada, Cor, Pot., VIN, Tipo de compra)':['Matriculada','Cor','Pot. (cv)','VIN','Tipo de compra'].every(c=>R_.tabela.cab.includes(c)),
-  'a tabela mostra a mota importada com VIN, cor, potência, matrícula, ano, receção e entrada':R_.tabela.vin==='WB1TESTE00000001A'&&R_.tabela.cor==='Racingred uni'&&R_.tabela.pot==='143'&&R_.tabela.mat==='2026-05-18'&&R_.tabela.tc==='Compra BMW PT'&&R_.tabela.ano==='2026'&&R_.tabela.rec==='2026-11-20'&&R_.tabela.ent==='12300',
+  'a lista é curta (modelo, matrícula, dias, preço, estado, aviso) e a ficha da mota mostra os campos (Matriculada, Cor, Potência, VIN, Tipo de compra)':JSON.stringify(R_.tabela.cab)===JSON.stringify(['Modelo','Matrícula','Dias','Preço','Estado','Aviso'])&&['Matriculada','Cor','Potência (cv)','VIN','Tipo de compra'].every(c=>R_.tabela.rot.includes(c)),
+  'a ficha mostra a mota importada com VIN, cor, potência, matrícula, ano, receção e entrada':R_.tabela.vin==='WB1TESTE00000001A'&&R_.tabela.cor==='Racingred uni'&&R_.tabela.pot==='143'&&R_.tabela.mat==='2026-05-18'&&R_.tabela.tc==='Compra BMW PT'&&R_.tabela.ano==='2026'&&R_.tabela.rec==='2026-11-20'&&R_.tabela.ent==='12300',
   'dias em stock contados desde a receção (20 dias)':String(R_.tabela.dias).trim()==='20',
   'a mota completada mostra os campos novos e mantém km e entrada':R_.tabela.completada.vin==='WB1TESTE00000003C'&&R_.tabela.completada.km==='8900'&&R_.tabela.completada.ent==='14150'&&R_.tabela.completada.ano==='2024'&&R_.tabela.completada.rec==='2026-09-24',
   'XSS: código escrito na cor aparece como texto, nunca corre':R_.tabela.corXss==='<img src=x onerror="window.__xss=1">'&&!R_.tabela.x&&!R_.tabela.xssFlag,
   'importar o mesmo ficheiro outra vez não duplica nada: tudo o que entrou fica «já completo» e o botão diz que não há nada para importar':JSON.stringify(R_.segunda)===JSON.stringify(['AA11BB:igual-','CC22DD:igual-','EE33FF:igual-','GG44HH:igual-','II55JJ:nova-','KK66LL:vendida-','AA-11-BB:repetida-','MM77NN:igual-','OO88PP:demo-','QQ99RR:nova-'])&&R_.totalDepois===STOCK0.length+3&&R_.segundaBotao==='Nada para importar',
-  'editar os campos novos na tabela grava com a forma certa (texto sem espaços a mais, VIN maiúsculo e sem espaços, número, data, vazio = null)':JSON.stringify(R_.edicoes)===JSON.stringify([{cor:'Preto fosco'},{vin:'WB1TESTE00000001A'},{potencia:150},{data_matricula:'2026-05-20'},{tipo_compra:null}]),
+  'editar os campos novos na ficha grava com a forma certa (texto sem espaços a mais, VIN maiúsculo e sem espaços, número, data, vazio = null)':JSON.stringify(R_.edicoes)===JSON.stringify([{cor:'Preto fosco'},{vin:'WB1TESTE00000001A'},{potencia:150},{data_matricula:'2026-05-20'},{tipo_compra:null}]),
   'o CSV leva as colunas novas e o PDF fica como estava':JSON.stringify(R_.csv.csv.slice(-5))===JSON.stringify(['Matriculada','Cor','Potência (cv)','VIN','Tipo de compra'])&&R_.csv.pdf.length===15&&!R_.csv.pdf.includes('VIN'),
   'mesmas datas em .xls e .xlsx e em qualquer fuso horário':new Set(Object.values(datas)).size===1&&/AA11BB\|2026-11-20\|2026-05-18\|2026/.test(datas['lisboa-xls'])&&/EE33FF\|2026-10-01\|2024-08-31\|2024/.test(datas['toquio-xlsx']),
   'ficheiro que não é o mapa: erro claro e nada gravado':/Não encontrei o cabeçalho/.test(R_.errado.err||'')&&!R_.errado.prev,

@@ -93,7 +93,9 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
  const pc2=p.evaluate(()=>confirmar('Outra?'));await p.waitForTimeout(100);await p.click('#cf-ok');T.confOk=await pc2;T.confSome=await p.evaluate(()=>!document.getElementById('cf-bd'));
  // apagar com Anular (mota do stock)
  await sec(p,'stock');await p.waitForTimeout(500);await p.evaluate(()=>{ANULAR_MS=900;});
- const nStock=()=>p.evaluate(()=>document.querySelectorAll('[data-action="stock-del"]').length);
+ const nStock=()=>p.evaluate(()=>document.querySelectorAll('.stock-tbl tr.st-row').length);
+ // o botão de apagar está na ficha da mota (um toque na linha)
+ await p.click('.stock-tbl .st-nome[data-id="32"]');await p.waitForTimeout(250);
  T.s0=await nStock();await p.click('[data-action="stock-del"][data-id="32"]');await p.waitForTimeout(200);
  T.s1={n:await nStock(),apagados:est.apagados.slice(),toast:await txt(p,'#bm-toast'),botao:await txt(p,'.bm-toast-b')};
  await p.click('.bm-toast-b');await p.waitForTimeout(1500);T.s2={n:await nStock(),apagados:est.apagados.slice()};
@@ -137,7 +139,7 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
   'erros num aviso na página (fica até fechar), sem janelas do browser':T.aviso.role==='alert'&&/erro/.test(T.aviso.cls)&&T.aviso.txt==='Erro de teste<br>segunda linha'&&T.aviso.x&&T.avisoFechado&&dialogos.length===0,
   'perguntas na página: Esc cancela, o botão confirma':T.conf.role==='alertdialog'&&T.conf.msg==='Pergunta de teste?'&&T.conf.foco==='cf-ok'&&T.conf.ok==='Sim'&&T.confEsc===false&&T.confOk===true&&T.confSome,
   'apagar com «Anular»: some logo, não apaga na base de dados; Anular repõe; sem Anular apaga':T.s0===2&&T.s1.n===1&&T.s1.apagados.length===0&&/Mota apagada do stock/.test(T.s1.toast)&&T.s1.botao==='Anular'&&T.s2.n===2&&T.s2.apagados.length===0&&T.s3.n===1&&T.s3.apagados.join()==='32',
-  'barra inferior: Home, Vendas, Usadas, Funil, Mais; contador na Home':T.barra.tabs.join(',')==='home,vendas,usadas,funil,gpp-mais'&&/gpp-tab-badge/.test(T.barra.badgeHome)&&T.barra.larg&&T.sheet.includes('Menos usadas'),
+  'barra inferior: Home, Vendas, Usadas, Funil, Mais; contador na Home':T.barra.tabs.join(',')==='home,vendas,stock,funil,gpp-mais'&&/gpp-tab-badge/.test(T.barra.badgeHome)&&T.barra.larg&&T.sheet.includes('Menos usadas'),
   'vendedor: WhatsApp no «Hoje», contador vermelho com contacto em atraso, pesquisa por telemóvel':T.vend.wa>=1&&/vnav-badge/.test(T.vend.badge)&&!/ am/.test(T.vend.badge)&&!!T.vendBusca&&T.vendBusca.length===1&&/Carla/.test(T.vendBusca[0]),
   'sem erros JS':!erros.length};
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}

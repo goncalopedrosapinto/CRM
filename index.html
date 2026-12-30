@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-b">
+<meta name="app-version" content="2026-12-30-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1081,7 +1081,6 @@ html,body{overflow-x:hidden;max-width:100vw}
 .dms-av{color:var(--amber);font-size:12px}
 .dms-dif,.dms-mut{color:var(--text3);font-size:11.5px}
 .dms-aus{font-size:12px;color:var(--text3);margin-top:10px}
-.stock-tbl.stock-tbl-dms{min-width:2420px}
 .eot-card-acao{border-left:4px solid var(--red)}
 .eot-v-num{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px}
 .eot-v-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
@@ -1491,18 +1490,48 @@ svg .dz-pos,.dz-leg i.dz-pos{fill:var(--dz-pos);background:var(--dz-pos)}svg .dz
 .stock-tab{padding:8px 18px;border-radius:var(--r);border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:14px;font-weight:600;cursor:pointer}
 .stock-tab.active{background:var(--text);color:#fff;border-color:var(--text)}
 .stock-tbl th{white-space:nowrap}
-.stock-tbl{min-width:1720px}
 .com-tbl{min-width:980px}
 .com-tbl .com-mg{white-space:nowrap}.com-tbl .com-mg b{font-weight:800}.com-mg-p{display:block;font-size:11px;color:var(--text3);font-weight:600}
 .com-tbl .stock-eurwrap{width:128px;max-width:none;margin-left:auto}
 .com-tbl input.stock-inp,.mg-tbl input.stock-inp{width:100%;max-width:none;box-sizing:border-box;padding:6px 20px 6px 8px;border:1px solid var(--border2);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
 .dep-tbl{min-width:1560px}
-.stock-tbl td{padding:8px 10px}
-.stock-tbl input.stock-inp,.stock-tbl select.stock-inp{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text)}
+/* Stock: lista curta e, ao tocar, a ficha da mota por baixo da linha */
+.stock-tbl td{padding:9px 12px;vertical-align:middle}
+.stock-tbl .st-row{cursor:pointer}
+.stock-tbl .st-row.on>td{background:var(--surface2)}
+.st-nome{display:block;position:relative;background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-align:left;min-height:24px}
+.st-nome:hover{text-decoration:underline}
+.st-sub{display:block;font-size:12px;color:var(--text2);font-weight:500}
+.st-mat{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
+.st-dias{font-weight:700;white-space:nowrap}.st-d-am{color:var(--amber)}.st-d-al{color:var(--red)}
+.st-preco{white-space:nowrap}
+.stock-tbl .st-chev{color:var(--text2);width:30px;text-align:center}
+.stock-tbl .st-det>td{padding:0 12px 14px;background:var(--surface2)}
+.st-ficha{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--border);text-align:left}
+.st-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st-f{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--text2);min-width:0}
+.st-f.st-larga{grid-column:span 2}
+.st-f input.stock-inp,.st-f select.stock-inp{width:100%;max-width:none;box-sizing:border-box;min-height:36px;padding:6px 10px;border:1px solid var(--border2);border-radius:6px;font-size:14px;font-weight:500;background:var(--surface);color:var(--text)}
+.st-f .stock-eurwrap{display:block;max-width:none}
+.st-f input.stock-num{padding-right:22px}
+.st-togs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st-togs .toggle-btn{width:auto;min-height:36px;padding:6px 14px}
+.st-acts{display:flex;justify-content:flex-end}
+.st-demos .gpp-empty{margin:0;border:0}
+@media(max-width:700px){
+  table.t-cards td.st-chev{display:none}
+  table.t-cards tbody tr.st-row{cursor:pointer}
+  table.t-cards tbody tr.st-row.on>td{background:transparent}
+  table.t-cards tbody tr.st-row.on{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+  table.t-cards tbody tr.st-det.t-sep{background:var(--surface);border:1px solid var(--border);border-top:0;border-radius:0 0 var(--r2) var(--r2);margin:0 0 10px;padding:0 14px 14px;box-shadow:var(--elev1)}
+  table.t-cards tbody tr.st-det.t-sep td{font-weight:400;font-size:14px;color:var(--text);padding:0!important;background:transparent}
+  table.t-cards tbody tr.st-det input,table.t-cards tbody tr.st-det select{max-width:100%}
+  .st-f.st-larga{grid-column:1/-1}
+  .st-g{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+}
 .stock-modelo-inp{min-width:130px;font-weight:600}
 .stock-eurwrap{position:relative;max-width:100px}
 .stock-eur2{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text3);pointer-events:none}
-.stock-tbl .stock-num{max-width:100px;padding-right:18px!important}
 .stock-max-mini{width:44px;padding:6px 0!important;font-size:14px}
 
 .obs-chefe-ro{padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text2);min-height:42px;white-space:pre-wrap}
@@ -3072,13 +3101,6 @@ body.a-gravar [data-action]{cursor:progress}
 .eo-rec-h .eo-top-d{gap:10px}
 .eo-rec-h .stock-vend-arrow{color:var(--text3);font-size:12px}
 .eo-rec-h:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r2)}
-/* Stock: os campos não encolhem abaixo do que mostra o valor (o ano 2021 aparecia como «20», o estado como «Dispon…»): a tabela já desliza para o lado */
-.stock-tbl input.stock-inp[data-stock-f="ano"]{min-width:64px}
-.stock-tbl input.stock-inp[data-stock-f="kms"]{min-width:72px}
-.stock-tbl input.stock-inp[data-stock-f="matricula"]{min-width:104px}
-.stock-tbl select.stock-inp[data-stock-f="estado"]{min-width:118px}
-.stock-tbl select.stock-inp[data-stock-f="negociado_por"]{min-width:112px}
-.stock-tbl .stock-eurwrap{min-width:92px}
 /* Stock BMW Novas e Stock Equipamento (22/12/2026): a tabela das encomendas continua a deslizar por dentro (cabeçalho preso) mas já dentro do cartão, sem segunda moldura */
 .enc-cartao .enc-tw{margin:0;border:0;border-radius:0;background:transparent;max-height:calc(100vh - 320px)}
 .eo-top-d .seq-res{margin:0;font-size:12.5px;color:var(--text2);display:inline}
@@ -3904,7 +3926,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-b';
+const APP_VERSION='2026-12-30-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -6004,6 +6026,7 @@ async function saveStockField(id,campo,valor){
     const patch={};patch[campo]=valor;patch.updated_at=new Date().toISOString();
     await supabaseApi('PATCH',`/stock_usadas?id=eq.${id}`,patch);
     const m=S.stock.find(x=>String(x.id)===String(id));if(m)m[campo]=valor;
+    if(campo==='estado'&&valor==='Vendida'&&String(S.stockAberto)===String(id))S.stockVendOpen=true;   // a ficha aberta não desaparece: vai para «Vendidas», já abertas
     render();
   }catch(e){avisoErro('Erro ao gravar: '+erroTexto(e));}
 }
@@ -11064,6 +11087,120 @@ function equipaView(){
   return`<div class="eo-page eq-pg">${eoHead('Equipa','Cinco sinais por vendedor. Toca num sinal para abrir a individual nesse ponto.')}
     ${L.length?`<div class="eq-grid">${L.map(eqCartaoHTML).join('')}</div>`:'<div class="gpp-empty">Sem vendedores na equipa.</div>'}${nota}</div>`;}
 
+// ===== Stock (usadas e demos): lista curta, um aviso por mota, o resto abre ao tocar =====
+function stockTabelaHTML(L,ehDemo){
+  return`<table class="gpp-ltable stock-tbl">
+    <thead><tr><th>Modelo</th><th>Matrícula</th><th class="r">Dias</th>${ehDemo?'<th>Matriculada</th>':'<th class="r">Preço</th>'}<th>Estado</th><th>Aviso</th><th class="st-chev" aria-label="Abrir"></th></tr></thead>
+    <tbody>${L.map(m=>stockLinhaHTML(m,ehDemo)).join('')}</tbody>
+  </table>`;}
+function stockFormHTML(ehDemo){
+  const nome=ehDemo?'demo':'usada',vends=S.team.filter(p=>p.role==='vendedor');
+  return`
+      <div class="stock-form">
+        <div class="stock-form-h">Nova mota ${nome}</div>
+        <div class="stock-form-grid">
+          <label>Modelo<input id="sf-modelo" class="field-input" placeholder="Ex: BMW R 1250 GS"></label>
+          <label>Matrícula<input id="sf-mat" class="field-input" placeholder="Ex: AA-00-BB"></label>
+          <label>Km<input id="sf-kms" class="field-input" type="number" placeholder="—"></label>
+          ${ehDemo?'<label>Matriculada em<input id="sf-dmat" class="field-input" type="date"></label>':`<label>Valor mín (€)<input id="sf-min" class="field-input" type="number" placeholder="—"></label>
+          <label>Valor anunciado (€)<input id="sf-anun" class="field-input" type="number" placeholder="—"></label>
+          <label>Valor campanha (€)<input id="sf-camp" class="field-input" type="number" placeholder="—"></label>`}
+          <label>Estado<select id="sf-estado" class="field-input">${['Disponível','A negociar','Vendida'].map(e=>`<option>${e}</option>`).join('')}</select></label>
+          <label>Negociado por<select id="sf-neg" class="field-input"><option value="">—</option>${vends.map(p=>`<option value="${p.id}">${esc((p.nome||'').split(' ')[0])}</option>`).join('')}</select></label>
+          <label style="justify-content:flex-end"><button type="button" class="toggle-btn stock-max-toggle ${S.stockFormMax?'on':''}" data-action="stock-form-toggle-max" style="width:100%">${S.stockFormMax?'✓ ':''}Maxterauto</button></label>
+        </div>
+        <div class="stock-form-btns">
+          <button class="btn btn-dark btn-sm" data-action="stock-cancel">Cancelar</button>
+          <button class="btn btn-orange btn-sm" data-action="stock-save-new">Adicionar ${nome}</button>
+        </div>
+      </div>`;}
+// os dois avisos que não podem ficar escondidos numa linha fechada: vendida ainda anunciada e seguro por anular
+function stockAvisosVendidasHTML(st,nome){
+  const vendMax=st.filter(m=>m.maxterauto&&m.estado==='Vendida');
+  const segPorAnular=st.filter(m=>m.estado==='Vendida'&&m.tem_seguro&&!m.seguro_anulado);
+  return`${vendMax.length&&!S.stockAdding?`<div class="stock-warn mx-tirar">🔴 <b>${vendMax.length}</b> vendida${vendMax.length>1?'s':''} ainda no Maxterauto — tira do anúncio: ${esc(vendMax.map(m=>m.matricula||m.modelo).join(', '))}</div>`:''}
+    ${segPorAnular.length?`<div class="stock-warn stock-warn-seg">
+      <div>🛡️ <b>${segPorAnular.length}</b> ${nome}${segPorAnular.length>1?'s':''} vendida${segPorAnular.length>1?'s':''} com <b>seguro por anular</b>:</div>
+      <div class="stock-seg-lista">${segPorAnular.map(m=>`<span class="stock-seg-item"><b>${esc(m.matricula||m.modelo||'?')}</b><button class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}">anular ✓</button></span>`).join('')}</div>
+    </div>`:''}`;}
+// as motas demo que estão à venda, no ecrã das Demos, por baixo do programa
+function demosVendaHTML(){
+  if(!S.stockLoaded&&!S.stockLoading){S.stockLoading=true;loadStock().then(()=>{S.stockLoading=false;render();}).catch(()=>{S.stockLoading=false;});}
+  if(!S.stockLoaded)return eoCard('bike','Demos à venda',skTabela(2),{b0:true,cls:'eo-tabela st-demos'});
+  const st=(S.stock||[]).filter(m=>(m.categoria||'usada')==='demo');
+  const rec=(a,b)=>{const x=a.data_rececao||'9999-12-31',y=b.data_rececao||'9999-12-31';return x<y?-1:x>y?1:0;};
+  const ativas=st.filter(m=>m.estado!=='Vendida').sort(rec),vendidas=st.filter(m=>m.estado==='Vendida').sort(rec);
+  const corpo=(ativas.length?stockTabelaHTML(ativas,true):'<div class="gpp-empty">Sem demos à venda. A mota do programa que sair para venda entra aqui.</div>');
+  return`${S.stockAdding?stockFormHTML(true):''}${stockAvisosVendidasHTML(st,'demo')}
+    ${eoCard('bike','Demos à venda',corpo,{b0:true,cls:'eo-tabela st-demos',dir:`${eoTag(ativas.length)}${S.stockAdding?'':'<button class="btn btn-outline btn-sm" data-action="stock-add">+ Adicionar demo</button>'}`})}
+    ${vendidas.length?eoRecolher('flag','Demos vendidas','stock-vend-toggle',!!S.stockVendOpen,vendidas.length,'',stockTabelaHTML(vendidas,true)):''}`;}
+
+// prazos das demos a contar da matrícula: dias que faltam para os 4 e os 8 meses (negativo = já passou)
+function demoPrazos(dm){if(!dm)return null;const h=new Date();h.setHours(0,0,0,0);
+  const f=m=>{const d=new Date(String(dm).slice(0,10)+'T00:00:00');d.setMonth(d.getMonth()+m);return Math.round((d-h)/864e5);};
+  const m4=f(4),m8=f(8);return isFinite(m4)?{m4,m8}:null;}
+// o que mais urge em cada mota. al = já devia estar resolvido; am = a tratar
+function stockAviso(m){
+  if(m.estado==='Vendida'){
+    if(m.maxterauto)return['al','Tirar do Maxterauto'];
+    if(m.tem_seguro&&!m.seguro_anulado)return['al','Anular o seguro'];
+    return null;}
+  if(m.categoria==='demo'){const q=demoPrazos(m.data_matricula);
+    if(!q)return['am','Falta a data da matrícula'];
+    if(q.m8<0)return['al','Passou os 8 meses'];
+    if(q.m8<=30)return['al',`8 meses em ${q.m8} dia${q.m8!==1?'s':''}`];
+    if(q.m4<0)return['am','Passou os 4 meses'];
+    if(q.m4<=30)return['am',`4 meses em ${q.m4} dia${q.m4!==1?'s':''}`];}
+  else if(!(Number(m.valor_campanha)||Number(m.valor_anunciado)))return['am','Sem preço'];
+  if(!m.maxterauto)return['am','Falta no Maxterauto'];
+  const d=diasEmStock(m.data_rececao);
+  if(d!=null&&d>=180)return['al','Rever o preço'];
+  if(d!=null&&d>=90)return['am','Rever o preço'];
+  return null;}
+function stockLinhaHTML(m,ehDemo){
+  const ab=String(S.stockAberto)===String(m.id),av=stockAviso(m),dias=diasEmStock(m.data_rececao),vend=m.estado==='Vendida';
+  const cor=vend||dias==null?'':(dias>=180?' st-d-al':(dias>=90?' st-d-am':''));
+  const sub=[m.ano,m.kms!=null?Number(m.kms).toLocaleString('pt-PT')+' km':''].filter(Boolean).join(' · ');
+  const quem=m.negociado_por?String(vendName(m.negociado_por)||'').split(' ')[0]:'';
+  const camp=Number(m.valor_campanha)||0,anun=Number(m.valor_anunciado)||0,preco=camp||anun;
+  return`<tr class="st-row${ab?' on':''}" data-action="stock-abrir" data-id="${m.id}" data-kbd="filho">
+    <td class="t-tit"><button type="button" class="st-nome" data-action="stock-abrir" data-id="${m.id}" aria-expanded="${ab}">${esc(m.modelo||'(sem modelo)')}<span class="sr-only"> ${esc(m.matricula||'')}</span></button>${sub?`<span class="st-sub">${esc(sub)}</span>`:''}</td>
+    <td><span class="st-mat">${m.matricula?esc(m.matricula):'—'}</span></td>
+    <td class="r st-dias${cor}" data-v="${dias==null?'':dias}">${dias==null?'—':dias}</td>
+    ${ehDemo?`<td>${m.data_matricula?esc(vhDataPT(m.data_matricula)):'—'}</td>`
+      :`<td class="r st-preco" data-v="${preco||''}">${preco?`<b>${fmtEur(preco,0)}</b>${camp?`<span class="st-sub">campanha${anun&&anun!==camp?` · era <s>${fmtEur(anun,0)}</s>`:''}</span>`:''}`:'—'}</td>`}
+    <td><span class="atag ${m.estado==='Disponível'?'atag-ok':(m.estado==='A negociar'?'atag-av':'atag-neu')}">${esc(m.estado||'—')}</span>${quem?`<span class="st-sub">${esc(quem)}</span>`:''}</td>
+    <td class="st-av">${av?`<span class="atag ${av[0]==='al'?'atag-al':'atag-av'}">${esc(av[1])}</span>`:''}</td>
+    <td class="st-chev" aria-hidden="true">${ab?'▾':'▸'}</td>
+  </tr>${ab?stockFichaHTML(m,ehDemo):''}`;}
+// a ficha da mota: tudo o que se pode mudar (os mesmos campos e botões de sempre)
+function stockFichaHTML(m,ehDemo){
+  const vends=S.team.filter(p=>p.role==='vendedor');
+  const inp=(lb,f,type,cls)=>`<label class="st-f${cls?' '+cls:''}"><span>${lb}</span><input class="stock-inp${type==='number'?' stock-num':''}${f==='vin'?' stock-mono':''}" data-stock-id="${m.id}" data-stock-f="${f}"${type?` type="${type}"`:''} value="${esc(m[f]==null?'':String(type==='date'?String(m[f]).slice(0,10):m[f]))}" placeholder="—"></label>`;
+  const eurInp=(lb,f)=>`<label class="st-f"><span>${lb}</span><span class="stock-eurwrap"><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="${f}" type="number" value="${m[f]!=null?m[f]:''}" placeholder="—"><span class="stock-eur2">€</span></span></label>`;
+  const sel=(lb,f,ops)=>`<label class="st-f"><span>${lb}</span><select class="stock-inp" data-stock-id="${m.id}" data-stock-f="${f}">${ops}</select></label>`;
+  const tog=(lb,on,acao,cls)=>`<button type="button" class="toggle-btn st-tog ${cls||'stock-max-toggle'} ${on?'on':''}" data-action="${acao}" data-id="${m.id}" aria-pressed="${!!on}">${on?'✓':'○'} ${lb}</button>`;
+  return`<tr class="tr-det st-det"><td colspan="7"><div class="st-ficha" role="group" aria-label="Ficha de ${esc(m.modelo||'mota')}">
+    <div class="st-g">
+      ${sel('Estado','estado',['Disponível','A negociar','Vendida'].map(e=>`<option value="${e}" ${m.estado===e?'selected':''}>${e}</option>`).join(''))}
+      ${sel('Negociado por','negociado_por','<option value="">—</option>'+vends.map(p=>`<option value="${p.id}" ${m.negociado_por===p.id?'selected':''}>${esc((p.nome||'').split(' ')[0])}</option>`).join(''))}
+      ${ehDemo?'':eurInp('Anunciado','valor_anunciado')+eurInp('Campanha','valor_campanha')+eurInp('Valor mínimo','valor_min')+eurInp('Entrada','valor_entrada')}
+    </div>
+    <div class="st-togs">
+      ${tog('Maxterauto',m.maxterauto,'stock-toggle-max',m.maxterauto&&m.estado==='Vendida'?'stock-max-toggle mx-vend':'stock-max-toggle')}
+      ${tog('Seguro',m.tem_seguro,'stock-toggle-seguro','stock-seg-toggle')}
+      ${tog('Consignada',m.consignada,'stock-toggle-consig','stock-max-toggle')}
+      ${m.estado==='Vendida'&&m.tem_seguro&&!m.seguro_anulado?`<button type="button" class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}" title="Marcar seguro como anulado">⚠ anular o seguro</button>`:''}
+      ${m.estado==='Vendida'&&m.seguro_anulado?'<span class="stock-seg-ok">✓ seguro anulado</span>':''}
+    </div>
+    <div class="st-g">
+      ${inp('Modelo','modelo','','st-larga')}${inp('Matrícula','matricula','')}${inp('Ano','ano','number')}${inp('Km','kms','number')}
+      ${inp('Recebida','data_rececao','date')}${inp('Matriculada','data_matricula','date')}${inp('Cor','cor','')}${inp('Potência (cv)','potencia','number')}
+      ${inp('VIN','vin','','st-larga')}${inp('Tipo de compra','tipo_compra','')}
+    </div>
+    <div class="st-acts"><button type="button" class="btn btn-ghost btn-sm st-apagar" data-action="stock-del" data-id="${m.id}">🗑 Apagar esta mota</button></div>
+  </div></td></tr>`;}
+
 // ===== Acordo de venda (só motas usadas): o PDF oficial preenchido com os dados do negócio =====
 // O que já está no negócio entra sozinho; o que só existe no acordo fica em acordos_venda.dados (um por negócio).
 const ACORDO_PDF='docs/acordo-venda-usados.pdf',ACORDO_LIB='vendor/pdf-lib.min.js',ACORDO_PV='Caetano Baviera · Aveiro';
@@ -12288,7 +12425,7 @@ async function retApagar(id){const x=(S.retomas||[]).find(y=>String(y.id)===Stri
 const GRUPOS_SEC={
   atratar:{ic:'📋',lb:'A tratar',tabs:[['pendentes','A tratar hoje'],['notificacoes','Notificações EOT'],['entregas','Entregas']]},
   vendas:{ic:'✅',lb:'Vendas',tabs:[['retail','Retail'],['carteira','Carteira'],['fechados','Fechados'],['perdidos','Perdidos'],['comercio','Comerciante'],['trimestre','Trimestre'],['saude','Saúde da equipa']]},
-  usadas:{ic:'🏍️',lb:'Usadas',tabs:[['stock','Stock'],['depreciacao','Depreciação'],['margem','Margem'],['retomas','Retomas'],['desempenho','Desempenho'],['melhorias','Melhorias']]},
+  resultados:{ic:'📐',lb:'Resultados',tabs:[['margem','Margem'],['desempenho','Desempenho'],['melhorias','Melhorias']]},
   comissoesg:{ic:'💰',lb:'Comissões',tabs:[['comissoes','Resumo'],['premios','Os meus prémios']]}
 };
 function grupoDe(sec){for(const k in GRUPOS_SEC){if(GRUPOS_SEC[k].tabs.some(t=>t[0]===sec))return k;}return null;}
@@ -12311,7 +12448,9 @@ function corVend(id){const vs=(S.team||[]).filter(p=>p.role==='vendedor').map(p=
 function iniciais(n){return String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';}
 function vendTag(id,comNome){const n=vendName(id);if(!n)return '<span style="color:var(--text3)">—</span>';return `<span class="vtag" style="background:${corVend(id)}">${esc(iniciais(n))}</span>${comNome===false?'':' '+esc(n)}`;}
 // ---- Tabelas: ordenar por coluna, pesquisar e CSV (aplicado a todas, depois de cada render) ----
-function tblTexto(td){if(!td)return'';const i=td.querySelector('input,select');if(i)return String(i.value||'');return String(td.textContent||'').replace(/\s+/g,' ').trim();}
+// linha de pormenor (tr.tr-det): anda sempre colada à linha de cima, na ordenação, na pesquisa e no CSV
+function tblGrupos(tbody){const G=[];[...tbody.rows].forEach(r=>{if(r.classList.contains('tr-det')&&G.length)G[G.length-1].push(r);else G.push([r]);});return G;}
+function tblTexto(td){if(!td)return'';if(td.dataset&&td.dataset.v!=null)return td.dataset.v;const i=td.querySelector('input,select');if(i)return String(i.value||'');return String(td.textContent||'').replace(/\s+/g,' ').trim();}
 function tblValor(t){
   const s=String(t).trim();if(!s||s==='—'||s==='-')return null;
   let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return +(m[3]+m[2]+m[1]);
@@ -12322,20 +12461,20 @@ function tblValor(t){
 }
 function tblPorChave(k){return document.querySelector('table.gpp-ltable[data-tk="'+k+'"]');}
 function tblOrdenar(tb,col,dir){
-  const tbody=tb.tBodies[0];if(!tbody)return;const rows=[...tbody.rows];
-  rows.sort((a,b)=>{const ta=tblTexto(a.cells[col]),tc=tblTexto(b.cells[col]);const va=tblValor(ta),vb=tblValor(tc);let r;
+  const tbody=tb.tBodies[0];if(!tbody)return;const G=tblGrupos(tbody);
+  G.sort(([a],[b])=>{const ta=tblTexto(a.cells[col]),tc=tblTexto(b.cells[col]);const va=tblValor(ta),vb=tblValor(tc);let r;
     if(va!=null&&vb!=null)r=va-vb;else if(va!=null)r=-1;else if(vb!=null)r=1;else r=ta.localeCompare(tc,'pt',{sensitivity:'base'});
     return dir==='desc'?-r:r;});
-  rows.forEach(r=>tbody.appendChild(r));
+  G.forEach(g=>g.forEach(r=>tbody.appendChild(r)));
   if(tb.tHead&&tb.tHead.rows[0])[...tb.tHead.rows[0].cells].forEach((th,i)=>{th.dataset.dir=(i===col)?dir:'';});
 }
-function tblFiltrar(tb,q){q=String(q||'').trim();const tbody=tb.tBodies[0];if(!tbody)return;[...tbody.rows].forEach(r=>{const txt=[...r.cells].map(tblTexto).join(' ');r.style.display=(!q||qTem(txt,q))?'':'none';});}
+function tblFiltrar(tb,q){q=String(q||'').trim();const tbody=tb.tBodies[0];if(!tbody)return;tblGrupos(tbody).forEach(g=>{const txt=[...g[0].cells].map(tblTexto).join(' '),d=(!q||qTem(txt,q))?'':'none';g.forEach(r=>{r.style.display=d;});});}
 function tblSortClick(k,col){const cur=(S.tblSort||{})[k];const dir=(cur&&cur.col===col&&cur.dir==='asc')?'desc':'asc';S.tblSort=Object.assign({},S.tblSort||{},{[k]:{col,dir}});const tb=tblPorChave(k);if(tb)tblOrdenar(tb,col,dir);}
 function tblCSV(k){
   const tb=tblPorChave(k);if(!tb)return;
   const e=v=>{v=String(v==null?'':v).replace(/\s+/g,' ').trim();return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const L=[];if(tb.tHead&&tb.tHead.rows[0])L.push([...tb.tHead.rows[0].cells].map(c=>e(c.textContent)).join(';'));
-  [...tb.tBodies[0].rows].filter(r=>r.style.display!=='none').forEach(r=>L.push([...r.cells].map(c=>e(tblTexto(c))).join(';')));
+  [...tb.tBodies[0].rows].filter(r=>r.style.display!=='none'&&!r.classList.contains('tr-det')).forEach(r=>L.push([...r.cells].map(c=>e(tblTexto(c))).join(';')));
   const blob=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=(S.gppSec||'tabela')+'_'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -12352,7 +12491,7 @@ function tblAplicar(){
     const hr=tb.tHead&&tb.tHead.rows[0];
     if(hr)[...hr.cells].forEach((th,ci)=>{if(!String(th.textContent||'').trim())return;th.classList.add('tbl-th');th.dataset.action='tbl-sort';th.dataset.tk=k;th.dataset.col=ci;th.title='Ordenar';});
     if(tb.dataset.noTools==='1'){const st=(S.tblSort||{})[k];if(st)tblOrdenar(tb,st.col,st.dir);return;}
-    if(tbody.rows.length>=4){
+    if(tblGrupos(tbody).length>=4){
       const host=tb.closest('.gpp-card')||tb.parentElement;
       if(host&&host.parentNode&&!(host.previousElementSibling&&host.previousElementSibling.classList&&host.previousElementSibling.classList.contains('tbl-tools'))){
         const semQ=tb.dataset.semQ==='1';   // a lista já tem a sua barra de pesquisa (EOTs dos financeiros): fica só o CSV
@@ -13726,7 +13865,7 @@ function renderDashboard(escala){
     ['pendentes','⚠️','Pendentes'],
     ['notificacoes','🔔','Notificações EOT'],
     ['demos','⭐','Demos'],
-    ['stock','🏍️','Stock Usadas'],
+    ['stock','🏍️','Usadas'],
     ['escala','📅','Escala'],
     ['comissoes','💰','Resumo Comissões'],
     ['evento','🎟️','Evento'],
@@ -13740,8 +13879,8 @@ function renderDashboard(escala){
   const NAV_GRUPOS=[
     ['Diário',['home','atratar','reuniao','equipa']],
     ['Negócio',['funil','eots','vendas']],
-    ['Recursos',['encomendas','usadas','stockeq','demos','evento']],
-    ['Ferramentas',['ficha','pac','comissoesg']],
+    ['Recursos',['encomendas','stock','resultados','stockeq','demos','evento']],
+    ['Ferramentas',['ficha','depreciacao','retomas','pac','comissoesg']],
     ['Menos usadas',['leads','escala','exportar']]
   ];
   const NAV_MENOS='Menos usadas';const menosIds=(NAV_GRUPOS.find(g=>g[0]===NAV_MENOS)||[,[]])[1];
@@ -13777,7 +13916,7 @@ function renderDashboard(escala){
   </div>`;
 
   // --- Navegação mobile: barra inferior + painel "Mais" ---
-  const TABS_M=['home','vendas','usadas','funil'];
+  const TABS_M=['home','vendas','stock','funil'];
   const tabM=id=>{const G=GRUPOS_SEC[id];const t=G?[id,G.ic,G.lb]:TOPICOS.find(x=>x[0]===id);if(!t)return'';
     const at=(G?grupoDe(sec)===id:sec===id)&&!S.gppBusca&&!S.gppMais;
     const nB=(id==='atratar'||id==='home')?nPend+nNotif:(id==='pendentes'?nPend:0);const bd=nB?`<span class="gpp-tab-badge${nAtras?'':' hoje'}">${nB>99?'99+':nB}</span>`:'';
@@ -14571,6 +14710,7 @@ function renderDashboard(escala){
       ${eoHead('Demos','',`<button class="btn btn-orange btn-sm" data-action="ped-aut-abrir">📋 Pedido autorização demonstrador</button><button class="btn btn-dark btn-sm" data-action="norma-pdf">⬇ PDF (1 página)</button>`)}
       ${cab}
       ${pedAutPainel()}
+      ${demosVendaHTML()}
       ${eoCard('star','Demonstradores',`${legenda}<div class="ndemo-list">${norma.map(item).join('')}</div>`,{b0:true,cls:'eo-tabela nd-lista',dir:eoTag(norma.length)})}
     </div>`;
   }
@@ -14578,71 +14718,18 @@ function renderDashboard(escala){
     if(!S.stockLoaded)return skTabela(8);
     const cat=catParam||'usada'; // 'usada' | 'demo'
     const st=S.stock.filter(m=>(m.categoria||'usada')===cat);
-    const estadoBadge={'Disponível':'var(--green)','A negociar':'#e8a30c','Vendida':'var(--text3)'};
     const disp=st.filter(m=>m.estado==='Disponível').length;
     const neg=st.filter(m=>m.estado==='A negociar').length;
     const vnd=st.filter(m=>m.estado==='Vendida').length;
-    const semMax=st.filter(m=>!m.maxterauto&&m.estado!=='Vendida').length;
-    const vendMax=st.filter(m=>m.maxterauto&&m.estado==='Vendida');
-    const segPorAnular=st.filter(m=>m.estado==='Vendida'&&m.tem_seguro&&!m.seguro_anulado);
-    const vends=S.team.filter(p=>p.role==='vendedor');
     const nome=cat==='demo'?'demo':'usada';
     const ehDemo=cat==='demo';
-    // Formulário de adição
-    const form=S.stockAdding?`
-      <div class="stock-form">
-        <div class="stock-form-h">Nova mota ${nome}</div>
-        <div class="stock-form-grid">
-          <label>Modelo<input id="sf-modelo" class="field-input" placeholder="Ex: BMW R 1250 GS"></label>
-          <label>Matrícula<input id="sf-mat" class="field-input" placeholder="Ex: AA-00-BB"></label>
-          <label>Km<input id="sf-kms" class="field-input" type="number" placeholder="—"></label>
-          ${ehDemo?'':`<label>Valor mín (€)<input id="sf-min" class="field-input" type="number" placeholder="—"></label>
-          <label>Valor anunciado (€)<input id="sf-anun" class="field-input" type="number" placeholder="—"></label>
-          <label>Valor campanha (€)<input id="sf-camp" class="field-input" type="number" placeholder="—"></label>`}
-          <label>Estado<select id="sf-estado" class="field-input">${['Disponível','A negociar','Vendida'].map(e=>`<option>${e}</option>`).join('')}</select></label>
-          <label>Negociado por<select id="sf-neg" class="field-input"><option value="">—</option>${vends.map(p=>`<option value="${p.id}">${esc((p.nome||'').split(' ')[0])}</option>`).join('')}</select></label>
-          <label style="justify-content:flex-end"><button type="button" class="toggle-btn stock-max-toggle ${S.stockFormMax?'on':''}" data-action="stock-form-toggle-max" style="width:100%">${S.stockFormMax?'✓ ':''}Maxterauto</button></label>
-        </div>
-        <div class="stock-form-btns">
-          <button class="btn btn-dark btn-sm" data-action="stock-cancel">Cancelar</button>
-          <button class="btn btn-orange btn-sm" data-action="stock-save-new">Adicionar ${nome}</button>
-        </div>
-      </div>`:'';
+    const form=S.stockAdding?stockFormHTML(ehDemo):'';
     const _byRec=(a,b)=>{const x=a.data_rececao||'9999-12-31';const y=b.data_rececao||'9999-12-31';return x<y?-1:x>y?1:0;};
     const ativas=st.filter(m=>m.estado!=='Vendida').slice().sort(_byRec);
     const vendidas=st.filter(m=>m.estado==='Vendida').slice().sort(_byRec);
-    const linhaStock=m=>`<tr>
-            <td><input class="stock-inp stock-modelo-inp" data-stock-id="${m.id}" data-stock-f="modelo" value="${esc(m.modelo||'')}"></td>
-            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="matricula" value="${esc(m.matricula||'')}" placeholder="—" style="max-width:100px;font-weight:600"></td>
-            <td><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="ano" type="number" value="${m.ano!=null?m.ano:''}" placeholder="—" style="max-width:64px"></td>
-            <td><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="kms" type="number" value="${m.kms!=null?m.kms:''}" placeholder="—" style="max-width:70px"></td>
-            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="data_rececao" type="date" value="${m.data_rececao?String(m.data_rececao).slice(0,10):''}" style="max-width:140px"></td>
-            ${(()=>{const dias=diasEmStock(m.data_rececao);if(dias==null)return '<td style="text-align:right;color:var(--text3)">—</td>';const vend=m.estado==='Vendida';const cor=vend?'var(--text3)':(dias>=180?'var(--red)':(dias>=90?'var(--amber)':'var(--text3)'));const peso=(!vend&&dias>=90)?'700':'500';return `<td style="text-align:right;white-space:nowrap;color:${cor};font-weight:${peso}" title="${vend?'Desde a receção (sem data de venda registada)':'Dias em stock'}">${dias}</td>`;})()}
-            ${ehDemo?'':`<td><div class="stock-eurwrap"><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="valor_entrada" type="number" value="${m.valor_entrada!=null?m.valor_entrada:''}" placeholder="—"><span class="stock-eur2">€</span></div></td>
-            <td><div class="stock-eurwrap"><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="valor_min" type="number" value="${m.valor_min!=null?m.valor_min:''}" placeholder="—"><span class="stock-eur2">€</span></div></td>
-            <td><div class="stock-eurwrap"><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="valor_anunciado" type="number" value="${m.valor_anunciado!=null?m.valor_anunciado:''}" placeholder="—"><span class="stock-eur2">€</span></div></td>
-            <td><div class="stock-eurwrap"><input class="stock-inp stock-num stock-camp" data-stock-id="${m.id}" data-stock-f="valor_campanha" type="number" value="${m.valor_campanha!=null?m.valor_campanha:''}" placeholder="—"><span class="stock-eur2">€</span></div></td>`}
-            <td><select class="stock-inp" data-stock-id="${m.id}" data-stock-f="estado" style="color:${estadoBadge[m.estado]||'var(--text)'};font-weight:700">${['Disponível','A negociar','Vendida'].map(e=>`<option value="${e}" ${m.estado===e?'selected':''}>${e}</option>`).join('')}</select></td>
-            <td><select class="stock-inp" data-stock-id="${m.id}" data-stock-f="negociado_por"><option value="">—</option>${vends.map(p=>`<option value="${p.id}" ${m.negociado_por===p.id?'selected':''}>${esc((p.nome||'').split(' ')[0])}</option>`).join('')}</select></td>
-            <td style="text-align:center"><button class="toggle-btn stock-max-toggle stock-max-mini ${m.consignada?'on':''}" data-action="stock-toggle-consig" data-id="${m.id}" title="Consignação">${m.consignada?'✓':'—'}</button></td>
-            <td style="text-align:center"><button class="toggle-btn stock-max-toggle stock-max-mini ${m.maxterauto?'on':''} ${m.maxterauto&&m.estado==='Vendida'?'mx-vend':''}" title="${m.maxterauto&&m.estado==='Vendida'?'Vendida — tirar do Maxterauto':''}" data-action="stock-toggle-max" data-id="${m.id}">${m.maxterauto?'✓':'—'}</button></td>
-            <td style="text-align:center">
-              <button class="toggle-btn stock-seg-toggle stock-max-mini ${m.tem_seguro?'on':''}" data-action="stock-toggle-seguro" data-id="${m.id}">${m.tem_seguro?'✓':'—'}</button>
-              ${(m.estado==='Vendida'&&m.tem_seguro&&!m.seguro_anulado)?`<button class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}" title="Marcar seguro como anulado">⚠ anular</button>`:''}
-              ${(m.estado==='Vendida'&&m.seguro_anulado)?`<div class="stock-seg-ok">✓ anulado</div>`:''}
-            </td>
-            ${ehDemo?'':`<td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="data_matricula" type="date" value="${m.data_matricula?String(m.data_matricula).slice(0,10):''}" aria-label="Data da matrícula" style="max-width:140px"></td>
-            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="cor" value="${esc(m.cor||'')}" placeholder="—" aria-label="Cor" style="min-width:150px"></td>
-            <td><input class="stock-inp stock-num" data-stock-id="${m.id}" data-stock-f="potencia" type="number" value="${m.potencia!=null?m.potencia:''}" placeholder="—" aria-label="Potência (cv)" style="max-width:70px"></td>
-            <td><input class="stock-inp stock-mono" data-stock-id="${m.id}" data-stock-f="vin" value="${esc(m.vin||'')}" placeholder="—" aria-label="VIN" style="min-width:180px"></td>
-            <td><input class="stock-inp" data-stock-id="${m.id}" data-stock-f="tipo_compra" value="${esc(m.tipo_compra||'')}" placeholder="—" aria-label="Tipo de compra" style="min-width:150px"></td>`}
-            <td><button class="stock-del" data-action="stock-del" data-id="${m.id}" title="Apagar">🗑</button></td>
-          </tr>`;
-    const cabecalho=`<thead><tr>
-          <th>Modelo</th><th>Matrícula</th><th>Ano</th><th>Km</th><th>Recebida</th><th style="text-align:right">Dias</th>${ehDemo?'':'<th>Entrada</th><th>Valor mín</th><th>Anunciado</th><th>Campanha</th>'}<th>Estado</th><th>Negociado por</th><th>Consignada</th><th>Maxterauto</th><th>Seguro</th>${ehDemo?'':'<th>Matriculada</th><th>Cor</th><th style="text-align:right">Pot. (cv)</th><th>VIN</th><th>Tipo de compra</th>'}<th></th>
-        </tr></thead>`;
-    return`<div class="eo-page eo-wide">
-      ${eoHead(`Stock de ${nome}s`,'',`
+    const tabela=L=>stockTabelaHTML(L,ehDemo);
+    return`<div class="eo-page eo-wide st-pg">
+      ${eoHead(`Stock de ${nome}s`,'Toca numa mota para ver tudo e alterar.',`
         ${ehDemo?'':`<label class="btn btn-orange btn-sm" style="cursor:pointer;margin:0" title="Carrega o Excel «VU - Stock VU» do DMS: a Bimby preenche as motas novas e completa as que já tem">${S.dmsBusy&&!S.dmsPrev?'A ler…':'📥 Importar do DMS'}<input type="file" id="dms-file" accept=".xls,.xlsx" style="display:none" aria-label="Importar o Excel do DMS"></label>`}
         <button class="btn btn-dark btn-sm" data-action="stock-export-csv" title="Descarregar CSV (abre no Excel)">⬇ Excel</button>
         <button class="btn btn-dark btn-sm" data-action="stock-export-pdf" title="Descarregar PDF">⬇ PDF</button>
@@ -14650,20 +14737,9 @@ function renderDashboard(escala){
       ${eoStats([['Disponíveis',disp,'','var(--green)'],['A negociar',neg,'','var(--amber)'],['Vendidas',vnd,'','var(--text3)']],'lc-3')}
     ${form}
     ${ehDemo?'':dmsPainelHTML()}
-    ${vendMax.length&&!S.stockAdding?`<div class="stock-warn mx-tirar">🔴 <b>${vendMax.length}</b> vendida${vendMax.length>1?'s':''} ainda no Maxterauto — tira do anúncio: ${esc(vendMax.map(m=>m.matricula||m.modelo).join(', '))}</div>`:''}
-    ${semMax>0&&!S.stockAdding?`<div class="stock-warn">⚠️ <b>${semMax}</b> mota${semMax>1?'s':''} por inserir no Maxterauto</div>`:''}
-    ${segPorAnular.length?`<div class="stock-warn stock-warn-seg">
-      <div>🛡️ <b>${segPorAnular.length}</b> ${nome}${segPorAnular.length>1?'s':''} vendida${segPorAnular.length>1?'s':''} com <b>seguro por anular</b>:</div>
-      <div class="stock-seg-lista">${segPorAnular.map(m=>`<span class="stock-seg-item"><b>${esc(m.matricula||m.modelo||'?')}</b><button class="stock-seg-anular" data-action="stock-anular-seguro" data-id="${m.id}">anular ✓</button></span>`).join('')}</div>
-    </div>`:''}
-    ${ativas.length===0&&!S.stockAdding?`<div class="gpp-empty">Sem ${nome}s em stock ativo.</div>`:eoTabela('bike','Por vender',`<table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
-        ${cabecalho}
-        <tbody>${ativas.map(linhaStock).join('')}</tbody>
-      </table>`,eoTag(ativas.length))}
-    ${vendidas.length?eoRecolher('flag','Vendidas','stock-vend-toggle',!!S.stockVendOpen,vendidas.length,'',`<table class="gpp-ltable stock-tbl${ehDemo?'':' stock-tbl-dms'}">
-        ${cabecalho}
-        <tbody>${vendidas.map(linhaStock).join('')}</tbody>
-      </table>`):''}
+    ${stockAvisosVendidasHTML(st,nome)}
+    ${ativas.length===0&&!S.stockAdding?`<div class="gpp-empty">Sem ${nome}s em stock ativo.</div>`:eoTabela('bike','Por vender',tabela(ativas),eoTag(ativas.length))}
+    ${vendidas.length?eoRecolher('flag','Vendidas','stock-vend-toggle',!!S.stockVendOpen,vendidas.length,'',tabela(vendidas)):''}
     ${eoNota('stock-vis','Quem vê o quê','Os vendedores veem modelo, km, estado, Maxterauto e os valores de venda (mínimo, anunciado, campanha) — <b>nunca a entrada</b> (custo de aquisição).')}
     </div>`;
   }
@@ -15750,12 +15826,13 @@ function bindEvents(){
       case'nav-menos':{try{localStorage.setItem('bm_nav_menos',navMenosAberto()?'0':'1');}catch(e){}render();break;}
       case'gpp-mais':setState({gppMais:!S.gppMais});break;
       case'gpp-mais-close':setState({gppMais:false});break;
-      case'gpp-sec':{let s=el.dataset.s;if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
+      case'gpp-sec':{let s=el.dataset.s;S.stockAberto=null;if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='demos'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
       else if(s==='premios'){setState({gppSec:s,dashAlertOpen:null});loadPremiosMes().then(()=>render());}
       else if(s==='entregas'){setState({gppSec:s,dashAlertOpen:null});loadEntregas().then(()=>render());}
       else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){S.indIr=null;reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else if(s==='equipa'){setState({gppSec:s,dashAlertOpen:null});eqCarregar().then(()=>render());}else{setState({gppSec:s,dashAlertOpen:null});}break}
       case'stock-cat':setState({stockCat:el.dataset.c,stockAdding:false});break;
       case'stock-vend-toggle':setState({stockVendOpen:!S.stockVendOpen});break;
+      case'stock-abrir':{const id=el.dataset.id;S.stockAberto=String(S.stockAberto)===String(id)?null:id;render();neFoco(`.st-nome[data-id="${id}"]`);break;}
       case'stock-add':setState({stockAdding:true,stockFormMax:false});break;
       case'stock-toggle-max':{const m=S.stock.find(x=>String(x.id)===String(el.dataset.id));if(m)saveStockField(el.dataset.id,'maxterauto',!m.maxterauto);break;}
       case'stock-toggle-seguro':{const m=S.stock.find(x=>String(x.id)===String(el.dataset.id));if(m)saveStockField(el.dataset.id,'tem_seguro',!m.tem_seguro);break;}
@@ -15789,6 +15866,7 @@ function bindEvents(){
           maxterauto:S.stockFormMax||false,
           categoria:(S.gppSec==='demos'?'demo':'usada')
         };
+        {const dm=document.getElementById('sf-dmat')?.value;if(dm)dados.data_matricula=dm;}
         addStockMotaFull(dados);break;
       }
       case'stock-del':{deleteStockMota(el.dataset.id);break}

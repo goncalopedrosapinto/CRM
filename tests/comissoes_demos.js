@@ -133,6 +133,36 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('Demos: «Fechar ✕» fecha o cartão do pedido',await p.evaluate(()=>!document.querySelector('section.nd-pedido')));
  const P1=await pag(p);T('Demos: a página não sai pelo lado',P1.sw<=P1.iw);
 
+ // ---------- Demos à venda (stock com categoria «demo»), no mesmo ecrã ----------
+ const demos=[{id:71,categoria:'demo',modelo:'R 1300 GS',matricula:'AA-11-DD',estado:'Disponível',data_matricula:d(150),maxterauto:true,valor_entrada:15000,kms:0},
+   {id:72,categoria:'demo',modelo:'F 900 XR',matricula:'BB-22-DD',estado:'A negociar',negociado_por:'v1',maxterauto:false},
+   {id:73,categoria:'demo',modelo:'CE 04',matricula:'CC-33-DD',estado:'Disponível',data_matricula:d(240),maxterauto:true},
+   {id:74,categoria:'demo',modelo:'R 12',matricula:'DD-44-DD',estado:'Vendida',maxterauto:true},
+   {id:75,categoria:'usada',modelo:'Só usada',matricula:'UU-00-UU',estado:'Disponível'}];
+ const posts=[];p.on('request',r=>{if(r.method()==='POST'&&/\/stock_usadas(\?|$)/.test(r.url()))posts.push(JSON.parse(r.postData()||'{}'));});
+ await ir(p,sec('demos',`S.stock=${JSON.stringify(demos)};S.stockLoaded=true;S.stockAdding=false;S.stockAberto=null;S.stockVendOpen=false;`));
+ const lerVenda=()=>p.evaluate(()=>{const t=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';const c=document.querySelector('#app section.st-demos');if(!c)return null;
+   const tb=c.querySelector('table.stock-tbl');const kids=[...document.querySelector('#app .content .eo-page').children].map(e=>e.matches('section')?(e.className.match(/(nd-prog|nd-lista|st-demos|eo-rec)/)||[''])[0]:'').filter(Boolean);
+   return {tit:t(c.querySelector('.eo-top-t')),tag:t(c.querySelector('.eo-top-d .eo-tag')),botao:!!c.querySelector('.eo-top-d [data-action="stock-add"]'),ordem:kids.join(','),
+     cab:tb?[...tb.tHead.rows[0].cells].map(t).filter(Boolean):[],
+     linhas:tb?[...tb.querySelectorAll('tr.st-row')].map(r=>[r.querySelector('.st-mat').textContent,t(r.querySelector('.st-av')),(r.querySelector('.st-av .atag')||{className:''}).className.replace('atag ','')].join('|')):[],
+     avisos:[...document.querySelectorAll('#app .content .eo-page > .stock-warn')].map(t),vazio:t(c.querySelector('.gpp-empty'))};});
+ const dv=await lerVenda();dep('demos-venda',dv);
+ T('Demos à venda: um cartão com a etiqueta «3» e «+ Adicionar demo», depois do programa e antes dos demonstradores, só com as motas demo por vender',dv&&dv.tit==='Demos à venda'&&dv.tag==='3'&&dv.botao&&dv.ordem==='nd-prog,st-demos,eo-rec,nd-lista'&&dv.linhas.map(l=>l.split('|')[0]).join(',')==='AA-11-DD,BB-22-DD,CC-33-DD');
+ T('Demos à venda: modelo, matrícula, dias, data da matrícula, estado e um aviso (passou os 4 meses; falta a data; 8 meses em poucos dias, a vermelho)',dv&&dv.cab.join('|')==='Modelo|Matrícula|Dias|Matriculada|Estado|Aviso'&&dv.linhas.join(' ; ')==='AA-11-DD|Passou os 4 meses|atag-av ; BB-22-DD|Falta a data da matrícula|atag-av ; CC-33-DD|8 meses em 4 dias|atag-al');
+ T('Demos à venda: a vendida que continua anunciada avisa por cima do cartão',dv&&dv.avisos.length===1&&/vendida ainda no Maxterauto/.test(dv.avisos[0])&&/DD-44-DD/.test(dv.avisos[0]));
+ await p.click('section.st-demos .st-nome[data-id="71"]');await p.waitForTimeout(250);
+ const fd=await p.evaluate(()=>{const d=document.querySelector('section.st-demos .st-det');return d?{f:[...d.querySelectorAll('[data-stock-f]')].map(x=>x.dataset.stockF),km:d.querySelector('[data-stock-f="kms"]').value}:null;});
+ T('Demos à venda: um toque abre a ficha da mota, sem os preços das usadas, e 0 km aparece como «0» (não vazio)',fd&&fd.f.length===12&&fd.f.includes('data_matricula')&&!fd.f.some(f=>/valor_/.test(f))&&fd.km==='0');
+ await p.click('section.st-demos [data-action="stock-add"]');await p.waitForTimeout(250);
+ const fa=await p.evaluate(()=>{const f=document.querySelector('#app .stock-form');return f?{h:f.querySelector('.stock-form-h').textContent,dmat:!!f.querySelector('#sf-dmat'),precos:!!f.querySelector('#sf-anun,#sf-min,#sf-camp'),btn:!!document.querySelector('section.st-demos [data-action="stock-add"]')}:null;});
+ T('Demos à venda: «+ Adicionar demo» abre o formulário («Nova mota demo») com a data da matrícula e sem preços',fa&&fa.h==='Nova mota demo'&&fa.dmat&&!fa.precos&&!fa.btn);
+ await p.fill('#sf-modelo','R 1300 GSA');await p.fill('#sf-mat','EE-55-DD');await p.fill('#sf-dmat','2026-09-01');await p.click('[data-action="stock-save-new"]');await p.waitForTimeout(600);
+ dep('posts',posts);
+ T('Demos à venda: gravar manda a mota como demo, com a data da matrícula',posts.length===1&&posts[0].categoria==='demo'&&posts[0].data_matricula==='2026-09-01'&&posts[0].modelo==='R 1300 GSA');
+ const dv2=await lerVenda();
+ T('Demos à venda: sem motas demo diz o que entra ali',dv2&&dv2.tag==='0'&&/Sem demos à venda/.test(dv2.vazio)&&!dv2.linhas.length);
+
  // ---------- Comissões ----------
  await ir(p,sec('comissoes'));
  M=await medir(p);

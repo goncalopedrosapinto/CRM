@@ -63,26 +63,54 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  const st1=await p.evaluate(`(()=>{${bx}const pg=document.querySelector('#app .content .eo-page');const a=pg.querySelector('.eo-head-a');
    const tb=pg.querySelector('section.eo-tabela table.stock-tbl');const lin=tb?[...tb.tBodies[0].rows]:[];
    return {acoes:a?[...a.querySelectorAll('[data-action]')].map(x=>x.dataset.action):[],dms:!!(a&&a.querySelector('input#dms-file')),
-     campos:tb?[...new Set([...tb.querySelectorAll('[data-stock-f]')].map(x=>x.dataset.stockF))].length:0,linhas:lin.length,
+     cab:tb?[...tb.tHead.rows[0].cells].map(tx).filter(Boolean):[],campos:tb?tb.querySelectorAll('input,select').length:-1,linhas:lin.length,
+     lista:lin.map(r=>[tx(r.querySelector('.st-nome')).replace(/ [A-Z]{2}-\\d\\d-[A-Z]{2}$/,''),tx(r.querySelector('.st-dias')),tx(r.querySelector('.st-preco b')),tx(r.cells[4]),tx(r.querySelector('.st-av')),(r.querySelector('.st-av .atag')||{className:''}).className.replace('atag ','')].join('|')),
      avisos:[...pg.children].filter(e=>e.matches('.stock-warn')).map(tx),
      nota:pg.querySelector('details.eo-nota')?tx(pg.querySelector('details.eo-nota summary')):'',
      rec:(()=>{const r=pg.querySelector('.eo-rec');const h=r&&r.querySelector('.eo-rec-h');return r?{aberto:r.classList.contains('open'),exp:h.getAttribute('aria-expanded'),role:h.getAttribute('role'),t:tx(h.querySelector('.eo-top-t')),n:tx(h.querySelector('.eo-tag')),tabela:!!r.querySelector('table'),acao:h.dataset.action}:null;})()};})()`);
  dep('stock2',st1);
  T('Stock: no cabeçalho ficam os botões de sempre (importar do DMS, Excel, PDF, Adicionar usada)',st1.dms&&['stock-export-csv','stock-export-pdf','stock-add'].every(a=>st1.acoes.includes(a)));
- T('Stock: a tabela das motas por vender está num cartão com a etiqueta «3» e os campos de sempre (modelo, matrícula, ano, km, valores, estado…)',M.cards.some(c=>/por vender/i.test(c.t)&&c.tabela&&c.tag==='3')&&st1.linhas===3&&st1.campos>=14);
- T('Stock: os avisos de sempre aparecem antes da tabela (vendida no Maxterauto, por inserir no Maxterauto, seguro por anular)',st1.avisos.length===3&&/vendida ainda no Maxterauto/.test(st1.avisos[0])&&/por inserir no Maxterauto/.test(st1.avisos[1])&&/seguro por anular/.test(st1.avisos[2]));
- T('Stock: «Vendidas» é um cartão fechado com a etiqueta «4» (botão com aria-expanded=false); a explicação dos vendedores fica numa nota fechada',st1.rec&&!st1.rec.aberto&&st1.rec.exp==='false'&&st1.rec.role==='button'&&st1.rec.t==='Vendidas'&&st1.rec.n==='4'&&!st1.rec.tabela&&st1.rec.acao==='stock-vend-toggle'&&/Quem vê o quê/i.test(st1.nota)&&M.notas.every(n=>!n.aberta));
+ T('Stock: a lista das motas por vender está num cartão com a etiqueta «3», só com modelo, matrícula, dias, preço, estado e aviso (sem campos à vista)',M.cards.some(c=>/por vender/i.test(c.t)&&c.tabela&&c.tag==='3')&&st1.linhas===3&&st1.campos===0&&st1.cab.join('|')==='Modelo|Matrícula|Dias|Preço|Estado|Aviso');
+ T('Stock: a mais antiga primeiro; preço de campanha quando há; um aviso por mota (rever o preço aos 90 dias a âmbar e aos 180 a vermelho, falta no Maxterauto)',
+   st1.lista.join(' ; ').replace(/\u202f|\u00a0/g,' ')==='F 900 R|250|9 500 €|A negociarVera|Rever o preço|atag-al ; R 1250 GS|120|15 500 €|Disponível|Rever o preço|atag-av ; F 900 GS|20|15 000 €|Disponível|Falta no Maxterauto|atag-av');
+ T('Stock: antes da lista só os avisos que não podem ficar escondidos (vendida no Maxterauto e seguro por anular)',st1.avisos.length===2&&/vendida ainda no Maxterauto/.test(st1.avisos[0])&&/seguro por anular/.test(st1.avisos[1]));
+ T('Stock: «Vendidas» é um cartão fechado com a etiqueta «4» (botão com aria-expanded=false); a explicação dos vendedores fica numa nota fechada',st1.rec&&!st1.rec.aberto&&st1.rec.exp==='false'&&st1.rec.role==='button'&&st1.rec.t==='Vendidas'&&st1.rec.n==='4'&&!st1.rec.tabela&&st1.rec.acao==='stock-vend-toggle'&&/Quem vê o quê/.test(st1.nota));
+ // um toque na mota abre a ficha por baixo da linha, com os campos de sempre
+ const abrirMota=async id=>{await p.click(`.stock-tbl .st-nome[data-id="${id}"]`);await p.waitForTimeout(200);};
+ await abrirMota(51);
+ const ficha=await p.evaluate(()=>{const d=document.querySelector('.stock-tbl .st-det'),n=document.querySelector('.st-nome[data-id="51"]');if(!d)return null;return {campos:new Set([...d.querySelectorAll('[data-stock-f]')].map(x=>x.dataset.stockF)).size,
+   exp:n.getAttribute('aria-expanded'),foco:document.activeElement===n,depois:d.previousElementSibling===n.closest('tr'),botoes:[...d.querySelectorAll('[data-action]')].map(x=>x.dataset.action),
+   dentro:d.getBoundingClientRect().right<=d.closest('table').getBoundingClientRect().right+1,linhas:d.closest('tbody').rows.length};});
+ dep('ficha',ficha);
+ T('Stock: um toque na mota abre a ficha logo por baixo da linha (16 campos, Maxterauto, seguro, consignada e apagar), com o foco na mota e aria-expanded=true',ficha&&ficha.campos===16&&ficha.exp==='true'&&ficha.foco&&ficha.depois&&ficha.linhas===4&&ficha.dentro&&['stock-toggle-max','stock-toggle-seguro','stock-toggle-consig','stock-del'].every(a=>ficha.botoes.includes(a)));
  // os valores já não aparecem cortados
- const cortes=await p.evaluate(()=>{const tb=document.querySelector('section.eo-tabela table.stock-tbl');const r=tb.tBodies[0].rows[0];const q=f=>r.querySelector('[data-stock-f="'+f+'"]');
+ const cortes=await p.evaluate(()=>{const r=document.querySelector('section.eo-tabela table.stock-tbl .st-det');const q=f=>r.querySelector('[data-stock-f="'+f+'"]');
    const med=e=>e?{w:Math.round(e.getBoundingClientRect().width),corta:e.scrollWidth>e.clientWidth+1}:null;
    return {ano:med(q('ano')),kms:med(q('kms')),mat:med(q('matricula')),ent:med(q('valor_entrada')),min:med(q('valor_min')),anun:med(q('valor_anunciado')),est:med(q('estado')),neg:med(q('negociado_por')),val:[q('ano').value,q('kms').value,q('matricula').value,q('valor_entrada').value]};});
  dep('cortes',cortes);
- T('Stock: o ano, os km, a matrícula e os valores em euros cabem inteiros nos campos (antes «2021» aparecia como «20»)',cortes.ano.w>=64&&!cortes.ano.corta&&cortes.kms.w>=72&&!cortes.kms.corta&&cortes.mat.w>=100&&!cortes.mat.corta&&!cortes.ent.corta&&!cortes.min.corta&&!cortes.anun.corta&&cortes.ent.w>=88&&cortes.min.w>=88&&cortes.anun.w>=88);
+ T('Stock: o ano, os km, a matrícula e os valores em euros cabem inteiros nos campos (antes «2021» aparecia como «20»)',cortes.ano.w>=64&&!cortes.ano.corta&&cortes.kms.w>=72&&!cortes.kms.corta&&cortes.mat.w>=100&&!cortes.mat.corta&&!cortes.ent.corta&&!cortes.min.corta&&!cortes.anun.corta&&cortes.ent.w>=88&&cortes.min.w>=88&&cortes.anun.w>=88&&cortes.val.join('|')==='2021|30000|AA-00-AA|13800');
  T('Stock: o estado e o «negociado por» têm largura para o texto todo («Disponível», «A negociar»)',cortes.est.w>=118&&cortes.neg.w>=100);
+ await abrirMota(51);
+ T('Stock: outro toque fecha a ficha',await p.evaluate(()=>!document.querySelector('.stock-tbl .st-det')&&document.querySelector('.st-nome[data-id="51"]').getAttribute('aria-expanded')==='false'));
+ // o teclado também abre (a mota é um botão)
+ await p.focus('.stock-tbl .st-nome[data-id="54"]');await p.keyboard.press('Enter');await p.waitForTimeout(200);
+ T('Stock: Enter na mota abre a ficha dela e só a dela',await p.evaluate(()=>{const d=document.querySelectorAll('.stock-tbl .st-det');return d.length===1&&d[0].previousElementSibling.dataset.id==='54';}));
+ // ordenar e pesquisar levam a ficha junto da sua mota
+ await p.click('section.eo-tabela table.stock-tbl thead th:nth-child(4)');await p.waitForTimeout(150);
+ const ord=await p.evaluate(()=>[...document.querySelector('section.eo-tabela table.stock-tbl').tBodies[0].rows].map(r=>r.classList.contains('tr-det')?'ficha':r.dataset.id).join(','));
+ dep('ordem',ord);
+ T('Stock: ordenar por preço leva a ficha aberta junto da sua mota (53 9 500, 54 15 000 e a ficha, 51 15 500)',ord==='53,54,ficha,51');
+ const vis=await p.evaluate(()=>{const tb=document.querySelector('section.eo-tabela table.stock-tbl');tblFiltrar(tb,'F 900 R');const v=[...tb.tBodies[0].rows].filter(r=>r.style.display!=='none').map(r=>r.classList.contains('tr-det')?'ficha':r.dataset.id).join(',');tblFiltrar(tb,'');return v;});
+ T('Stock: a pesquisa esconde a mota e a ficha dela ao mesmo tempo',vis==='53');
+ // marcar como vendida na ficha: a mota vai para «Vendidas», que se abrem, sem a ficha desaparecer
+ await p.selectOption('.st-det select[data-stock-f="estado"]','Vendida');await p.waitForTimeout(350);
+ T('Stock: passar a Vendida na ficha abre «Vendidas» com a mesma ficha à vista',await p.evaluate(()=>{const r=document.querySelector('.eo-rec');const d=r&&r.querySelector('.st-det');return !!d&&d.previousElementSibling.dataset.id==='54'&&document.querySelectorAll('.st-det').length===1;}));
+ await p.selectOption('.st-det select[data-stock-f="estado"]','Disponível');await p.waitForTimeout(350);
+ await p.evaluate(()=>{S.stockVendOpen=false;S.stockAberto=null;S.tblSort={};render();});await p.waitForTimeout(150);
  // abrir e fechar as vendidas (rato e teclado)
  await p.click('.eo-rec-h');await p.waitForTimeout(250);
- const vend=await p.evaluate(()=>{const r=document.querySelector('.eo-rec');const h=r.querySelector('.eo-rec-h');return {aberto:r.classList.contains('open'),exp:h.getAttribute('aria-expanded'),linhas:r.querySelectorAll('tbody tr').length,campos:r.querySelectorAll('[data-stock-f]').length>10,scroll:!!r.querySelector('.eo-scroll table.stock-tbl')};});
- T('Stock: carregar em «Vendidas» abre o cartão com as 4 vendidas (aria-expanded=true) e as ferramentas da tabela',vend.aberto&&vend.exp==='true'&&vend.linhas===4&&vend.campos&&vend.scroll);
+ const vend=await p.evaluate(()=>{const tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';const r=document.querySelector('.eo-rec');const h=r.querySelector('.eo-rec-h');return {aberto:r.classList.contains('open'),exp:h.getAttribute('aria-expanded'),linhas:r.querySelectorAll('tbody tr.st-row').length,avisos:[...r.querySelectorAll('tbody tr.st-row .st-av')].map(tx).filter(Boolean),scroll:!!r.querySelector('.eo-scroll table')};});
+ T('Stock: carregar em «Vendidas» abre o cartão com as 4 vendidas (aria-expanded=true); a que ainda está anunciada tem o aviso na linha',vend.aberto&&vend.exp==='true'&&vend.linhas===4&&vend.avisos.join('|')==='Tirar do Maxterauto'&&vend.scroll);
  await p.focus('.eo-rec-h');await p.keyboard.press('Enter');await p.waitForTimeout(250);
  T('Stock: Enter no cabeçalho de «Vendidas» fecha-o outra vez (teclado)',await p.evaluate(()=>{const r=document.querySelector('.eo-rec');return !r.classList.contains('open')&&!r.querySelector('table');}));
  // adicionar: o formulário abre dentro da página e o botão sai do cabeçalho
@@ -172,8 +200,13 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  T('Melhorias: os cartões de sempre, com ícone e título (Motas paradas, Margem e tempo em stock, Compras, Margem libertada por lançar, Rotação por família, Dados a corrigir) e os cartões das motas paradas dentro do primeiro',ml.cards.length===6&&ml.ico&&/^Motas paradas/.test(ml.cards[0])&&/Rotação por família/.test(ml.cards[4])&&/Dados a corrigir/.test(ml.cards[5])&&ml.motas>=2);
  const P5=await pag(p);T('Melhorias: a página não sai pelo lado',P5.sw<=P5.iw);
 
- // ---------- o menu de separadores do grupo Usadas mantém-se ----------
- T('Os seis separadores do grupo Usadas (Stock, Depreciação, Margem, Retomas, Desempenho, Melhorias) continuam por cima de cada ecrã',await p.evaluate(()=>[...document.querySelectorAll('#app .content > .sec-tabs [data-action="gpp-sec"]')].map(x=>x.dataset.s).join(',')==='stock,depreciacao,margem,retomas,desempenho,melhorias'));
+ // ---------- o menu: Usadas é um só ecrã; Margem, Desempenho e Melhorias ficam juntos em «Resultados» ----------
+ T('O grupo «Resultados» junta Margem, Desempenho e Melhorias por cima de cada ecrã',await p.evaluate(()=>[...document.querySelectorAll('#app .content > .sec-tabs [data-action="gpp-sec"]')].map(x=>x.dataset.s).join(',')==='margem,desempenho,melhorias'));
+ const menu=await p.evaluate(()=>{const out={};let g='';for(const e of document.querySelector('#app .gpp-nav').querySelectorAll('.gpp-nav-grupo,.gpp-nav-item')){if(e.classList.contains('gpp-nav-grupo'))g=e.textContent.trim().replace(/[^A-Za-zÀ-ÿ ]/g,'').trim();else(out[g]=out[g]||[]).push(e.dataset.s+':'+e.querySelector('.gpp-nav-lb').textContent);}return out;});
+ dep('menu',menu);
+ T('Menu: em Recursos há «Usadas» e «Resultados»; a Depreciação e os Valores de retoma passam para Ferramentas',(menu.Recursos||[]).join(',')===['encomendas:Stock BMW Novas','stock:Usadas','resultados:Resultados','stockeq:Stock Equipamento','demos:Demos','evento:Evento'].join(',')&&(menu.Ferramentas||[]).join(',')===['ficha:Ficha de Margem','depreciacao:Depreciação','retomas:Valores de retoma','pac:PAC do trimestre','comissoesg:Comissões'].join(','));
+ await ir(p,sec('depreciacao'));
+ T('Depreciação, Stock e Retomas já não têm separadores por cima',await p.evaluate(()=>!document.querySelector('#app .content > .sec-tabs')));
  await ctx.close();
 
  // ============ telemóvel (390×844): nada sai pelo lado e os três mosaicos do Stock ficam numa linha ============
