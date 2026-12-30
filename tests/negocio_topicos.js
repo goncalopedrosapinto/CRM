@@ -50,7 +50,7 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
    const sec=[...document.querySelectorAll('#app .ne-top')];const campos=[...document.querySelectorAll('#app .ne [data-field]')];const ks=campos.map(e=>e.dataset.field);
    const onde={};campos.forEach(e=>{onde[e.dataset.field]=(e.closest('.ne-top')||{dataset:{}}).dataset.t;});
    const falta=ALL_FIELDS.filter(fd=>campoVisivel(fd)).filter(fd=>{
-     if(fd.k==='status'||fd.k==='type')return !document.querySelector('#app .ne-chip[data-k="'+fd.k+'"]');
+     if(fd.k==='status'||fd.k==='type'||fd.k==='status_mota')return !document.querySelector('#app .ne-chip[data-k="'+fd.k+'"]');
      if(fd.k==='obs_gestor'&&!isAdmin())return !document.querySelector('#app .obs-chefe-ro');
      return !document.querySelector('#app .ne [data-field="'+fd.k+'"]');}).map(fd=>fd.k);
    return {topicos:sec.map(s=>s.dataset.t),nav:[...document.querySelectorAll('#app .ne-ix')].map(x=>x.dataset.t),h2:sec.map(s=>s.querySelector('h2').textContent.trim()),
@@ -66,7 +66,7 @@ const rota=quem=>async r=>{const u=decodeURIComponent(r.request().url());const m
    const ratio=(a,bb)=>{const x=lum(a),y=lum(bb);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
    return [...document.querySelectorAll('#app .ne-chip,#app .ne-ix,#app .toggle-btn,#app .ne-top-t,#app .ne-hint,#app .ne-doc-t small')].map(e=>{const cs=getComputedStyle(e);const bg=bgDe(e);let fg=parse(cs.color);if(fg.a<1)fg=mix(fg,bg);
      return {t:(e.dataset.v||e.dataset.t||e.dataset.field||e.className)+(e.classList.contains('on')?'*':''),r:Math.round(ratio(fg,bg)*100)/100};});});
- const PC_ALVO={id_cliente:'cliente',contacto:'cliente',nif:'cliente',email:'cliente',morada:'cliente',profile:'cliente',model:'mota',version:'mota',enc:'mota',chas:'mota',mat:'mota',gar:'mota',pvp:'negocio',fin:'negocio',origin:'negocio',lead_webapp:'negocio',campanha:'negocio',biz:'negocio',neg:'negocio',retoma:'retoma',mes1:'entrega',col_198:'entrega',col_298:'entrega',status_mota:'entrega',obs:'obs',obs_gestor:'obs',alert_date:'status',flag_rgpd:'extras'};
+ const PC_ALVO={id_cliente:'cliente',contacto:'cliente',nif:'cliente',email:'cliente',morada:'cliente',profile:'cliente',model:'mota',version:'mota',enc:'mota',chas:'mota',mat:'mota',gar:'mota',pvp:'negocio',fin:'negocio',origin:'negocio',lead_webapp:'negocio',campanha:'negocio',biz:'negocio',neg:'negocio',retoma:'retoma',mes1:'entrega',col_298:'entrega',status_mota:'entrega',obs:'obs',obs_gestor:'obs',alert_date:'status',flag_rgpd:'extras'};
  // ---------- chefe, computador, claro, sem animações ----------
  const C=await abrir('c1',{reduzir:true});const p=C.p;
  await p.evaluate(()=>setState({screen:'detail',selected:S.records.find(r=>r.id===1),openGroups:{INFO:true}}));await p.waitForTimeout(350);
