@@ -89,6 +89,12 @@ const PERIGO=/logout|sair|delete|apagar|remover|eliminar|reset|limpar|fechar-ses
         await p.waitForTimeout(250);await scan(p,'dashboard/'+s);
         console.error(role,s+':',await p.evaluate(()=>{const e=document.querySelector('.dz');return e?(e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto':'não abriu';}).catch(()=>'?'));
         await p.evaluate(()=>{Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}}
+    // Painel ao lado da lista (chefe): um negócio de cada fase, com os dados, os documentos em falta e os comentários marcados
+    if(role==='admin'){for(const st of ['Carteira','Quente','Perdido','Retail']){await p.evaluate(st=>{const ini={screen:S.screen,gppSec:S.gppSec,painel:null,vhAcao:null};const r=(S.records||[]).find(x=>x.status===st)||(S.records||[])[0];if(!r)return;
+          S.screen='dashboard';S.gppSec='carteira';S.painel={id:r.id,sec:'carteira'};S.vhAcao=st==='Quente'?{id:r.id,t:'perdido',onde:'pn'}:null;render();window.__ini=ini;},st).catch(e=>erros.push(role+' painel '+st+': '+String(e.message).slice(0,120)));
+        await p.waitForTimeout(400);await scan(p,'painel ao lado/'+st);
+        console.error(role,'painel '+st+':',await p.evaluate(()=>{const e=document.querySelector('.pn');return e?(e.innerText.match(/<x\d+>/g)||[]).length+' marcadores no texto':'não abriu';}).catch(()=>'?'));
+        await p.evaluate(()=>{Object.assign(S,window.__ini||{});render();}).catch(()=>{});await p.waitForTimeout(100);}}
     // Ficha de inscrição de evento (chefe, vendedor e externo) com os dados e documentos marcados
     if(['admin','vendedor','eventos'].includes(role)){await p.evaluate(async()=>{const ini={screen:S.screen,gppSec:S.gppSec};const i=(S.inscricoes||[])[0];if(!i)return;
         if(isAdmin()){S.screen='dashboard';S.gppSec='evento';}else if(!isEventosExt())S.screen='evento';S.eventoSel=i.evento_id;inscFichaAbrir(i.id);window.__ini=ini;}).catch(e=>erros.push(role+' ficha: '+String(e.message).slice(0,120)));

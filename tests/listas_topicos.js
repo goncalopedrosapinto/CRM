@@ -73,9 +73,9 @@ const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))
  // Carteira
  await ir(p,sec('carteira'));M=await medir(p);
  const car=await p.evaluate(()=>({graf:!!document.querySelector('.eo-page > .eo-top svg'),titulos:[...document.querySelectorAll('.eo-page > .eo-top .eo-top-t')].map(e=>e.textContent.trim()),ordem:[...document.querySelectorAll('.eo-page > *')].map(e=>e.className.split(' ')[0]),linhas:document.querySelectorAll('.eo-tabela tbody tr').length,nome:(document.querySelector('.eo-tabela tbody td')||{}).textContent}));
- T('Carteira: gráfico de entregas, filtros e as tabelas Novas e Usadas, por esta ordem',car.graf&&/Previsão/i.test(car.titulos[0])&&car.ordem.indexOf('eo-bar')>car.ordem.indexOf('eo-top')&&car.linhas===5);
+ T('Carteira: filtros, as tabelas Novas e Usadas e só depois o gráfico de entregas',car.graf&&/^Novas/.test(car.titulos[0])&&/^Usadas/.test(car.titulos[1])&&/^Previsão/.test(car.titulos[2])&&car.titulos.length===3&&car.ordem.indexOf('eo-bar')<car.ordem.indexOf('eo-top')&&car.linhas===5);
  await ir(p,`()=>{document.querySelector('.eo-tabela tbody td[data-action="open-record-from-dash"]')?.click();}`);
- T('Carteira: clicar numa linha abre o negócio',await p.evaluate(()=>S.screen==='detail'&&!!S.selected));
+ T('Carteira: clicar numa linha abre o negócio ao lado e a lista continua lá',await p.evaluate(()=>{const t=document.querySelector('.pn .pn-tit'),l=document.querySelector('.eo-tabela tbody tr.pn-on td');return S.screen==='dashboard'&&!!t&&t.getClientRects().length>0&&!!l&&l.textContent.startsWith(t.textContent)&&document.querySelectorAll('.eo-tabela tbody tr').length===5;}));
  await ir(p,sec('carteira'));
  // Fechados
  await ir(p,sec('fechados'));M=await medir(p);
