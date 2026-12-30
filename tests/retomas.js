@@ -45,9 +45,10 @@ const R=(id,o)=>Object.assign({id,criado_por:'c1',cliente:null,matricula:null,mo
      erros:[...document.querySelectorAll('.ret-form .eotn-err input,.ret-form .eotn-err select')].map(e=>e.dataset.ret),cab:t(document.querySelector('.ret-tbl thead')),opcoes:[...document.querySelectorAll('#ret-vendedor_id option')].map(t),msgs:[...document.querySelectorAll('.ret-form .eotn-msg')].map(t),
      match:[...document.querySelectorAll('#ret-match .ret-m')].map(t),inputsTabela:[...document.querySelectorAll('.ret-tbl input,.ret-tbl select')].map(e=>e.dataset.retNotas?'notas':(e.dataset.retEstado?'estado':'outro')),
      filtro:t(document.querySelector('select[data-ret-filtro]')),erro:t(document.querySelector('.ret-form .error')),foco:document.activeElement&&document.activeElement.id};});
- // separador nas Usadas
+ // no menu, em «Ferramentas»
  await p.evaluate(()=>{S.screen='dashboard';render();});await p.waitForTimeout(150);
- const tabs=await p.evaluate(()=>GRUPOS_SEC.usadas.tabs.map(t=>t[1]));
+ const ferr=await p.evaluate(()=>{const h=[...document.querySelectorAll('.gpp-nav .gpp-nav-grupo')].find(e=>e.textContent.trim()==='Ferramentas');const r=[];
+   for(let e=h&&h.nextElementSibling;e&&!e.classList.contains('gpp-nav-grupo');e=e.nextElementSibling)if(e.dataset.s)r.push(e.dataset.s);return r;});
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='gpp-sec';b.dataset.s='retomas';document.getElementById('app').appendChild(b);b.click();});await p.waitForTimeout(500);
  const A=await ver();const gets0=est.gets.c1;
  await p.screenshot({path:path.join(__dirname,'retomas.png')});
@@ -86,11 +87,11 @@ const R=(id,o)=>Object.assign({id,criado_por:'c1',cliente:null,matricula:null,mo
  await C1.ctx.close();
  // vendedor: nem pede os dados
  const V1=await abrir('v1');await V1.p.evaluate(()=>loadRetomas());await V1.p.waitForTimeout(200);const getsV=est.gets.v1;await V1.ctx.close();
- const Rs={I,tabs,A,gets0,B,posts0,postsC,M1,M2,C,mantem,post,D,formLimpo,patches:est.patches,E,novo,F,limpo,G,dlg,deletes:est.deletes,exporta,H,getsV,erros};
+ const Rs={I,ferr,A,gets0,B,posts0,postsC,M1,M2,C,mantem,post,D,formLimpo,patches:est.patches,E,novo,F,limpo,G,dlg,deletes:est.deletes,exporta,H,getsV,erros};
  console.log(JSON.stringify(Rs,null,1));
  const L1=A.linhas.find(l=>l.id==='1')||{};
  const ok={
-  'separador «Retomas» nas Usadas; carrega a lista ao abrir':tabs.includes('Retomas')&&gets0>=1&&A.linhas.length===3&&A.linhas[0].id==='3',
+  '«Retomas» no menu em Ferramentas; carrega a lista ao abrir':ferr.includes('retomas')&&gets0>=1&&A.linhas.length===3&&A.linhas[0].id==='3',
   'coluna Vendedor (registo antigo mostra o cliente que tinha); lista com vendedores e o chefe':/Vendedor/.test(A.cab)&&!/Cliente/.test(A.cab)&&/Vendedor Um/.test((A.linhas.find(l=>l.id==='3')||{}).txt)&&/Chefe GPP/.test((A.linhas.find(l=>l.id==='2')||{}).txt)&&/Ana Ficticia/.test(L1.txt)&&JSON.stringify(A.opcoes)===JSON.stringify(['Escolhe…','Vendedor Um','Chefe GPP (chefe)']),
   'margem = venda − retoma − preparação, e a mínima':/^3\s?200 €\s?mín\. 2\s?500 €$/.test(L1.margem)&&/Malas <laterais>/.test(L1.txt),
   'vazio: diz o que falta (vendedor, modelo e valor oferecido) e não grava':JSON.stringify(B.erros)==='["vendedor_id","modelo","valor_retoma"]'&&posts0===0,
