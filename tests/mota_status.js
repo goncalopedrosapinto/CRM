@@ -25,7 +25,7 @@ const base=()=>({escritas:[],recs:[
   R(10,{id_cliente:'Cliente Injeta',status_mota:XSS}),
 ],hist:[{id:1,negocio_id:3,tipo:'alteracao',campo:'col_198',valor_antes:'',valor_depois:'21/07/2026',autor_id:'v1',autor_nome:'Vera Vendas',criado_em:'2026-12-10T10:00:00Z'}]});
 const ENC=[['900001','150'],['900002','198'],['900003','198'],['900004','112'],['900099','165']].map(([p,e])=>({production_number:p,order_status:e,ts_order_status:'2026-12-22',model_desc:'R 1300 GS',model_code:'0M21',color_code:'N2',processing_type:'ST',origem:'aveiro',chassis:'',customer_last:'',importado_em:'2026-12-28T09:00:00Z'}));
-const P=[{id:'c1',nome:'Gonçalo Pinto',role:'admin',linha:'motorrad'},{id:'v1',nome:'Vera Vendas',role:'vendedor',linha:'motorrad'}];
+const P=[{id:'c1',nome:'Chefe Exemplo',role:'admin',linha:'motorrad'},{id:'v1',nome:'Vera Vendas',role:'vendedor',linha:'motorrad'}];
 const AXE=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
  const erros=[],dialogos=[];const T={};
