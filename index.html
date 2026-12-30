@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-e">
+<meta name="app-version" content="2026-12-30-f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2815,26 +2815,16 @@ body.a-gravar [data-action]{cursor:progress}
 .ind-t[aria-pressed="true"]{border-color:var(--green);background:var(--green-bg);color:var(--green)}
 .ind-nota{flex:1 1 180px;min-width:0;padding:5px 8px;font-size:12px}
 .ind-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 12px;border-top:1px solid var(--border)}
-/* Equipa: um cartão por vendedor, cinco linhas que abrem a individual */
-.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:14px;align-items:start}
-.eq-card{overflow:hidden;min-width:0}
-.eq-card .eo-top-t{min-width:0;overflow-wrap:anywhere}
-.eq-sub{margin:0;padding:8px 16px;font-size:12.5px;color:var(--text2);border-bottom:1px solid var(--border)}
-.eq-sub b{color:var(--red)}
-.eq-l{list-style:none;margin:0;padding:0}
-.eq-l li+li{border-top:1px solid var(--border)}
-/* position:relative prende o texto escondido (.sr-only, absolute) à linha; solto, esticava a página no telemóvel */
-.eq-s{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px 10px 13px;border:0;border-left:3px solid transparent;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.eq-s:hover{background:var(--surface2)}
-.eq-s:focus-visible{outline-offset:-3px}
-.eq-n{flex:0 0 52px;font-size:24px;font-weight:800;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
-.eq-n small{display:block;font-size:11px;font-weight:600;color:var(--text2)}
-.eq-s.al{border-left-color:var(--red)}.eq-s.am{border-left-color:var(--amber)}
-.eq-s.al .eq-n{color:var(--red)}.eq-s.am .eq-n{color:var(--amber)}.eq-s.ok .eq-n{color:var(--green)}.eq-s.na .eq-n{color:var(--text2)}
-.eq-t{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
-.eq-t b{font-size:13.5px;font-weight:600}
-.eq-d{font-size:12px;line-height:1.45;color:var(--text2);overflow-wrap:anywhere}
-.eq-pg .eo-nota ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+/* «A tratar»: um vendedor por linha, cada ponto abre a individual aí */
+.vs-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 16px;border-top:1px solid var(--border)}
+.vs-nome{display:flex;align-items:center;gap:8px;flex:0 0 170px;min-height:36px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.vs-nome b{min-width:0;overflow-wrap:anywhere}
+.vs-chips{display:flex;flex:1 1 260px;flex-wrap:wrap;gap:6px;min-width:0}
+/* position:relative prende o texto escondido (.sr-only) ao botão */
+.vs-chip{position:relative;min-height:34px;padding:4px 12px;border:1px solid var(--border2);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer}
+.vs-chip.al{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.vs-chip.am{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+@media(max-width:700px){.vs-nome{flex-basis:100%;min-height:44px}.vs-chip{min-height:44px}}
 .ind-f .card-status{flex-shrink:0;min-width:56px;text-align:center}
 .ind-f-t{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:1px}
 .ind-f-t .ind-sub b{color:var(--red)}
@@ -3397,7 +3387,6 @@ const ICO={
   whatsapp:'<path d="M3 21l1.65-4.8A8.5 8.5 0 1 1 8 19.5L3 21z"/><path d="M9 10c0 3 2 5 5 5l1.2-1.4-1.7-.9-.7.7c-.9-.4-1.6-1.1-2-2l.7-.7-.9-1.7L9 10z"/>',
   phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  users:'<circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4.5-6.5"/>',
   trend:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
   store:'<path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v1a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 12.8V21h14v-8.2M10 21v-5h4v5"/>',
   flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
@@ -3416,7 +3405,7 @@ const ICO={
   chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
 };
 function ico(n,cls){const p=ICO[n];if(!p)return'';return`<svg class="ic${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;}
-const EMO_IC={'👥':'user','🧑‍🤝‍🧑':'users','🔔':'bell','🏭':'factory','🏠':'home','📋':'inbox','✅':'check','🔻':'filter','📦':'package','🔁':'repeat','☰':'more','🎯':'target','🏍️':'bike','🏍':'bike','🧥':'shirt','⭐':'star','🎟️':'ticket','🎟':'ticket','📅':'calendar','🧮':'calc','💰':'coins','💶':'coins','⬇️':'download','⬇':'download','🚚':'truck','✕':'xcircle','❌':'xcircle','🔑':'key','🚪':'logout','🤝':'store','📉':'trend','🏁':'flag','❤️':'heart','🏆':'trophy','⚠️':'alert','📐':'chart','🧾':'receipt','🔒':'lock','🏷️':'euro','🏷':'euro'};
+const EMO_IC={'👥':'user','🔔':'bell','🏭':'factory','🏠':'home','📋':'inbox','✅':'check','🔻':'filter','📦':'package','🔁':'repeat','☰':'more','🎯':'target','🏍️':'bike','🏍':'bike','🧥':'shirt','⭐':'star','🎟️':'ticket','🎟':'ticket','📅':'calendar','🧮':'calc','💰':'coins','💶':'coins','⬇️':'download','⬇':'download','🚚':'truck','✕':'xcircle','❌':'xcircle','🔑':'key','🚪':'logout','🤝':'store','📉':'trend','🏁':'flag','❤️':'heart','🏆':'trophy','⚠️':'alert','📐':'chart','🧾':'receipt','🔒':'lock','🏷️':'euro','🏷':'euro'};
 // Enter no registo rápido regista; Esc fecha os painéis em linha (Hoje e ficha)
 document.addEventListener('keydown',e=>{if(typeof S==='undefined')return;const t=e.target;
   if(e.key==='Enter'&&t&&t.dataset&&t.dataset.vhnovo){e.preventDefault();vhNovoRegistar();return;}
@@ -3941,7 +3930,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-e';
+const APP_VERSION='2026-12-30-f';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -3998,7 +3987,7 @@ async function atualizarDadosSilencioso(){
     await Promise.all(L.map(p=>p&&p.catch?p.catch(()=>{}):p));
     if(rec){S.records=rec;if(S.selected){const n=rec.find(x=>String(x.id)===String(S.selected.id));if(n)S.selected=n;}}
   }catch(e){return;}
-  if(isAdmin()&&S.gppSec==='equipa')await eqCarregar();
+  if(isAdmin()&&S.eqDados)await eqCarregar();
   S._ultimaAtualizacao=new Date();celObjAgendar(1500);
   if(isAdmin())docnLimpar();   // o chefe apaga os documentos que passaram o prazo (no máximo de hora a hora)
   if(aEscrever()){S._renderPend=true;}else renderSeguro();
@@ -10980,9 +10969,6 @@ function indCompEstado(c){if(c.feito)return{k:'feito',vez:0};const p=String(c.pr
 function indPrazoDef(){const d=new Date();d.setDate(d.getDate()+7);return reuISO(d);}
 function indAbaHTML(){const ind=S.reuAba==='ind',n=S.indSemSql?0:indEmFalta().length;
   return`<span class="ind-aba" role="group" aria-label="Tipo de reunião"><button type="button" class="${ind?'':'on'}" data-action="reu-aba" data-a="equipa" aria-pressed="${!ind}">Equipa</button><button type="button" class="${ind?'on':''}" data-action="reu-aba" data-a="ind" aria-pressed="${ind}">Individual${n?` <span class="ind-n" title="Vendedores sem individual há mais de ${IND_ALERTA} dias">${n}</span>`:''}</button></span>`;}
-// bloco «Individuais por fazer» no «A tratar»
-function indAtrasoHTML(){const L=indAvisos();if(!L.length)return'';
-  return trBloco('ind-atraso','user','Individuais por fazer',L.length,`Mais de ${IND_ALERTA} dias sem reunião individual.`,L.map(x=>`<div class="mr-row"><span class="mr-txt"><b>${esc(x.p.nome||'?')}</b><span class="mr-sub">${x.d==null?'nunca registada':'a última foi '+indHaTxt(x.d)}</span></span><span class="mr-acts"><button type="button" class="btn btn-orange btn-sm" data-action="ind-abrir" data-v="${esc(x.p.id)}" aria-label="Abrir a individual de ${esc(x.p.nome||'?')}">Abrir</button></span></div>`).join(''));}
 async function indAdd(){
   const vid=S.indVend,t=document.getElementById('ind-texto'),p=document.getElementById('ind-prazo');
   const texto=String((t?t.value:(S.indC&&S.indC.texto))||'').trim(),prazo=(p&&p.value)||indPrazoDef();
@@ -11014,7 +11000,7 @@ function individualView(){
   const vid=S.indVend,des=indDesde(vid),C=indCarteira(vid),F=indFunil(vid),ult=indUltima(vid),hojeFeita=indSessoes(vid).some(x=>String(x.dia).slice(0,10)===indHoje());
   if(S._reuCargaOk)indCarregar(vid,false);
   const D=(S.indDados||{})[vid];
-  // vindo da Equipa: salta para o ponto do sinal quando já não vai mudar de sítio
+  // vindo do «A tratar»: salta para o ponto tocado quando já não vai mudar de sítio
   if(S.indIr&&S._reuCargaOk&&D&&D.ok){const k=S.indIr;S.indIr=null;setTimeout(()=>reuIr(k),0);}
   const bloco=(k,i,lb,extra,corpo)=>`<section class="reu-bloco" aria-labelledby="reu-h-${k}"><div class="reu-bh"><span class="reu-bn">${i}</span><h3 id="reu-h-${k}">${esc(lb)}</h3>${extra||''}</div>${corpo}</section>`;
   const corpoDe=h=>`<div class="reu-bb"><div class="reu-bm">${h}</div></div>`;
@@ -11076,15 +11062,18 @@ function vhIndicacoesHTML(){
     return`<div class="vh-ind${atr?' atras':''}"><span class="vh-ind-t">${esc(c.texto)}</span>${p?`<small>${atr?'passou o prazo de ':'até '}${reuDM(p)}</small>`:''}</div>`;}).join(''),{b0:true,cls:'vh-box vh-inds',dir:eoTag(L.length)});
 }
 
-// ===== Equipa (chefe): cinco sinais por vendedor; um toque abre a individual nesse ponto =====
+// ===== Vendedores a ver (chefe, no «A tratar»): por vendedor, só o que pede atenção; um toque abre a individual nesse ponto =====
 const EQ_PARADO=7,EQ_SEM_VER=2,EQ_SEM_MUITO=4,EQ_TRABALHA=['Stand','Apoio'];
 let _eqVoo=null;
-// o que só esta página lê: o último registo de cada vendedor, a escala do último mês e os ficheiros das motas do mês
+// o que só este bloco lê: o último registo de cada vendedor, a escala do último mês e os ficheiros das motas do mês.
+// `sig` diz para que vendedores e motas se leu: se mudarem (arranque, atualização), lê outra vez
+const eqSig=()=>reuVendedores().map(p=>p.id+':'+indCarteira(p.id).agora.map(r=>r.id).sort().join(',')).join(';');
+const eqPrecisa=()=>isAdmin()&&!!S.token&&!S.loading&&!_eqVoo&&reuVendedores().length>0&&(!S.eqDados||S.eqDados.sig!==eqSig());
 function eqCarregar(){
   if(!isAdmin()||!S.token)return Promise.resolve();
   if(_eqVoo)return _eqVoo;
   const q=p=>supabaseApi('GET',p).then(d=>d||[]).catch(()=>null);
-  const ids=[].concat(...reuVendedores().map(p=>indCarteira(p.id).agora.map(r=>r.id)));
+  const sig=eqSig(),ids=[].concat(...reuVendedores().map(p=>indCarteira(p.id).agora.map(r=>r.id)));
   // o registo mais recente em tudo o que o vendedor grava; null = não consegui ler, '' = nunca gravou nada
   const ultimo=vid=>Promise.all([['negocio_historico','autor_id','criado_em'],['eot_historico','autor_id','criado_em'],['documentos_carregados','criado_por','criado_em'],['documentos_emitidos','criado_por','criado_em'],['fichas_margem','updated_by','updated_at']]
       .map(([t,quem,quando])=>q(`/${t}?${quem}=eq.${encodeURIComponent(vid)}&select=${quando}&order=${quando}.desc&limit=1`).then(L=>L&&(L[0]?L[0][quando]:''))))
@@ -11096,7 +11085,7 @@ function eqCarregar(){
     q(`/escala?dia=gte.${reuISO(d0)}&dia=lt.${indHoje()}&select=dia,vendedor_id,estado`),
     ids.length?q('/documentos_carregados?negocio_id=in.('+ids.join(',')+')&select=negocio_id,tipo'):Promise.resolve([]),
     ...[loadEntregas(),loadIndSess(),loadReuComp()].map(x=>Promise.resolve(x).catch(()=>{}))
-  ]).then(([ult,escala,docs])=>{S.eqDados={ult,escala,docs};}).catch(()=>{S.eqDados={ult:{},escala:null,docs:null};}).finally(()=>{_eqVoo=null;});
+  ]).then(([ult,escala,docs])=>{S.eqDados={ult,escala,docs,sig};}).catch(()=>{S.eqDados={ult:{},escala:null,docs:null,sig};}).finally(()=>{_eqVoo=null;});
   return _eqVoo;
 }
 // dias de trabalho sem nenhum registo, sem contar hoje. Com escala, contam os dias em que ela o põe em Stand ou Apoio; sem escala, de segunda a sábado
@@ -11117,59 +11106,37 @@ function eqFaltas(r,docs){
   if(docs){const tem=new Set(docs.filter(x=>String(x.negocio_id)===String(r.id)).map(x=>x.tipo));
     if(DOCN_TIPOS.some(d=>(!d.quando||d.quando(r))&&!tem.has(d.t)))f.push('documentos');}
   return f;}
-function eqNomes(L,f){return L.slice(0,3).map(f).join(' · ')+(L.length>3?` · e mais ${L.length-3}`:'');}
-// os cinco sinais de um vendedor, sempre pela mesma ordem. sev: al (passou o prazo), am (a perguntar), ok, na (sem dados)
-function eqSinais(vid){
-  const D=S.eqDados,F=indFunil(vid),C=indCarteira(vid),h=indHoje(),out=[],nome=r=>esc(r.id_cliente||'—');
-  const dias=(n)=>n+' dia'+(n!==1?'s':'');
-  // 1. contactos vencidos no funil (os mesmos da individual: inclui os marcados para hoje)
-  const V=F.venc,atrasados=V.filter(r=>indAtraso(r)>0).length;
-  out.push({k:'ind-funil',sev:atrasados?'al':(V.length?'am':'ok'),n:V.length,t:'Contactos vencidos no funil',
-    d:V.length?eqNomes(V,r=>`${nome(r)} (${esc(r.status)}, ${!r.alert_date?'sem próximo contacto':(indAtraso(r)<=0?'hoje':'há '+dias(indAtraso(r)))})`):'Nada por contactar.'});
-  // 2. quentes e mornos sem ninguém lhes mexer (os vencidos já contaram no primeiro)
-  const jaV=new Set(V.map(r=>String(r.id))),parado=r=>vDiasDesde(r.updated_at||r.status_updated_at||r.created_at)||0;
-  const P=F.F.filter(r=>(r.status==='Quente'||r.status==='Morno')&&!jaV.has(String(r.id))&&parado(r)>=EQ_PARADO).sort((a,b)=>parado(b)-parado(a));
-  out.push({k:'ind-funil',sev:P.length?'am':'ok',n:P.length,t:`Quentes e mornos parados há ${EQ_PARADO} dias ou mais`,
-    d:P.length?eqNomes(P,r=>`${nome(r)} (${esc(r.status)}, ${dias(parado(r))})`):'Nenhum.'});
-  // 3. motas do mês (e em atraso) com alguma coisa em falta
-  const M=C.agora.map(r=>({r,f:eqFaltas(r,D&&D.docs)})).filter(x=>x.f.length),conta={};
-  M.forEach(x=>x.f.forEach(k=>{conta[k]=(conta[k]||0)+1;}));
-  const aLer=!D?' · a ler os documentos…':(D.docs?'':' · não consegui ler os documentos');
-  out.push({k:'ind-cart',sev:M.some(x=>x.r.mes1&&x.r.mes1<C.ym)?'al':(M.length?'am':'ok'),n:M.length,de:C.agora.length,t:'Motas do mês com algo em falta',
-    d:!C.agora.length?'Sem motas em Carteira para este mês.':(M.length?Object.entries(conta).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k} em ${n}`).join(' · '):'Nada em falta.')+(C.agora.length?aLer:'')});
-  // 4. compromissos por cumprir (os da individual e os que a reunião da equipa lhe deu)
-  const A=(S.reuComp||[]).filter(c=>!c.feito&&String(c.vendedor_id)===String(vid)).sort((a,b)=>String(a.prazo||'9').localeCompare(String(b.prazo||'9')));
-  const fora=A.filter(c=>indCompEstado(c).k!=='aberto'),c0=fora[0]||A[0];
-  out.push({k:'ind-comp',sev:fora.length?'al':'ok',n:A.length,t:'Compromissos por cumprir',
-    d:S.reuCompErr?'Não consegui ler os compromissos.':(c0?`${fora.length?fora.length+' fora de prazo · ':''}${c0.prazo?(fora.length?'era até ':'até ')+reuDM(c0.prazo)+': ':''}${esc(c0.texto||'')}`:'Nenhum em aberto.')});
-  // 5. dias de trabalho sem registar nada na Bimby
+// o que pede atenção num vendedor. al: passou o prazo; am: a perguntar. Motas e registos só depois de lidos (senão dariam falsos alarmes)
+function vendSinais(vid){
+  const D=S.eqDados,F=indFunil(vid),C=indCarteira(vid),out=[],pl=(n,a,b)=>n+' '+(n===1?a:b);
+  const V=F.venc;
+  if(V.length)out.push({k:'ind-funil',sev:V.some(r=>indAtraso(r)>0)?'al':'am',t:pl(V.length,'contacto vencido','contactos vencidos')});
+  const jaV=new Set(V.map(r=>String(r.id)));
+  const P=F.F.filter(r=>(r.status==='Quente'||r.status==='Morno')&&!jaV.has(String(r.id))&&(vDiasDesde(r.updated_at||r.status_updated_at||r.created_at)||0)>=EQ_PARADO);
+  if(P.length)out.push({k:'ind-funil',sev:'am',t:pl(P.length,'Quente ou Morno parado','Quentes ou Mornos parados')+` há ${EQ_PARADO} dias ou mais`});
+  if(D){const M=C.agora.filter(r=>eqFaltas(r,D.docs).length);
+    if(M.length)out.push({k:'ind-cart',sev:M.some(r=>r.mes1&&r.mes1<C.ym)?'al':'am',t:`${M.length} de ${C.agora.length} ${C.agora.length===1?'mota':'motas'} do mês com algo em falta`});}
+  const fora=(S.reuComp||[]).filter(c=>!c.feito&&String(c.vendedor_id)===String(vid)&&indCompEstado(c).k!=='aberto').length;
+  if(fora)out.push({k:'ind-comp',sev:'al',t:pl(fora,'compromisso fora de prazo','compromissos fora de prazo')});
   const u=D&&D.ult?D.ult[vid]:undefined,sem=u?eqDiasSem(vid,u,D.escala):null;
-  const quando=u?indDiasEntre(reuISO(new Date(u))):null;
-  out.push({k:'ind-desde',sev:u===''?'al':(sem==null?'na':(sem>=EQ_SEM_MUITO?'al':(sem>=EQ_SEM_VER?'am':'ok'))),n:u===''?'—':(sem==null?(D?'?':'…'):sem),t:'Dias de trabalho sem registar nada',
-    d:!D?'A ler o último registo…':(u===''?'Nunca registou nada.':(u==null?'Não consegui ler o último registo.':(quando<=1?`Registou ${indHaTxt(quando)}.`:`Último registo a ${reuDM(reuISO(new Date(u)))} (${indHaTxt(quando)}).`)))});
+  if(u==='')out.push({k:'ind-desde',sev:'al',t:'Nunca registou nada'});
+  else if(sem!=null&&sem>=EQ_SEM_VER)out.push({k:'ind-desde',sev:sem>=EQ_SEM_MUITO?'al':'am',t:pl(sem,'dia de trabalho sem registar','dias de trabalho sem registar')});
   return out;}
-function eqCartaoHTML(x){
-  const p=x.p,u=indUltima(p.id),d=u?indDiasEntre(u.dia):null,id=esc(p.id),nome=esc(p.nome||'?');
-  const nVer=x.sinais.filter(s=>s.sev==='al'||s.sev==='am').length;
-  return`<section class="eo-top eq-card" aria-labelledby="eq-h-${id}">
-    <div class="eo-top-h">${vendTag(p.id,false)}<h2 class="eo-top-t" id="eq-h-${id}">${nome}</h2><div class="eo-top-d"><button type="button" class="btn btn-outline btn-sm" data-action="ind-abrir" data-v="${id}" aria-label="Abrir a individual de ${nome}">Abrir individual</button></div></div>
-    <p class="eq-sub">${d==null?'<b>Ainda sem individual</b>':(d>IND_ALERTA?`<b>Última individual ${indHaTxt(d)}</b>`:`Última individual ${indHaTxt(d)}`)} · ${nVer?`${nVer} de 5 sinais a ver`:'nada a ver'}</p>
-    <ul class="eq-l">${x.sinais.map(s=>`<li><button type="button" class="eq-s ${s.sev}" data-action="ind-abrir" data-v="${id}" data-k="${s.k}">
-      <span class="eq-n">${s.n}${s.de?`<small>de ${s.de}</small>`:''}</span><span class="eq-t"><b>${s.sev==='al'?'<span class="sr-only">Urgente: </span>':(s.sev==='am'?'<span class="sr-only">A ver: </span>':'')}${s.t}</b><span class="eq-d">${s.d}</span></span></button></li>`).join('')}</ul>
-  </section>`;}
-function equipaView(){
+// quem tem alguma coisa, o que pede mais atenção primeiro; a individual em atraso é mais um ponto
+function vendAVer(){
+  if(!isAdmin())return[];
+  const ind=new Map(indAvisos().map(x=>[String(x.p.id),x.d])),peso=x=>x.s.reduce((a,y)=>a+(y.sev==='al'?10:1),0);
+  return reuVendedores().map(p=>{const s=vendSinais(p.id),k=String(p.id);
+      if(ind.has(k)){const d=ind.get(k);s.push({k:'',sev:'al',t:d==null?'Ainda sem individual':'Individual há '+d+' dias'});}
+      return{p,s};}).filter(x=>x.s.length).sort((a,b)=>peso(b)-peso(a)||String(a.p.nome||'').localeCompare(String(b.p.nome||''),'pt'));}
+function vendAVerHTML(){
   if(!isAdmin())return'';
-  if(!S.eqDados&&!_eqVoo&&S.token)eqCarregar().then(()=>render());
-  const peso=x=>x.sinais.reduce((a,s)=>a+(s.sev==='al'?10:(s.sev==='am'?1:0)),0);
-  const L=reuVendedores().map(p=>({p,sinais:eqSinais(p.id)})).sort((a,b)=>peso(b)-peso(a)||String(a.p.nome||'').localeCompare(String(b.p.nome||''),'pt'));
-  const nota=eoNota('eq-conta','Como se conta cada sinal',`<ul>
-    <li><b>Contactos vencidos:</b> Quentes, Mornos e Frios com a data de contacto de hoje ou já passada (sem data, parados há 10 dias ou mais).</li>
-    <li><b>Parados:</b> Quentes e Mornos sem alterações há ${EQ_PARADO} dias ou mais, fora os do primeiro sinal.</li>
-    <li><b>Motas do mês:</b> Carteira deste mês e em atraso sem Bizagi, chassis (motas novas), data de entrega, documentos, ou sem pagamento depois da data de entrega.</li>
-    <li><b>Compromissos:</b> os da individual e os da reunião de equipa que têm o nome dele.</li>
-    <li><b>Dias sem registar:</b> dias em que a escala o põe em Stand ou Apoio desde o último registo, sem contar hoje (sem escala, de segunda a sábado). Vermelho a partir de ${EQ_SEM_MUITO}.</li></ul>`);
-  return`<div class="eo-page eq-pg">${eoHead('Equipa','Cinco sinais por vendedor. Toca num sinal para abrir a individual nesse ponto.')}
-    ${L.length?`<div class="eq-grid">${L.map(eqCartaoHTML).join('')}</div>`:'<div class="gpp-empty">Sem vendedores na equipa.</div>'}${nota}</div>`;}
+  if(eqPrecisa())eqCarregar().then(()=>{if(aEscrever())S._renderPend=true;else renderSeguro();});
+  const L=vendAVer();if(!L.length)return'';
+  return trBloco('vs-box','user','Vendedores a ver',L.length,'Só o que pede atenção. Toca num ponto para abrir a individual aí.',
+    L.map(x=>{const id=esc(x.p.id),nome=esc(x.p.nome||'?');
+      return`<div class="vs-row"><button type="button" class="vs-nome" data-action="ind-abrir" data-v="${id}" aria-label="Abrir a individual de ${nome}"><span aria-hidden="true">${vendTag(x.p.id,false)}</span><b>${nome}</b></button><div class="vs-chips">${x.s.map(y=>
+        `<button type="button" class="vs-chip ${y.sev}" data-action="ind-abrir" data-v="${id}"${y.k?` data-k="${y.k}"`:''}>${y.sev==='al'?'<span class="sr-only">Urgente: </span>':''}${esc(y.t)}<span class="sr-only">, ${nome}</span></button>`).join('')}</div></div>`;}).join(''));}
 
 // ===== Stock (usadas e demos): lista curta, um aviso por mota, o resto abre ao tocar =====
 function stockTabelaHTML(L,ehDemo){
@@ -13931,7 +13898,6 @@ function renderDashboard(escala){
 
   const TOPICOS=[
     ['home','🏠','Home'],
-    ['equipa','🧑‍🤝‍🧑','Equipa'],
     ['reuniao','👥','Reunião semanal'],
     ['entregas','🚚','Entregas'],
     ['retail','✅','Retail'],
@@ -13964,7 +13930,7 @@ function renderDashboard(escala){
     ['exportar','⬇️','Exportar'],
   ];
   const NAV_GRUPOS=[
-    ['Diário',['home','atratar','reuniao','equipa']],
+    ['Diário',['home','atratar','reuniao']],
     ['Negócio',['funil','eots','vendas']],
     ['Recursos',['encomendas','stock','resultados','stockeq','demos','evento']],
     ['Ferramentas',['ficha','depreciacao','retomas','pac','comissoesg']],
@@ -13977,7 +13943,7 @@ function renderDashboard(escala){
 
   const alertasNav=calcAlerts(recs);
   const nSem298=recs.filter(r=>r.status==='Retail'&&!r.col_298).length;
-  const nPend=alertasNav.filter(x=>!String(x.id).startsWith('funil_')).reduce((a,x)=>a+(x.count||0),0)+nSem298+lembretesChefe().length+mesRefLista().length+fichasAprovarLista().length+encStParaUs().length+escalaPorValidar().length+usadasParadasPend().length+indAvisos().length;
+  const nPend=alertasNav.filter(x=>!String(x.id).startsWith('funil_')).reduce((a,x)=>a+(x.count||0),0)+nSem298+lembretesChefe().length+mesRefLista().length+fichasAprovarLista().length+encStParaUs().length+escalaPorValidar().length+usadasParadasPend().length+vendAVer().length;
   const nPerd=recs.filter(r=>r.status==='Perdido').length;const nNotif=notifLista().length;
   // vermelho = já passou o prazo (matrícula há +2 dias, entrega em atraso); o resto do que há a tratar fica a âmbar
   const nAtras=alertasNav.filter(x=>ALERTAS_ATRASO.includes(String(x.id))).reduce((a,x)=>a+(x.count||0),0);const corT=nAtras?'alert':'hoje';
@@ -15291,10 +15257,10 @@ function renderDashboard(escala){
   else if(sec==='home'){
     // números primeiro: os avisos ficam numa só faixa «A tratar (N)» que abre ao tocar
     const n298=recs.filter(r=>r.status==='Retail'&&!r.col_298).length;
-    const blocos=lembretesHTML()+indAtrasoHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
+    const blocos=lembretesHTML()+vendAVerHTML()+notifBannerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+(recs.filter(r=>r.status==='Retail'&&!r.col_298).length?`${(()=>{const semData=recs.filter(r=>r.status==='Retail'&&!r.col_298);return`<div class="gpp-alerta ${S.dashAlertOpen==='sem298'?'open':''}"><div class="gpp-alerta-head" data-action="dash-alert-toggle" data-id="sem298"><span>⚠️</span><span><b>${semData.length}</b> mota${semData.length>1?'s':''} em Retail sem data 298 — não contam nos totais</span><span class="gpp-alerta-arrow">${S.dashAlertOpen==='sem298'?'▾':'▸'}</span></div>${S.dashAlertOpen==='sem298'?`<div class="gpp-alerta-lista">${semData.map(r=>`<div class="gpp-alerta-item" data-action="open-record-from-dash" data-id="${r.id}"><b>${esc(r.id_cliente||'(sem cliente)')}</b><span>${esc(r.model||'')} ${esc(r.version||'')}</span><span class="gpp-alerta-tipo">${esc(r.type||'?')}</span><span style="color:var(--text3)">${esc(vendName(r.vendedor_id)||'')}</span></div>`).join('')}</div>`:''}</div>`})()}`:'');
     const pl=(n,a,b)=>n+' '+(n===1?a:b);
     const res=[[lembretesChefe().length,'lembrete','lembretes'],[nNotif,'indicação nas EOTs','indicações nas EOTs'],[fichasAprovarLista().length,'ficha por aprovar','fichas por aprovar'],[encStParaUs().length,'ST para pedir US','ST para pedir US'],
-      [mesRefLista().length,'mês de entrega por validar','meses de entrega por validar'],[n298,'Retail sem 298','Retail sem 298'],[escalaPorValidar().length,'escala por validar','escalas por validar'],[usadasParadasPend().length,'usada parada há +90 dias','usadas paradas há +90 dias'],[negIncompletos(recs).length,'Carteira com dados em falta (vendedores)','Carteiras com dados em falta (vendedores)'],[indAvisos().length,'individual por fazer','individuais por fazer']].filter(x=>x[0]).map(x=>pl(x[0],x[1],x[2]));
+      [mesRefLista().length,'mês de entrega por validar','meses de entrega por validar'],[n298,'Retail sem 298','Retail sem 298'],[escalaPorValidar().length,'escala por validar','escalas por validar'],[usadasParadasPend().length,'usada parada há +90 dias','usadas paradas há +90 dias'],[negIncompletos(recs).length,'Carteira com dados em falta (vendedores)','Carteiras com dados em falta (vendedores)'],[vendAVer().length,'vendedor a ver','vendedores a ver']].filter(x=>x[0]).map(x=>pl(x[0],x[1],x[2]));
     const nT=nPend+nNotif,ab=!!S.homeTratar;
     const faixa=nT?`<div class="ht${ab?' on':''}"><button type="button" class="ht-h" data-action="home-tratar" aria-expanded="${ab?'true':'false'}"><span class="ht-n${nAtras?' red':''}">${nT}</span><span class="ht-t"><b>A tratar</b>${nAtras||res.length?`<span class="ht-res">${nAtras?`<b class="ht-atr">${nAtras} em atraso</b>${res.length?' · ':''}`:''}${esc(res.join(' · '))}</span>`:''}</span><span class="ht-s">${ab?'▾':'▸'}</span></button>
       ${ab?`<div class="ht-b">${blocos}<button type="button" class="btn btn-outline btn-sm ht-ir" data-action="gpp-sec" data-s="atratar">Abrir «A tratar» com tudo ›</button></div>`:''}</div>`:'';
@@ -15306,7 +15272,6 @@ function renderDashboard(escala){
   }
   else if(sec==='funil')body=funilView();
   else if(sec==='reuniao')body=reuniaoView();
-  else if(sec==='equipa')body=equipaView();
   else if(sec==='fechados')body=fechadosView();
   else if(sec==='saude')body=saudeEquipa();
   else if(sec==='trimestre')body=trimestreView();
@@ -15323,7 +15288,7 @@ function renderDashboard(escala){
   else if(sec==='carteira')body=listaEstado('Carteira',r=>r.mes1,{pre:carteiraChart()});
   else if(sec==='retail')body=retailView();
   else if(sec==='comercio')body=comercioView();
-  else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+indAtrasoHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
+  else if(sec==='pendentes')body=`<div class="eo-page eo-wide tr-pg">${lembretesHTML()+vendAVerHTML()+escalaPorValidarHTML()+fichasAprovarHTML()+encStParaUsHTML()+mesRefHTML()+usadasParadasHTML()+incompletosEquipaHTML()+acoesHoje()+pendentesView()}</div>`;
   else if(sec==='notificacoes')body=notifView();
   else if(sec==='stock')body=stockView('usada');
   else if(sec==='depreciacao')body=depreciacaoView();
@@ -15613,7 +15578,7 @@ function bindEvents(){
           .catch(e=>setState({pwLoading:false,pwErr:e.message,pwMsg:''}));
         break;
       }
-      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.vhFoto=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
+      case'logout':apagarPendenteJa();pushSaiu();clearSession();S.inscFicha=null;S.vhFoto=null;S.eqDados=null;S.evtRegistos={};setState({token:null,records:[],me:null,team:[],objetivos:[],viewVendedor:null,screen:'login',error:''});break;
       case'toggle-vsel':_movMenu=S.vselOpen?null:{s:'.vsel-menu',t:'.vsel-head',alt:true};setState({vselOpen:!S.vselOpen});break;
       case'dash-linha':setState({dashLinha:el.dataset.linha});break;
       case'dash-periodo':setState({dashPeriodo:el.dataset.p});break;
@@ -15920,7 +15885,7 @@ function bindEvents(){
       case'gpp-sec':{let s=el.dataset.s;S.stockAberto=null;if(S.screen==='escala'&&s!=='escala'){S.screen='dashboard';S.viewVendedor=null;}if(s==='ficha'&&S.fmNeg)fmSairDoNegocio();if(s==='encomendas'){S.encLoaded=false;S.encMsg='';}if(s==='eots')loadEot().then(()=>render());if(s==='retomas')loadRetomas().then(()=>render());if(s==='notificacoes')loadNotif().then(()=>render());if(GRUPOS_SEC[s])s=((S.gppTab||{})[s])||GRUPOS_SEC[s].tabs[0][0];{const _g=grupoDe(s);if(_g)S.gppTab=Object.assign({},S.gppTab||{},{[_g]:s});}S.gppBusca='';S.gppMais=false;if(s==='escala'){setState({loading:true});Promise.all([loadTeam(),loadEscala()]).then(()=>setState({screen:'escala',loading:false}));}else if(s==='stock'||s==='demos'||s==='depreciacao'||s==='margem'||s==='comercio'){setState({gppSec:s,dashAlertOpen:null});if(!S.stockLoaded)loadStock().then(()=>render());}
       else if(s==='premios'){setState({gppSec:s,dashAlertOpen:null});loadPremiosMes().then(()=>render());}
       else if(s==='entregas'){setState({gppSec:s,dashAlertOpen:null});loadEntregas().then(()=>render());}
-      else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){S.indIr=null;reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else if(s==='equipa'){setState({gppSec:s,dashAlertOpen:null});eqCarregar().then(()=>render());}else{setState({gppSec:s,dashAlertOpen:null});}break}
+      else if(s==='comissoes'){setState({gppSec:s,dashAlertOpen:null,pdfMenu:false});Promise.all([loadMargens(),loadEquipamento(),loadAssessores(),loadComFecho()]).then(()=>render());}else if(s==='evento'){setState({gppSec:s,dashAlertOpen:null,eventoErr:''});const ev=eventoAtual();if(ev){S.eventoSel=ev.id;loadRanking(ev.id).then(()=>render());}}else if(s==='funil'){setState({gppSec:s,dashAlertOpen:null});loadTransicoes().then(()=>render());}else if(s==='reuniao'){S.indIr=null;reuCarregar(true);setState({gppSec:s,dashAlertOpen:null});}else{setState({gppSec:s,dashAlertOpen:null});}break}
       case'stock-cat':setState({stockCat:el.dataset.c,stockAdding:false});break;
       case'stock-vend-toggle':setState({stockVendOpen:!S.stockVendOpen});break;
       case'carregar-abrir':carregarAbrir();break;
@@ -15968,7 +15933,7 @@ function bindEvents(){
       case'view-vendedor':{const id=el.dataset.id||null;setState({viewVendedor:id,screen:'list',vselOpen:false,statusFilter:'all',alertFilter:null,alertIds:[],search:'',monthFilter:[],renderLimit:50});break}
       case'save-nps':{e.stopPropagation();const vid=el.dataset.id;const gi=s=>{const x=document.querySelector(`[${s}="${vid}"]`);return x&&x.value!==''?parseFloat(x.value):null};const patch={num_inqueritos:gi('data-nps-inq')||0,nps:gi('data-nps-nps'),csi:gi('data-nps-csi')};el.textContent='\u2026';saveNps(vid,patch).then(()=>render()).catch(err=>{avisoErro('Erro: '+err.message);render()});break}
       case'save-objetivo':{e.stopPropagation();const vid=el.dataset.id;const inp=document.querySelector(`[data-obj-input="${vid}"]`);const val=parseInt(inp&&inp.value?inp.value:'0')||0;el.textContent='\u2026';saveObjetivo(vid,val).then(()=>render()).catch(err=>{avisoErro('Erro: '+err.message);render()});break}
-      case'refresh':{if(isAdmin()||isVendedor())loadComsRecentes();const p=isAdmin()?Promise.all([loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot()]):((isVendedor()||isFinanceiro())?loadEot():Promise.resolve());p.then(()=>Promise.all([recarregarEvento(),loadRecords(),S.screen==='escala'?loadEscala():Promise.resolve()])).then(()=>{if(S.screen==='escala')render();});break}
+      case'refresh':{if(isAdmin()||isVendedor())loadComsRecentes();const p=isAdmin()?Promise.all([loadObjetivos(),loadObjEquipa(),loadTeam(),loadNps(),loadEot()]):((isVendedor()||isFinanceiro())?loadEot():Promise.resolve());p.then(()=>Promise.all([recarregarEvento(),loadRecords(),S.screen==='escala'?loadEscala():Promise.resolve()])).then(()=>{if(S.screen==='escala')render();else if(isAdmin()&&S.eqDados)eqCarregar().then(()=>renderSeguro());});break}
       case'open-sidebar':setState({sidebarOpen:!S.sidebarOpen});break;
       case'toggle-sidebar':setState({sidebarOpen:!S.sidebarOpen});break;
       case'fm-esf-toggle':fmEsfToggle(el);break;

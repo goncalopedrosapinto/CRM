@@ -82,7 +82,7 @@ const MARGEM_MAX=48;                                     // margem vazia tolerad
     return json([]);});
   return ctx;}
  // os ecrãs de cada perfil: o que a app mostra, ecrã a ecrã
- const TOP=['home','equipa','reuniao','entregas','retail','comercio','depreciacao','carteira','funil','fechados','saude','leads','eots','margem','retomas','desempenho','melhorias','premios','perdidos','pendentes','notificacoes','demos','stock','escala','comissoes','evento','stockeq','encomendas','ficha','pac','trimestre','exportar'];
+ const TOP=['home','reuniao','entregas','retail','comercio','depreciacao','carteira','funil','fechados','saude','leads','eots','margem','retomas','desempenho','melhorias','premios','perdidos','pendentes','notificacoes','demos','stock','escala','comissoes','evento','stockeq','encomendas','ficha','pac','trimestre','exportar'];
  const sec=s=>`()=>{S.screen="dashboard";S.gppSec="${s}";S.perTipo="mes";S.encOrigem="aveiro";render();}`;
  const ECR={
   c1:[...TOP.map(s=>['c1-'+s,sec(s)]),

@@ -1,10 +1,10 @@
-// Página «Equipa» do chefe: um cartão por vendedor com cinco sinais; um toque abre a individual nesse ponto.
+// «A tratar» do chefe: o bloco «Vendedores a ver» junta, por vendedor, só o que pede atenção; um toque abre a individual nesse ponto.
 // Dados fictícios, relógio parado numa quarta (21/10/2026, 15:30).
-// 1) Menu, ordem dos cartões (o que pede mais atenção primeiro) e a última individual de cada um.
-// 2) Os cinco sinais: vencidos, parados, motas do mês, compromissos, dias de trabalho sem registar.
-// 3) Os pedidos: o último registo por tabela e os ficheiros só das motas do mês.
-// 4) Tocar num sinal abre a individual no ponto certo. 5) Falhas de leitura e antes do SQL.
-// 6) Telemóvel, portáteis e monitores, acessibilidade (claro e escuro). 7) O vendedor não tem a página.
+// 1) Sem página à parte; o bloco no «A tratar» e na faixa da Home, a ordem (o que pede mais primeiro) e o contador.
+// 2) Os pontos: contactos vencidos, parados, motas do mês, compromissos, dias de trabalho sem registar, individual em atraso.
+// 3) Os pedidos: o último registo por tabela e os ficheiros só das motas do mês. 4) Relê sozinho e no botão «Atualizar».
+// 5) Tocar num ponto abre a individual no sítio certo. 6) Falhas de leitura, antes do SQL e sem apagar o que se escreve.
+// 7) Telemóvel, portáteis e monitores, acessibilidade (claro e escuro). 8) O vendedor não vê nada disto.
 const {chromium}=require('playwright');const {ligarAvisos}=require('./_avisos');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 const PORTA=Number(process.env.PORTA)||8805;
@@ -16,7 +16,7 @@ const R=(id,v,o)=>Object.assign({id,vendedor_id:v,created_at:'2026-08-01T10:00:0
 const ha=d=>{const t=`2026-10-${String(d).padStart(2,'0')}T10:00:00Z`;return{updated_at:t,status_updated_at:t};};
 // os documentos pedidos a um negócio sem retoma nem financiamento
 const TODOS=['cartao_cidadao','carta_conducao','comprovativo_morada','comprovativo_profissao','pep','comprovativo_sinal','fatura_sinal','contrato_cv','contrato'];
-const base=()=>({gets:[],falha:null,semSql:false,
+const base=()=>({gets:[],falha:null,semSql:false,trava:null,
   recs:[
     // v1: tudo a pedir atenção
     R(101,'v1',Object.assign({status:'Quente',type:'MN',id_cliente:'Cliente Lambda',model:'CE 04',alert_date:'2026-10-10'},ha(5))),   // vencido e parado: conta só no primeiro
@@ -69,7 +69,7 @@ const auditar=async(pg,raiz,sels)=>{if(await pg.evaluate(()=>typeof axe==='undef
       const x=lum(fg),y=lum(bg);const r=(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);const px=parseFloat(cs.fontSize),w=parseInt(cs.fontWeight)||400;const min=(px>=24||(px>=18.66&&w>=700))?3:4.5;
       if(r<min-0.01)out.push(s+' '+r.toFixed(2)+' «'+el.textContent.trim().slice(0,24)+'»');}));return{n,out};},sels);
   return{axe:v,contraste:c.out,medidos:c.n};};
-const SEL=['.eq-sub','.eq-sub b','.eq-n','.eq-n small','.eq-t b','.eq-d','.eq-card .eo-top-t','.eq-card .btn','.eo-h-s','.eo-nota summary','.eo-nota-b li'];
+const SEL=['.vs-box .eo-top-t','.vs-box .eo-tag','.vs-box .tr-desc','.vs-nome b','.vs-chip.al','.vs-chip.am'];
 (async()=>{const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
  const erros=[],dialogos=[];const T={};
  const contexto=async(vp,db,sub)=>{sub=sub||'c1';const ctx=await b.newContext({viewport:vp,timezoneId:'Europe/Lisbon',locale:'pt-PT'});
@@ -83,6 +83,7 @@ const SEL=['.eq-sub','.eq-sub b','.eq-n','.eq-n small','.eq-t b','.eq-d','.eq-ca
    const em=(k,v)=>{const x=(q.get(k)||'').match(/^in\.\((.*)\)$/);return !x||x[1].split(',').includes(String(v));};
    db.gets.push(u.slice(u.indexOf('rest/v1/')+8));
    if(db.falha===t)return json({message:'erro de teste'},500);
+   if(t==='escala'&&db.trava)await db.trava;
    if(t==='profiles')return json(eq('id')?P.filter(x=>x.id===eq('id')):P);
    if(t==='baviera_control')return json(sub==='c1'?db.recs:db.recs.filter(x=>x.vendedor_id===sub));
    if(t==='reuniao_compromissos')return json(db.comp.filter(c=>(!eq('ponto')||c.ponto===eq('ponto'))&&(!eq('vendedor_id')||c.vendedor_id===eq('vendedor_id'))&&(q.get('feito')!=='is.false'||!c.feito)));
@@ -98,94 +99,105 @@ const SEL=['.eq-sub','.eq-sub b','.eq-n','.eq-n small','.eq-t b','.eq-d','.eq-ca
   const p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));await ligarAvisos(p,dialogos,{erros:false});
   await p.goto(`http://localhost:${PORTA}/`);await p.waitForTimeout(1800);
   return {ctx,p};};
- const entrar=async(pg)=>{await pg.evaluate(()=>{S.screen='dashboard';S.gppSec='home';render();});await pg.waitForTimeout(300);
-   await pg.evaluate(()=>document.querySelector('.gpp-nav-item[data-s="equipa"]').click());await pg.waitForTimeout(1200);};
- const ver=pg=>pg.evaluate(()=>{const tx=e=>e?e.textContent.replace(/[\u00a0\u202f]/g,' ').replace(/\s+/g,' ').trim():'';
-   return{titulo:tx(document.querySelector('.eq-pg .eo-h')),nota:!!document.querySelector('.eq-pg details.eo-nota'),
-     cartoes:[...document.querySelectorAll('.eq-card')].map(c=>({nome:tx(c.querySelector('.eo-top-t')),sub:tx(c.querySelector('.eq-sub')),tarde:!!c.querySelector('.eq-sub b'),
-       s:[...c.querySelectorAll('.eq-s')].map(s=>[s.className.replace('eq-s ',''),tx(s.querySelector('.eq-n')),tx(s.querySelector('.eq-t b')),tx(s.querySelector('.eq-d')),s.dataset.k])}))};});
+ // um toque num sítio que falta dá uma linha ✗, não um erro que corta o teste
+ const tocar=(pg,sel)=>pg.click(sel,{timeout:5000}).then(()=>true).catch(()=>false);
+ const irHome=async pg=>{await pg.evaluate(()=>{S.screen='dashboard';S.gppSec='home';S.homeTratar=false;render();});await pg.waitForTimeout(900);};
+ const irTratar=async pg=>{await irHome(pg);await pg.evaluate(()=>document.querySelector('.gpp-nav-item[data-s="atratar"]').click());await pg.waitForTimeout(900);};
+ const ver=pg=>pg.evaluate(()=>{const tx=e=>{if(!e)return'';const c=e.cloneNode(true);c.querySelectorAll('.sr-only,[aria-hidden]').forEach(x=>x.remove());return c.textContent.replace(/[\u00a0\u202f]/g,' ').replace(/\s+/g,' ').trim();};
+   const box=document.querySelector('.vs-box');
+   return{sec:S.gppSec,n:box?tx(box.querySelector('.eo-top-d')):'',titulo:box?tx(box.querySelector('.eo-top-t')):'',
+     linhas:[...document.querySelectorAll('.vs-row')].map(l=>({nome:tx(l.querySelector('.vs-nome b')),p:[...l.querySelectorAll('.vs-chip')].map(c=>[c.classList.contains('al')?'al':'am',tx(c),c.dataset.k||''])}))};});
 
  const db=base();const {ctx,p}=await contexto({width:1536,height:864},db);
- T.menu=await p.evaluate(()=>[...document.querySelectorAll('.gpp-nav .gpp-nav-item')].slice(0,5).map(x=>x.dataset.s));
- db.gets.length=0;await entrar(p);
- T.v=await ver(p);
+ await irTratar(p);
  T.pedidos=db.gets.slice();
- // a lista de cima não muda quando se volta a ler (atualização silenciosa)
+ await p.waitForTimeout(1500);T.parado=db.gets.length-T.pedidos.length;
+ T.v=await ver(p);
+ T.menu=await p.evaluate(()=>({itens:[...document.querySelectorAll('.gpp-nav .gpp-nav-item')].slice(0,3).map(x=>x.dataset.s),pagina:document.querySelectorAll('[data-s="equipa"]').length,fn:typeof equipaView}));
+ // a faixa da Home diz quantos são e o contador conta-os
+ await irHome(p);
+ T.faixa=await p.evaluate(()=>{const n=()=>Number((document.querySelector('.ht-n')||{}).textContent||0);const a=n(),res=(document.querySelector('.ht-res')||{}).textContent||'';
+   const o=window.vendAVer;window.vendAVer=()=>[];render();const b=n();window.vendAVer=o;render();return{a,b,res};});
+ await tocar(p,'[data-action="home-tratar"]');await p.waitForTimeout(400);
+ T.aberta=await p.evaluate(()=>document.querySelectorAll('.ht-b .vs-row').length);
+ // ---------- 4) relê sozinho e no botão «Atualizar»
+ await irTratar(p);
  db.gets.length=0;db.reg.negocio_historico.v1='2026-10-21T09:00:00+00:00';
  await p.evaluate(()=>atualizarDadosSilencioso());await p.waitForTimeout(900);
- T.depois={v:await ver(p),pediu:db.gets.filter(x=>/^negocio_historico\?autor_id=eq\.v1&/.test(x)).length};
- db.reg.negocio_historico.v1='2026-10-13T10:00:00+00:00';
- // ---------- 4) tocar num sinal abre a individual no ponto certo
- const abrir=async(sel)=>{await entrar(p);await p.click(sel);await p.waitForTimeout(1800);
-   return p.evaluate(()=>{const c=document.querySelector('#app .content'),f=document.activeElement,h=S.indVend;const el=k=>document.getElementById('reu-h-'+k);
+ T.silencio={v:await ver(p),pediu:db.gets.filter(x=>/^negocio_historico\?autor_id=eq\.v1&/.test(x)).length};
+ db.reg.negocio_historico.v1='2026-10-13T10:00:00+00:00';db.gets.length=0;
+ await tocar(p,'#app [data-action="refresh"]');await p.waitForTimeout(1500);
+ T.botao={v:await ver(p),pediu:db.gets.filter(x=>/^negocio_historico\?autor_id=eq\.v1&/.test(x)).length};
+ // a leitura chega a meio de um campo: não redesenha; redesenha quando se sai dele
+ let soltar;db.trava=new Promise(r=>{soltar=r;});
+ await p.evaluate(()=>{S.eqDados=null;render();const i=document.createElement('input');i.id='x-foco';i.value='a escrever';document.querySelector('#app .content').appendChild(i);i.focus();});
+ await p.waitForTimeout(300);db.trava=null;soltar();await p.waitForTimeout(900);
+ T.foco=await p.evaluate(()=>({fica:!!document.getElementById('x-foco'),pendente:!!S._renderPend,lido:!!S.eqDados}));
+ await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(600);
+ T.foco2={fica:await p.evaluate(()=>!!document.getElementById('x-foco')),v:await ver(p)};
+ // ---------- 5) tocar num ponto abre a individual no sítio certo
+ const abrir=async sel=>{await irTratar(p);await tocar(p,sel);await p.waitForTimeout(1800);
+   return p.evaluate(()=>{const c=document.querySelector('#app .content'),f=document.activeElement;
      return{sec:S.gppSec,aba:S.reuAba,vend:S.indVend,foco:f&&f.id||f&&f.tagName,rolou:c?Math.round(c.scrollTop):0,pendente:S.indIr||null,
        topo:f&&f.closest('.reu-bloco')?Math.round(f.closest('.reu-bloco').getBoundingClientRect().top-c.getBoundingClientRect().top):null};});};
- T.irCart=await abrir('.eq-card:nth-child(1) .eq-s[data-k="ind-cart"]');
- T.irComp=await abrir('.eq-card:nth-child(1) .eq-s[data-k="ind-comp"]');
- await entrar(p);await p.click('.eq-card .btn[aria-label="Abrir a individual de Rui Costa"]');await p.waitForTimeout(1800);
- T.irRui=await p.evaluate(()=>({sec:S.gppSec,vend:S.indVend,rolou:Math.round(document.querySelector('#app .content').scrollTop),t:(document.querySelector('.reu-t')||{}).textContent}));
+ T.irCart=await abrir('.vs-chip[data-v="v1"][data-k="ind-cart"]');
+ T.irComp=await abrir('.vs-chip[data-v="v1"][data-k="ind-comp"]');
+ T.irRui=await abrir('.vs-nome[data-v="v2"]');
  await ctx.close();
 
- // ---------- 5) uma leitura falha; antes do SQL das individuais
- const dbF=base();dbF.falha='documentos_emitidos';dbF.semSql=true;const f=await contexto({width:1536,height:864},dbF);await entrar(f.p);T.falha=await ver(f.p);
- const n=dbF.gets.length;await f.p.waitForTimeout(1500);T.semCiclo=dbF.gets.length-n;
+ // ---------- 6) uma leitura falha; antes do SQL das individuais
+ const dbF=base();dbF.falha='documentos_emitidos';dbF.semSql=true;const f=await contexto({width:1536,height:864},dbF);await irTratar(f.p);T.falha=await ver(f.p);
+ const nq=dbF.gets.length;await f.p.waitForTimeout(1500);T.semCiclo=dbF.gets.length-nq;
  await f.ctx.close();
- // a página desenhada sem ter passado pelo menu (recarga com o ecrã aberto) lê os dados uma vez
- const dbR=base();const rr=await contexto({width:1536,height:864},dbR);await rr.p.evaluate(()=>{S.screen='dashboard';S.gppSec='equipa';S.eqDados=null;render();});await rr.p.waitForTimeout(1500);
- T.recarga=await ver(rr.p);T.recargaPedidos=dbR.gets.filter(x=>/^negocio_historico\?autor_id=eq\.v1&/.test(x)).length;await rr.ctx.close();
 
- // ---------- 6) telemóvel, larguras, acessibilidade
- const m=await contexto({width:390,height:844},base());await m.p.evaluate(()=>{S.screen='dashboard';S.gppSec='home';render();});await m.p.waitForTimeout(300);
- await m.p.click('[data-action="gpp-mais"]');await m.p.waitForTimeout(400);await m.p.click('.gpp-sheet-item[data-s="equipa"]');await m.p.waitForTimeout(1500);
- const largura=pg=>pg.evaluate(()=>{const W=document.documentElement.clientWidth;const fora=[...document.querySelectorAll('.eq-pg *')].filter(e=>e.getClientRects().length&&!e.closest('.sr-only')&&!e.classList.contains('sr-only')&&e.getBoundingClientRect().right>W+1).map(e=>e.className||e.tagName).slice(0,6);
-   return{ok:document.documentElement.scrollWidth<=W,fora,n:document.querySelectorAll('.eq-card').length,alta:document.documentElement.scrollHeight>window.innerHeight};});
- T.tel=await largura(m.p);await m.ctx.close();
- const g=await contexto({width:1280,height:720},base());await entrar(g.p);
- T.larg=[];for(const [w,h] of [[1280,720],[1920,1080],[2560,1440]]){await g.p.setViewportSize({width:w,height:h});await g.p.waitForTimeout(500);
-   T.larg.push(Object.assign(await largura(g.p),await g.p.evaluate(()=>{const pg=document.querySelector('.eq-pg'),c=[...document.querySelectorAll('.eq-card')].map(x=>x.getBoundingClientRect());
-     return{sobra:Math.round(pg.getBoundingClientRect().right-20-Math.max(...c.map(x=>x.right))),colunas:new Set(c.map(x=>Math.round(x.left))).size};}),{w}));}
+ // ---------- 7) telemóvel, larguras, acessibilidade
+ const largura=pg=>pg.evaluate(()=>{const W=document.documentElement.clientWidth,box=document.querySelector('.vs-box'),pg=box&&box.closest('.eo-page'),cs=pg&&getComputedStyle(pg);
+   const fora=[...document.querySelectorAll('.vs-box *')].filter(e=>e.getClientRects().length&&!e.classList.contains('sr-only')&&e.getBoundingClientRect().right>W+1).map(e=>e.className||e.tagName).slice(0,6);
+   return{ok:document.documentElement.scrollWidth<=W,fora,n:document.querySelectorAll('.vs-row').length,baixo:Math.min(...[...document.querySelectorAll('.vs-chip')].map(c=>c.getBoundingClientRect().height)),
+     sobra:box?Math.round(pg.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-box.getBoundingClientRect().width):999};});
+ const m=await contexto({width:390,height:844},base());await irHome(m.p);await tocar(m.p,'[data-action="home-tratar"]');await m.p.waitForTimeout(400);
+ T.telFaixa=await m.p.evaluate(()=>document.querySelectorAll('.ht-b .vs-row').length);
+ await tocar(m.p,'.ht-ir');await m.p.waitForTimeout(900);T.tel=await largura(m.p);await m.ctx.close();
+ const g=await contexto({width:1280,height:720},base());await irTratar(g.p);
+ T.larg=[];for(const [w,h] of [[1280,720],[1920,1080],[2560,1440]]){await g.p.setViewportSize({width:w,height:h});await g.p.waitForTimeout(500);T.larg.push(Object.assign(await largura(g.p),{w}));}
  await g.ctx.close();
- const a=await contexto({width:1440,height:1000},base());await entrar(a.p);await a.p.click('.eq-pg details.eo-nota summary');await a.p.waitForTimeout(300);
- T.a11y=[await auditar(a.p,'.eq-pg',SEL)];
- await a.p.hover('.eq-s.al');T.a11y.push(await auditar(a.p,'.eq-pg',['.eq-s.al:hover .eq-d','.eq-s.al:hover .eq-n']));
- await a.p.evaluate(()=>{temaAplicar('escuro');render();});await a.p.waitForTimeout(400);T.a11y.push(await auditar(a.p,'.eq-pg',SEL));
+ const a=await contexto({width:1440,height:1000},base());await irTratar(a.p);
+ T.a11y=[await auditar(a.p,'.vs-box',SEL)];
+ await a.p.evaluate(()=>{temaAplicar('escuro');render();});await a.p.waitForTimeout(400);T.a11y.push(await auditar(a.p,'.vs-box',SEL));
  await a.p.evaluate(()=>temaAplicar('claro'));await a.ctx.close();
 
- // ---------- 7) o vendedor não tem a página
- const v=await contexto({width:1440,height:1000},base(),'v1');await v.p.waitForTimeout(600);
- T.vend=await v.p.evaluate(()=>({item:document.querySelectorAll('[data-s="equipa"]').length,html:typeof equipaView==='function'?equipaView():'?'}));
+ // ---------- 8) o vendedor não vê nada disto
+ const dbV=base();const v=await contexto({width:1440,height:1000},dbV,'v1');await v.p.waitForTimeout(600);
+ T.vend=await v.p.evaluate(()=>({bloco:document.querySelectorAll('.vs-box,.vs-row').length,html:vendAVerHTML(),n:vendAVer().length}));
+ T.vend.pedidos=dbV.gets.filter(x=>/autor_id=eq|criado_por=eq|updated_by=eq/.test(x)).length;
  await v.ctx.close();
 
  if(process.env.DEPURAR)console.log(JSON.stringify(T,null,1),erros,dialogos);
- const J=JSON.stringify,C=T.v.cartoes,de=n=>C.find(c=>c.nome===n)||{s:[[],[],[],[],[]]};
- const F=de('Felipe Gomes'),Ru=de('Rui Costa'),An=de('Ana Reis'),Ze=de('Zé Novo');
- const linha=(c,i)=>c.s[i]||[];
+ const J=JSON.stringify,de=(V,n)=>J(((V.linhas||[]).find(l=>l.nome===n)||{p:[]}).p);
+ const FELIPE=[['al','3 contactos vencidos','ind-funil'],['am','2 Quentes ou Mornos parados há 7 dias ou mais','ind-funil'],['al','3 de 4 motas do mês com algo em falta','ind-cart'],['al','1 compromisso fora de prazo','ind-comp'],['am','3 dias de trabalho sem registar','ind-desde']];
+ const semDesde=J(FELIPE.filter(x=>x[2]!=='ind-desde'));
  const ok={
-  'menu: «Equipa» no Diário, a seguir à Reunião semanal':J(T.menu.slice(0,4))===J(['home','atratar','reuniao','equipa']),
-  'um cartão por vendedor, o que pede mais atenção primeiro':J(C.map(c=>c.nome))===J(['Felipe Gomes','Ana Reis','Zé Novo','Rui Costa'])&&T.v.titulo==='Equipa'&&T.v.nota,
-  'cinco sinais por cartão, sempre pela mesma ordem':C.every(c=>J(c.s.map(s=>s[4]))===J(['ind-funil','ind-funil','ind-cart','ind-comp','ind-desde'])),
-  'última individual e quantos sinais há a ver':F.sub==='Última individual há 3 dias · 5 de 5 sinais a ver'&&!F.tarde&&Ru.sub==='Última individual há 14 dias · 2 de 5 sinais a ver'&&Ru.tarde&&An.sub==='Ainda sem individual · 1 de 5 sinais a ver'&&An.tarde,
-  'contactos vencidos: quentes primeiro, com o atraso de cada um; só os de hoje ficam a âmbar':linha(F,0)[0]==='al'&&linha(F,0)[1]==='3'&&linha(F,0)[3]==='Cliente Lambda (Quente, há 11 dias) · Cliente Mu (Morno, hoje) · Cliente Ipsilon (Frio, sem próximo contacto)'&&J(linha(Ru,0).slice(0,2))===J(['am','1'])&&linha(Ru,0)[3]==='Cliente Delta (Morno, hoje)'&&J(linha(An,0).slice(0,2))===J(['ok','0'])&&linha(An,0)[3]==='Nada por contactar.',
-  'parados: só Quentes e Mornos há 7 dias ou mais, sem repetir os vencidos':J(linha(F,1).slice(0,2))===J(['am','2'])&&linha(F,1)[3]==='Cliente Pi (Quente, 9 dias) · Cliente Ro (Morno, 8 dias)'&&J(linha(Ru,1).slice(0,2))===J(['ok','0'])&&linha(Ru,1)[3]==='Nenhum.',
-  'motas do mês: quantas de quantas, o que falta, e vermelho se o mês já passou':J(linha(F,2).slice(0,2))===J(['al','3de 4'])&&linha(F,2)[3]==='documentos em 2 · Bizagi em 1 · chassis em 1 · data de entrega em 1 · pagamento em 1'&&J(linha(Ru,2).slice(0,2))===J(['am','1de 1'])&&linha(Ru,2)[3]==='documentos em 1'&&
-    J(linha(An,2).slice(0,2))===J(['ok','0'])&&linha(An,2)[3]==='Sem motas em Carteira para este mês.',
-  'compromissos: os dele (individual e equipa), com o fora de prazo à frente':J(linha(F,3).slice(0,2))===J(['al','3'])&&linha(F,3)[3]==='1 fora de prazo · era até 17/10: Fechar a data de entrega do Cliente Eta'&&J(linha(Ru,3).slice(0,2))===J(['ok','1'])&&linha(Ru,3)[3]==='até 27/10: Fechar a EOT do Cliente Beta'&&linha(An,3)[3]==='Nenhum em aberto.',
-  'dias sem registar: o registo mais recente de todas as tabelas e os dias da escala':J(linha(F,4).slice(0,2))===J(['am','3'])&&linha(F,4)[3]==='Último registo a 16/10 (há 5 dias).'&&J(linha(Ru,4).slice(0,2))===J(['ok','0'])&&linha(Ru,4)[3]==='Registou ontem.',
-  'sem escala conta de segunda a sábado; quem nunca registou fica a vermelho':J(linha(An,4).slice(0,2))===J(['al','5'])&&linha(An,4)[3]==='Último registo a 14/10 (há 7 dias).'&&J(linha(Ze,4).slice(0,2))===J(['al','—'])&&linha(Ze,4)[3]==='Nunca registou nada.',
-  'pede um só registo por tabela e vendedor, e os ficheiros só das motas do mês':['negocio_historico\\?autor_id','eot_historico\\?autor_id','documentos_carregados\\?criado_por','documentos_emitidos\\?criado_por','fichas_margem\\?updated_by'].every(x=>T.pedidos.filter(u=>new RegExp('^'+x+'=eq\\.v\\d&select=\\w+&order=\\w+\\.desc&limit=1$').test(u)).length===4)&&
-    J(T.pedidos.filter(u=>/^documentos_carregados\?negocio_id=in/.test(u)))===J(['documentos_carregados?negocio_id=in.(111,122,110,121,201)&select=negocio_id,tipo'])&&T.pedidos.filter(u=>/^escala\?dia=gte\.2026-09-20&dia=lt\.2026-10-21/.test(u)).length===1,
-  'a atualização silenciosa volta a ler':T.depois.pediu===1&&J((T.depois.v.cartoes.find(c=>c.nome==='Felipe Gomes')||{s:[[],[],[],[],[]]}).s[4].slice(0,2))===J(['ok','0']),
-  'tocar num sinal abre a individual dessa pessoa no ponto certo':T.irCart.sec==='reuniao'&&T.irCart.aba==='ind'&&T.irCart.vend==='v1'&&T.irCart.foco==='reu-h-ind-cart'&&T.irCart.rolou>100&&Math.abs(T.irCart.topo)<40&&!T.irCart.pendente&&
+  'sem página à parte: o menu não tem «Equipa» e o bloco está no «A tratar»':J(T.menu.itens)===J(['home','atratar','reuniao'])&&T.menu.pagina===0&&T.menu.fn==='undefined'&&T.v.sec==='pendentes'&&T.v.titulo==='Vendedores a ver',
+  'um vendedor por linha, o que pede mais atenção primeiro':J(T.v.linhas.map(l=>l.nome))===J(['Felipe Gomes','Ana Reis','Zé Novo','Rui Costa'])&&T.v.n==='4',
+  'contactos vencidos, parados (sem repetir os vencidos), motas do mês, compromisso fora de prazo e dias sem registar, com a cor certa':de(T.v,'Felipe Gomes')===J(FELIPE),
+  'só o que pede atenção: o que está em dia não aparece; a individual em atraso é um ponto':de(T.v,'Rui Costa')===J([['am','1 contacto vencido','ind-funil'],['am','1 de 1 mota do mês com algo em falta','ind-cart'],['al','Individual há 14 dias','']]),
+  'sem escala conta de segunda a sábado; quem nunca registou e nunca teve individual fica a vermelho':de(T.v,'Ana Reis')===J([['al','5 dias de trabalho sem registar','ind-desde'],['al','Ainda sem individual','']])&&de(T.v,'Zé Novo')===J([['al','Nunca registou nada','ind-desde'],['al','Ainda sem individual','']]),
+  'pede um só registo por tabela e vendedor, os ficheiros só das motas do mês, uma vez e sem ciclo':['negocio_historico\\?autor_id','eot_historico\\?autor_id','documentos_carregados\\?criado_por','documentos_emitidos\\?criado_por','fichas_margem\\?updated_by'].every(x=>T.pedidos.filter(u=>new RegExp('^'+x+'=eq\\.v\\d&select=\\w+&order=\\w+\\.desc&limit=1$').test(u)).length===4)&&
+    J(T.pedidos.filter(u=>/^documentos_carregados\?negocio_id=in/.test(u)))===J(['documentos_carregados?negocio_id=in.(111,122,110,121,201)&select=negocio_id,tipo'])&&T.pedidos.filter(u=>/^escala\?dia=gte\.2026-09-20&dia=lt\.2026-10-21/.test(u)).length===1&&T.parado===0,
+  'a faixa da Home diz quantos vendedores há a ver, o contador conta-os e o bloco abre lá dentro':/4 vendedores a ver/.test(T.faixa.res)&&T.faixa.a-T.faixa.b===4&&T.aberta===4,
+  'a atualização silenciosa volta a ler':T.silencio.pediu===1&&de(T.silencio.v,'Felipe Gomes')===semDesde,
+  'o botão «Atualizar» volta a ler':T.botao.pediu===1&&de(T.botao.v,'Felipe Gomes')===J(FELIPE),
+  'a leitura que chega a meio de um campo não o apaga; o bloco atualiza ao sair dele':T.foco.fica&&T.foco.pendente&&T.foco.lido&&!T.foco2.fica&&de(T.foco2.v,'Felipe Gomes')===J(FELIPE),
+  'tocar num ponto abre a individual dessa pessoa nesse sítio':T.irCart.sec==='reuniao'&&T.irCart.aba==='ind'&&T.irCart.vend==='v1'&&T.irCart.foco==='reu-h-ind-cart'&&T.irCart.rolou>100&&Math.abs(T.irCart.topo)<40&&!T.irCart.pendente&&
     T.irComp.foco==='reu-h-ind-comp'&&T.irComp.vend==='v1'&&!T.irComp.pendente,
-  '«Abrir individual» abre no topo':T.irRui.sec==='reuniao'&&T.irRui.vend==='v2'&&T.irRui.rolou<5&&T.irRui.t==='Reunião individual',
-  'uma leitura que falha diz-se, sem ecrã partido nem pedidos em ciclo':T.falha.cartoes.length===4&&T.falha.cartoes.every(c=>c.s[4][0]==='na'&&c.s[4][1]==='?'&&c.s[4][3]==='Não consegui ler o último registo.')&&T.semCiclo===0,
-  'antes do SQL das individuais a página funciona na mesma':T.falha.cartoes.every(c=>c.s.length===5)&&T.falha.cartoes.every(c=>/^Ainda sem individual|^Última individual/.test(c.sub)),
-  'desenhada sem passar pelo menu, lê uma vez':T.recarga.cartoes.length===4&&T.recarga.cartoes[0].s[4][1]==='3'&&T.recargaPedidos===1,
-  'telemóvel: entra pelo «Mais», sem scroll lateral, nada cortado e a página não estica para lá do ecrã':T.tel.ok&&!T.tel.fora.length&&!T.tel.alta&&T.tel.n===4,
-  '1280, 1920 e 2560: os cartões ocupam a largura':T.larg.length===3&&T.larg.every(x=>x.ok&&!x.fora.length&&x.sobra<=2&&x.colunas>=2),
-  'acessibilidade (claro, escuro e linha apontada): axe sem violações e contraste medido certo':T.a11y.every(x=>!x.axe.length&&!x.contraste.length)&&T.a11y[0].medidos>40&&T.a11y[1].medidos===2&&T.a11y[2].medidos>40,
-  'o vendedor não tem a página':T.vend.item===0&&T.vend.html==='',
+  'tocar no nome abre a individual no topo':T.irRui.sec==='reuniao'&&T.irRui.aba==='ind'&&T.irRui.vend==='v2'&&T.irRui.rolou<5,
+  'uma leitura que falha não inventa alarmes nem pede em ciclo; antes do SQL das individuais não há esse ponto':J(T.falha.linhas.map(l=>l.nome))===J(['Felipe Gomes','Rui Costa'])&&de(T.falha,'Felipe Gomes')===semDesde&&
+    de(T.falha,'Rui Costa')===J([['am','1 contacto vencido','ind-funil'],['am','1 de 1 mota do mês com algo em falta','ind-cart']])&&T.semCiclo===0,
+  'telemóvel: na faixa e no «A tratar», sem scroll lateral, nada cortado, pontos com altura de dedo':T.telFaixa===4&&T.tel.ok&&!T.tel.fora.length&&T.tel.n===4&&T.tel.baixo>=44,
+  '1280, 1920 e 2560: o bloco ocupa a largura':T.larg.length===3&&T.larg.every(x=>x.ok&&!x.fora.length&&x.n===4&&Math.abs(x.sobra)<=2),
+  'acessibilidade (claro e escuro): axe sem violações e contraste medido certo':T.a11y.every(x=>!x.axe.length&&!x.contraste.length&&x.medidos>=14),
+  'o vendedor não vê o bloco nem pede esses dados':T.vend.bloco===0&&T.vend.html===''&&T.vend.n===0&&T.vend.pedidos===0,
   'sem erros JS nem perguntas':!erros.length&&dialogos.length===0};
  let falhas=0;for(const [k,val] of Object.entries(ok)){console.log((val?'✓ ':'✗ ')+k);if(!val)falhas++;}
  if(falhas&&!process.env.DEPURAR)console.log(erros.slice(0,5),'(DEPURAR=1 mostra os dados lidos)');
- console.log(falhas?`FALHOU (${falhas})`:'Página Equipa correta');await b.close();srv.close();process.exit(falhas?1:0);})();
+ console.log(falhas?`FALHOU (${falhas})`:'Vendedores a ver corretos');await b.close();srv.close();process.exit(falhas?1:0);})();

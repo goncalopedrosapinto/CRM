@@ -171,10 +171,10 @@ const nb=s=>String(s||'').replace(/[  ]/g,' ').replace(/\s+/g,' ').trim();
  // ---------- 9) a reunião da equipa não mostra indicações individuais
  await p.click('[data-action="reu-aba"][data-a="equipa"]');await p.waitForTimeout(600);
  T.equipa=await p.evaluate(()=>({comp:[...document.querySelectorAll('.reu-bloco[aria-labelledby="reu-h-compromissos"] .reu-c-tx')].map(x=>x.textContent),fecho:[...document.querySelectorAll('.reu-bloco[aria-labelledby="reu-h-fecho"] .reu-c-tx')].map(x=>x.textContent),resumo:(document.getElementById('reu-resumo')||{}).value||''}));
- // aviso no «A tratar» (o Rui está há 20 dias sem individual) e o botão que abre a dele
+ // no «A tratar», o Rui (há 20 dias sem individual) tem esse ponto, que abre a individual dele
  await p.evaluate(()=>{S.gppSec='pendentes';render();});await p.waitForTimeout(600);
- T.atratar=await p.evaluate(()=>{const s=document.querySelector('.ind-atraso');return s?s.innerText.replace(/\s+/g,' '):'';});
- await p.click('.ind-atraso [data-action="ind-abrir"][data-v="v2"]');await p.waitForTimeout(1500);
+ T.atratar=await p.evaluate(()=>[...document.querySelectorAll('.vs-row')].map(l=>({nome:l.querySelector('.vs-nome b').textContent,p:[...l.querySelectorAll('.vs-chip')].map(c=>c.textContent)})));
+ await p.click('.vs-chip[data-v="v2"]:not([data-k])');await p.waitForTimeout(1500);
  T.abrir=await ver(p);
  // o chefe a ver o Hoje de um vendedor: as mesmas indicações, sem pedido à parte
  const nPed=db.gets.filter(x=>/ponto=eq\.individual/.test(x)).length;
@@ -254,7 +254,7 @@ const nb=s=>String(s||'').replace(/[  ]/g,' ').replace(/\s+/g,' ').trim();
   'registar a individual: guarda o retrato do dia e muda o botão':/Individual com Felipe registada/.test(T.registo.toast)&&T.registo.post.vendedor_id==='v1'&&T.registo.post.dia==='2026-10-21'&&J(T.registo.post.resumo)===J({vivos:3,vencidos:1,sem_preco:1,carteira:2,sem_data:0})&&T.registo.ver.registar==='Atualizar o registo de hoje'&&J(T.registo.ver.vends[0])===J(['Felipe Gomes hoje','true',false]),
   'segundo registo no mesmo dia atualiza, não duplica':T.registo2.posts===1&&T.registo2.patch===1,
   'a reunião da equipa não mostra indicações individuais (nem nos compromissos, nem no fecho, nem no resumo)':J(T.antes.equipaComp)===J(['Compromisso da semana passada'])&&J(T.equipa.comp)===J(['Compromisso da semana passada'])&&J(T.equipa.fecho)===J(['Compromisso desta reunião'])&&/Compromisso desta reunião/.test(T.equipa.resumo)&&!/Indicação só do Rui|Ligar ao Cliente Lambda|Fechar a entrega/.test(T.equipa.resumo),
-  '«A tratar»: avisa de quem está há mais de 8 dias e abre a individual dessa pessoa':/Individuais por fazer 1/i.test(T.atratar)&&/Rui Costa a última foi há 20 dias/.test(T.atratar)&&!/Felipe/.test(T.atratar)&&T.abrir.titulo==='Reunião individual'&&J(T.abrir.vends[1].slice(0,2))===J(['Rui Costa há 20 dias','true'])&&J(T.abrir.comp)===J(['Indicação só do Rui por cumprir desde 08/10 [atras]']),
+  '«A tratar»: quem está há mais de 8 dias sem individual tem esse ponto, que abre a individual dessa pessoa':T.atratar.some(l=>l.nome==='Rui Costa'&&l.p.some(t=>t==='Urgente: Individual há 20 dias, Rui Costa'))&&T.atratar.every(l=>l.nome==='Rui Costa'||!l.p.some(t=>/individual/i.test(t)))&&T.abrir.titulo==='Reunião individual'&&J(T.abrir.vends[1].slice(0,2))===J(['Rui Costa há 20 dias','true'])&&J(T.abrir.comp)===J(['Indicação só do Rui por cumprir desde 08/10 [atras]']),
   'vendedor: as suas indicações por cumprir no Hoje, a atrasada marcada, sem botões':T.vend&&J(T.vend.itens)===J(['Fechar a data de entrega do Cliente Eta passou o prazo de 17/10 [atras]','Ligar ao Cliente Lambda até 21/10'])&&T.vend.botoes===0&&/Indicações do chefe/i.test(T.vend.tudo)&&!/Rui|equipa/i.test(T.vend.tudo),
   'o pedido do vendedor leva o filtro (individual, por fazer, o próprio)':T.vendPedido.some(x=>/ponto=eq\.individual&feito=is\.false&vendedor_id=eq\.v1/.test(x))&&!T.vendPedido.some(x=>/select=\*/.test(x)),
   'o chefe, no Hoje de um vendedor, vê as mesmas indicações':J(T.chefeVe.itens)===J(['Fechar a data de entrega do Cliente Eta','Fechar a entrega do Cliente Teta'])&&T.chefeVe.pedidos===0,
