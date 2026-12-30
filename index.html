@@ -11768,6 +11768,13 @@ function folhaDefaults(r){const emp=r.profile==='Empresa';const h=new Date();
   if(FOLHA_FIN_DE[r.fin])d['fn_fin_'+FOLHA_FIN_DE[r.fin]]=true;
   return d;}
 function folhaDados(r){const st=(S.acordos||{})[String(r.id)];return Object.assign({},folhaDefaults(r),(st&&st.dados)||{});}
+function folhaFaltas(r){const f=[['id_cliente','Cliente'],['nif','NIF'],['morada','Morada'],['contacto','Contacto'],['email','E-mail'],['model','Modelo'],['biz','Bizagi']].filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
+  if(acordoNum(r.pvp)==null)f.push('PVP (valor fatura)');
+  if(r.retoma==='Sim'){if(!String(r.retoma_modelo||'').trim())f.push('Modelo da retoma');if(!String(r.retoma_mat||'').trim())f.push('Matrícula da retoma');}
+  return f;}
+function folhaNomeFicheiro(r){const c=String(r.id_cliente||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);return'Folha de Negócio'+(c?' '+c:'')+'.pdf';}
+function negMorada(r){return [String(r.morada||'').trim(),String(r.local||'').trim()].filter(Boolean).join(', ');}
+function negEur(v){const n=acordoNum(v);return n==null?'':acordoEur(n)+' €';}
 // Observações: saem sozinhas as do negócio. Só fica gravado na folha o que lá se escrever de diferente (igual ao negócio
 // não conta, para a folha continuar a acompanhar o negócio). A «Observação do Chefe» (obs_gestor) nunca entra.
 function folhaObsIgual(a,b){const n=s=>String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').trim();return n(a)===n(b);}
@@ -11778,13 +11785,6 @@ function folhaObsSeguir(r,dados){if(dados&&dados.fn_observacoes!=null&&folhaObsI
 function folhaObsNotaHTML(r){const neg=folhaObsNeg(r);
   if(!folhaObsPropria(r))return`<span>${neg?'Vêm do negócio. Se mudares aqui, muda só nesta folha.':'O negócio não tem observações. O que escreveres aqui fica só nesta folha.'}</span>`;
   return`<span>Texto só desta folha${neg?', diferente do negócio':''}.</span>${neg?'<button type="button" class="btn btn-outline btn-sm" data-action="folha-obs-negocio">Usar as do negócio</button>':''}`;}
-function folhaFaltas(r){const f=[['id_cliente','Cliente'],['nif','NIF'],['morada','Morada'],['contacto','Contacto'],['email','E-mail'],['model','Modelo'],['biz','Bizagi']].filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
-  if(acordoNum(r.pvp)==null)f.push('PVP (valor fatura)');
-  if(r.retoma==='Sim'){if(!String(r.retoma_modelo||'').trim())f.push('Modelo da retoma');if(!String(r.retoma_mat||'').trim())f.push('Matrícula da retoma');}
-  return f;}
-function folhaNomeFicheiro(r){const c=String(r.id_cliente||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);return'Folha de Negócio'+(c?' '+c:'')+'.pdf';}
-function negMorada(r){return [String(r.morada||'').trim(),String(r.local||'').trim()].filter(Boolean).join(', ');}
-function negEur(v){const n=acordoNum(v);return n==null?'':acordoEur(n)+' €';}
 function folhaHTML(r){
   if(String(S.folhaAberta)!==String(r.id))return'';
   const st=(S.acordos||{})[String(r.id)];
