@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-31-a">
+<meta name="app-version" content="2026-12-31-c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -715,11 +715,15 @@ html,body{overflow-x:hidden;max-width:100vw}
 .eq-add .norma-inp{padding:6px 8px;font-size:12px}
 .eq-sem-motas{margin:0 16px 8px;font-size:12px;color:var(--text3)}
 .v-parc{margin:-4px 16px 10px;font-size:12px;color:var(--text3);text-align:right}
-.st-cell{width:92px}
+.st-cell{width:124px}
 .st-input{width:100%;padding:4px 6px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;text-align:center}
 .st-input:hover{border-color:var(--orange)}
 .st-input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-bg)}
-.st-th{width:92px;text-align:center}
+.st-th{width:124px;text-align:center}
+.st-input.bmw{color:var(--text2);font-weight:600}
+select.st-input{padding:4px 20px 4px 6px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A8A29E' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;background-size:10px auto}
+.st-bmw{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--amber);text-align:center;white-space:nowrap}
+.st-nd{display:block;text-align:center;color:var(--text3)}
 .tri-mail{width:100%;min-height:300px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;padding:10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);box-sizing:border-box;resize:vertical}
 .tri-card{margin:0 16px 10px;padding:12px;overflow-x:auto}
 .tri-tbl{border-collapse:separate;border-spacing:3px;margin:0 auto}
@@ -2367,6 +2371,12 @@ a{color:var(--blue)}
 .ne-w3{grid-column:span 3}.ne-w6{grid-column:span 6}.ne-w8{grid-column:span 8}.ne-w12{grid-column:1/-1}
 .ne-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ne-hint{margin:10px 0 0}
+.ne-hint .av{color:var(--amber)}
+.ne-chip.ne-mota{display:inline-flex;align-items:center;justify-content:center;min-width:56px;padding:0 10px;font-variant-numeric:tabular-nums}
+.ne-chip.ne-mota.bmw{border:2px dashed var(--text2)}
+.ne-mota-seguir{min-height:32px;font-size:12.5px;text-decoration:underline;vertical-align:baseline}
+.ne-mota-nota{display:inline-block;margin-left:6px;font-size:12px;color:var(--text3)}
+.ne-mota-nota.av{color:var(--amber)}
 .ne-tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ne-tg .toggle-btn{min-height:44px}
 .ne-docs{display:flex;flex-direction:column;gap:8px;position:relative}   /* relative: o aviso escondido (.sr-only, absolute) fica preso a este tópico; solto, esticava a página e o índice «Documentos» fazia subir a janela toda */
@@ -3980,7 +3990,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-31-a';
+const APP_VERSION='2026-12-31-c';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -4088,7 +4098,7 @@ const FIELD_GROUPS=[
   {g:'Negócio',fields:[{k:'neg',l:'Data Negócio',t:'date'},{k:'mes1',l:'Mês Referência',t:'month'},{k:'type',l:'Tipo',t:'select',o:TYPES},{k:'pvp',l:'PVP (€)',t:'number'},{k:'origin',l:'Origem',t:'select',o:ORIGINS},{k:'lead_webapp',l:'Nº Lead (WebApp)',t:'text',show:'lead'},{k:'campanha',l:'Campanha / lote (ex: P6 08/26)',t:'text',show:'campanha'},{k:'profile',l:'Perfil',t:'select',o:PROFILES},{k:'retoma',l:'Retoma?',t:'select',o:['Não','Sim']},{k:'retoma_modelo',l:'Modelo da Retoma',t:'text',show:'retoma'},{k:'retoma_mat',l:'Matrícula da Retoma',t:'text',show:'retoma'},{k:'retoma_ano',l:'Ano da Retoma',t:'text',show:'retoma'},{k:'retoma_kms',l:'Km da Retoma',t:'text',show:'retoma'},{k:'retoma_cor',l:'Cor da Retoma',t:'text',show:'retoma'},{k:'retoma_data_matricula',l:'Data de Matrícula da Retoma',t:'date',show:'retoma'},{k:'retoma_valor',l:'Valor dado ao cliente pela retoma (€)',t:'text',show:'retoma'},{k:'retoma_valor_comercio',l:'Valor dado pelo comércio pela retoma (€)',t:'text',show:'retoma'},{k:'biz',l:'Bizagi',t:'text'},{k:'fin',l:'Financiamento',t:'select',o:FINS},{k:'sinal',l:'Sinal (€)',t:'text'},{k:'sinal_forma',l:'Forma do sinal',t:'select',o:SINAL_FORMAS}]},
   {g:'Viatura',fields:[{k:'stock_id',l:'Mota do Stock (modelo · matrícula)',t:'stockpick',show:'stockpick'},{k:'model',l:'Modelo',t:'text'},{k:'version',l:'Versão',t:'text'},{k:'stock',l:'Em Stock?',t:'select',o:['Não','Sim']},{k:'enc',l:'Encomenda',t:'text'},{k:'chas',l:'Chassis',t:'text'},{k:'mat',l:'Matrícula',t:'text'},{k:'dmat',l:'Data Matrícula',t:'date'},{k:'gar',l:'Garantia?',t:'select',o:['Não','Sim']},{k:'gar_periodo',l:'Período de Garantia',t:'select',o:GAR_PERIODOS,show:'garantia'}]},
   {g:'Extras',fields:[{k:'flag_ccgo',l:'CC Go',t:'toggle'},{k:'flag_rgpd',l:'RGPD',t:'toggle'},{k:'flag_seguro',l:'Seguro Nosso',t:'toggle'},{k:'flag_lifestyle',l:'Lifestyle',t:'toggle'}]},
-  {g:'Datas',fields:[{k:'status_mota',l:'Status da mota',t:'text'},{k:'col_198',l:'198',t:'text'},{k:'decl_circ',l:'Declaração de circulação',t:'select',o:['','Atualizada','Por atualizar'],show:'declcirc'},{k:'col_298',l:'298',t:'date'}]},
+  {g:'Datas',fields:[{k:'status_mota',l:'Status da mota',t:'text',show:'motanova'},{k:'decl_circ',l:'Declaração de circulação',t:'select',o:['','Atualizada','Por atualizar'],show:'declcirc'},{k:'col_298',l:'298',t:'date'}]},
   {g:'OBS',fields:[{k:'obs',l:'Observações',t:'textarea'},{k:'obs_gestor',l:'Observação do Chefe',t:'textarea'}]}
 ];
 const ALL_FIELDS=FIELD_GROUPS.flatMap(g=>g.fields);
@@ -8189,6 +8199,40 @@ async function encLibertar(id,pn){
     Object.assign(r,patch,{updated_at:new Date().toISOString()});
     S.encMsg=`Mota ${pn} libertada.`;await loadEncRes();render();
   }catch(e){avisoErro('Erro ao libertar: '+erroTexto(e));}
+}
+// ---- Status da mota ----
+// Os estados por que passa a mota (os do ficheiro do portal BMW). O 298 não se escolhe: é o que fica quando está matriculada e entregue ao cliente (fase Retail).
+// Sem nada escolhido vale o que o ficheiro BMW diz para a Encomenda do negócio; o que se escolhe à mão manda, e avisa quando é diferente.
+const MOTA_ESTADOS=['047','105','111','112','150','155','165','181','182','190','193','195','198'];
+function motaNoFicheiro(r){const pn=String((r&&r.enc)||'').trim();if(!pn||!S.enc)return'';const x=S.enc.find(y=>String(y.production_number)===pn);return x?String(x.order_status||'').trim():'';}
+// v: o que se mostra; man: o escolhido à mão; bmw: o do ficheiro. Nas usadas não há estado de fábrica
+function motaEstado(r){
+  const man=String((r&&r.status_mota)||'').trim();
+  if(!r||(r.type==='MU'&&!man))return{v:'',man:'',bmw:''};
+  if(r.status==='Retail')return{v:'298',man,bmw:''};
+  const bmw=motaNoFicheiro(r);return{v:man||bmw,man,bmw};
+}
+function motaTexto(r){const e=motaEstado(r);return e.v&&!e.man&&e.bmw?e.v+' (BMW)':e.v;}
+// o vendedor não carrega o ficheiro BMW ao entrar (o chefe sim): pede-o ao ver um negócio, sem redesenhar por cima de quem está a escrever
+function motaCarregar(){if(S.encLoaded||S._encLoading)return;S._encLoading=true;loadEnc().finally(()=>{S._encLoading=false;if(aEscrever())S._renderPend=true;else renderSeguro();});}
+// no editar: botões; o 298 aparece sozinho quando a fase é Retail
+function neMotaHTML(){
+  const F=S.form||{};
+  if(F.status==='Retail')return`<div class="ne-chips" role="group" aria-label="Status da mota"><span class="qf-chip ne-chip ne-mota on qf-st-Retail" data-k="status_mota">298</span></div><p class="qf-hint ne-hint">Matriculada e entregue ao cliente: passa sozinha a 298.</p>`;
+  const cur=String(F.status_mota||'').trim(),bmw=motaNoFicheiro(F);
+  const L=!cur||MOTA_ESTADOS.includes(cur)?MOTA_ESTADOS:[...MOTA_ESTADOS,cur];   // um valor antigo escrito à mão (p. ex. 295) não desaparece
+  const chips=L.map(v=>{const doF=!cur&&bmw===v;return`<button type="button" class="qf-chip ne-chip ne-mota${cur===v?' on':''}${doF?' bmw':''}" data-action="ne-set" data-k="status_mota" data-v="${esc(v)}" aria-pressed="${cur===v?'true':'false'}"${doF?` aria-label="${esc(v)}, pelo ficheiro BMW"`:''}>${esc(v)}</button>`;}).join('');
+  const dica=!bmw?'':!cur?`O ficheiro BMW diz <b>${esc(bmw)}</b>: fica assim sem carregar em nada.`
+    :cur!==bmw?`<span class="av">O ficheiro BMW diz <b>${esc(bmw)}</b>.</span> <button type="button" class="enc-lnk ne-mota-seguir" data-action="ne-set" data-k="status_mota" data-v="">Seguir o ficheiro</button>`
+    :`É o que o ficheiro BMW diz.`;
+  return`<div class="ne-chips" role="group" aria-label="Status da mota">${chips}</div><p class="qf-hint ne-hint">${dica?dica+' ':''}Depois de matriculada e entregue passa a 298.</p>`;
+}
+// na lista da Carteira: a primeira opção é seguir o ficheiro BMW
+function motaCelHTML(r){
+  const man=String(r.status_mota||'').trim();
+  if(r.type==='MU'&&!man)return'<span class="st-nd">—</span>';
+  const e=motaEstado(r),doF=!man&&!!e.bmw,L=!man||MOTA_ESTADOS.includes(man)?MOTA_ESTADOS:[...MOTA_ESTADOS,man];
+  return`<select class="st-input${doF?' bmw':''}" data-status-mota="${r.id}" aria-label="Status da mota de ${esc(r.id_cliente||'')}" title="${doF?'Pelo ficheiro BMW':'Status da mota'}"><option value="">${e.bmw?esc(e.bmw)+' · BMW':'—'}</option>${L.map(v=>`<option value="${esc(v)}"${v===man?' selected':''}>${esc(v)}</option>`).join('')}</select>${man&&e.bmw&&man!==e.bmw?`<small class="st-bmw">BMW ${esc(e.bmw)}</small>`:''}`;
 }
 // Campo "Encomenda" no negócio: escolhe entre as motas livres do mapa e avisa logo se a mota não existe ou já está com alguém
 function encFormId(){return S.selected&&S.selected.id!=null?S.selected.id:null;}
@@ -12677,6 +12721,8 @@ function neVerValorHTML(fd,r){
   if(fd.t==='date'){const d=fd.k==='recontactar_em'?recontData(r):v;return neVazio(d)?'':esc(fmtDate(d));}
   if(fd.k==='type')return neVazio(v)?'':esc(NE_TIPO_LB[v]||v);
   if(fd.t==='stockpick')return neVerStockHTML(v);
+  if(fd.k==='status_mota'){const e=motaEstado(r);if(!e.v)return'';
+    return esc(e.v)+(!e.man&&e.bmw?' <small class="ne-mota-nota">pelo ficheiro BMW</small>':e.man&&e.bmw&&e.man!==e.bmw?` <small class="ne-mota-nota av">o ficheiro BMW diz ${esc(e.bmw)}</small>`:'');}
   return neVazio(v)?'':esc(v);}
 function neVerCampo(fd,w,r){
   const h=neVerValorHTML(fd,r);
@@ -12712,6 +12758,7 @@ function negFichasHTML(r){
 function neVerDocs(r){return isAdmin()||(!!S.me&&r.vendedor_id===S.me.id);}
 function neVerTopicos(r){
   const F=recordToForm(r);
+  if(String(r.enc||'').trim()&&r.status!=='Retail')motaCarregar();
   if(r.stock_id&&!S.stockLoaded&&!S.stockLoading){S.stockLoading=true;(isAdmin()?loadStock():loadStockPublico()).then(()=>{S.stockLoading=false;render();});}   // para mostrar a mota do stock pelo nome
   const L=neTopicos(F).filter(tp=>tp.t!=='docs').map(tp=>neVerTopicoHTML(tp,r,F)).filter(Boolean);
   L.push(neCaixa({t:'coment',lb:'Comentários',ic:'inbox'},negHistHTML(r)));
@@ -12857,7 +12904,7 @@ function painelComentHTML(r){
     C.length>1?`<button type="button" class="pn-lk" data-action="pn-abrir" data-t="coment">Ver os ${C.length}</button>`:'');}
 function painelNegocioHTML(r){
   const ret=r.retoma==='Sim'?[negTxt(r.retoma_modelo),Number(r.retoma_valor)?fmtEur(r.retoma_valor,0):''].filter(Boolean).join(' · ')||'Sim':'';
-  const L=[['Valor',Number(r.pvp)?fmtEur(r.pvp,0):''],['Matrícula',r.mat],['Encomenda',r.enc],['Status da mota',r.status_mota],['Retoma',ret],['Financiamento',r.fin],['Origem',r.origin],['Data do negócio',r.neg?fmtDate(String(r.neg).slice(0,10)):'']].filter(x=>negTxt(x[1]));
+  const L=[['Valor',Number(r.pvp)?fmtEur(r.pvp,0):''],['Matrícula',r.mat],['Encomenda',r.enc],['Status da mota',motaTexto(r)],['Retoma',ret],['Financiamento',r.fin],['Origem',r.origin],['Data do negócio',r.neg?fmtDate(String(r.neg).slice(0,10)):'']].filter(x=>negTxt(x[1]));
   const T=[['Observações',r.obs],['A tua nota',r.obs_gestor]].filter(x=>negTxt(x[1]));
   return L.length+T.length?painelBloco('neg','Negócio',`<dl class="pn-dl">${L.map(([k,v])=>`<dt>${k}</dt><dd>${esc(negTxt(v))}</dd>`).join('')}${T.map(([k,v])=>`<dt class="pn-txt">${k}</dt><dd class="pn-txt">${esc(negTxt(v))}</dd>`).join('')}</dl>`):'';}
 function painelHTML(){
@@ -12910,7 +12957,7 @@ function renderVendedorSelect(k){
   </select>`}
 
 // ===== Negócios: comentários + histórico de alterações (registado pela base de dados) =====
-const NEG_EXTRA_LB={mes1_pedido:'Pedido de mês de referência',vendedor_id:'Vendedor',stock_id:'Mota do stock',venda_direta:'Venda a comerciante',automatricula:'Automatrícula',valor_entrada:'Valor de entrada',cme_confirmed:'CME confirmado',alert_days:'Dias de alerta',resp:'Responsável (texto)',status_mota:'Status da mota'};
+const NEG_EXTRA_LB={col_198:'198',mes1_pedido:'Pedido de mês de referência',vendedor_id:'Vendedor',stock_id:'Mota do stock',venda_direta:'Venda a comerciante',automatricula:'Automatrícula',valor_entrada:'Valor de entrada',cme_confirmed:'CME confirmado',alert_days:'Dias de alerta',resp:'Responsável (texto)',status_mota:'Status da mota'};
 function negCampoLb(k){const f=ALL_FIELDS.find(x=>x.k===k);return (f&&f.l)||NEG_EXTRA_LB[k]||k;}
 function negValor(k,v){if(v==null||v==='')return'(vazio)';if(k==='vendedor_id')return vendName(v)||'?';
   if(v==='true'||v===true)return'Sim';if(v==='false'||v===false)return'Não';const f=ALL_FIELDS.find(x=>x.k===k);
@@ -12987,7 +13034,7 @@ function qfCampo(k){const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&campoVisivel
 function qfChip(k,v,lb){return`<button class="qf-chip ${String(S.form[k]||'')===v?'on':''} ${k==='status'?'qf-st-'+v:''}" data-action="qf-set" data-k="${k}" data-v="${v}"${k==='status'&&FUNIL_DEF[v]?` title="${esc(FUNIL_DEF[v])}"`:''}>${lb||v}</button>`;}
 function campoVisivel(fd,F0){if(NEG_OPCIONAIS.includes(fd.k)&&!negTemColuna(fd.k))return false;const F=F0||S.form||{};
   if(fd.show==='empresa')return F.profile==='Empresa';
-  return !fd.show||(fd.show==='campanha'&&!!negTxt(F.campanha))||(fd.show==='funil'&&FUNIL.includes(F.status))||(fd.show==='retoma'&&F.retoma==='Sim')||(fd.show==='perdido'&&F.status==='Perdido')||(fd.show==='recont'&&(F.status==='Perdido'||F.status==='Adiado'))||(fd.show==='garantia'&&F.gar==='Sim')||(fd.show==='stockpick'&&(F.type==='MD'||F.type==='MU'))||(fd.show==='lead'&&F.origin==='Lead')||(fd.show==='declcirc'&&F.type==='MN'&&!!F.dmat);}
+  return !fd.show||(fd.show==='campanha'&&!!negTxt(F.campanha))||(fd.show==='funil'&&FUNIL.includes(F.status))||(fd.show==='retoma'&&F.retoma==='Sim')||(fd.show==='perdido'&&F.status==='Perdido')||(fd.show==='recont'&&(F.status==='Perdido'||F.status==='Adiado'))||(fd.show==='garantia'&&F.gar==='Sim')||(fd.show==='stockpick'&&(F.type==='MD'||F.type==='MU'))||(fd.show==='lead'&&F.origin==='Lead')||(fd.show==='declcirc'&&F.type==='MN'&&!!F.dmat)||(fd.show==='motanova'&&F.type!=='MU');}
 function campoControlo(fd){
   return fd.t==='vendedores'?renderVendedorSelect(fd.k):
     (fd.k==='obs_gestor'&&!isAdmin())?`<div class="obs-chefe-ro">${S.form.obs_gestor?esc(S.form.obs_gestor):'<span style="color:var(--text3)">— sem nota —</span>'}</div>`:
@@ -13053,7 +13100,7 @@ const NEG_TOPICOS=[
   {t:'mota',lb:'Mota',ic:'bike',c:[['type',12],['stock_id',12],['model',4],['version',4],['stock',4],['enc',8],['chas',4],['mat',4],['dmat',4],['gar',4],['gar_periodo',4]]},
   {t:'negocio',lb:'Negócio',ic:'euro',c:[['origin',4],['lead_webapp',4],['campanha',4],['neg',4],['pvp',4],['fin',4],['sinal',4],['sinal_forma',4],['biz',4]]},
   {t:'retoma',lb:'Retoma',ic:'repeat',c:[['retoma',3],['retoma_modelo',6],['retoma_mat',3],['retoma_ano',3],['retoma_kms',3],['retoma_cor',3],['retoma_data_matricula',3],['retoma_valor',6],['retoma_valor_comercio',6]]},
-  {t:'entrega',lb:'Entrega e datas',ic:'truck',c:[['mes1',4],['col_198',4],['col_298',4],['status_mota',4],['decl_circ',4]]},
+  {t:'entrega',lb:'Entrega e datas',ic:'truck',c:[['mes1',4],['col_298',4],['decl_circ',4],['status_mota',12]]},
   {t:'extras',lb:'Extras',ic:'star',x:'extras'},
   {t:'obs',lb:'Observações',ic:'chat',c:[['obs',12],['obs_gestor',12]]},
   {t:'docs',lb:'Documentos',ic:'file',x:'docs'}
@@ -13072,7 +13119,7 @@ function neChips(k,opcoes,rot){
   return`<div class="ne-chips" role="group" aria-label="${esc(rot)}">${opcoes.map(o=>`<button type="button" class="qf-chip ne-chip${cur===o[0]?' on':''}${k==='status'?' qf-st-'+o[0]:''}" data-action="ne-set" data-k="${k}" data-v="${esc(o[0])}" aria-pressed="${cur===o[0]?'true':'false'}"${k==='status'&&FUNIL_DEF[o[0]]?` title="${esc(FUNIL_DEF[o[0]])}"`:''}>${esc(o[1])}</button>`).join('')}</div>`;}
 function neCampo(fd,w){
   const id='ne-f-'+fd.k;
-  let c=fd.k==='type'?neChips('type',[['MN','Nova · MN'],['MD','Demo · MD'],['MU','Usada · MU']],'Tipo de mota'):campoControlo(fd);
+  let c=fd.k==='type'?neChips('type',[['MN','Nova · MN'],['MD','Demo · MD'],['MU','Usada · MU']],'Tipo de mota'):fd.k==='status_mota'?`<div id="ne-mota">${neMotaHTML()}</div>`:campoControlo(fd);
   const tem=c.includes('data-field="'+fd.k+'"');
   if(tem)c=c.replace('data-field="'+fd.k+'"','id="'+id+'" data-field="'+fd.k+'"');
   return`<div class="ne-f ne-w${w}">${tem?`<label class="field-label" for="${id}">${esc(fd.l)}</label>`:`<div class="field-label">${esc(fd.l)}</div>`}${c}</div>`;}
@@ -14383,7 +14430,7 @@ function renderDashboard(escala){
       ${comStatus?`<td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${String(r.enc||'').trim()?`<span class="sec-mono">${esc(String(r.enc).trim())}</span>`:'<span style="color:var(--text3)">—</span>'}</td>`:''}
       <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}"><span class="gpp-tipo-badge">${esc(r.type||'?')}</span></td>
       <td class="gpp-lclick" data-action="open-record-from-dash" data-id="${r.id}">${vendTag(r.vendedor_id)}</td>
-      ${comStatus?`<td class="st-cell"><input class="st-input" data-status-mota="${r.id}" value="${esc(r.status_mota||'')}" placeholder="—" title="Status atual da mota (ex: 150, 165, 190)"></td>`:''}
+      ${comStatus?`<td class="st-cell">${motaCelHTML(r)}</td>`:''}
       <td class="gpp-obs-cell"><input class="gpp-obs-input" data-obs-gestor="${r.id}" value="${esc(r.obs_gestor||'')}" placeholder="Nota do chefe…"></td></tr>`;
     const bloco=(titulo,ic,lista)=>lista.length
       ?eoTabela(ic,titulo,`<table class="gpp-ltable"><thead><tr><th>Cliente</th><th>Modelo</th><th>Matrícula</th>${comStatus?'<th>Encomenda</th>':''}<th>Tipo</th><th>Vendedor</th>${comStatus?'<th class="st-th">Status</th>':''}<th>Obs. Gestor</th></tr></thead><tbody>${lista.map(linha).join('')}</tbody></table>`,eoTag(lista.length))
@@ -15591,7 +15638,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.vhnovo){S.vhNovo=Object.assign({nome:'',tel:'',modelo:'',fase:'Morno'},S.vhNovo||{},{[el.dataset.vhnovo]:el.value});if(S.vhNovoErr&&el.dataset.vhnovo==='nome'&&el.value.trim()){S.vhNovoErr='';const er=document.querySelector('.vh-n-err');if(er)er.remove();}return;}
     if(el.id==='fm-assoc-q'){S.fmAssocQ=el.value;render();return;}
     if(el.dataset&&el.dataset.tblQ){const k=el.dataset.tblQ;S.tblQ=Object.assign({},S.tblQ||{},{[k]:el.value});const tb=tblPorChave(k);if(tb)tblFiltrar(tb,el.value);return;}
-    if(el.dataset&&el.dataset.field==='enc'&&S.screen==='edit'){S.form.enc=el.value;const d=document.getElementById('enc-dica');if(d)d.innerHTML=encDicaHTML(el.value,encFormId());return;}
+    if(el.dataset&&el.dataset.field==='enc'&&S.screen==='edit'){S.form.enc=el.value;const d=document.getElementById('enc-dica');if(d)d.innerHTML=encDicaHTML(el.value,encFormId());const m=document.getElementById('ne-mota');if(m)m.innerHTML=neMotaHTML();return;}
     if(el.id==='enc-q'){S.encF=Object.assign({q:'',ex:{}},S.encF||{},{q:el.value});const p=el.selectionStart;render();const n=document.getElementById('enc-q');if(n){n.focus();n.setSelectionRange(p,p);}return;}
     if(el.id==='seq-q'){const F=Object.assign({},S.seqF||{});F.q=el.value;S.seqF=F;S.seqLim=80;const p=el.selectionStart;render();seqSiteAgendar();const n=document.getElementById('seq-q');if(n){n.focus();n.setSelectionRange(p,p);}return;}
     if(el.id==='seq-pct'){seqPctInput(el);return;}
@@ -16166,11 +16213,11 @@ function bindEvents(){
       case'fm-esf-toggle':fmEsfToggle(el);break;
       case'close-sidebar':setState({sidebarOpen:false});break;
       case'load-more':setState({renderLimit:(S.renderLimit||50)+50});break;
-      case'ne-set':{collectFormData();const k=el.dataset.k,v=el.dataset.v;S.form[k]=v;
+      case'ne-set':{collectFormData();const k=el.dataset.k,v=el.dataset.v;S.form[k]=k==='status_mota'&&String(S.form[k]||'')===v?'':v;
         // o mesmo que já acontecia ao escolher a fase na lista: sugere o dia do alerta no funil e põe o dia de hoje na data 298 ao passar a Retail
         if(k==='status'&&FUNIL.includes(v)&&!S.form.alert_date)S.form.alert_date=sugereAlerta(v);
         if(k==='status'&&v==='Retail'&&!S.form.col_298){const h=new Date();S.form.col_298=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;}
-        S.error='';render();neFoco('.ne-chip[data-k="'+k+'"][data-v="'+v+'"]');break;}
+        S.error='';render();neFoco(v?'.ne-chip[data-k="'+k+'"][data-v="'+v+'"]':'.ne-mota.bmw');break;}
       case'ne-ir':{const alvo=document.getElementById('ne-t-'+el.dataset.t);if(alvo){neRolarPara(alvo,'topo',!movReduzido());const h=alvo.querySelector('.ne-top-t');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}_neLock={t:el.dataset.t,ate:Date.now()+(movReduzido()?250:1000),n:neChave()};neSpy();}break;}
       case'qf-set':{collectFormData();const k=el.dataset.k,v=el.dataset.v;S.form[k]=(S.form[k]===v&&k==='type')?'':v;if(k==='status'&&FUNIL.includes(v)&&!S.form.alert_date)S.form.alert_date=sugereAlerta(v);if(k==='status'&&v==='Carteira'&&!S.form.neg)S.form.neg=new Date().toISOString().slice(0,10);if(k==='status'&&v==='Retail'&&!S.form.col_298){const h=new Date();S.form.col_298=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;}S.error='';render();break;}
       case'qf-completo':collectFormData();S.formCompleto=true;setState({openGroups:Object.assign({},S.openGroups,{INFO:true,'Identificação':true,'Negócio':true,'Viatura':true,OBS:true})});break;
