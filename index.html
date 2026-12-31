@@ -11569,18 +11569,36 @@ async function docnPdfDeImagens(jpgs,def){
   if(def.lay==='cartao'&&jpgs.length<=2){const pg=doc.addPage(DOCN_A4);for(let i=0;i<jpgs.length;i++)await docnDesenharCartao(doc,pg,jpgs[i],i);doc.setKeywords(['bimby-cartao-'+jpgs.length]);}
   else for(const j of jpgs)await docnPaginaImagem(doc,j);
   return doc;}
+// ---- abrir um PDF carregado ----
+// O pdf-lib, que conta e junta páginas, exige o índice interno do PDF escrito à regra. Há PDF (de programas de assinatura ou de digitalizadores) que qualquer
+// leitor mostra e ele não percorre: rebentava com «r.catalog.Pages(...).traverse is not a function», ou contava zero páginas. Nesses usa-se o pdf.js, o leitor da plataforma.
+const DOCN_PDF_PROTEGIDO='O PDF está protegido com palavra-passe. Guarda uma cópia sem proteção e carrega essa.';
+const DOCN_PDF_ILEGIVEL='Não consegui abrir este PDF. Confirma que não está danificado.';
+async function docnPdfLib(bytes){   // o documento do pdf-lib, só se o percorrer todo (há páginas e não são menos do que o índice diz); senão null
+  const L=await acordoLib();let doc;
+  try{doc=await L.PDFDocument.load(bytes);}catch(e){if(/encrypt/i.test(String(e&&e.message)))throw new Error(DOCN_PDF_PROTEGIDO);return null;}
+  try{const n=doc.getPageCount(),c=doc.catalog.Pages().lookup(L.PDFName.of('Count'));return n>0&&!(c&&c.asNumber&&c.asNumber()>n)?doc:null;}catch(e){return null;}}
+async function docnAbrirLeitor(bytes){const P=await pdfjsCarregar();
+  try{return await P.getDocument({data:bytes.slice(0)}).promise;}catch(e){throw new Error(e&&e.name==='PasswordException'?DOCN_PDF_PROTEGIDO:DOCN_PDF_ILEGIVEL);}}
+async function docnPaginasPdf(bytes){const doc=await docnPdfLib(bytes);if(doc)return doc.getPageCount();
+  const pdf=await docnAbrirLeitor(bytes);try{return pdf.numPages;}finally{try{await pdf.destroy();}catch(_){}}}
+// páginas já desenhadas em imagem → folhas do mesmo tamanho
+async function docnPorImagens(doc,R){for(const j of R){const pg=doc.addPage([j.pw,j.ph]);const img=await doc.embedJpg(j.bytes);pg.drawImage(img,{x:0,y:0,width:j.pw,height:j.ph});}}
+// para juntar páginas é preciso o pdf-lib: o PDF que ele não percorre refaz-se em imagens de boa resolução
+async function docnPdfParaJuntar(bytes){const d=await docnPdfLib(bytes);if(d)return d;
+  const L=await acordoLib();const R=await docnRasterPdf(bytes,2000,.85,40);const doc=await L.PDFDocument.create();await docnPorImagens(doc,R);return doc;}
 // juntar a um PDF que já existe: o verso entra na ranhura livre da folha do cartão; o resto vai em folhas novas
 async function docnAcrescentar(baseBytes,jpgs,def){
-  const L=await acordoLib();const doc=await L.PDFDocument.load(baseBytes);docnMeta(doc,def);let resto=jpgs.slice();
+  const doc=await docnPdfParaJuntar(baseBytes);docnMeta(doc,def);let resto=jpgs.slice();
   if(def.lay==='cartao'&&doc.getPageCount()===1&&/bimby-cartao-1/.test(String(doc.getKeywords()||''))&&resto.length){await docnDesenharCartao(doc,doc.getPage(0),resto.shift(),1);doc.setKeywords(['bimby-cartao-2']);}
   for(const j of resto)await docnPaginaImagem(doc,j);
   return doc;}
 async function docnAcrescentarPdf(baseBytes,pdfBytes,def){
-  const L=await acordoLib();const doc=await L.PDFDocument.load(baseBytes);docnMeta(doc,def);
-  const src=await L.PDFDocument.load(pdfBytes);(await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p));return doc;}
+  const doc=await docnPdfParaJuntar(baseBytes);docnMeta(doc,def);
+  const src=await docnPdfParaJuntar(pdfBytes);(await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p));return doc;}
 // PDF carregado: se for grande (digitalizações de telemóvel, 1-3 MB) refaz as páginas em imagens reduzidas e fica com o mais pequeno
 async function docnRasterPdf(bytes,lado,q,maxPag){
-  const P=await pdfjsCarregar();const pdf=await P.getDocument({data:bytes.slice(0)}).promise;const out=[];
+  const pdf=await docnAbrirLeitor(bytes);const out=[];
   try{if(pdf.numPages>maxPag)throw new Error('O PDF tem '+pdf.numPages+' páginas (máximo '+maxPag+').');
     for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const v1=pg.getViewport({scale:1}),k=Math.min(3,lado/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:k});
       const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(vp.width));c.height=Math.max(1,Math.ceil(vp.height));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
@@ -11590,14 +11608,11 @@ async function docnRasterPdf(bytes,lado,q,maxPag){
   finally{try{await pdf.destroy();}catch(_){}}
   return out;}
 async function docnComprimirPdf(bytes,def){
-  const L=await acordoLib();let orig;
-  try{orig=await L.PDFDocument.load(bytes);}catch(e){throw new Error(/encrypt/i.test(String(e&&e.message))?'O PDF está protegido com palavra-passe. Guarda uma cópia sem proteção e carrega essa.':'Não consegui abrir este PDF. Confirma que não está danificado.');}
-  const n=orig.getPageCount();
+  const L=await acordoLib();const n=await docnPaginasPdf(bytes);
   if(def.raster===false||bytes.length<=DOCN_PDF_LIMIAR||n>12)return{bytes,paginas:n};
   try{let melhor=null;
     let _pi=0;for(const [lado,q] of [[1400,.62],[1200,.52],[1000,.44]]){_docnSub=[_pi++,3];
-      const R=await docnRasterPdf(bytes,lado,q,12);const doc=await L.PDFDocument.create();docnMeta(doc,def);
-      for(const j of R){const pg=doc.addPage([j.pw,j.ph]);const img=await doc.embedJpg(j.bytes);pg.drawImage(img,{x:0,y:0,width:j.pw,height:j.ph});}
+      const R=await docnRasterPdf(bytes,lado,q,12);const doc=await L.PDFDocument.create();docnMeta(doc,def);await docnPorImagens(doc,R);
       melhor=await doc.save();if(melhor.length<=bytes.length*0.35||melhor.length<=140*1024*R.length)break;}
     if(melhor&&melhor.length<bytes.length*0.8)return{bytes:melhor,paginas:n};}
   catch(e){}

@@ -72,6 +72,17 @@ const tamPagina=async buf=>{const d=await PDFLib.PDFDocument.load(buf,{updateMet
 // EXIF mínimo com a orientação 6 (rodar 90º), como as fotografias tiradas com o telemóvel em pé
 const comExif=jpg=>{const seg=Buffer.concat([Buffer.from([0xFF,0xE1,0x00,0x22]),Buffer.from('Exif\0\0','latin1'),Buffer.from([0x49,0x49,0x2A,0x00,0x08,0x00,0x00,0x00,0x01,0x00,0x12,0x01,0x03,0x00,0x01,0x00,0x00,0x00,0x06,0x00,0x00,0x00,0x00,0x00,0x00,0x00])]);return Buffer.concat([jpg.slice(0,2),seg,jpg.slice(2)]);};
 const palavras=async buf=>{const d=await PDFLib.PDFDocument.load(buf,{updateMetadata:false});return {n:d.getPageCount(),kw:String(d.getKeywords()||''),titulo:d.getTitle()||'',produtor:d.getProducer()||''};};
+// PDF mal construído por dentro (índice das páginas sem «/Type /Pages», como alguns programas os escrevem): o pdf-lib carrega-o e rebenta ao contar; os leitores abrem-no
+const estragarIndice=buf=>Buffer.from(buf.toString('latin1').replace('/Type /Pages','/Tipo /Pages'),'latin1');
+const pdfSemIndice=async(n,titulo)=>{const d=await PDFLib.PDFDocument.load(await pdfTexto(n,titulo),{updateMetadata:false});return estragarIndice(Buffer.from(await d.save({useObjectStreams:false})));};
+const pdfAMao=objs=>{let s='%PDF-1.7\n';const off=[];for(const [n,c] of objs){off[n]=s.length;s+=`${n} 0 obj\n${c}\nendobj\n`;}const x=s.length,max=Math.max(...objs.map(o=>o[0]));
+  s+=`xref\n0 ${max+1}\n0000000000 65535 f \n`;for(let i=1;i<=max;i++)s+=String(off[i]||0).padStart(10,'0')+(off[i]===undefined?' 65535 f \n':' 00000 n \n');return Buffer.from(s+`trailer\n<</Size ${max+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`,'latin1');};
+const FOLHA=pai=>`<</Type/Page/Parent ${pai} 0 R/MediaBox[0 0 595 842]>>`;
+// um nó do meio do índice sem «/Type»: o pdf-lib salta o ramo todo. SEM_NADA: conta zero páginas. PARCIAL: conta 1 das 3 que há
+const SEM_NADA=pdfAMao([[1,'<</Type/Catalog/Pages 2 0 R>>'],[2,'<</Type/Pages/Kids[3 0 R]/Count 1>>'],[3,'<</Parent 2 0 R/Kids[4 0 R]/Count 1>>'],[4,FOLHA(3)]]);
+const PARCIAL=pdfAMao([[1,'<</Type/Catalog/Pages 2 0 R>>'],[2,'<</Type/Pages/Kids[3 0 R 4 0 R]/Count 3>>'],[3,FOLHA(2)],[4,'<</Parent 2 0 R/Kids[5 0 R 6 0 R]/Count 2>>'],[5,FOLHA(4)],[6,FOLHA(4)]]);
+const LIXO=Buffer.from('%PDF-1.7\nisto não é um PDF\n');
+const contaPdfLib=async b=>{try{return (await PDFLib.PDFDocument.load(b,{updateMetadata:false})).getPageCount();}catch(e){return e.message;}};
 // ---------- leitor de zip independente do que a página escreve ----------
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
 const lerZip=buf=>{let e=buf.length-22;while(e>=0&&buf.readUInt32LE(e)!==0x06054b50)e--;if(e<0)throw new Error('sem fim de diretório');
@@ -302,6 +313,28 @@ const dosHoje=()=>{const d=new Date();return {dt:((d.getFullYear()-1980)<<9)|((d
  await livre(rp);est.demora=0;
  T.durante.fim={docs:est.docs.filter(x=>x.tipo==='cartao_cidadao').map(x=>({n:x.negocio_id,pag:x.paginas,cam:x.caminho.split('/')[0]})),msgOutro:await rp.evaluate(()=>S.docnMsg),outroSub:(await linha(rp,'cartao_cidadao')).sub};
  T.errosRb=erros.slice();await Rb.ctx.close();
+ // ============ PDF mal construído por dentro (31/12/2026: «r.catalog.Pages(...).traverse is not a function» no contrato assinado) ============
+ {zerar();const W=await abrir('c1',{reduzir:true});const wp=W.p;await editar(wp,1);const M=T.mau={};
+  const doc=t=>est.docs.find(x=>x.tipo===t),obj=t=>{const d=doc(t);return d?est.obj.get(d.caminho):null;};
+  const sobe=async(t,modo,nome,buf)=>{if(await wp.$(BTN(t,modo||'novo')))await enviar(wp,t,modo||'novo',[ficheiro(nome,'application/pdf',buf)]);/* sem o botão (um passo anterior falhou) o teste chumba nas verificações em vez de rebentar */return {pag:doc(t)&&doc(t).paginas,erro:((await linha(wp,t))||{}).erro};};
+  const mau=await pdfSemIndice(2,'Contrato assinado de teste');
+  M.amostras=[await contaPdfLib(mau),await contaPdfLib(SEM_NADA),await contaPdfLib(PARCIAL)];
+  M.contrato=Object.assign(await sobe('contrato','novo','assinado.pdf',mau),{igual:!!obj('contrato')&&obj('contrato').equals(mau)});
+  M.pequeno=Object.assign(await sobe('pep','novo','pep.pdf',mau),{igual:!!obj('pep')&&obj('pep').equals(mau)});
+  M.semNada=Object.assign(await sobe('contrato_cv','novo','zero.pdf',SEM_NADA),{igual:!!obj('contrato_cv')&&obj('contrato_cv').equals(SEM_NADA)});
+  M.parcial=await sobe('comprovativo_profissao','novo','parcial.pdf',PARCIAL);
+  M.parcialJuntar=Object.assign(await sobe('comprovativo_profissao','juntar','mais.pdf',await pdfTexto(1,'Mais uma')),{lidas:await contaPdfLib(obj('comprovativo_profissao')||LIXO)});
+  // grande (> 350 KB) num documento que se reduz: as páginas refazem-se e o resultado já é um PDF bem construído
+  const g1=await foto(wp,1900,1300,'MAU GRANDE 1'),g2=await foto(wp,1900,1300,'MAU GRANDE 2');
+  const grandeMau=estragarIndice(Buffer.from(await (await PDFLib.PDFDocument.load(await pdfDeFotos([g1,g2]),{updateMetadata:false})).save({useObjectStreams:false})));
+  M.grande=Object.assign(await sobe('comprovativo_morada','novo','grande.pdf',grandeMau),{amostra:await contaPdfLib(grandeMau),entrada:grandeMau.length,saida:(obj('comprovativo_morada')||[]).length,lidas:await contaPdfLib(obj('comprovativo_morada')||LIXO)});
+  // juntar: fotografia a um PDF mal construído, e um PDF mal construído a um bom
+  if(await wp.$(BTN('contrato','juntar')))await enviar(wp,'contrato','juntar',[ficheiro('anexo.jpg','image/jpeg',g1)]);
+  M.juntarFoto={pag:doc('contrato')&&doc('contrato').paginas,erro:((await linha(wp,'contrato'))||{}).erro,lidas:await contaPdfLib(obj('contrato')||LIXO)};
+  await sobe('fatura_sinal','novo','fatura.pdf',await pdfTexto(1,'Fatura'));
+  M.juntarMau=Object.assign(await sobe('fatura_sinal','juntar','mau.pdf',mau),{lidas:await contaPdfLib(obj('fatura_sinal')||LIXO)});
+  M.lixo=Object.assign(await sobe('comprovativo_sinal','novo','lixo.pdf',LIXO),{guardado:!!doc('comprovativo_sinal')});
+  M.objetos=est.obj.size;M.docs=est.docs.length;M.erros=erros.slice();await W.ctx.close();}
  // ============ vendedor ============
  zerar();est.emit.push({id:1,negocio_id:1,tipo:'folha_negocio',caminho:'1/folha_negocio-v.pdf',nome:'Folha.pdf',criado_em:new Date().toISOString(),criado_por:'v1'});est.emitObj.set('1/folha_negocio-v.pdf',await pdfTexto(1,'Folha v'));
  const V=await abrir('v1',{reduzir:true});const vp=V.p;await editar(vp,1);
@@ -428,6 +461,13 @@ const BIZ9=['Cartão Cidadão','Carta Condução','Comprovativo Morada','Comprov
   'fotografar: «Juntar foto» põe o verso na mesma folha e continua a haver um só ficheiro':T.foto.docs2.join()==='2:cartao_cidadao:1'&&T.foto.imagens==='2'&&T.foto.objetos===1,
   'fotografar: mudar de documento ou de negócio limpa a mensagem; um erro aparece no cartão e não grava nada':T.foto.outro.tipo==='carta_conducao'&&!/guardado/.test(T.foto.outro.ok)&&T.foto.outro.botoes.join()==='novo'&&!!T.foto.falha.erro&&T.foto.docsFalha===1&&T.foto.mudou.neg==='7'&&T.foto.mudou.tipo==='cartao_cidadao'&&T.foto.mudou.marcados.length===0&&!T.foto.mudou.erro&&T.foto.fechado,
   'fotografar: ao escolher um negócio volta a ler o que ele já tem (carregado noutro aparelho)':T.foto.relido.neg==='7'&&T.foto.relido.marcados.join()==='cartao_cidadao'&&T.foto.relido.tipo!=='cartao_cidadao'&&T.foto.relido.botoes.join()==='novo',
+  'as amostras mal construídas reproduzem o problema no pdf-lib: o erro «traverse is not a function», zero páginas, e 1 de 3':/traverse is not a function/.test(String(T.mau.amostras[0]))&&T.mau.amostras[1]===0&&T.mau.amostras[2]===1,
+  'um PDF com o índice mal escrito entra no «Contrato Compra e Venda - Assinado»: guardado tal e qual, 2 páginas, sem erro (e o mesmo num documento que se reduz, se for pequeno)':T.mau.contrato.igual&&T.mau.contrato.pag===2&&!T.mau.contrato.erro&&T.mau.pequeno.igual&&T.mau.pequeno.pag===2&&!T.mau.pequeno.erro,
+  'índice que o pdf-lib lê a zero ou pela metade: contam-se as páginas certas (1 e 3) e o ficheiro zero fica como veio':T.mau.semNada.igual&&T.mau.semNada.pag===1&&!T.mau.semNada.erro&&T.mau.parcial.pag===3&&!T.mau.parcial.erro,
+  'juntar a um PDF com o índice pela metade não deita nenhuma página fora (3 + 1 = 4)':T.mau.parcialJuntar.pag===4&&T.mau.parcialJuntar.lidas===4&&!T.mau.parcialJuntar.erro,
+  'mal construído e grande num documento que se reduz: fica mais pequeno e o resultado já se lê bem (2 páginas)':/traverse is not a function/.test(String(T.mau.grande.amostra))&&T.mau.grande.entrada>350*1024&&T.mau.grande.saida>0&&T.mau.grande.saida<T.mau.grande.entrada*0.8&&T.mau.grande.pag===2&&T.mau.grande.lidas===2&&!T.mau.grande.erro,
+  'juntar com um PDF mal construído: uma fotografia ao contrato (2 + 1) e o PDF mal construído a uma fatura boa (1 + 2), o resultado lê-se bem':T.mau.juntarFoto.pag===3&&T.mau.juntarFoto.lidas===3&&!T.mau.juntarFoto.erro&&T.mau.juntarMau.pag===3&&T.mau.juntarMau.lidas===3&&!T.mau.juntarMau.erro,
+  'um ficheiro que não é PDF nenhum: mensagem clara em português (nunca o erro técnico) e nada guardado':T.mau.lixo.erro==='Não consegui abrir este PDF. Confirma que não está danificado.'&&!T.mau.lixo.guardado,
   'sem erros JS nem janelas do browser':erros.length===0&&dialogos.length===0};
  let f=0;for(const [k,v] of Object.entries(ok)){console.log((v?'✓ ':'✗ ')+k);if(!v)f++;}
  console.log(f?`FALHOU (${f})`:'Documentos do negócio corretos');await b.close();srv.close();process.exit(f?1:0);})();
