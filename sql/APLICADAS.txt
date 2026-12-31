@@ -40,3 +40,4 @@
 2026-12-21_alertas_vendedores.sql
 2026-12-21_declaracao_pep.sql
 2026-12-30_reuniao_individual.sql
+2026-12-30_negocio_empresa.sql

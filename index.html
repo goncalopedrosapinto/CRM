@@ -4091,10 +4091,10 @@ function maisMeses(n){const d=new Date();d.setMonth(d.getMonth()+n);return d.toI
 const MOTIVOS_PERDA=['Preço','Concorrência','Prazo de entrega','Financiamento','Retoma','Desistência','Outro'];   // «Adiado» passou a ser um estado
 const TYPES=['MN','MD','MU'],ORIGINS=['','Cliente','Recom.','Stand','Evento','Lead'],PROFILES=['','Particular','Empresa','Protocolo','Estado'],GAR_PERIODOS=['1 ano','2 anos','3 anos','4 anos','5 anos'],FINS=['','PP','Fext','Fint'],SINAL_FORMAS=['','Numerário','Cheque','Transferência','MB'];
 // colunas que só existem depois de correr o SQL respetivo: sem elas, o campo não aparece e não vai na gravação
-const NEG_OPCIONAIS=['data_nascimento','decl_circ','sinal','sinal_forma','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio'];
+const NEG_OPCIONAIS=['data_nascimento','decl_circ','sinal','sinal_forma','retoma_ano','retoma_kms','retoma_cor','retoma_data_matricula','retoma_valor','retoma_valor_comercio','empresa_nome','empresa_nif'];
 const FIELD_GROUPS=[
   {g:'INFO',fields:[{k:'status',l:'Status',t:'select',o:STATUSES},{k:'motivo_perda',l:'Motivo da Perda',t:'select',o:MOTIVOS_PERDA,show:'perdido'},{k:'recontactar_em',l:'Voltar a contactar em (adiado: obrigatório · perdido: 6 meses por omissão)',t:'date',show:'recont'},{k:'alert_date',l:'Alertar no dia (sugerido — podes mudar)',t:'date',show:'funil'}]},
-  {g:'Identificação',fields:[{k:'id_cliente',l:'Cliente',t:'text'},{k:'local',l:'Código Postal',t:'text'},{k:'nif',l:'NIF',t:'text'},{k:'morada',l:'Morada',t:'text'},{k:'cc',l:'CC',t:'text'},{k:'data_nascimento',l:'Data de nascimento (aniversário)',t:'date'},{k:'email',l:'Email',t:'text'},{k:'contacto',l:'Contacto',t:'text'}]},
+  {g:'Identificação',fields:[{k:'id_cliente',l:'Cliente',t:'text'},{k:'empresa_nome',l:'Nome da empresa',t:'text',show:'empresa'},{k:'empresa_nif',l:'NIF da empresa',t:'text',show:'empresa'},{k:'local',l:'Código Postal',t:'text'},{k:'nif',l:'NIF',t:'text'},{k:'morada',l:'Morada',t:'text'},{k:'cc',l:'CC',t:'text'},{k:'data_nascimento',l:'Data de nascimento (aniversário)',t:'date'},{k:'email',l:'Email',t:'text'},{k:'contacto',l:'Contacto',t:'text'}]},
   {g:'Negócio',fields:[{k:'neg',l:'Data Negócio',t:'date'},{k:'mes1',l:'Mês Referência',t:'month'},{k:'type',l:'Tipo',t:'select',o:TYPES},{k:'pvp',l:'PVP (€)',t:'number'},{k:'origin',l:'Origem',t:'select',o:ORIGINS},{k:'lead_webapp',l:'Nº Lead (WebApp)',t:'text',show:'lead'},{k:'campanha',l:'Campanha / lote (ex: P6 08/26)',t:'text',show:'campanha'},{k:'profile',l:'Perfil',t:'select',o:PROFILES},{k:'retoma',l:'Retoma?',t:'select',o:['Não','Sim']},{k:'retoma_modelo',l:'Modelo da Retoma',t:'text',show:'retoma'},{k:'retoma_mat',l:'Matrícula da Retoma',t:'text',show:'retoma'},{k:'retoma_ano',l:'Ano da Retoma',t:'text',show:'retoma'},{k:'retoma_kms',l:'Km da Retoma',t:'text',show:'retoma'},{k:'retoma_cor',l:'Cor da Retoma',t:'text',show:'retoma'},{k:'retoma_data_matricula',l:'Data de Matrícula da Retoma',t:'date',show:'retoma'},{k:'retoma_valor',l:'Valor dado ao cliente pela retoma (€)',t:'text',show:'retoma'},{k:'retoma_valor_comercio',l:'Valor dado pelo comércio pela retoma (€)',t:'text',show:'retoma'},{k:'biz',l:'Bizagi',t:'text'},{k:'fin',l:'Financiamento',t:'select',o:FINS},{k:'sinal',l:'Sinal (€)',t:'text'},{k:'sinal_forma',l:'Forma do sinal',t:'select',o:SINAL_FORMAS}]},
   {g:'Viatura',fields:[{k:'stock_id',l:'Mota do Stock (modelo · matrícula)',t:'stockpick',show:'stockpick'},{k:'model',l:'Modelo',t:'text'},{k:'version',l:'Versão',t:'text'},{k:'stock',l:'Em Stock?',t:'select',o:['Não','Sim']},{k:'enc',l:'Encomenda',t:'text'},{k:'chas',l:'Chassis',t:'text'},{k:'mat',l:'Matrícula',t:'text'},{k:'dmat',l:'Data Matrícula',t:'date'},{k:'gar',l:'Garantia?',t:'select',o:['Não','Sim']},{k:'gar_periodo',l:'Período de Garantia',t:'select',o:GAR_PERIODOS,show:'garantia'}]},
   {g:'Extras',fields:[{k:'flag_ccgo',l:'CC Go',t:'toggle'},{k:'flag_rgpd',l:'RGPD',t:'toggle'},{k:'flag_seguro',l:'Seguro Nosso',t:'toggle'},{k:'flag_lifestyle',l:'Lifestyle',t:'toggle'}]},
@@ -4266,7 +4266,7 @@ function secDetalhe(r,cols){
   if(String(S.secAberto)!==String(r.id))return'';
   const fE=n=>(n==null||n==='')?'':Number(n).toLocaleString('pt-PT',{minimumFractionDigits:0,maximumFractionDigits:0})+' €';
   const dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
-  const L=[['Cliente',r.id_cliente],['NIF',r.nif],['Morada',r.morada],['Email',r.email],['Contacto',r.contacto],
+  const L=[['Cliente',r.id_cliente],['NIF',r.nif],['Empresa',r.empresa_nome],['NIF da empresa',r.empresa_nif],['Morada',r.morada],['Email',r.email],['Contacto',r.contacto],
     ['Modelo',[r.model,r.version].filter(Boolean).join(' ')],['Tipo',r.type],['Matrícula',r.mat],['Chassis',r.chas],['Encomenda',r.enc],
     ['Bizagi',r.biz],['Financiamento',r.fin],['PVP',fE(r.pvp)],['Garantia',[r.gar,r.gar_periodo].filter(Boolean).join(' · ')],
     ['Retoma',r.retoma==='Sim'?([r.retoma_modelo,r.retoma_mat].filter(Boolean).join(' · ')||'Sim'):''],
@@ -4277,7 +4277,7 @@ function secDetalhe(r,cols){
 const SEC_TIPOS=[['MN','Motas novas'],['MD','Demonstração'],['MU','Usadas']];
 function secTipoDe(r){const t=String(r.type||'').toUpperCase();return SEC_TIPOS.some(x=>x[0]===t)?t:'—';}
 function secAgrupar(L){const g=SEC_TIPOS.map(([k,l])=>({k,l,arr:L.filter(r=>secTipoDe(r)===k)}));const resto=L.filter(r=>secTipoDe(r)==='—');if(resto.length)g.push({k:'—',l:'Sem tipo',arr:resto});return g;}
-function secFiltrarQ(L){const q=String(S.secQ||'').toLowerCase().trim();if(!q)return L;return L.filter(r=>['id_cliente','model','version','mat','enc','biz','chas','nif'].some(k=>qTem(r[k],q))||qTem(vendName(r.vendedor_id),q));}
+function secFiltrarQ(L){const q=String(S.secQ||'').toLowerCase().trim();if(!q)return L;return L.filter(r=>['id_cliente','empresa_nome','empresa_nif','model','version','mat','enc','biz','chas','nif'].some(k=>qTem(r[k],q))||qTem(vendName(r.vendedor_id),q));}
 function secListas(sel){
   const recs=S.records||[];
   return{
@@ -5900,7 +5900,7 @@ function mesRefHTML(){const L=mesRefLista();if(!L.length)return'';
 // ---- Carteiras com dados em falta: contador por vendedor para o chefe (quem trata são os vendedores, no Hoje) ----
 function incompletosEquipaHTML(){if(!isAdmin())return'';const L=negIncompletos(S.records||[]);if(!L.length)return'';
   const por={};L.forEach(x=>{const k=x.r.vendedor_id||'';por[k]=(por[k]||0)+1;});
-  return trBloco('inc-box','user','Carteiras com dados em falta',L.length,'Para os vendedores tratarem: veem a lista no ecrã Hoje (telefone, NIF, email, morada, código postal e valor da retoma).',
+  return trBloco('inc-box','user','Carteiras com dados em falta',L.length,'Para os vendedores tratarem: veem a lista no ecrã Hoje (telefone, NIF, email, morada, código postal e valor da retoma; nas empresas, também o nome e o NIF da empresa).',
     `<div class="inc-vends">${Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`<span class="inc-v">${v?vendTag(v):'sem vendedor'} <b>${n}</b></span>`).join('')}</div>`);}
 // ---- Usadas paradas há mais de 90 dias: aviso semanal para o chefe, com preço sugerido ----
 const USADA_PARADA_DIAS=90;
@@ -6769,7 +6769,7 @@ async function saveRecord(){
   }
   // Ficha de margem: mota nova ou demo só passa a Carteira com ficha; ao fechar fica marcada a ficha da mota vendida
   const _fv=await fichaAoFechar();if(_fv===false)return;
-  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState(Object.assign(negVolta(),{loading:false}));if(_cel)celebrar(_cel);if(_nota)setTimeout(()=>notaDeNegocio(_nota),450);celObjAgendar(1500,true);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
+  progIni('guardar','A guardar…',true);setState({loading:true,error:''});try{const b={...S.form};['neg','dmat','col_298','alert_date','recontactar_em','data_nascimento','decl_circ','sinal_forma','retoma_cor','retoma_data_matricula','empresa_nome','empresa_nif'].forEach(k=>{if(!b[k])b[k]=null});['sinal','retoma_valor','retoma_valor_comercio'].forEach(k=>{if(k in b){const n=numPT(String(b[k]==null?'':b[k]));b[k]=n==null?null:n;}});['retoma_ano','retoma_kms'].forEach(k=>{if(k in b){const t=String(b[k]==null?'':b[k]).replace(/\D/g,'');b[k]=t?parseInt(t,10):null;}});negColunasNovas(b);if(b.recontactar_em==null||(S.selected&&String(b.recontactar_em)===String(S.selected.recontactar_em||'')))delete b.recontactar_em;['qor','xev','bev','m_flag','csc','cme'].forEach(k=>{b[k]=b[k]?parseInt(b[k]):null});b.pvp=b.pvp?parseFloat(b.pvp):null;b.stock_id=b.stock_id?parseInt(b.stock_id):null;if(!isAdmin())delete b.obs_gestor;delete b.id;delete b.created_at;delete b.updated_at;delete b.updated_by;if(!S.selected&&isAdmin())b.vendedor_id=encNovoVendDe(S.form)||S.viewVendedor||S.me.id;S._avisoMes='';if(!isAdmin()&&b.status==='Carteira'){const _o=S.selected;if(!_o||_o.status!=='Carteira')S._avisoMes='Mês de entrega enviado ao chefe para validar';else if(_o.mes1&&_o.mes1_validado===true&&(b.mes1||'')!==(_o.mes1||''))S._avisoMes='Pedido enviado ao chefe: mudar para '+mrTxt(b.mes1)+' (até lá conta '+mrTxt(_o.mes1)+')';}if(S.selected){if(b.status!==S.selected.status)b.status_updated_at=new Date().toISOString();delete b.status_updated_at_keep;await supabaseApi('PATCH',`/baviera_control?id=eq.${S.selected.id}`,b)}else{b.status_updated_at=new Date().toISOString();const _novo=await supabaseApi('POST','/baviera_control',b);if(S.fmRascunho&&Array.isArray(_novo)&&_novo[0]&&_novo[0].id)await fmLigarAoNovo(_novo[0].id);}await syncStockComNegocio(b.stock_id,b.status);if(_fv&&_fv.ficha!=null)await fichaMarcarVendidaAuto(_fv.ficha,S.selected&&S.selected.id);await loadRecords();progAcabar('guardar',false);setState(Object.assign(negVolta(),{loading:false}));if(_cel)celebrar(_cel);if(_nota)setTimeout(()=>notaDeNegocio(_nota),450);celObjAgendar(1500,true);if(S._avisoMes){const _t=S._avisoMes;S._avisoMes='';setTimeout(()=>toast(_t),450);}}catch(e){progAcabar('guardar',false);setState({error:'Erro ao guardar: '+erroTexto(e),loading:false})}}
 async function syncStockComNegocio(stockId,status){
   // Estado da mota acompanha o negocio: funil=A negociar; carteira/retail=Vendida; perdido=Disponivel
   if(!stockId)return;
@@ -8813,9 +8813,9 @@ function renderCard(r){
   </div>`}
 
 function origemVeiculo(r){if(!r)return'—';if(r.type==='MU')return'Usada';if(r.type==='MD')return'DEMO';if(r.stock==='Sim')return'Stock';if(r.enc)return'Encomenda';return'—';}
-function textoMatricula(r){r=r||{};return['*Pedido de matrícula*','NIF: '+(r.nif||'—'),'CC: '+(r.cc||'—'),'Nome: '+(r.id_cliente||'—'),'Chassis/Encomenda: '+(String(r.chas||'').trim()?String(r.chas).trim():(String(r.enc||'').trim()?String(r.enc).trim()+' (encomenda)':'—')),'Nº Bizagi: '+(r.biz||'—')].join('\n');}
+function textoMatricula(r){r=r||{};return['*Pedido de matrícula*',...(negEhEmpresa(r)?['Empresa: '+(negTxt(r.empresa_nome)||'—'),'NIF da empresa: '+(negTxt(r.empresa_nif)||'—')]:[]),'NIF: '+(r.nif||'—'),'CC: '+(r.cc||'—'),'Nome: '+(r.id_cliente||'—'),'Chassis/Encomenda: '+(String(r.chas||'').trim()?String(r.chas).trim():(String(r.enc||'').trim()?String(r.enc).trim()+' (encomenda)':'—')),'Nº Bizagi: '+(r.biz||'—')].join('\n');}
 function tipoLabel(t){return{MN:'MN - Mota Nova',MD:'MD - Mota Demo',MU:'MU - Mota Usada'}[t]||(t||'—');}
-function textoVenda(r){r=r||{};const modelo=[r.model,r.version].filter(Boolean).join(' ')||'—';const ret=r.retoma==='Sim'?('Retoma'+(r.retoma_modelo?' '+r.retoma_modelo:'')+(r.retoma_mat?' ('+r.retoma_mat+')':'')):'Sem Retoma';return['*Comunicação de venda*','Modelo: '+modelo,'Tipo: '+tipoLabel(r.type),ret,'Pagamento: '+(r.fin||'—'),'Nome: '+(r.id_cliente||'—'),'Bizagi: '+(String(r.biz||'').trim()||'—'),String(r.chas||'').trim()?'Chassis: '+String(r.chas).trim():(String(r.enc||'').trim()?'Encomenda: '+String(r.enc).trim():'Chassis/Encomenda: —')].join('\n');}
+function textoVenda(r){r=r||{};const modelo=[r.model,r.version].filter(Boolean).join(' ')||'—';const ret=r.retoma==='Sim'?('Retoma'+(r.retoma_modelo?' '+r.retoma_modelo:'')+(r.retoma_mat?' ('+r.retoma_mat+')':'')):'Sem Retoma';return['*Comunicação de venda*','Modelo: '+modelo,'Tipo: '+tipoLabel(r.type),ret,'Pagamento: '+(r.fin||'—'),'Nome: '+(r.id_cliente||'—'),...(negEhEmpresa(r)&&negTxt(r.empresa_nome)?['Empresa: '+negTxt(r.empresa_nome)]:[]),'Bizagi: '+(String(r.biz||'').trim()||'—'),String(r.chas||'').trim()?'Chassis: '+String(r.chas).trim():(String(r.enc||'').trim()?'Encomenda: '+String(r.enc).trim():'Chassis/Encomenda: —')].join('\n');}
   function pedAutLista(){
     const norma=(S.norma||[]).slice();
     const rank=n=>n.vendida?0:(n.estado!=='Matriculada'?1:2);
@@ -8905,15 +8905,19 @@ function nifEstado(v){let s=String(v==null?'':v).replace(/[\s.\-]/g,'').toUpperC
   if(!/^\d{9}$/.test(s)||s[0]==='0')return'invalido';
   let t=0;for(let i=0;i<8;i++)t+=Number(s[i])*(9-i);const r=t%11;const cd=r<2?0:11-r;
   return cd===Number(s[8])?'ok':'invalido';}
-function nifDicaHTML(v,cls){const e=nifEstado(v);const c='nif-dica'+(cls?' '+cls:'');
-  if(e==='invalido')return`<div class="${c} erro" id="nif-dica" role="status">NIF inválido: confirma os 9 algarismos. O negócio grava na mesma, mas fica nos dados em falta.</div>`;
-  if(e==='estrangeiro')return`<div class="${c}" id="nif-dica" role="status">NIF estrangeiro: não é validado.</div>`;
-  return`<div class="${c}" id="nif-dica" role="status" hidden></div>`;}
+function nifDicaHTML(v,cls,id){id=id||'nif-dica';const e=nifEstado(v);const c='nif-dica'+(cls?' '+cls:'');
+  if(e==='invalido')return`<div class="${c} erro" id="${id}" role="status">NIF inválido: confirma os 9 algarismos. O negócio grava na mesma, mas fica nos dados em falta.</div>`;
+  if(e==='estrangeiro')return`<div class="${c}" id="${id}" role="status">NIF estrangeiro: não é validado.</div>`;
+  return`<div class="${c}" id="${id}" role="status" hidden></div>`;}
 function negTxt(v){return String(v==null?'':v).trim();}
+// Perfil «Empresa»: «Cliente», «NIF» e «CC» são da pessoa; quem compra é a empresa (nome e NIF à parte).
+// Sem as colunas (SQL "2026-12-30_negocio_empresa" por correr) tudo continua como antes.
+function negEhEmpresa(r){return !!r&&r.profile==='Empresa'&&('empresa_nome' in r);}
 // o que falta num negócio para o acordo e a folha saírem completos
 function negFaltas(r){const f=[];if(!r)return f;
   if(!negTxt(r.contacto))f.push('telefone');
   const n=nifEstado(r.nif);if(!n)f.push('NIF');else if(n==='invalido')f.push('NIF inválido');
+  if(negEhEmpresa(r)){if(!negTxt(r.empresa_nome))f.push('nome da empresa');const ne=nifEstado(r.empresa_nif);if(!ne)f.push('NIF da empresa');else if(ne==='invalido')f.push('NIF da empresa inválido');}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(negTxt(r.email)))f.push('email');
   if(!negTxt(r.morada))f.push('morada');
   if(!negTxt(r.local))f.push('código postal');
@@ -10369,7 +10373,7 @@ async function eqColar(vid){
 }
 // pesquisa de negócios: texto nos campos do costume, telemóvel só pelos algarismos (com ou sem espaços e +351) e matrícula sem hífenes
 function negProcura(r,q,extra){q=String(q||'').trim().toLowerCase();if(!q)return true;
-  if(['id_cliente','model','version','mat','chas','enc'].concat(extra||[]).some(k=>qTem(r[k],q)))return true;
+  if(['id_cliente','empresa_nome','model','version','mat','chas','enc'].concat(extra||[]).some(k=>qTem(r[k],q)))return true;
   if(/^[\d\s+().-]+$/.test(q)){let d=q.replace(/\D/g,'');if(d.startsWith('00351'))d=d.slice(5);else if(d.startsWith('351')&&d.length>9)d=d.slice(3);
     if(d.length>=3&&String(r.contacto||'').replace(/\D/g,'').includes(d))return true;}
   const a=q.replace(/[^a-z0-9]/g,'');
@@ -11381,6 +11385,7 @@ function acordoValores(r){const venda=acordoNum(r.pvp);const sinal=acordoSinais(
   const retoma=r.retoma==='Sim'?acordoNum(acordoRet(r,'retoma_valor')):null;return {venda,sinal,retoma,liquidar:venda!=null?venda-sinal-(retoma||0):null};}
 function acordoFaltas(r){const f=[['id_cliente','Cliente'],['nif','NIF'],['morada','Morada'],['local','Código postal'],['cc','C.C.'],['contacto','Telemóvel'],['email','E-mail'],['model','Modelo']]
     .filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
+  if(negEhEmpresa(r)){if(!negTxt(r.empresa_nome))f.push('Nome da empresa');if(!negTxt(r.empresa_nif))f.push('NIF da empresa');}
   if(!acordoMat(r))f.push('Matrícula');if(acordoNum(r.pvp)==null)f.push('Valor de venda (PVP)');
   if(r.retoma==='Sim'){if(!String(r.retoma_modelo||'').trim())f.push('Modelo da retoma');if(!String(r.retoma_mat||'').trim())f.push('Matrícula da retoma');}
   return f;}
@@ -11416,7 +11421,7 @@ function acordoHTML(r){
   const inp=([k,lb,t,larga])=>{const v=d[k]==null?'':d[k];
     if(t==='area')return`<div class="vd-f" style="grid-column:1/-1"><label for="ac-${k}">${lb}</label><textarea class="norma-inp" id="ac-${k}" data-ac="${k}" rows="3" maxlength="600">${esc(v)}</textarea></div>`;
     return`<div class="vd-f"${larga?' style="grid-column:1/-1"':''}><label for="ac-${k}">${lb}</label><input class="norma-inp" id="ac-${k}" data-ac="${k}"${t==='date'?' type="date"':(t==='num'||t==='eur'?' inputmode="decimal"':'')} value="${esc(v)}"></div>`;};
-  const deNeg=[['Cliente',r.id_cliente],['NIF',r.nif],['Morada',r.morada],['Código postal',r.local],['C.C.',r.cc],['Telemóvel',r.contacto],['E-mail',r.email],
+  const deNeg=[['Cliente',r.id_cliente],['NIF',r.nif],...(negEhEmpresa(r)?[['Empresa',r.empresa_nome],['NIF da empresa',r.empresa_nif]]:[]),['Morada',r.morada],['Código postal',r.local],['C.C.',r.cc],['Telemóvel',r.contacto],['E-mail',r.email],
     ['Modelo',[r.model,r.version].filter(Boolean).join(' ')],['Matrícula',mat],['Vendedor',nomePerfil(r.vendedor_id)],['Sinal',acordoNum(r.sinal)!=null?negEur(r.sinal)+(r.sinal_forma?' · '+r.sinal_forma:''):'']]
     .concat(r.retoma==='Sim'?[['Retoma',[r.retoma_modelo,String(r.retoma_mat||'').trim().toUpperCase(),acordoRet(r,'retoma_kms')!==''?acordoMil(acordoRet(r,'retoma_kms'))+' km':'',acordoRet(r,'retoma_cor')].filter(Boolean).join(' · ')],['Valor de retoma',negEur(acordoRet(r,'retoma_valor'))]]:[]);
   const empAberta=r.profile==='Empresa'||['empresa_nome','empresa_nif','empresa_morada'].some(k=>String(d[k]||'').trim());
@@ -11426,7 +11431,7 @@ function acordoHTML(r){
     ${st.erro?`<div class="mg-aviso" style="margin:0 0 10px">${esc(st.erro)}</div>`:''}
     <div class="ac-neg">${deNeg.map(([l,v])=>{const t=String(v==null?'':v).trim();const obr=!['Sinal','Valor de retoma'].includes(l);return`<div><span>${l}</span><b class="${t||!obr?'':'ac-falta'}">${t?esc(t):(obr?'falta':'—')}</b></div>`;}).join('')}</div>
     ${faltas.length?`<div class="ac-faltas"><span>Falta no negócio: <b>${esc(faltas.join(', '))}</b>.</span><button class="btn btn-outline btn-sm" data-action="open-edit">Editar negócio</button></div>`:''}
-    ${grupos.map(([g,campos])=>g.startsWith('Empresa')?`<details class="ac-emp"${empAberta?' open':''}><summary>${g}</summary><div class="vd-grid">${campos.map(inp).join('')}</div></details>`:`<div class="ac-sec">${g}</div><div class="vd-grid${campos.length===1&&campos[0][2]==='date'?' ac-g1':''}">${campos.map(inp).join('')}</div>`).join('')}
+    ${grupos.map(([g,campos])=>g.startsWith('Empresa')?`<details class="ac-emp"${empAberta?' open':''}><summary>${g}</summary><div class="vd-grid">${campos.filter(([k])=>!(negEhEmpresa(r)&&(k==='empresa_nome'||k==='empresa_nif'))).map(inp).join('')}</div></details>`:`<div class="ac-sec">${g}</div><div class="vd-grid${campos.length===1&&campos[0][2]==='date'?' ac-g1':''}">${campos.map(inp).join('')}</div>`).join('')}
     <label class="ac-chk"><input type="checkbox" id="ac-bmw_fs" data-ac="bmw_fs"${d.bmw_fs?' checked':''}><span>Tomei conhecimento das condições, vantagens e campanhas da BMW Financial Services.</span></label>
     <div class="ac-vals" id="ac-vals">${acordoValsHTML(r)}</div>
     ${docsHTML(r,'acordo_venda')}
@@ -11445,7 +11450,7 @@ function acordoCampos(r){const d=acordoDados(r),V=acordoValores(r),m=acordoStock
   const dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';const km=v=>{const n=acordoNum(v);return n==null?'':acordoMil(Math.round(n));};const eur=v=>acordoEur(acordoNum(v));
   return {vendedor:nomePerfil(r.vendedor_id),ponto_venda:ACORDO_PV,data_acordo:dt(d.data_acordo),
     cliente_nome:r.id_cliente||'',cliente_nif:r.nif||'',cliente_morada:r.morada||'',cliente_cp:r.local||'',cliente_cc:r.cc||'',cliente_telemovel:r.contacto||'',cliente_email:r.email||'',
-    empresa_nome:d.empresa_nome||'',empresa_nif:d.empresa_nif||'',empresa_morada:d.empresa_morada||'',empresa_cp:d.empresa_cp||'',empresa_telefone:d.empresa_telefone||'',empresa_email:d.empresa_email||'',
+    empresa_nome:(negEhEmpresa(r)&&negTxt(r.empresa_nome))||d.empresa_nome||'',empresa_nif:(negEhEmpresa(r)&&negTxt(r.empresa_nif))||d.empresa_nif||'',empresa_morada:d.empresa_morada||'',empresa_cp:d.empresa_cp||'',empresa_telefone:d.empresa_telefone||'',empresa_email:d.empresa_email||'',
     viatura_marca:d.viatura_marca||'',viatura_modelo:[r.model,r.version].filter(Boolean).join(' ')||(m&&m.modelo)||'',viatura_matricula:acordoMat(r),viatura_cor:d.viatura_cor||'',
     viatura_kms:km(d.viatura_kms),viatura_data_matricula:dt(d.viatura_data_matricula),
     retoma_marca:ret?d.retoma_marca||'':'',retoma_modelo:ret?r.retoma_modelo||'':'',retoma_matricula:ret?String(r.retoma_mat||'').toUpperCase():'',retoma_kms:ret?km(acordoRet(r,'retoma_kms')):'',
@@ -11852,12 +11857,12 @@ function folhaElegivel(r){return FOLHA_ATIVA&&!!r&&(r.type==='MN'||r.type==='MD'
 function folhaSlug(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');}
 function folhaDefaults(r){const emp=r.profile==='Empresa';const h=new Date();
   const d={fn_data:h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0'),
-    fn_empresa:emp?String(r.id_cliente||''):'',fn_rgpd:r.flag_rgpd?'Sim':'',fn_tipo_venda:r.type==='MD'?'Demo':(r.type==='MU'?'Usado':'Novo'),fn_origem:FOLHA_ORIG_DE[r.origin]||'',
+    fn_empresa:emp?(negEhEmpresa(r)?negTxt(r.empresa_nome):String(r.id_cliente||'')):'',fn_rgpd:r.flag_rgpd?'Sim':'',fn_tipo_venda:r.type==='MD'?'Demo':(r.type==='MU'?'Usado':'Novo'),fn_origem:FOLHA_ORIG_DE[r.origin]||'',
     fn_faturacao:emp?'Empresa':(r.profile==='Particular'?'Particular':'')};
   if(FOLHA_FIN_DE[r.fin])d['fn_fin_'+FOLHA_FIN_DE[r.fin]]=true;
   return d;}
 function folhaDados(r){const st=(S.acordos||{})[String(r.id)];return Object.assign({},folhaDefaults(r),(st&&st.dados)||{});}
-function folhaFaltas(r){const f=[['id_cliente','Cliente'],['nif','NIF'],['morada','Morada'],['contacto','Contacto'],['email','E-mail'],['model','Modelo'],['biz','Bizagi']].filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
+function folhaFaltas(r){const f=[['id_cliente','Cliente'],...(negEhEmpresa(r)?[['empresa_nome','Nome da empresa'],['empresa_nif','NIF da empresa']]:[['nif','NIF']]),['morada','Morada'],['contacto','Contacto'],['email','E-mail'],['model','Modelo'],['biz','Bizagi']].filter(([k])=>!String(r[k]==null?'':r[k]).trim()).map(x=>x[1]);
   if(acordoNum(r.pvp)==null)f.push('PVP (valor fatura)');
   if(r.retoma==='Sim'){if(!String(r.retoma_modelo||'').trim())f.push('Modelo da retoma');if(!String(r.retoma_mat||'').trim())f.push('Matrícula da retoma');}
   return f;}
@@ -11884,7 +11889,7 @@ function folhaHTML(r){
     if(t==='sel')return`<div class="vd-f"><label for="ac-${k}">${lb}</label><select class="norma-inp" id="ac-${k}" data-ac="${k}">${o.map(x=>`<option value="${esc(x)}" ${String(v)===x?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></div>`;
     return`<div class="vd-f"><label for="ac-${k}">${lb}</label><input class="norma-inp" id="ac-${k}" data-ac="${k}"${t==='date'?' type="date"':''} value="${esc(v)}"></div>`;};
   const dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
-  const deNeg=[['Vendedor',nomePerfil(r.vendedor_id),1],['Bizagi',r.biz,1],['Cliente',r.id_cliente,1],['Morada',negMorada(r),1],['NIF',r.nif,1],['Contacto',r.contacto,1],['E-mail',r.email,1],
+  const deNeg=[['Vendedor',nomePerfil(r.vendedor_id),1],['Bizagi',r.biz,1],['Cliente',r.id_cliente,1],['Morada',negMorada(r),1],...(negEhEmpresa(r)?[['Empresa',r.empresa_nome,1],['NIF da empresa',r.empresa_nif,1]]:[['NIF',r.nif,1]]),['Contacto',r.contacto,1],['E-mail',r.email,1],
     ['Modelo',[r.model,r.version].filter(Boolean).join(' '),1],['Valor fatura (PVP)',negEur(r.pvp),1],['Sinal',negEur(r.sinal)],['Encomenda',r.enc],['Matrícula',String(r.mat||'').toUpperCase()],['Data da matrícula',dt(r.dmat)]]
     .concat(ret?[['Retoma',[r.retoma_modelo,String(r.retoma_mat||'').trim().toUpperCase(),r.retoma_ano,r.retoma_kms!=null&&r.retoma_kms!==''?acordoMil(r.retoma_kms)+' km':''].filter(Boolean).join(' · ')],['Valor dado ao cliente',negEur(r.retoma_valor)],['Valor dado pelo comércio',negEur(r.retoma_valor_comercio)]]:[]);
   const fin=`<div class="ac-sec">Tipo de financiamento</div><div class="fn-fin">${FOLHA_FIN.map(([k,l])=>`<label class="ac-chk"><input type="checkbox" id="ac-fn_fin_${k}" data-ac="fn_fin_${k}"${d['fn_fin_'+k]?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
@@ -11893,15 +11898,15 @@ function folhaHTML(r){
     ${st.erro?`<div class="mg-aviso" style="margin:0 0 10px">${esc(st.erro)}</div>`:''}
     <div class="ac-neg">${deNeg.map(([l,v,obr])=>{const t=String(v==null?'':v).trim();return`<div><span>${l}</span><b class="${t||!obr?'':'ac-falta'}">${t?esc(t):(obr?'falta':'—')}</b></div>`;}).join('')}</div>
     ${faltas.length?`<div class="ac-faltas"><span>Falta no negócio: <b>${esc(faltas.join(', '))}</b>.</span><button class="btn btn-outline btn-sm" data-action="open-edit">Editar negócio</button></div>`:''}
-    ${FOLHA_GRUPOS.map(([g,campos])=>`<div class="ac-sec">${g}</div><div class="vd-grid${g==='Folha'?' ac-g2':''}">${campos.map(inp).join('')}</div>${g==='Venda'?fin:''}`).join('')}
+    ${FOLHA_GRUPOS.map(([g,campos])=>`<div class="ac-sec">${g}</div><div class="vd-grid${g==='Folha'?' ac-g2':''}">${campos.filter(([k])=>!(k==='fn_empresa'&&negEhEmpresa(r))).map(inp).join('')}</div>${g==='Venda'?fin:''}`).join('')}
     ${docsHTML(r,'folha_negocio')}
     <div class="ac-acts">${pdfBtnHTML('folha-pdf',r.id)}<span class="ac-nome">${esc(folhaNomeFicheiro(r))}</span><button class="btn btn-ghost btn-sm" data-action="folha-fechar">Fechar</button></div>
   </div>`;
 }
 function folhaCampos(r){const d=folhaDados(r),ret=r.retoma==='Sim';
   const dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';const km=v=>{const n=acordoNum(v);return n==null?'':acordoMil(Math.round(n));};const eur=v=>acordoEur(acordoNum(v));
-  return {vendedor:nomePerfil(r.vendedor_id),n_bizagi:r.biz||'',data:dt(d.fn_data),cliente_nome:r.id_cliente||'',cliente_morada:negMorada(r),cliente_empresa:d.fn_empresa||'',
-    cliente_nif:r.nif||'',cliente_contacto:r.contacto||'',cliente_email:r.email||'',viatura_matricula:String(r.mat||'').toUpperCase(),viatura_data_matricula:dt(r.dmat),
+  return {vendedor:nomePerfil(r.vendedor_id),n_bizagi:r.biz||'',data:dt(d.fn_data),cliente_nome:r.id_cliente||'',cliente_morada:negMorada(r),cliente_empresa:(negEhEmpresa(r)&&negTxt(r.empresa_nome))||d.fn_empresa||'',
+    cliente_nif:negEhEmpresa(r)?negTxt(r.empresa_nif):r.nif||'',cliente_contacto:r.contacto||'',cliente_email:r.email||'',viatura_matricula:String(r.mat||'').toUpperCase(),viatura_data_matricula:dt(r.dmat),
     n_proposta:d.fn_proposta||'',modelo:[r.model,r.version].filter(Boolean).join(' '),valor_fatura:eur(r.pvp),sinal:eur(r.sinal),encomenda:r.enc||'',subvencao_taxa:d.fn_subvencao||'',
     seguro_data_carta:dt(d.fn_data_carta),seguro_mat_anterior:String(d.fn_mat_anterior||'').toUpperCase(),
     retoma_modelo:ret?r.retoma_modelo||'':'',retoma_matricula:ret?String(r.retoma_mat||'').toUpperCase():'',retoma_ano:ret&&r.retoma_ano!=null?String(r.retoma_ano):'',retoma_kms:ret?km(r.retoma_kms):'',
@@ -12836,7 +12841,7 @@ function painelEditar(r,campo){
 // para onde se volta depois de gravar, apagar ou desistir: a secção do chefe onde se abriu o negócio, ou a lista do vendedor
 function negVolta(){const sec=S.voltarGpp;return Object.assign({selected:null,voltarGpp:null,editDaLista:false},sec?{screen:'dashboard',gppSec:sec}:{screen:'list'});}
 // o que falta, conforme a fase. c: o campo que se abre para o resolver; aqui: um campo do próprio painel; t: o tópico da página inteira
-const PN_CAMPO={telefone:'contacto',NIF:'nif','NIF inválido':'nif',email:'email',morada:'morada','código postal':'local','valor da retoma':'retoma_valor'};
+const PN_CAMPO={telefone:'contacto',NIF:'nif','NIF inválido':'nif','nome da empresa':'empresa_nome','NIF da empresa':'empresa_nif','NIF da empresa inválido':'empresa_nif',email:'email',morada:'morada','código postal':'local','valor da retoma':'retoma_valor'};
 function painelFaltas(r){
   const f=[],st=r.status,direta=r.venda_direta||r.automatricula;
   if(st==='Carteira'){
@@ -13013,6 +13018,7 @@ function comsRecentesHTML(titulo){const L=comsNovos();if(!L.length)return'';
 function qfCampo(k){const fd=ALL_FIELDS.find(f=>f.k===k);return fd&&campoVisivel(fd)?`<label class="qf-f"><span>${esc(fd.l)}</span>${campoControlo(fd)}</label>`:'';}
 function qfChip(k,v,lb){return`<button class="qf-chip ${String(S.form[k]||'')===v?'on':''} ${k==='status'?'qf-st-'+v:''}" data-action="qf-set" data-k="${k}" data-v="${v}"${k==='status'&&FUNIL_DEF[v]?` title="${esc(FUNIL_DEF[v])}"`:''}>${lb||v}</button>`;}
 function campoVisivel(fd,F0){if(NEG_OPCIONAIS.includes(fd.k)&&!negTemColuna(fd.k))return false;const F=F0||S.form||{};
+  if(fd.show==='empresa')return F.profile==='Empresa';
   return !fd.show||(fd.show==='campanha'&&!!negTxt(F.campanha))||(fd.show==='funil'&&FUNIL.includes(F.status))||(fd.show==='retoma'&&F.retoma==='Sim')||(fd.show==='perdido'&&F.status==='Perdido')||(fd.show==='recont'&&(F.status==='Perdido'||F.status==='Adiado'))||(fd.show==='garantia'&&F.gar==='Sim')||(fd.show==='stockpick'&&(F.type==='MD'||F.type==='MU'))||(fd.show==='lead'&&F.origin==='Lead')||(fd.show==='declcirc'&&F.type==='MN'&&!!F.dmat)||(fd.show==='motanova'&&F.type!=='MU');}
 function campoControlo(fd){
   return fd.t==='vendedores'?renderVendedorSelect(fd.k):
@@ -13024,7 +13030,7 @@ function campoControlo(fd){
     fd.k==='enc'?encCampoHTML():
     fd.t==='date'?`<input class="field-input" type="date" data-field="${fd.k}" value="${esc(S.form[fd.k]||'')}">`:
     fd.t==='number'?`<input class="field-input" type="number" data-field="${fd.k}" value="${esc(S.form[fd.k]||'')}"${fd.k==='pvp'?' placeholder="Ex: 21500"':''}>`:
-    `<input class="field-input" type="${fd.k==='contacto'?'tel':'text'}" data-field="${fd.k}" value="${esc(S.form[fd.k]||'')}">${fd.k==='nif'?nifDicaHTML(S.form.nif):''}`;}
+    `<input class="field-input" type="${fd.k==='contacto'?'tel':'text'}" data-field="${fd.k}" value="${esc(S.form[fd.k]||'')}">${fd.k==='nif'?nifDicaHTML(S.form.nif):(fd.k==='empresa_nif'?nifDicaHTML(S.form.empresa_nif,'','nif-emp-dica'):'')}`;}
 function renderEditRapido(){
   const F=S.form||{};const st=F.status||'';const fun=FUNIL.includes(st);const cart=st==='Carteira'||st==='Retail';const usada=F.type==='MD'||F.type==='MU';
   const inp=(k,lb,ph,tipo)=>`<label class="qf-f"><span>${lb}</span><input class="field-input" ${tipo?`type="${tipo}"`:'type="text"'} data-field="${k}" ${tipo==='month'?'data-fmt="month"':''} value="${esc(tipo==='month'?String(F[k]||'').replace('/','-'):(F[k]||''))}" placeholder="${ph||''}"></label>`;
@@ -13075,7 +13081,7 @@ function renderEditRapido(){
 // que ainda não tenha lugar aqui aparece no cartão «Outros campos» (e o teste «topicos» falha até lhe darem o seu tópico).
 const NEG_TOPICOS=[
   {t:'status',lb:'Status',ic:'flag',c:[['motivo_perda',4],['recontactar_em',8],['alert_date',4]]},
-  {t:'cliente',lb:'Cliente',ic:'user',c:[['id_cliente',8],['profile',4],['contacto',4],['email',4],['nif',4],['morada',8],['local',4],['cc',4],['data_nascimento',4]]},
+  {t:'cliente',lb:'Cliente',ic:'user',c:[['id_cliente',8],['profile',4],['empresa_nome',8],['empresa_nif',4],['contacto',4],['email',4],['nif',4],['morada',8],['local',4],['cc',4],['data_nascimento',4]]},
   {t:'mota',lb:'Mota',ic:'bike',c:[['type',12],['stock_id',12],['model',4],['version',4],['stock',4],['enc',8],['chas',4],['mat',4],['dmat',4],['gar',4],['gar_periodo',4]]},
   {t:'negocio',lb:'Negócio',ic:'euro',c:[['origin',4],['lead_webapp',4],['campanha',4],['neg',4],['pvp',4],['fin',4],['sinal',4],['sinal_forma',4],['biz',4]]},
   {t:'retoma',lb:'Retoma',ic:'repeat',c:[['retoma',3],['retoma_modelo',6],['retoma_mat',3],['retoma_ano',3],['retoma_kms',3],['retoma_cor',3],['retoma_data_matricula',3],['retoma_valor',6],['retoma_valor_comercio',6]]},
@@ -13120,6 +13126,7 @@ function neTopicoHTML(tp){
   else if(tp.x==='docs')corpo=neDocsHTML();
   else if(campos)corpo=`<div class="ne-g">${campos}</div>`;
   if(!corpo)return null;
+  if(tp.t==='cliente'&&S.form.profile==='Empresa'&&negTemColuna('empresa_nome'))corpo+=`<p class="qf-hint ne-hint">Em «Cliente», «NIF» e «CC» fica a pessoa. A empresa que compra vai em «Nome da empresa» e «NIF da empresa».</p>`;
   return neCaixa(tp,corpo);}
 function neCaixa(tp,corpo){
   return{t:tp.t,lb:tp.lb,ic:tp.ic,html:`<section class="ne-top" id="ne-t-${tp.t}" data-t="${tp.t}" aria-labelledby="ne-h-${tp.t}"><div class="ne-top-h">${ico(tp.ic)}<h2 class="ne-top-t" id="ne-h-${tp.t}">${esc(tp.lb)}</h2></div><div class="ne-top-b">${corpo}</div></section>`};}
@@ -13770,7 +13777,7 @@ function EXPORT_FOLHAS(){
     {nome:'Negócios',path:'/baviera_control?select=*&order=id.asc',cols:[
       {c:'id',l:'ID'},{c:'status',l:'Status'},{c:'vendedor_id',l:'Vendedor',f:nome},
       {c:'venda_direta',l:'Venda a comerciante',f:sn},{c:'automatricula',l:'Remarketing / Caetano 4',f:sn},
-      {c:'id_cliente',l:'Cliente'},{c:'nif',l:'NIF'},{c:'cc',l:'CC'},{c:'morada',l:'Morada'},
+      {c:'id_cliente',l:'Cliente'},{c:'nif',l:'NIF'},{c:'empresa_nome',l:'Empresa'},{c:'empresa_nif',l:'NIF da empresa'},{c:'cc',l:'CC'},{c:'morada',l:'Morada'},
       {c:'email',l:'Email'},{c:'contacto',l:'Contacto'},
       {c:'resp',l:'Responsável'},{c:'local',l:'Local'},{c:'neg',l:'Data negócio',f:d},{c:'mes1',l:'Mês'},
       {c:'type',l:'Tipo'},{c:'origin',l:'Origem'},{c:'profile',l:'Perfil'},{c:'biz',l:'Negócio'},{c:'fin',l:'Financiamento'},
@@ -14089,7 +14096,7 @@ function exportCSV(incluirPessoais){
   const nome=v=>vendName(v)||'';
   const DEF=[
     {c:'id',l:'ID'},{c:'status',l:'Status'},{c:'vendedor_id',l:'Vendedor',f:nome},{c:'resp',l:'Resp'},{c:'motivo_perda',l:'MotivoPerda'},
-    {c:'id_cliente',l:'Cliente'},{c:'nif',l:'NIF',p:1},{c:'cc',l:'CC',p:1},{c:'morada',l:'Morada',p:1},{c:'email',l:'Email',p:1},{c:'contacto',l:'Contacto',p:1},{c:'data_nascimento',l:'DataNascimento',p:1},{c:'local',l:'CodPostal'},
+    {c:'id_cliente',l:'Cliente'},{c:'nif',l:'NIF',p:1},{c:'empresa_nome',l:'Empresa'},{c:'empresa_nif',l:'NIF_Empresa',p:1},{c:'cc',l:'CC',p:1},{c:'morada',l:'Morada',p:1},{c:'email',l:'Email',p:1},{c:'contacto',l:'Contacto',p:1},{c:'data_nascimento',l:'DataNascimento',p:1},{c:'local',l:'CodPostal'},
     {c:'neg',l:'DataNegocio'},{c:'mes1',l:'MesRef'},{c:'type',l:'Tipo'},{c:'pvp',l:'PVP'},{c:'origin',l:'Origem'},{c:'lead_webapp',l:'NumLeadWebApp'},{c:'profile',l:'Perfil'},{c:'retoma',l:'Retoma'},{c:'retoma_modelo',l:'ModeloRetoma'},{c:'retoma_mat',l:'MatRetoma'},{c:'biz',l:'Bizagi'},{c:'fin',l:'Financiamento'},
     {c:'model',l:'Modelo'},{c:'version',l:'Versao'},{c:'stock',l:'EmStock'},{c:'enc',l:'Encomenda'},{c:'chas',l:'Chassis'},{c:'mat',l:'Matricula'},{c:'stock_id',l:'MotaStock',f:nomeStock},{c:'gar',l:'Garantia'},{c:'gar_periodo',l:'PeriodoGarantia'},
     {c:'flag_ccgo',l:'CCGo',f:bool},{c:'flag_rgpd',l:'RGPD',f:bool},{c:'flag_seguro',l:'SeguroNosso',f:bool},{c:'flag_lifestyle',l:'Lifestyle',f:bool},{c:'xev',l:'xEV'},{c:'bev',l:'BEV'},{c:'qor',l:'QOR'},{c:'m_flag',l:'M_FLAG'},{c:'csc',l:'CSC'},{c:'cme',l:'CME'},{c:'cme_confirmed',l:'CME_Confirmado'},
@@ -15602,7 +15609,7 @@ function render0(){
 function bindEvents(){
   const app=document.getElementById('app');
   app.oninput=function(e){
-    {const el=e.target;if(el&&el.dataset&&el.dataset.field==='nif'){const d=document.getElementById('nif-dica');if(d){const t=document.createElement('div');t.innerHTML=nifDicaHTML(el.value,d.classList.contains('qf-w2')?'qf-w2':'');d.replaceWith(t.firstElementChild);}}}
+    {const el=e.target;const id=el&&el.dataset&&({nif:'nif-dica',empresa_nif:'nif-emp-dica'})[el.dataset.field];const d=id&&document.getElementById(id);if(d){const t=document.createElement('div');t.innerHTML=nifDicaHTML(el.value,d.classList.contains('qf-w2')?'qf-w2':'',id);d.replaceWith(t.firstElementChild);}}
     {const el=e.target;if(el&&el.dataset&&S.pacEd){if(el.dataset.pac){const k=el.dataset.pac;S.pacEd[k]=k==='sem'?el.value.split(',').map(x=>x.trim()).filter(Boolean):el.value;return;}
       if(el.dataset.pacRow!=null&&el.dataset.pacK){const r=S.pacEd.modelos[Number(el.dataset.pacRow)];if(r)r[el.dataset.pacK]=el.value;return;}}}
     const el=e.target;
@@ -15777,7 +15784,7 @@ function bindEvents(){
     if(el.dataset&&el.dataset.action==='evento-lotacao'){saveEventoCampo(parseInt(el.dataset.id),'lotacao',el.value?parseInt(el.value):null);return;}
     if(el.dataset&&el.dataset.action==='retail-vend'){setState({retailVend:el.value});return;}
     if(el.dataset&&el.dataset.action==='retail-tipo'){setState({retailTipo:el.value});return;}
-    if(el.dataset&&el.dataset.field&&(el.dataset.field==='retoma'||el.dataset.field==='fin'||el.dataset.field==='status'||el.dataset.field==='gar'||el.dataset.field==='type'||el.dataset.field==='origin')&&S.screen==='edit'){
+    if(el.dataset&&el.dataset.field&&(el.dataset.field==='retoma'||el.dataset.field==='fin'||el.dataset.field==='status'||el.dataset.field==='gar'||el.dataset.field==='type'||el.dataset.field==='origin'||el.dataset.field==='profile')&&S.screen==='edit'){
       collectFormData();
       // Sugestão automática de data de alerta ao passar para funil (só se estiver vazia)
       if(el.dataset.field==='status'&&FUNIL.includes(S.form.status)&&!S.form.alert_date){
@@ -15785,7 +15792,7 @@ function bindEvents(){
       }
       // ao passar a Retail, a data 298 vem com o dia de hoje (pode mudar-se)
       if(el.dataset.field==='status'&&S.form.status==='Retail'&&!S.form.col_298){const h=new Date();S.form.col_298=`${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;}
-      render();return;
+      render();if(el.dataset.field==='profile')neFoco('[data-field="profile"]');return;
     }
   };
   app.onclick=function(e){
