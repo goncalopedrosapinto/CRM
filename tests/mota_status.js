@@ -4,7 +4,7 @@
 // escrita), o que se grava (nunca o col_198), o ver, a lista da Carteira, o painel ao lado, sem ficheiro, telemóvel e acessibilidade. Dados fictícios.
 const {chromium}=require('playwright');const {ligarAvisos}=require('./_avisos');const http=require('http');const fs=require('fs');const path=require('path');
 const FILE=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
-const PORTA=Number(process.env.PORTA)||8808;
+const PORTA=Number(process.env.PORTA)||8809;
 const srv=http.createServer((q,s)=>{s.writeHead(200,{'content-type':'text/html; charset=utf-8'});s.end(fs.readFileSync(FILE));}).listen(PORTA);
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt=sub=>b64({alg:'ES256'})+'.'+b64({sub,exp:Math.floor(Date.now()/1000)+3600})+'.x';
