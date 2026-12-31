@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2026-12-30-i">
+<meta name="app-version" content="2026-12-31-a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://fyieckrmdrorjoevmrhm.supabase.co https://lifestyle.caetano.pt; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2628,6 +2628,7 @@ body.a-gravar [data-action]{cursor:progress}
 .doc-lista{list-style:none;margin:0 0 10px;padding:0}.doc-lista li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text2)}
 .fn-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px}.fn-fin .ac-chk{margin:6px 0}.ac-g2{grid-template-columns:repeat(2,minmax(150px,220px))}
 .ac-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ac-nome{font-size:12px;color:var(--text3)}
+.fn-obs-nota{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:12px;color:var(--text2)}
 /* declaração PEP: nome e data, e uma linha por declaração com «Não sou/não fui» e «Sou/Fui» (a resposta «Sou/Fui» fica em âmbar) */
 .pep-id{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,200px);gap:10px 14px;margin:10px 0 4px}
 .pep-q{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 12px;margin:8px 0 0;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
@@ -3979,7 +3980,7 @@ function pushSaiu(){
 if('serviceWorker'in navigator){try{navigator.serviceWorker.onmessage=function(ev){const d=ev&&ev.data;if(!d||typeof d!=='object')return;
   if(d.bm==='push-aberto'&&S.me&&S.token)cicloAutomatico(true);else if(d.bm==='push-mudou'&&S.me&&S.token)pushSincronizar();};}catch(e){}}
 // ===== Atualização automática (de hora a hora) + "em aberto" guardado na sessão =====
-const APP_VERSION='2026-12-30-i';
+const APP_VERSION='2026-12-31-a';
 const AUTO_INTERVALO=60*60*1000;
 let _ultimaAtiv=Date.now(),_ultimoAuto=Date.now(),_novaVersao=null;
 ['keydown','pointerdown','input','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{_ultimaAtiv=Date.now();},{passive:true,capture:true}));
@@ -11362,6 +11363,7 @@ async function acordoGravar(id){const st=(S.acordos||{})[String(id)];if(!st||st.
   catch(e){const m=String(e&&e.message);if(/PGRST205|42P01|schema cache/i.test(m)){st.semTabela=true;st.erro=ACORDO_SEM_SQL;render();}else acordoEstado('erro ao guardar: '+erroTexto(e));return false;}}
 function acordoInput(el){const r=S.selected;if(!r)return;const k=String(r.id);S.acordos=S.acordos||{};const st=S.acordos[k]||(S.acordos[k]={dados:{}});
   st.dados=Object.assign({},st.dados||{},{[el.dataset.ac]:el.type==='checkbox'?el.checked:el.value});
+  if(el.dataset.ac==='fn_observacoes'){folhaObsSeguir(r,st.dados);const n=document.getElementById('fn-obs-nota');if(n)n.innerHTML=folhaObsNotaHTML(r);}
   if(el.type==='radio'){const g=el.closest('.pep-q');if(g)g.classList.toggle('sim',el.value==='Sim');}
   if(el.dataset.ac==='pep_nome'){const n=document.querySelector('#pep-box .ac-nome');if(n)n.textContent=pepNomeFicheiro(r);}   // o nome do ficheiro à vista acompanha o nome escrito
   if(ACORDO_SINAIS.includes(el.dataset.ac)||el.dataset.ac==='retoma_valor'){const v=document.getElementById('ac-vals');if(v)v.innerHTML=acordoValsHTML(r);}
@@ -11412,13 +11414,18 @@ function acordoCampos(r){const d=acordoDados(r),V=acordoValores(r),m=acordoStock
     ...Object.fromEntries(ACORDO_SINAIS.map(k=>[k,acordoEur(acordoSinais(r).porForma[k]??null)])),forma_pagamento:d.forma_pagamento||'',
     valor_venda:acordoEur(V.venda),valor_sinal:V.sinal?acordoEur(V.sinal):'',valor_retoma:acordoEur(V.retoma),valor_liquidar:acordoEur(V.liquidar),observacoes:d.observacoes||''};}
 const ACORDO_DIREITA=['retoma_valor','sinal_numerario','sinal_cheque','sinal_transferencia','sinal_mb','valor_venda','valor_sinal','valor_retoma','valor_liquidar','viatura_kms','retoma_kms'];
-// preenche um modelo PDF (campos de texto e caixas) e devolve os bytes; o PDF continua editável
-async function docBytes(url,campos,caixas,direita,titulo,grandes){const PDFLib=await acordoLib();
+// maior letra (entre «de» e «ate») com que um texto de várias linhas cabe na caixa; null se nem a mais pequena chega
+function pdfTamanhoQueCabe(PDFLib,font,texto,caixa,de,ate){for(let t=de;t>=ate;t-=0.5){const m=PDFLib.layoutMultilineText(texto,{alignment:PDFLib.TextAlignment.Left,fontSize:t,font,bounds:caixa});if(m.lines.length*m.lineHeight<=caixa.height)return t;}return null;}
+// preenche um modelo PDF (campos de texto e caixas) e devolve os bytes; o PDF continua editável.
+// «caber»: campos de várias linhas em que a letra baixa até o texto caber na caixa (senão saía cortado sem aviso)
+async function docBytes(url,campos,caixas,direita,titulo,grandes,caber){const PDFLib=await acordoLib();
   const resp=await fetch(url,{cache:'no-cache'});if(!resp.ok)throw new Error('não encontrei o modelo do PDF ('+resp.status+')');
   const doc=await PDFLib.PDFDocument.load(await resp.arrayBuffer());const form=doc.getForm();const helv=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   for(const [k,v0] of Object.entries(campos)){let f;try{f=form.getTextField(k);}catch(e){continue;}
     const v=acordoTxt(v0);const w=f.acroField.getWidgets()[0];const larg=(w?w.getRectangle().width:100)-4;const base=(grandes||[]).includes(k)?10:(k==='observacoes'?9:8);
     let tam=base;if(k!=='observacoes')while(tam>5&&helv.widthOfTextAtSize(v,tam)>larg)tam-=0.5;   // texto comprido encolhe para caber na linha
+    if(w&&(caber||[]).includes(k)){const q=w.getRectangle();tam=pdfTamanhoQueCabe(PDFLib,helv,v,{x:0,y:0,width:q.width-2,height:q.height-2},base,6);
+      if(tam==null)throw new Error('as observações não cabem na folha. Encurta o texto e gera outra vez');}
     f.setFontSize(tam);if(direita.includes(k))f.setAlignment(PDFLib.TextAlignment.Right);f.setText(v);}
   for(const [k,on] of Object.entries(caixas||{})){try{const cb=form.getCheckBox(k);if(on)cb.check();else cb.uncheck();}catch(e){}}
   form.updateFieldAppearances(helv);doc.setTitle(titulo);
@@ -11818,13 +11825,23 @@ function folhaFaltas(r){const f=[['id_cliente','Cliente'],...(negEhEmpresa(r)?[[
 function folhaNomeFicheiro(r){const c=String(r.id_cliente||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,60);return'Folha de Negócio'+(c?' '+c:'')+'.pdf';}
 function negMorada(r){return [String(r.morada||'').trim(),String(r.local||'').trim()].filter(Boolean).join(', ');}
 function negEur(v){const n=acordoNum(v);return n==null?'':acordoEur(n)+' €';}
+// Observações: saem sozinhas as do negócio. Só fica gravado na folha o que lá se escrever de diferente (igual ao negócio
+// não conta, para a folha continuar a acompanhar o negócio). A «Observação do Chefe» (obs_gestor) nunca entra.
+function folhaObsIgual(a,b){const n=s=>String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').trim();return n(a)===n(b);}
+function folhaObsNeg(r){return String(r.obs||'').replace(/\r\n?/g,'\n').trim();}
+function folhaObsPropria(r){const v=folhaDados(r).fn_observacoes;return v!=null&&!folhaObsIgual(v,r.obs);}
+function folhaObs(r){return folhaObsPropria(r)?String(folhaDados(r).fn_observacoes):folhaObsNeg(r);}
+function folhaObsSeguir(r,dados){if(dados&&dados.fn_observacoes!=null&&folhaObsIgual(dados.fn_observacoes,r.obs))delete dados.fn_observacoes;return dados;}
+function folhaObsNotaHTML(r){const neg=folhaObsNeg(r);
+  if(!folhaObsPropria(r))return`<span>${neg?'Vêm do negócio. Se mudares aqui, muda só nesta folha.':'O negócio não tem observações. O que escreveres aqui fica só nesta folha.'}</span>`;
+  return`<span>Texto só desta folha${neg?', diferente do negócio':''}.</span>${neg?'<button type="button" class="btn btn-outline btn-sm" data-action="folha-obs-negocio">Usar as do negócio</button>':''}`;}
 function folhaHTML(r){
   if(String(S.folhaAberta)!==String(r.id))return'';
   const st=(S.acordos||{})[String(r.id)];
   if(st===undefined){acordoCarregar(r.id);return`<div class="gpp-card vd-form ac-box" id="fn-box"><div class="ac-load">A carregar a folha…</div></div>`;}
   const d=folhaDados(r);const faltas=folhaFaltas(r);const ret=r.retoma==='Sim';
   const inp=([k,lb,t,o])=>{const v=d[k]==null?'':d[k];
-    if(t==='area')return`<div class="vd-f" style="grid-column:1/-1"><label for="ac-${k}">${lb}</label><textarea class="norma-inp" id="ac-${k}" data-ac="${k}" rows="3" maxlength="600">${esc(v)}</textarea></div>`;
+    if(t==='area'){const tx=folhaObs(r);return`<div class="vd-f" style="grid-column:1/-1"><label for="ac-${k}">${lb}</label><textarea class="norma-inp" id="ac-${k}" data-ac="${k}" rows="${Math.min(12,Math.max(3,tx.split('\n').length+1))}" aria-describedby="fn-obs-nota">${esc(tx)}</textarea><div class="fn-obs-nota" id="fn-obs-nota">${folhaObsNotaHTML(r)}</div></div>`;}
     if(t==='sel')return`<div class="vd-f"><label for="ac-${k}">${lb}</label><select class="norma-inp" id="ac-${k}" data-ac="${k}">${o.map(x=>`<option value="${esc(x)}" ${String(v)===x?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></div>`;
     return`<div class="vd-f"><label for="ac-${k}">${lb}</label><input class="norma-inp" id="ac-${k}" data-ac="${k}"${t==='date'?' type="date"':''} value="${esc(v)}"></div>`;};
   const dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
@@ -11849,15 +11866,15 @@ function folhaCampos(r){const d=folhaDados(r),ret=r.retoma==='Sim';
     n_proposta:d.fn_proposta||'',modelo:[r.model,r.version].filter(Boolean).join(' '),valor_fatura:eur(r.pvp),sinal:eur(r.sinal),encomenda:r.enc||'',subvencao_taxa:d.fn_subvencao||'',
     seguro_data_carta:dt(d.fn_data_carta),seguro_mat_anterior:String(d.fn_mat_anterior||'').toUpperCase(),
     retoma_modelo:ret?r.retoma_modelo||'':'',retoma_matricula:ret?String(r.retoma_mat||'').toUpperCase():'',retoma_ano:ret&&r.retoma_ano!=null?String(r.retoma_ano):'',retoma_kms:ret?km(r.retoma_kms):'',
-    retoma_valor:ret?eur(r.retoma_valor):'',retoma_valor_comercio:ret?eur(r.retoma_valor_comercio):'',observacoes:d.fn_observacoes||''};}
+    retoma_valor:ret?eur(r.retoma_valor):'',retoma_valor_comercio:ret?eur(r.retoma_valor_comercio):'',observacoes:folhaObs(r)};}
 function folhaCaixas(r){const d=folhaDados(r);const c={rgpd_sim:d.fn_rgpd==='Sim',rgpd_nao:d.fn_rgpd==='Não'};
   FOLHA_TV.forEach(t=>{c['tv_'+folhaSlug(t)]=d.fn_tipo_venda===t;});FOLHA_ORIG.forEach(o=>{c['or_'+folhaSlug(o)]=d.fn_origem===o;});
   FOLHA_FIN.forEach(([k])=>{c['fin_'+k]=!!d['fn_fin_'+k];});FOLHA_FAT.forEach(f=>{c['fat_'+folhaSlug(f)]=d.fn_faturacao===f;});return c;}
 async function folhaDescarregar(id){
   const r=(S.records||[]).find(x=>String(x.id)===String(id))||(S.selected&&String(S.selected.id)===String(id)?S.selected:null);if(!r||!folhaElegivel(r)){pdfJanelaFechar();return;}
-  const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela){st.dados=folhaDados(r);clearTimeout(_acT);await acordoGravar(r.id);}
+  const st=(S.acordos||{})[String(r.id)];if(st&&!st.semTabela){st.dados=folhaObsSeguir(r,folhaDados(r));clearTimeout(_acT);await acordoGravar(r.id);}
   progIni('pdf','A preparar o PDF…',true);S.acordoGerando=true;render();
-  try{const bytes=await docBytes(FOLHA_PDF,folhaCampos(r),folhaCaixas(r),FOLHA_DIREITA,'Folha de Negócio'+(r.id_cliente?' '+r.id_cliente:''),['valor_fatura']);
+  try{const bytes=await docBytes(FOLHA_PDF,folhaCampos(r),folhaCaixas(r),FOLHA_DIREITA,'Folha de Negócio'+(r.id_cliente?' '+r.id_cliente:''),['valor_fatura'],['observacoes']);
     progPasso('pdf',.7,'A guardar no negócio…',false);docDescarregarBytes(bytes,folhaNomeFicheiro(r));
     const g=await docGuardar(r.id,'folha_negocio',folhaNomeFicheiro(r),bytes,{campos:folhaCampos(r),caixas:folhaCaixas(r)});
     S.acordoGerando=false;progAcabar('pdf',!!g.ok,'PDF pronto');render();setTimeout(()=>g.ok?toast('PDF gerado e guardado no negócio: '+folhaNomeFicheiro(r)):toast(g.erro,'erro'),450);}
@@ -16030,6 +16047,7 @@ function bindEvents(){
       case'folha-abrir':{const id=el.dataset.id;const fecha=String(S.folhaAberta)===String(id);S.folhaAberta=fecha?null:id;S.acordoEstado='';render();
         if(!fecha)setTimeout(()=>{const b=document.getElementById('fn-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
       case'folha-fechar':S.folhaAberta=null;render();break;
+      case'folha-obs-negocio':{const r=S.selected;const st=r&&(S.acordos||{})[String(r.id)];if(st){const d=Object.assign({},st.dados||{});delete d.fn_observacoes;st.dados=d;acordoAgendar(r.id);render();}break;}
       case'fichaav-abrir':{const id=el.dataset.id;const fecha=String(S.fichaAvAberta)===String(id);S.fichaAvAberta=fecha?null:id;S.acordoEstado='';render();
         if(!fecha)setTimeout(()=>{const b=document.getElementById('fa-box');if(b)try{b.scrollIntoView({block:'nearest',behavior:movReduzido()?'auto':'smooth'});}catch(_){}},60);break;}
       case'fichaav-fechar':S.fichaAvAberta=null;render();break;
